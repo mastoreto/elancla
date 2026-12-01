@@ -8,12 +8,15 @@ import { BoardInput } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import { useSaveSiteSettings } from "../../hooks/useSaveSiteSettings";
 import { toNullableText } from "../../utils/toNullableText";
+import { youtubeChannelIdError } from "../../utils/youtubeChannelIdError";
 import { CardSaveFooter } from "../card-save-footer";
 
 const socialLinksCardWebsitePage = {
   grid: cn("grid gap-3.5 md:grid-cols-2"),
   icon: cn("size-[18px] shrink-0 text-[var(--tinta-apagada)]"),
 };
+
+const YOUTUBE_CHANNEL_ID_LENGTH = 24;
 
 const PLATFORMS = [
   {
@@ -51,7 +54,7 @@ const PLATFORMS = [
 
 type PlatformKey = (typeof PLATFORMS)[number]["key"];
 type SocialLinks = Record<PlatformKey, string>;
-type SocialSettings = Pick<SiteSettingsDto, PlatformKey | "version">;
+type SocialSettings = Pick<SiteSettingsDto, PlatformKey | "youtubeChannelId" | "version">;
 
 interface SocialLinksCardProps {
   settings: SocialSettings;
@@ -61,13 +64,24 @@ export function SocialLinksCard({ settings }: SocialLinksCardProps) {
   const [links, setLinks] = useState<SocialLinks>(
     () => Object.fromEntries(PLATFORMS.map(({ key }) => [key, settings[key] ?? ""])) as SocialLinks,
   );
+  const [channelId, setChannelId] = useState(settings.youtubeChannelId ?? "");
+  const [showErrors, setShowErrors] = useState(false);
   const { canEdit, saving, save } = useSaveSiteSettings(settings.version);
+  const channelIdError = youtubeChannelIdError(channelId);
 
-  const submit = () =>
-    save(
-      Object.fromEntries(PLATFORMS.map(({ key }) => [key, toNullableText(links[key])])),
+  async function submit(): Promise<void> {
+    if (channelIdError) {
+      setShowErrors(true);
+      return;
+    }
+    await save(
+      {
+        ...Object.fromEntries(PLATFORMS.map(({ key }) => [key, toNullableText(links[key])])),
+        youtubeChannelId: toNullableText(channelId),
+      },
       "Redes sociales actualizadas",
     );
+  }
 
   return (
     <BoardCard>
@@ -88,6 +102,18 @@ export function SocialLinksCard({ settings }: SocialLinksCardProps) {
             value={links[key]}
           />
         ))}
+        <BoardInput
+          data-testid="social-youtube-channel-id"
+          disabled={!canEdit}
+          error={showErrors ? channelIdError : undefined}
+          hint="Lo usan las sugerencias de sermones y el aviso de transmisión en vivo."
+          id="social-youtube-channel-id"
+          label="ID del canal de YouTube"
+          maxLength={YOUTUBE_CHANNEL_ID_LENGTH}
+          onChange={(event) => setChannelId(event.target.value)}
+          placeholder="UCxxxxxxxxxxxxxxxxxxxxxx"
+          value={channelId}
+        />
       </div>
       <CardSaveFooter canEdit={canEdit} onSave={() => void submit()} saving={saving} />
     </BoardCard>
