@@ -1,5 +1,4 @@
-import { SermonsPageContent } from "./components";
-
+/** biome-ignore lint/style/noDefaultExport: Next.js App Router page files require default exports. */
 export default function SermonsPage() {
-  return <SermonsPageContent />;
+  return null;
 }
