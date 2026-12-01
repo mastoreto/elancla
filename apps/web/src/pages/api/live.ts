@@ -1,5 +1,6 @@
 import { getLive, getSiteConfig } from '@ancla/content';
 import type { APIRoute } from 'astro';
+import { isSectionActive } from 'src/utils/isSectionActive';
 
 // Polled by the site header (src/scripts/live). It is a proxy of the public API's live status
 // (cached there for 60 s, "not live" if YouTube fails); the poller still reads `{ live, id, title }`.
@@ -11,7 +12,9 @@ const CACHE_CONTROL =
 export const GET: APIRoute = async ({ locals }) => {
   const site = locals.site ?? (await getSiteConfig());
   // Without the sermons section there is nothing to link a live bar to.
-  const status = site.sections.sermons === 'active' ? await getLive() : null;
+  const status = isSectionActive(site.sections, 'sermons')
+    ? await getLive()
+    : null;
   const body = status?.live
     ? { live: true, id: status.videoId, title: status.title }
     : { live: false };
