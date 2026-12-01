@@ -1,1 +1,1 @@
-export { embedUrl, watchUrl } from './youtubeUrls';
+export { embedUrl, thumbnailUrl, watchUrl } from './youtubeUrls';

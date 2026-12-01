@@ -7,3 +7,8 @@ export function watchUrl(videoId: string): string {
 export function embedUrl(videoId: string, autoplay = false): string {
   return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0${autoplay ? '&autoplay=1' : ''}`;
 }
+
+/** Still frame YouTube keeps for every public video (480x360). */
+export function thumbnailUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}

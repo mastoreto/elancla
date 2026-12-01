@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { embedUrl, watchUrl } from './youtubeUrls';
+import { embedUrl, thumbnailUrl, watchUrl } from './youtubeUrls';
+
+describe('thumbnailUrl', () => {
+  test('points at the YouTube image host', () => {
+    expect(thumbnailUrl('abc123')).toBe(
+      'https://i.ytimg.com/vi/abc123/hqdefault.jpg'
+    );
+  });
+});
 
 describe('youtubeUrls', () => {
   test('watchUrl points at the YouTube page', () => {
