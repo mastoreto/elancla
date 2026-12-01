@@ -24,6 +24,20 @@ describe("describeEditorialFailure", () => {
     );
   });
 
+  test("the sermon and video platform codes get their own message", async () => {
+    expect(await describeEditorialFailure(problem(400, "invalid_preacher"))).toContain(
+      "predicador",
+    );
+    expect(await describeEditorialFailure(problem(422, "invalid_video_id"))).toContain("enlace");
+    expect(await describeEditorialFailure(problem(404, "video_not_found"))).toContain("YouTube");
+    expect(await describeEditorialFailure(problem(422, "video_private"))).toContain("privado");
+    expect(await describeEditorialFailure(problem(409, "video_already_linked"))).toContain("ya");
+    expect(await describeEditorialFailure(problem(503, "platform_unavailable"))).toContain(
+      "más tarde",
+    );
+    expect(await describeEditorialFailure(problem(409, "sermon_live"))).toContain("publicado");
+  });
+
   test("without a known code it falls back to the status", async () => {
     expect(await describeEditorialFailure(problem(409))).toContain("Recarga");
     expect(await describeEditorialFailure(problem(403))).toContain("rol");
