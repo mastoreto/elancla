@@ -17,6 +17,7 @@ import {
   createRecordedYoutubeFetch,
   RECORDED_YOUTUBE_API_KEY,
 } from "../../../test/support/recordedYoutubeFetch";
+import { releaseRecordedVideo } from "../../../test/support/releaseRecordedVideo";
 import { getAuth } from "../../core/auth";
 import {
   createYoutubePlatform,
@@ -48,6 +49,7 @@ const recorded = createRecordedYoutubeFetch();
 
 beforeAll(async () => {
   organizationId = await resolveOrganizationId();
+  await releaseRecordedVideo(organizationId, IDS.publicVideoId);
   const auth = getAuth();
   const cookieOf = async (
     label: string,
