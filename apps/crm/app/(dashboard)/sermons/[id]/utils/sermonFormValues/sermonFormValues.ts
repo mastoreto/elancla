@@ -1,4 +1,5 @@
 import { type SermonTranslation, sermonSnapshot } from "@ancla/contracts";
+import { slugify } from "@/lib/slugify";
 import type { AttachmentValues, SermonFormValues, SermonTranslationValues } from "../../types";
 import { isPassageBlank, passageFromStored, toPassageInput } from "../passageValues";
 import { EMPTY_RICH_TEXT, isRichTextEmpty, richTextForEditor } from "../richTextValue";
@@ -33,7 +34,8 @@ function fromStored(stored: SermonTranslation): SermonTranslationValues {
   return {
     title: stored.title,
     slug: stored.slug,
-    slugEdited: true,
+    // A slug still equal to its title's (e.g. prefilled from the video) keeps following the title.
+    slugEdited: stored.slug !== slugify(stored.title),
     summary: stored.summary ?? "",
     tagsText: stored.tags.join(", "),
     preacherNotes: richTextForEditor(stored.preacherNotes),

@@ -64,11 +64,21 @@ describe("toSermonFormValues", () => {
     expect(sermonSnapshot.safeParse(snapshot).success).toBe(true);
 
     const reopened = toSermonFormValues(snapshot, LOCALES);
-    expect(reopened.translations.es?.slugEdited).toBe(true);
+    // The slug still matches the title, so it keeps following it (e.g. prefilled from the video).
+    expect(reopened.translations.es?.slugEdited).toBe(false);
     expect(reopened.seriesOrder).toBe("2");
     expect(reopened.passages.map((passage) => passage.book)).toEqual(["John", "Ps"]);
     expect(reopened.attachments.map((attachment) => attachment.mediaId)).toEqual([PDF_ID]);
     expect(toSermonSnapshot(reopened, "es")).toEqual(snapshot);
+  });
+
+  test("treats a slug that differs from its title's as edited by hand", () => {
+    const values = filledForm();
+    const es = values.translations.es;
+    if (!es) throw new Error("expected the es translation");
+    es.slug = "gracia";
+    const reopened = toSermonFormValues(toSermonSnapshot(values, "es"), LOCALES);
+    expect(reopened.translations.es?.slugEdited).toBe(true);
   });
 });
 
