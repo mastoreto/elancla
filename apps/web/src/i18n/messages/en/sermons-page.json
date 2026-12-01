@@ -11,7 +11,6 @@
   },
   "breadcrumbs": {
     "home": "El Ancla",
-    "resources": "Resources",
     "current": "Sermons"
   },
   "hero": {
@@ -19,7 +18,6 @@
       "badge": "Live now",
       "titleBefore": "We are ",
       "titleEmphasis": "live.",
-      "titleAfter": "",
       "body": "Sunday service. Join us from wherever you are, no sign-up and nothing to install.",
       "primaryCta": "Watch on YouTube",
       "secondaryCta": "Past sermons"
@@ -36,31 +34,38 @@
   },
   "player": {
     "liveChip": "Live",
-    "latestChip": "Latest sermon",
-    "playingChip": "Now playing",
     "liveMeta": "Live broadcast",
     "nextService": "Next live service: Sunday {worshipTime}",
     "iframeTitle": "YouTube player",
     "emptyTitle": "Sermons will be here soon",
-    "emptyBody": "We are connecting the YouTube channel."
+    "emptyBody": "We are getting the sermons ready.",
+    "featuredChip": "Featured sermon",
+    "viewSermon": "View sermon"
   },
   "list": {
     "eyebrow": "[ 01 — Sermons ]",
     "title": "Everything that has been preached, ",
     "emphasis": "in one place.",
     "searchLabel": "Search sermons",
-    "searchPlaceholder": "Search by title",
+    "searchPlaceholder": "Search by title, preacher or passage",
     "all": "All",
     "empty": "There are no sermons to show yet.",
-    "noResults": "No sermons match that title. Try another one.",
+    "noResults": "No sermons match those filters. Try another search.",
     "more": "Load more",
-    "watch": "Watch on YouTube"
+    "view": "View sermon",
+    "filters": {
+      "series": "Series",
+      "preacher": "Preacher",
+      "book": "Book",
+      "allPreachers": "All preachers",
+      "allBooks": "All books"
+    }
   },
   "series": {
     "eyebrow": "[ 02 — Series ]",
     "title": "One book, ",
     "emphasis": "start to finish.",
-    "body": "We preach the Bible in order. Each series is a YouTube playlist and updates itself whenever a new sermon is uploaded.",
+    "body": "We preach the Bible in order. Each series gathers its sermons in the order they were preached.",
     "count": "{n} sermons",
     "countOne": "1 sermon"
   },

@@ -1,0 +1,1 @@
+export { buildSermonCard } from './buildSermonCard';

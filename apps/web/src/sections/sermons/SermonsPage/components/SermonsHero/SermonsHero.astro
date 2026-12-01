@@ -1,0 +1,174 @@
+---
+// Hero of the sermons page: the live stream when the church is on air, else the featured sermon.
+// The server sets `data-live`; ../../scripts/liveHero.ts flips it when the stream starts or ends.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+import { RISE_IN } from 'src/utils/riseIn';
+import { embedUrl, watchUrl } from 'src/utils/youtubeUrls';
+import type { FeaturedSermonView, LiveStreamView } from '../../types';
+
+interface Props {
+  hero: Messages['sermonsPage']['hero'];
+  player: Messages['sermonsPage']['player'];
+  live: LiveStreamView | null;
+  featured: FeaturedSermonView | null;
+  /** The channel page, for the live button while the stream id is still unknown. */
+  channelUrl: string;
+  subscribeUrl: string;
+}
+
+const { hero, player, live, featured, channelUrl, subscribeUrl } = Astro.props;
+
+const current = live ?? featured;
+const LIVE_ONLY = 'group-data-[live=false]/hero:hidden';
+const IDLE_ONLY = 'group-data-[live=true]/hero:hidden';
+const DOT =
+  'inline-block rounded-full bg-obra-white animate-pulse-soft motion-reduce:animate-none';
+const HERO_BLOCK = 'flex flex-col gap-6.5';
+const HERO_TITLE =
+  'ln-h text-[clamp(2.875rem,7.5vw,6.75rem)] leading-[0.94] tracking-[-0.03em] text-balance';
+const LEAD =
+  'm-0 max-w-140 text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-obra-ink-soft';
+const SCREEN_CHIP =
+  'pointer-events-none absolute top-4 left-4 z-1 inline-flex items-center gap-2 rounded-full px-3.25 py-1.75 font-obra-sans-bold text-[0.75rem]';
+const RED_EM = 'text-obra-red not-italic';
+
+const sermonsHeroStyles = {
+  container: cn(
+    'group/hero flex items-center gap-14 px-gutter pt-[clamp(7rem,12vh,8.5rem)]',
+    'max-lg:flex-col max-lg:items-stretch max-lg:gap-8'
+  ),
+  copy: cn('min-w-0 flex-1'),
+  liveOnly: cn(HERO_BLOCK, LIVE_ONLY),
+  liveBadge: cn(
+    'inline-flex items-center gap-2.5 self-start rounded-full bg-obra-live px-4 py-2.25',
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.14em] text-white uppercase',
+    RISE_IN
+  ),
+  liveBadgeDot: cn(DOT, 'size-2'),
+  liveTitle: cn(HERO_TITLE, RISE_IN),
+  emphasis: cn(RED_EM),
+  liveBody: cn(LEAD, RISE_IN),
+  actions: cn('flex flex-wrap gap-3', RISE_IN),
+  idleOnly: cn(HERO_BLOCK, IDLE_ONLY),
+  idleEyebrow: cn('ln-eyebrow', RISE_IN),
+  idleTitle: cn(HERO_TITLE, RISE_IN),
+  idleBody: cn(LEAD, RISE_IN),
+  playerBox: cn(
+    'flex flex-[0_0_min(640px,46%)] flex-col gap-5 rounded-[48px] bg-obra-mist p-5',
+    'max-lg:flex-none max-lg:rounded-[32px] max-lg:p-3',
+    RISE_IN
+  ),
+  frame: cn(
+    'relative aspect-video overflow-hidden rounded-[36px] bg-obra-warm',
+    'max-lg:rounded-[22px]'
+  ),
+  iframe: cn('absolute inset-0 size-full border-0'),
+  empty: cn(
+    'absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center',
+    'text-obra-cream'
+  ),
+  emptyMark: cn('mb-2 h-auto w-12 text-obra-red-live opacity-60'),
+  emptyTitle: cn('font-obra-serif text-[1.5rem]'),
+  emptyBody: cn('text-[0.9375rem] text-obra-sand'),
+  liveChip: cn(
+    SCREEN_CHIP,
+    'bg-obra-live tracking-[0.08em] text-white uppercase',
+    LIVE_ONLY
+  ),
+  liveChipDot: cn(DOT, 'size-1.75'),
+  featuredChip: cn(
+    SCREEN_CHIP,
+    'bg-obra-white tracking-[0.04em] text-obra-ink',
+    IDLE_ONLY
+  ),
+  info: cn('flex flex-col gap-2.5 px-4 pb-3', 'max-sm:px-2 max-sm:pb-2'),
+  eyebrow: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] text-obra-red uppercase'
+  ),
+  title: cn(
+    'font-obra-serif text-[clamp(1.625rem,2.4vw,2.125rem)] leading-[1.05] font-bold',
+    'wrap-anywhere'
+  ),
+  viewSermon: cn(
+    'self-start font-obra-sans-bold text-[0.875rem] text-obra-red',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red',
+    IDLE_ONLY
+  ),
+  nextService: cn(
+    "inline-flex items-center gap-2.5 font-obra-sans-bold text-[0.875rem] before:size-2 before:rounded-full before:bg-obra-stone before:content-['']",
+    IDLE_ONLY
+  ),
+};
+---
+
+<section
+  class={sermonsHeroStyles.container}
+  data-sermons-hero
+  data-live={live ? 'true' : 'false'}
+  data-featured-id={featured?.videoId ?? ''}
+  data-featured-title={featured?.title ?? ''}
+  data-featured-meta={featured?.dateLabel ?? ''}
+  data-featured-href={featured?.href ?? ''}
+  data-live-meta={player.liveMeta}
+>
+  <div class={sermonsHeroStyles.copy}>
+    <div class={sermonsHeroStyles.liveOnly} data-live-only>
+      <span class={sermonsHeroStyles.liveBadge}><i class={sermonsHeroStyles.liveBadgeDot} aria-hidden="true"></i>{hero.live.badge}</span>
+      <h1 class={sermonsHeroStyles.liveTitle} style="--d: .15s">{hero.live.titleBefore}<em class={sermonsHeroStyles.emphasis}>{hero.live.titleEmphasis}</em></h1>
+      <p class={sermonsHeroStyles.liveBody} style="--d: .3s">{hero.live.body}</p>
+      <div class={sermonsHeroStyles.actions} style="--d: .45s">
+        <Button href={live ? watchUrl(live.videoId) : channelUrl} arrow target="_blank" rel="noopener" data-live-link>{hero.live.primaryCta}</Button>
+        <Button href="#sermones" variant="ghost">{hero.live.secondaryCta}</Button>
+      </div>
+    </div>
+    <div class={sermonsHeroStyles.idleOnly} data-idle-only>
+      <span class={sermonsHeroStyles.idleEyebrow}>{hero.idle.eyebrow}</span>
+      <h1 class={sermonsHeroStyles.idleTitle} style="--d: .15s">{hero.idle.titleBefore}<em class={sermonsHeroStyles.emphasis}>{hero.idle.titleEmphasis}</em>{hero.idle.titleAfter}</h1>
+      <p class={sermonsHeroStyles.idleBody} style="--d: .3s">{hero.idle.body}</p>
+      <div class={sermonsHeroStyles.actions} style="--d: .45s">
+        <Button href="#sermones" arrow>{hero.idle.primaryCta}</Button>
+        <Button href={subscribeUrl} variant="ghost" target="_blank" rel="noopener">{hero.idle.secondaryCta}</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class={sermonsHeroStyles.playerBox} style="--d: .5s" id="vivo" data-sermons-player>
+    <div class={sermonsHeroStyles.frame} id="reproductor">
+      {
+        current ? (
+          <iframe
+            class={sermonsHeroStyles.iframe}
+            data-player
+            src={embedUrl(current.videoId)}
+            title={player.iframeTitle}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          />
+        ) : (
+          <div class={sermonsHeroStyles.empty}>
+            <AnchorMark id="sm-empty" outline={false} class={sermonsHeroStyles.emptyMark} />
+            <b class={sermonsHeroStyles.emptyTitle}>{player.emptyTitle}</b>
+            <span class={sermonsHeroStyles.emptyBody}>{player.emptyBody}</span>
+          </div>
+        )
+      }
+      <span class={sermonsHeroStyles.liveChip} data-live-only><i class={sermonsHeroStyles.liveChipDot} aria-hidden="true"></i>{player.liveChip}</span>
+      <span class={sermonsHeroStyles.featuredChip} data-idle-only>{player.featuredChip}</span>
+    </div>
+    {
+      current && (
+        <div class={sermonsHeroStyles.info}>
+          <span class={sermonsHeroStyles.eyebrow} data-player-eyebrow>{live ? player.liveMeta : featured?.dateLabel}</span>
+          <b class={sermonsHeroStyles.title} data-player-title>{current.title}</b>
+          {featured && <a href={featured.href} class={sermonsHeroStyles.viewSermon} data-player-link>{player.viewSermon} →</a>}
+          <span class={sermonsHeroStyles.nextService} data-idle-only>{player.nextService}</span>
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,46 @@
+---
+// Closing call to subscribe to the channel.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+
+interface Props {
+  copy: Messages['sermonsPage']['cta'];
+  subscribeUrl: string;
+}
+
+const { copy, subscribeUrl } = Astro.props;
+
+const sermonsCtaStyles = {
+  section: cn('flex flex-col gap-5 px-gutter pt-[clamp(3.5rem,7vw,5rem)]'),
+  panel: cn(
+    'relative flex items-center gap-14 overflow-hidden rounded-[48px] bg-obra-red',
+    'p-[clamp(2rem,5vw,4rem)] text-white',
+    'max-lg:flex-col max-lg:items-stretch max-lg:gap-7 max-lg:rounded-[32px]'
+  ),
+  mark: cn(
+    'pointer-events-none absolute -right-7.5 -bottom-10 h-auto w-65 text-white opacity-10'
+  ),
+  copy: cn('relative flex flex-1 flex-col gap-3.5'),
+  eyebrow: cn('ln-eyebrow text-obra-blush'),
+  title: cn('ln-h text-[clamp(2.25rem,3.9vw,3.5rem)] leading-none'),
+  body: cn('m-0 max-w-120 text-[1.125rem] leading-normal'),
+  actions: cn('relative flex flex-[0_0_auto] flex-col'),
+  subscribe: cn('justify-center'),
+};
+---
+
+<section class={sermonsCtaStyles.section}>
+  <div class={sermonsCtaStyles.panel}>
+    <AnchorMark id="sm-cta" outline={false} class={sermonsCtaStyles.mark} />
+    <div class={sermonsCtaStyles.copy}>
+      <span class={sermonsCtaStyles.eyebrow}>{copy.eyebrow}</span>
+      <h3 class={sermonsCtaStyles.title}>{copy.title}</h3>
+      <p class={sermonsCtaStyles.body}>{copy.body}</p>
+    </div>
+    <div class={sermonsCtaStyles.actions}>
+      <Button href={subscribeUrl} variant="dark" class={sermonsCtaStyles.subscribe} target="_blank" rel="noopener">{copy.subscribe}</Button>
+    </div>
+  </div>
+</section>

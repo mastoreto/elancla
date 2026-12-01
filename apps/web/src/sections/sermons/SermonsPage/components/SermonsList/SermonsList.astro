@@ -1,0 +1,167 @@
+---
+// The list of sermons with its filters. Every sermon of the index is rendered: the series chips,
+// the preacher and book selects and the search box only show and hide cards
+// (../../scripts/filters.ts). Without JavaScript the series chips are plain `?serie=` links and
+// the first page is already filtered on the server.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import Chip from 'src/components/ui/Chip';
+import type { Locale } from 'src/i18n/config';
+import type { Messages } from 'src/i18n/messages';
+import { localizePath } from 'src/i18n/utils';
+import type { FilterOption, SermonCardView } from '../../types';
+import SermonCard from '../SermonCard';
+
+interface Props {
+  copy: Messages['sermonsPage']['list'];
+  sermons: SermonCardView[];
+  /** Localized path of the page, for the series links. */
+  path: string;
+  locale: Locale;
+  series: FilterOption[];
+  preachers: FilterOption[];
+  books: FilterOption[];
+  selectedSeries: string | null;
+  pageSize: number;
+}
+
+const {
+  copy,
+  sermons,
+  path,
+  locale,
+  series,
+  preachers,
+  books,
+  selectedSeries,
+  pageSize,
+} = Astro.props;
+
+const inSelectedSeries = (sermon: SermonCardView): boolean =>
+  !selectedSeries || sermon.seriesSlug === selectedSeries;
+const matching = sermons.filter(inSelectedSeries);
+const chips = [
+  { value: '', label: copy.all, href: `${path}#sermones` },
+  ...series.map((serie) => ({
+    ...serie,
+    href: `${path}?serie=${serie.value}#sermones`,
+  })),
+];
+
+const FIELD =
+  'flex min-h-13 items-center gap-3 rounded-full bg-obra-white px-5.5 text-obra-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-obra-red';
+
+const sermonsListStyles = {
+  container: cn('flex flex-col gap-5 px-gutter pt-[clamp(3.5rem,7vw,5rem)]'),
+  eyebrow: cn('ln-eyebrow'),
+  title: cn('ln-h text-[clamp(2.25rem,4.2vw,3.75rem)] leading-none'),
+  titleEmphasis: cn('text-obra-red not-italic'),
+  toolbar: cn('flex flex-col gap-4'),
+  chips: cn('flex flex-wrap gap-2.5'),
+  fields: cn(
+    'flex flex-wrap items-center gap-3',
+    'max-lg:flex-col max-lg:items-stretch'
+  ),
+  search: cn(FIELD, 'flex-[0_0_340px]', 'max-lg:flex-none'),
+  select: cn(FIELD, 'max-lg:flex-none'),
+  srOnly: cn('sr-only'),
+  searchInput: cn(
+    'min-w-0 flex-1 border-0 bg-transparent text-[0.9375rem] leading-[inherit] text-obra-ink',
+    'placeholder:text-obra-placeholder',
+    '[outline:0]'
+  ),
+  selectInput: cn(
+    'min-w-0 flex-1 cursor-pointer border-0 bg-transparent text-[0.9375rem] leading-[inherit] text-obra-ink',
+    '[outline:0]'
+  ),
+  empty: cn('mx-0 my-6 text-[1.0625rem] text-obra-ink-soft'),
+  grid: cn(
+    'mt-3 grid grid-cols-3 gap-5',
+    'max-lg:grid-cols-2 max-sm:grid-cols-[1fr]'
+  ),
+  more: cn('mt-4 flex justify-center'),
+};
+---
+
+<section id="sermones" class={sermonsListStyles.container} data-sermons-list data-page-size={pageSize}>
+  <span class={sermonsListStyles.eyebrow}>{copy.eyebrow}</span>
+  <h2 class={sermonsListStyles.title}>{copy.title}<em class={sermonsListStyles.titleEmphasis}>{copy.emphasis}</em></h2>
+  {
+    sermons.length > 0 && (
+      <div class={sermonsListStyles.toolbar}>
+        {
+          chips.length > 1 && (
+            <div class={sermonsListStyles.chips} role="group" aria-label={copy.filters.series}>
+              {chips.map((chip) => (
+                <Chip
+                  href={chip.href}
+                  data-serie-chip={chip.value}
+                  data-on={chip.value === (selectedSeries ?? '')}
+                  aria-current={chip.value === (selectedSeries ?? '') ? 'page' : undefined}
+                >{chip.label}</Chip>
+              ))}
+            </div>
+          )
+        }
+        <div class={sermonsListStyles.fields}>
+          <label class={sermonsListStyles.search}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+            <span class={sermonsListStyles.srOnly}>{copy.searchLabel}</span>
+            <input class={sermonsListStyles.searchInput} type="search" placeholder={copy.searchPlaceholder} data-sermons-search />
+          </label>
+          {
+            preachers.length > 0 && (
+              <label class={sermonsListStyles.select}>
+                <span class={sermonsListStyles.srOnly}>{copy.filters.preacher}</span>
+                <select class={sermonsListStyles.selectInput} data-sermons-preacher>
+                  <option value="">{copy.filters.allPreachers}</option>
+                  {preachers.map((preacher) => (
+                    <option value={preacher.value}>{preacher.label}</option>
+                  ))}
+                </select>
+              </label>
+            )
+          }
+          {
+            books.length > 0 && (
+              <label class={sermonsListStyles.select}>
+                <span class={sermonsListStyles.srOnly}>{copy.filters.book}</span>
+                <select class={sermonsListStyles.selectInput} data-sermons-book>
+                  <option value="">{copy.filters.allBooks}</option>
+                  {books.map((book) => (
+                    <option value={book.value}>{book.label}</option>
+                  ))}
+                </select>
+              </label>
+            )
+          }
+        </div>
+      </div>
+    )
+  }
+
+  {sermons.length === 0 && <p class={sermonsListStyles.empty}>{copy.empty}</p>}
+  <p class={sermonsListStyles.empty} data-sermons-empty role="status" hidden={matching.length > 0 || sermons.length === 0}>{copy.noResults}</p>
+  <div class={sermonsListStyles.grid}>
+    {
+      sermons.map((sermon) => {
+        const position = matching.indexOf(sermon);
+        return (
+          <SermonCard
+            sermon={sermon}
+            href={localizePath(`/sermones/${sermon.slug}`, locale)}
+            viewLabel={copy.view}
+            hidden={position < 0 || position >= pageSize}
+          />
+        );
+      })
+    }
+  </div>
+  {
+    sermons.length > pageSize && (
+      <div class={sermonsListStyles.more} data-sermons-more-wrap hidden={matching.length <= pageSize}>
+        <Button variant="ghost" data-sermons-more>{copy.more}</Button>
+      </div>
+    )
+  }
+</section>
