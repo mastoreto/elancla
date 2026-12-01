@@ -74,5 +74,34 @@
     "title": "Join us live from home.",
     "body": "Subscribe on YouTube and turn on the bell: we will let you know when the service starts.",
     "subscribe": "Subscribe on YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Breadcrumb",
+    "player": {
+      "play": "Play the sermon: {title}",
+      "iframeTitle": "YouTube player: {title}",
+      "watchOnYoutube": "Watch on YouTube"
+    },
+    "meta": {
+      "date": "Date",
+      "duration": "Length",
+      "preacher": "Preacher",
+      "passages": "Passages"
+    },
+    "notes": "Preacher's notes",
+    "outline": "Outline",
+    "attachments": {
+      "title": "Downloads",
+      "download": "Download PDF"
+    },
+    "series": {
+      "title": "Part of the series",
+      "position": "Sermon {n}",
+      "viewAll": "See the whole series",
+      "previous": "Previous sermon",
+      "next": "Next sermon"
+    },
+    "tags": "Topics",
+    "backToList": "All sermons"
   }
 }

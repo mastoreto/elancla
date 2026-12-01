@@ -74,5 +74,34 @@
     "title": "Acompáñanos en vivo desde casa.",
     "body": "Suscríbete en YouTube y activa la campanita: te avisamos cuando empiece el culto.",
     "subscribe": "Suscribirme en YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Ruta de navegación",
+    "player": {
+      "play": "Reproducir el sermón: {title}",
+      "iframeTitle": "Reproductor de YouTube: {title}",
+      "watchOnYoutube": "Ver en YouTube"
+    },
+    "meta": {
+      "date": "Fecha",
+      "duration": "Duración",
+      "preacher": "Predicador",
+      "passages": "Pasajes"
+    },
+    "notes": "Comentarios del predicador",
+    "outline": "Bosquejo",
+    "attachments": {
+      "title": "Material para descargar",
+      "download": "Descargar PDF"
+    },
+    "series": {
+      "title": "Parte de la serie",
+      "position": "Sermón {n}",
+      "viewAll": "Ver toda la serie",
+      "previous": "Sermón anterior",
+      "next": "Sermón siguiente"
+    },
+    "tags": "Temas",
+    "backToList": "Todos los sermones"
   }
 }

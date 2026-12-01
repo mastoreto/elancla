@@ -74,5 +74,34 @@
     "title": "Acompanhe-nos ao vivo de casa.",
     "body": "Inscreva-se no YouTube e ative o sininho: avisamos quando o culto começar.",
     "subscribe": "Inscrever-me no YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Caminho de navegação",
+    "player": {
+      "play": "Reproduzir o sermão: {title}",
+      "iframeTitle": "Player do YouTube: {title}",
+      "watchOnYoutube": "Assistir no YouTube"
+    },
+    "meta": {
+      "date": "Data",
+      "duration": "Duração",
+      "preacher": "Pregador",
+      "passages": "Passagens"
+    },
+    "notes": "Comentários do pregador",
+    "outline": "Esboço",
+    "attachments": {
+      "title": "Material para baixar",
+      "download": "Baixar PDF"
+    },
+    "series": {
+      "title": "Parte da série",
+      "position": "Sermão {n}",
+      "viewAll": "Ver toda a série",
+      "previous": "Sermão anterior",
+      "next": "Próximo sermão"
+    },
+    "tags": "Temas",
+    "backToList": "Todos os sermões"
   }
 }

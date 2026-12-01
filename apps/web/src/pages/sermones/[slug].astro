@@ -1,0 +1,13 @@
+---
+import { getSermon } from '@ancla/content';
+import { defaultLocale } from 'src/i18n/config';
+import SermonDetail from 'src/sections/sermons/SermonDetail';
+
+const { slug } = Astro.params;
+const sermon = slug ? await getSermon(slug, defaultLocale) : null;
+if (!sermon) {
+  return Astro.rewrite('/404');
+}
+---
+
+<SermonDetail sermon={sermon} locale={defaultLocale} />
