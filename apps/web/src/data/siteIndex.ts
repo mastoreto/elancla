@@ -5,12 +5,15 @@ import {
   getPage,
   getPages,
   getPost,
+  getSermon,
+  getSermons,
   type SiteConfig,
 } from '@ancla/content';
 import { getContentPages } from 'src/data/contentPages';
 import { defaultLocale, isLocale, type Locale, locales } from 'src/i18n/config';
 import { localizePath } from 'src/i18n/utils';
 import { getBlogArticlePath } from 'src/sections/blog/utils/getBlogArticlePath';
+import { buildSermonIndexEntry } from 'src/utils/buildSermonIndexEntry';
 import { buildSiteTokens } from 'src/utils/siteTokens';
 import { withoutOutOfService } from 'src/utils/withoutOutOfService';
 
@@ -25,7 +28,7 @@ export interface SiteIndexEntry {
   description?: string;
   /** Simple pages, posts and ministries: their slug differs per language, so `path` is the default one. */
   localizedPaths?: Partial<Record<Locale, string>>;
-  kind?: 'simplePage' | 'post' | 'ministry';
+  kind?: 'simplePage' | 'post' | 'ministry' | 'sermon';
 }
 
 /** Pages that exist in every locale and are not content pages. */
@@ -62,6 +65,7 @@ export async function getSiteIndex(
 
   entries.push(...(await getMinistryEntries()));
   entries.push(...(await getPostEntries()));
+  entries.push(...(await getSermonEntries()));
   entries.push(...(await getSimplePageEntries()));
   return withoutOutOfService(entries, site.sections, (entry) => entry.path);
 }
@@ -158,6 +162,23 @@ async function getPostEntries(): Promise<SiteIndexEntry[]> {
         kind: 'post',
       };
     })
+  );
+}
+
+/**
+ * Published sermons. The index comes in the default language; each sermon is asked once more for
+ * the slug it has in every language and its last publication date (the SDK caches both, and the
+ * sitemap is cached too). Without the API there are none: only `/sermones` stays.
+ */
+async function getSermonEntries(): Promise<SiteIndexEntry[]> {
+  const { sermons } = await getSermons(defaultLocale);
+  return Promise.all(
+    sermons.map(async (summary) =>
+      buildSermonIndexEntry(
+        summary,
+        await getSermon(summary.slug, defaultLocale)
+      )
+    )
   );
 }
 
