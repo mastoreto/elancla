@@ -1,42 +1,58 @@
-import path from "node:path";
-import { VIDEO_PLATFORM_CONTRACT_IDS as IDS } from "../../src/core/platforms/videoPlatformContract";
+import { VIDEO_PLATFORM_CONTRACT_IDS as IDS } from "../videoPlatformContractIds";
+import channelPlaylistsPage1 from "./fixtures/channel-playlists-page-1.json";
+import channelPlaylistsPage2 from "./fixtures/channel-playlists-page-2.json";
+import playlist from "./fixtures/playlist.json";
+import playlistItemsHebreos from "./fixtures/playlist-items-hebreos.json";
+import playlistItemsNavidad from "./fixtures/playlist-items-navidad.json";
+import playlistItemsPage1 from "./fixtures/playlist-items-page-1.json";
+import playlistItemsPage2 from "./fixtures/playlist-items-page-2.json";
+import playlistMissing from "./fixtures/playlist-missing.json";
+import uploads from "./fixtures/uploads.json";
+import uploadsLiveChannel from "./fixtures/uploads-live-channel.json";
+import videosBatch from "./fixtures/videos-batch.json";
+import videosLiveCheck from "./fixtures/videos-live-check.json";
+import videosMissing from "./fixtures/videos-missing.json";
+import videosOfflineCheck from "./fixtures/videos-offline-check.json";
+import videosPlaylistBatch from "./fixtures/videos-playlist-batch.json";
+import videosPrivate from "./fixtures/videos-private.json";
+import videosPublic from "./fixtures/videos-public.json";
 
-const FIXTURES_DIR = path.resolve(import.meta.dir, "../fixtures/youtube");
 export const RECORDED_YOUTUBE_API_KEY = "test-youtube-api-key";
 
 const OLDER_UPLOAD_ID = "Ab3dEf5GhIj";
 const uploadsOf = (channelId: string) => `UU${channelId.slice(2)}`;
 
 /** `endpoint?param=value` of each request the adapter makes -> the response recorded for it. */
-const RECORDED_RESPONSES: Record<string, string> = {
-  [`videos?id=${IDS.publicVideoId}`]: "videos-public",
-  [`videos?id=${IDS.privateVideoId}`]: "videos-private",
-  [`videos?id=${IDS.missingVideoId}`]: "videos-missing",
+// Static JSON imports (not `Bun.file`) so the bundle of `next build` carries the fixtures.
+const RECORDED_RESPONSES: Record<string, unknown> = {
+  [`videos?id=${IDS.publicVideoId}`]: videosPublic,
+  [`videos?id=${IDS.privateVideoId}`]: videosPrivate,
+  [`videos?id=${IDS.missingVideoId}`]: videosMissing,
   [`videos?id=${[IDS.secondVideoId, IDS.missingVideoId, IDS.publicVideoId, IDS.privateVideoId].join(",")}`]:
-    "videos-batch",
+    videosBatch,
   // Live check on the channel on air / on the channel with nothing on air.
   [`videos?id=${["Lv3aZ8qWx1C", IDS.publicVideoId, IDS.secondVideoId].join(",")}`]:
-    "videos-live-check",
+    videosLiveCheck,
   [`videos?id=${[IDS.publicVideoId, IDS.privateVideoId, IDS.secondVideoId, OLDER_UPLOAD_ID].join(",")}`]:
-    "videos-offline-check",
+    videosOfflineCheck,
   [`playlistItems?playlistId=${uploadsOf(IDS.liveChannelId)}`]:
-    "uploads-live-channel",
-  [`playlistItems?playlistId=${uploadsOf(IDS.offlineChannelId)}`]: "uploads",
+    uploadsLiveChannel,
+  [`playlistItems?playlistId=${uploadsOf(IDS.offlineChannelId)}`]: uploads,
   // Paged listings: the first page has no token, the next one is asked with `&pageToken=`.
-  [`playlistItems?playlistId=${IDS.playlistId}`]: "playlist-items-page-1",
+  [`playlistItems?playlistId=${IDS.playlistId}`]: playlistItemsPage1,
   [`playlistItems?playlistId=${IDS.playlistId}&pageToken=CAMQAA`]:
-    "playlist-items-page-2",
+    playlistItemsPage2,
   // The series playlists of the channel and the details of the four videos of `playlistId`.
   [`playlistItems?playlistId=${IDS.channelPlaylistIds[1]}`]:
-    "playlist-items-hebreos",
+    playlistItemsHebreos,
   [`playlistItems?playlistId=${IDS.channelPlaylistIds[2]}`]:
-    "playlist-items-navidad",
-  [`videos?id=${IDS.playlistVideoIds.join(",")}`]: "videos-playlist-batch",
-  [`playlists?channelId=${IDS.offlineChannelId}`]: "channel-playlists-page-1",
+    playlistItemsNavidad,
+  [`videos?id=${IDS.playlistVideoIds.join(",")}`]: videosPlaylistBatch,
+  [`playlists?channelId=${IDS.offlineChannelId}`]: channelPlaylistsPage1,
   [`playlists?channelId=${IDS.offlineChannelId}&pageToken=CAIQAA`]:
-    "channel-playlists-page-2",
-  [`playlists?id=${IDS.playlistId}`]: "playlist",
-  [`playlists?id=${IDS.missingPlaylistId}`]: "playlist-missing",
+    channelPlaylistsPage2,
+  [`playlists?id=${IDS.playlistId}`]: playlist,
+  [`playlists?id=${IDS.missingPlaylistId}`]: playlistMissing,
 };
 
 const ROUTE_PARAMS = ["id", "playlistId", "channelId"] as const;
@@ -48,7 +64,7 @@ export interface RecordedYoutubeFetch {
 }
 
 /**
- * A `fetch` that serves the YouTube Data API v3 responses recorded in `test/fixtures/youtube`.
+ * A `fetch` that serves the YouTube Data API v3 responses recorded in `./fixtures`.
  * It never touches the network: a request with no recorded response answers 404, so a new call in
  * the adapter fails the contract instead of silently going out.
  */
@@ -74,9 +90,7 @@ export function createRecordedYoutubeFetch(): RecordedYoutubeFetch {
         { status: 404 },
       );
     }
-    return new Response(Bun.file(path.join(FIXTURES_DIR, `${fixture}.json`)), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return Response.json(fixture);
   };
   return Object.assign(recordedFetch, { requests });
 }

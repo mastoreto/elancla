@@ -10,6 +10,11 @@ export {
 } from "./getVideoPlatform";
 export { PlatformRequestError } from "./PlatformRequestError";
 export {
+  createRecordedYoutubeFetch,
+  RECORDED_YOUTUBE_API_KEY,
+  type RecordedYoutubeFetch,
+} from "./recordedYoutubeFetch";
+export {
   type ChannelPlaylistSummary,
   type LiveStream,
   MAX_LISTED_ITEMS,
@@ -20,3 +25,4 @@ export {
   type VideoPlatform,
   type VideoSummary,
 } from "./types";
+export { VIDEO_PLATFORM_CONTRACT_IDS } from "./videoPlatformContractIds";

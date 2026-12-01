@@ -4,12 +4,12 @@ import { createDbClient, db } from "@ancla/db";
 import { createApiCaller } from "../../../../test/support/apiCaller";
 import { auditRowsOf } from "../../../../test/support/auditRows";
 import { createFixtures } from "../../../../test/support/fixtures";
+import { getAuth } from "../../../core/auth";
+import { createYoutubePlatform } from "../../../core/platforms";
 import {
   createRecordedYoutubeFetch,
   RECORDED_YOUTUBE_API_KEY,
-} from "../../../../test/support/recordedYoutubeFetch";
-import { getAuth } from "../../../core/auth";
-import { createYoutubePlatform } from "../../../core/platforms";
+} from "../../../core/platforms/recordedYoutubeFetch";
 import { VIDEO_PLATFORM_CONTRACT_IDS as IDS } from "../../../core/platforms/videoPlatformContract";
 import { listLiveSnapshots } from "../../../modules/editorial";
 import {

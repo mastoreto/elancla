@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { PlatformRequestError } from "../PlatformRequestError";
 import {
   createRecordedYoutubeFetch,
   RECORDED_YOUTUBE_API_KEY,
-} from "../../../../test/support/recordedYoutubeFetch";
-import { PlatformRequestError } from "../PlatformRequestError";
+} from "../recordedYoutubeFetch";
 import { MAX_LISTED_ITEMS } from "../types";
 import {
   VIDEO_PLATFORM_CONTRACT_IDS as IDS,
