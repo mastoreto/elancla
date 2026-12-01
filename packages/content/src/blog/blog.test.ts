@@ -50,6 +50,11 @@ function clientFor(options: {
       throw new Error("not used");
     },
     getPeople: async () => [],
+    getSermons: async () => {
+      throw new Error("not used");
+    },
+    getSermon: async () => null,
+    getLive: async () => ({ live: false }),
     getVisit: async () => {
       throw new Error("not used");
     },

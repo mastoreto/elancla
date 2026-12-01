@@ -2,22 +2,28 @@ import {
   type PersonContext,
   type PublicBlogIndexDto,
   type PublicCalendarDto,
+  type PublicLiveDto,
   type PublicMinistriesDto,
   type PublicMinistryDto,
   type PublicPageDto,
   type PublicPageSummaryDto,
   type PublicPersonDto,
   type PublicPostDto,
+  type PublicSermonDto,
+  type PublicSermonIndexDto,
   type PublicSiteSettingsDto,
   type PublicVisitDto,
   publicBlogIndexDto,
   publicCalendarDto,
+  publicLiveDto,
   publicMinistriesDto,
   publicMinistryDto,
   publicPageDto,
   publicPageListDto,
   publicPersonDto,
   publicPostDto,
+  publicSermonDto,
+  publicSermonIndexDto,
   publicSiteSettingsDto,
   publicVisitDto,
   type RecordPostViewBody,
@@ -57,6 +63,12 @@ export interface PublicClient {
   getMinistry(slug: string, locale: string): Promise<PublicMinistryDto | null>;
   /** One calendar year (the current one in the church time zone when omitted) in `locale`. */
   getCalendar(locale: string, year?: number): Promise<PublicCalendarDto>;
+  /** The sermons index (sermons, featured, series, preachers, books) in `locale`. */
+  getSermons(locale: string): Promise<PublicSermonIndexDto>;
+  /** One sermon by the slug of any of its languages; `null` when there is none. */
+  getSermon(slug: string, locale: string): Promise<PublicSermonDto | null>;
+  /** Whether the channel is streaming right now. */
+  getLive(): Promise<PublicLiveDto>;
   /**
    * Counts an anonymous view. `visitor.ip` is also sent as `x-forwarded-for`: the API rate limits
    * per forwarded address, so without it every visitor of the site would share one bucket.
@@ -276,6 +288,43 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       if (!parsed.success) {
         throw new PublicApiError(
           "Public API calendar does not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getSermons(locale) {
+      const parsed = publicSermonIndexDto.safeParse(
+        await getJson(`/sermons?locale=${encodeURIComponent(locale)}`),
+      );
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API sermons do not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getSermon(slug, locale) {
+      const body = await getJson(
+        `/sermons/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+        { nullOn404: true },
+      );
+      if (body === null) return null;
+      const parsed = publicSermonDto.safeParse(body);
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API sermon does not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getLive() {
+      const parsed = publicLiveDto.safeParse(await getJson("/live"));
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API live status does not match the contract",
           null,
         );
       }
