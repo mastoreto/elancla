@@ -12,6 +12,7 @@ import {
   type E2eUser,
 } from "./e2eUsers";
 import { ensureE2eSiteKey } from "./ensureE2eSiteKey";
+import { ensureE2eYoutubeChannel } from "./ensureE2eYoutubeChannel";
 
 async function resolveRoleIds(
   organizationId: string,
@@ -84,6 +85,7 @@ async function main(): Promise<void> {
     await ensureUser(organizationId, user);
   }
   await ensureE2eSiteKey(organizationId, process.env.SITE_API_KEY);
+  await ensureE2eYoutubeChannel(organizationId);
   console.info(
     `E2E users and web site key ready: ${E2E_USERS.map((user) => user.email).join(", ")}`,
   );
