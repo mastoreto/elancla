@@ -46,9 +46,15 @@ export function SermonsListPageContent({ sermons, series }: SermonsListPageConte
         <span className={sermonsListPageContentSermonsPage.description}>
           Las prédicas con video de YouTube: su estado editorial, su predicador y cuánto se ven.
         </span>
-        <BoardButton href={getChurchRoutePath("sermons", "series")} variant="outline">
-          Series
-        </BoardButton>
+        {can(access, PERMISSIONS.sermons.edit) ? (
+          <BoardButton
+            data-testid="sermon-series-link"
+            href={getChurchRoutePath("sermons", "series")}
+            variant="outline"
+          >
+            Series
+          </BoardButton>
+        ) : null}
         {can(access, PERMISSIONS.sermons.create) ? <NewSermonDialog series={series} /> : null}
       </div>
       <ContentSectionTabs current="sermons" />
