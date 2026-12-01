@@ -134,6 +134,20 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
             withStats={true}
           />
         </BoardFormSection>
+        <BoardFormDivider />
+        <BoardFormSection>
+          <RoleSection
+            {...site}
+            disabled={!canEdit}
+            hint="Sin cargo, la persona no puede ser elegida como predicadora de un sermón."
+            id="person-preacher"
+            onChange={(preacher) => update({ preacher })}
+            orderError={visibleErrors.preacherOrder}
+            role={values.preacher}
+            title={PERSON_CONTEXT_LABELS.preacher}
+            titleError={visibleErrors.preacherTitle}
+          />
+        </BoardFormSection>
         {person && person.ministryRoles.length > 0 ? (
           <>
             <BoardFormDivider />

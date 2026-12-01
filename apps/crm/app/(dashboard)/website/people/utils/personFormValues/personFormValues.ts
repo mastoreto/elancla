@@ -9,10 +9,9 @@ import type { PersonFormValues, RoleFormValues, RoleStatFormValues } from "../..
 
 export const TEAM_CONTEXT = "team" as const;
 export const BLOG_AUTHOR_CONTEXT = "blog-author" as const;
+export const PREACHER_CONTEXT = "preacher" as const;
 
 const NEW_PERSON_ROLE_ORDER = "0";
-
-const EDITABLE_CONTEXTS: readonly EditablePersonContext[] = [TEAM_CONTEXT, BLOG_AUTHOR_CONTEXT];
 
 function valuesByLocale(
   locales: readonly string[],
@@ -49,7 +48,7 @@ export function toPersonFormValues(
     bios: valuesByLocale(locales, (locale) => person?.translations[locale]?.bio),
     team: toRoleFormValues(roleOf(TEAM_CONTEXT), locales),
     blogAuthor: toRoleFormValues(roleOf(BLOG_AUTHOR_CONTEXT), locales),
-    otherRoles: (person?.roles ?? []).filter((role) => !EDITABLE_CONTEXTS.includes(role.context)),
+    preacher: toRoleFormValues(roleOf(PREACHER_CONTEXT), locales),
   };
 }
 
@@ -75,7 +74,7 @@ function toRole(
   return { context, visible: values.visible, order: Number(values.order), translations };
 }
 
-/** The full body the API replaces the profile with; roles of other contexts go back unchanged. */
+/** The full body the API replaces the profile with: every editable role the form still has. */
 export function toUpsertPersonBody(
   values: PersonFormValues,
   locales: readonly string[],
@@ -83,6 +82,7 @@ export function toUpsertPersonBody(
   const editedRoles = [
     toRole(TEAM_CONTEXT, values.team, locales),
     toRole(BLOG_AUTHOR_CONTEXT, values.blogAuthor, locales),
+    toRole(PREACHER_CONTEXT, values.preacher, locales),
   ].filter((role): role is PersonRoleDto => role !== null);
   return {
     name: values.name.trim(),
@@ -91,6 +91,6 @@ export function toUpsertPersonBody(
     translations: Object.fromEntries(
       locales.map((locale) => [locale, { bio: toNullableText(values.bios[locale] ?? "") }]),
     ),
-    roles: [...values.otherRoles, ...editedRoles],
+    roles: editedRoles,
   };
 }

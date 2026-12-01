@@ -50,6 +50,19 @@ describe("validatePersonForm", () => {
     expect(errors.bio).toBeDefined();
   });
 
+  test("the preacher role has its own order and title rules", () => {
+    const values = validValues();
+    values.preacher.order = "x";
+    values.preacher.titles = { es: "", en: "Preacher" };
+    const errors = validatePersonForm(values, SITE);
+    expect(errors.preacherOrder).toBeDefined();
+    expect(errors.preacherTitle).toBeDefined();
+    expect(errors.order).toBeUndefined();
+    values.preacher.order = "2";
+    values.preacher.titles = { es: "Predicador", en: "" };
+    expect(hasFormErrors(validatePersonForm(values, SITE))).toBe(false);
+  });
+
   test("the blog author role has its own order and title rules", () => {
     const values = validValues();
     values.blogAuthor.order = "x";
