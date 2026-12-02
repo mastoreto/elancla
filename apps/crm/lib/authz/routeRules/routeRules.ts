@@ -6,6 +6,7 @@ import {
   MINISTRY_CONFIG_ROUTE_PERMISSIONS,
   PAGES_ROUTE_PERMISSIONS,
   PEOPLE_ROUTE_PERMISSIONS,
+  PODCAST_SHOWS_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
   SERMON_SERIES_ROUTE_PERMISSIONS,
   VISIT_ROUTE_PERMISSIONS,
@@ -43,6 +44,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { path: "/ministries/categories", requires: MINISTRY_CONFIG_ROUTE_PERMISSIONS },
   // The series editor needs the edit permission; the sermon list and editor only the view one.
   { path: "/sermons/series", requires: SERMON_SERIES_ROUTE_PERMISSIONS },
+  // The show editor needs the edit permission; the podcast list and the episode editor only the view one.
+  { path: "/podcasts/shows", requires: PODCAST_SHOWS_ROUTE_PERMISSIONS },
   // The copy wizard and the reminder recipients need the edit permission (the API checks it too).
   { path: "/calendar/copy", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
   { path: "/calendar/reminders", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
