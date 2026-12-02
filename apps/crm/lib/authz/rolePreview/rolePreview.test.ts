@@ -8,6 +8,7 @@ const admin: MePermissionsDto = {
   roles: [{ id: "admin-id", name: "Administrador" }],
   grants: [],
   ministryIds: [],
+  summaryWidgets: [],
 };
 
 const editor: RoleDto = {
@@ -19,6 +20,7 @@ const editor: RoleDto = {
   maxSessionSeconds: null,
   memberCount: 0,
   grants: [{ resource: "content.posts", action: "view", scope: "all" }],
+  summaryWidgets: ["blog.stats"],
 };
 
 describe("applyRolePreview", () => {
@@ -28,6 +30,7 @@ describe("applyRolePreview", () => {
       roles: [{ id: "editor-id", name: "Editor" }],
       grants: editor.grants,
       ministryIds: [],
+      summaryWidgets: ["blog.stats"],
     });
   });
 

@@ -262,13 +262,20 @@
                         "type": "string",
                         "format": "uuid"
                       }
+                    },
+                    "summaryWidgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "isAdmin",
                     "roles",
                     "grants",
-                    "ministryIds"
+                    "ministryIds",
+                    "summaryWidgets"
                   ]
                 }
               }
@@ -2110,6 +2117,27 @@
                           "additionalProperties": false
                         },
                         "maxItems": 162
+                      },
+                      "summaryWidgets": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "treasury.balances",
+                            "treasury.recentMovements",
+                            "treasury.pendingApprovals",
+                            "treasury.projectBudgets",
+                            "treasury.notes",
+                            "my.requests",
+                            "my.budgetMovements",
+                            "editorial.inbox",
+                            "blog.stats",
+                            "sermons.stats",
+                            "podcasts.stats",
+                            "events.upcoming",
+                            "calendar.pending"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -2120,7 +2148,8 @@
                       "persistentSession",
                       "maxSessionSeconds",
                       "memberCount",
-                      "grants"
+                      "grants",
+                      "summaryWidgets"
                     ]
                   }
                 }
@@ -2339,6 +2368,28 @@
                       "additionalProperties": false
                     },
                     "maxItems": 162
+                  },
+                  "summaryWidgets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending"
+                      ]
+                    },
+                    "default": []
                   }
                 },
                 "required": [
@@ -2453,6 +2504,27 @@
                         "additionalProperties": false
                       },
                       "maxItems": 162
+                    },
+                    "summaryWidgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -2463,7 +2535,8 @@
                     "persistentSession",
                     "maxSessionSeconds",
                     "memberCount",
-                    "grants"
+                    "grants",
+                    "summaryWidgets"
                   ]
                 }
               }
@@ -2812,6 +2885,27 @@
                         "additionalProperties": false
                       },
                       "maxItems": 162
+                    },
+                    "summaryWidgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -2822,7 +2916,8 @@
                     "persistentSession",
                     "maxSessionSeconds",
                     "memberCount",
-                    "grants"
+                    "grants",
+                    "summaryWidgets"
                   ]
                 }
               }
@@ -3106,6 +3201,28 @@
                       "additionalProperties": false
                     },
                     "maxItems": 162
+                  },
+                  "summaryWidgets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending"
+                      ]
+                    },
+                    "default": []
                   }
                 },
                 "required": [
@@ -3220,6 +3337,27 @@
                         "additionalProperties": false
                       },
                       "maxItems": 162
+                    },
+                    "summaryWidgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -3230,7 +3368,8 @@
                     "persistentSession",
                     "maxSessionSeconds",
                     "memberCount",
-                    "grants"
+                    "grants",
+                    "summaryWidgets"
                   ]
                 }
               }

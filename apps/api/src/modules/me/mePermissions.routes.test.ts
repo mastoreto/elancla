@@ -41,12 +41,14 @@ describe("GET /api/me/permissions", () => {
         grant(PERMISSIONS.requests.view, "own"),
         grant(PERMISSIONS.movements.view),
       ],
+      summaryWidgets: ["treasury.balances", "blog.stats"],
     });
     const second = await fixtures.createRole("second", {
       grants: [
         grant(PERMISSIONS.requests.view, "all"),
         grant(PERMISSIONS.budgets.view, "ministry"),
       ],
+      summaryWidgets: ["blog.stats"],
     });
     const email = fixtures.uniqueEmail("me-merged");
     await fixtures.invite(email, {
@@ -60,6 +62,10 @@ describe("GET /api/me/permissions", () => {
 
     expect(me.isAdmin).toBe(false);
     expect(me.ministryIds).toEqual([ministryId]);
+    expect(me.summaryWidgets.sort()).toEqual([
+      "blog.stats",
+      "treasury.balances",
+    ]);
     expect(me.grants).toHaveLength(3);
     expect(me.grants).toContainEqual(grant(PERMISSIONS.requests.view, "all"));
     expect(me.grants).toContainEqual(grant(PERMISSIONS.movements.view, "all"));
@@ -79,6 +85,7 @@ describe("GET /api/me/permissions", () => {
       roles: [],
       grants: [],
       ministryIds: [],
+      summaryWidgets: [],
     });
   });
 });

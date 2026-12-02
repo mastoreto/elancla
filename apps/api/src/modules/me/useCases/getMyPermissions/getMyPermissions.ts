@@ -13,5 +13,6 @@ export function getMyPermissions({
       scope,
     })),
     ministryIds: access.ministryIds,
+    summaryWidgets: access.summaryWidgets,
   };
 }
