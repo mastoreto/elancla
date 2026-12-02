@@ -64,6 +64,7 @@ export function SummaryWidgetsPicker({
             <OptionChecklist
               disabled={disabled}
               emptyText="No hay tarjetas."
+              expanded={true}
               key={group}
               legend={SUMMARY_WIDGET_GROUP_LABELS[group]}
               onChange={(next) =>

@@ -37,8 +37,8 @@ export function SummaryHeader({
           {firstName ? `, ${firstName}` : ""}.
         </h2>
         <p className={summaryHeaderDashboardPage.subtitle}>
-          {showsTreasury ? "Así está la tesorería" : "Esto es lo que hay"} de Iglesia {churchName}{" "}
-          este {dateLabel}.
+          {showsTreasury ? "Así está la tesorería de" : "Este es tu resumen en"} Iglesia{" "}
+          {churchName} este {dateLabel}.
         </p>
       </div>
       <Can permission={PERMISSIONS.reports.view}>

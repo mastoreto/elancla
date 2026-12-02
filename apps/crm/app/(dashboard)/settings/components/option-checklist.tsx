@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 const optionChecklistSettingsPage = {
   fieldset: cn("flex min-w-0 flex-col gap-2"),
   legend: cn("text-[13px] font-bold text-foreground"),
-  list: cn("flex max-h-44 flex-col gap-1 overflow-y-auto rounded-[18px] bg-secondary p-2"),
+  list: cn("flex flex-col gap-1 rounded-[18px] bg-secondary p-2"),
+  scroll: cn("max-h-44 overflow-y-auto"),
   option: cn(
     "flex cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-sm hover:bg-card",
     "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
@@ -30,6 +31,8 @@ interface OptionChecklistProps {
   emptyText: string;
   disabled?: boolean;
   error?: string;
+  /** Show every option instead of scrolling a short list. */
+  expanded?: boolean;
 }
 
 /** A labelled group of checkboxes that edits a list of ids (roles, ministries or summary cards). */
@@ -41,6 +44,7 @@ export function OptionChecklist({
   emptyText,
   disabled,
   error,
+  expanded,
 }: OptionChecklistProps) {
   const toggle = (value: string, checked: boolean) =>
     onChange(checked ? [...selected, value] : selected.filter((item) => item !== value));
@@ -48,7 +52,12 @@ export function OptionChecklist({
   return (
     <fieldset className={optionChecklistSettingsPage.fieldset}>
       <legend className={optionChecklistSettingsPage.legend}>{legend}</legend>
-      <div className={optionChecklistSettingsPage.list}>
+      <div
+        className={cn(
+          optionChecklistSettingsPage.list,
+          !expanded && optionChecklistSettingsPage.scroll,
+        )}
+      >
         {options.length === 0 ? (
           <p className={optionChecklistSettingsPage.empty}>{emptyText}</p>
         ) : null}
