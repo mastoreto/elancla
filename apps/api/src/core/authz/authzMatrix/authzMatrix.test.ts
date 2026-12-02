@@ -82,6 +82,21 @@ const rows: MatrixRow[] = [
     expected: 401,
   },
   {
+    who: "anonymous",
+    caller: "anonymous",
+    method: "GET",
+    path: "/me/summary-layout",
+    expected: 401,
+  },
+  {
+    who: "anonymous",
+    caller: "anonymous",
+    method: "PUT",
+    path: "/me/summary-layout",
+    body: { order: [], locked: [] },
+    expected: 401,
+  },
+  {
     who: "no role",
     caller: NOTHING,
     method: "POST",

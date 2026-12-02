@@ -1,7 +1,11 @@
-import { type SummaryWidgetKey, visibleSummaryWidgets } from "@ancla/contracts";
+import {
+  type SummaryLayoutDto,
+  type SummaryWidgetKey,
+  visibleSummaryWidgets,
+} from "@ancla/contracts";
 import { redirect } from "next/navigation";
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
-import { getAccess } from "@/lib/authz/getAccess";
+import { getAccess, getRolePreview } from "@/lib/authz/getAccess";
 import { churchConfig, getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import {
@@ -14,6 +18,7 @@ import {
   ProjectBudgetsCard,
   QuickActionsCard,
   RecentMovementsCard,
+  SummaryGrid,
   SummaryHeader,
   TreasuryNotesCard,
   UpcomingEventsCard,
@@ -26,15 +31,20 @@ import {
   treasuryNote,
 } from "./data/summary";
 import { loadPendingCalendar } from "./lib/loadPendingCalendar";
+import type { SummaryItem } from "./types";
 import { formatLongDate, getGreeting } from "./utils";
 
 const dashboardPage = {
   stack: cn("flex flex-col gap-5"),
-  columns: cn("grid items-start gap-[18px] xl:grid-cols-[1.55fr_1fr]"),
-  aside: cn("flex flex-col gap-[18px]"),
-  grid: cn("grid items-start gap-[18px] empty:hidden md:grid-cols-2 xl:grid-cols-3"),
   empty: cn("rounded-[28px] bg-card p-[22px] text-[13.5px] text-[var(--tinta-apagada)]"),
 };
+
+/** `null` when it cannot be read (no session): the summary then keeps the default arrangement. */
+async function getLayout(): Promise<SummaryLayoutDto | null> {
+  const api = await createServerApiClient();
+  const response = await api.me["summary-layout"].$get();
+  return response.ok ? await response.json() : null;
+}
 
 async function getFirstName(): Promise<string | null> {
   const api = await createServerApiClient();
@@ -54,51 +64,112 @@ export default async function DashboardPage() {
   const visible = visibleSummaryWidgets(access);
   const shows = (key: SummaryWidgetKey) => visible.has(key);
   const now = new Date();
-  const [firstName, pendingCalendar] = await Promise.all([
+  const [firstName, layout, preview, pendingCalendar] = await Promise.all([
     getFirstName(),
+    getLayout(),
+    getRolePreview(),
     shows("calendar.pending") ? loadPendingCalendar() : null,
   ]);
 
-  const sideCards = (
-    <>
-      {shows("my.requests") ? (
+  // The default arrangement; each person may reorder it.
+  const candidates: (SummaryItem | false)[] = [
+    shows("treasury.balances") && {
+      id: "treasury.balances",
+      label: "Saldos",
+      size: "full",
+      node: <BalanceCards cards={balanceCards} />,
+    },
+    shows("treasury.recentMovements") && {
+      id: "treasury.recentMovements",
+      label: "Movimientos recientes",
+      size: "wide",
+      node: <RecentMovementsCard movements={recentMovements} />,
+    },
+    shows("my.requests") && {
+      id: "my.requests",
+      label: "Mis solicitudes",
+      size: "single",
+      node: (
         <OwnPlaceholderCard
           message="Vas a ver acá el estado de tus solicitudes cuando la tesorería esté disponible."
           testId="summary-my-requests-card"
           title="Mis solicitudes"
         />
-      ) : null}
-      {shows("my.budgetMovements") ? (
+      ),
+    },
+    shows("my.budgetMovements") && {
+      id: "my.budgetMovements",
+      label: "Movimientos de mis presupuestos",
+      size: "single",
+      node: (
         <OwnPlaceholderCard
           message="Vas a ver acá los movimientos de tus presupuestos cuando la tesorería esté disponible."
           testId="summary-my-budgets-card"
           title="Movimientos de mis presupuestos"
         />
-      ) : null}
-      <PendingCalendarCard pending={pendingCalendar} />
-      {shows("treasury.pendingApprovals") ? (
-        <PendingApprovalsCard approvals={pendingApprovals} />
-      ) : null}
-      {shows("treasury.projectBudgets") ? <ProjectBudgetsCard budgets={projectBudgets} /> : null}
-      <QuickActionsCard />
-      {shows("treasury.notes") ? <TreasuryNotesCard note={treasuryNote} /> : null}
-    </>
-  );
-  const contentCards = (
-    <>
-      {shows("editorial.inbox") ? <EditorialInboxCard /> : null}
-      {shows("blog.stats") ? (
-        <ContentStatsCard href={getChurchRoutePath("blog")} kind="blog" title="Blog" />
-      ) : null}
-      {shows("sermons.stats") ? (
+      ),
+    },
+    shows("calendar.pending") && {
+      id: "calendar.pending",
+      label: "Calendario pendiente",
+      size: "single",
+      node: <PendingCalendarCard pending={pendingCalendar} />,
+    },
+    shows("treasury.pendingApprovals") && {
+      id: "treasury.pendingApprovals",
+      label: "Por aprobar",
+      size: "single",
+      node: <PendingApprovalsCard approvals={pendingApprovals} />,
+    },
+    shows("treasury.projectBudgets") && {
+      id: "treasury.projectBudgets",
+      label: "Presupuestos de proyectos",
+      size: "single",
+      node: <ProjectBudgetsCard budgets={projectBudgets} />,
+    },
+    { id: "quickActions", label: "Acciones rápidas", size: "single", node: <QuickActionsCard /> },
+    shows("treasury.notes") && {
+      id: "treasury.notes",
+      label: "Notas de tesorería",
+      size: "single",
+      node: <TreasuryNotesCard note={treasuryNote} />,
+    },
+    shows("editorial.inbox") && {
+      id: "editorial.inbox",
+      label: "Revisiones pendientes",
+      size: "single",
+      node: <EditorialInboxCard />,
+    },
+    shows("blog.stats") && {
+      id: "blog.stats",
+      label: "Blog",
+      size: "single",
+      node: <ContentStatsCard href={getChurchRoutePath("blog")} kind="blog" title="Blog" />,
+    },
+    shows("sermons.stats") && {
+      id: "sermons.stats",
+      label: "Prédicas",
+      size: "single",
+      node: (
         <ContentStatsCard href={getChurchRoutePath("sermons")} kind="sermons" title="Prédicas" />
-      ) : null}
-      {shows("podcasts.stats") ? (
+      ),
+    },
+    shows("podcasts.stats") && {
+      id: "podcasts.stats",
+      label: "Podcast",
+      size: "single",
+      node: (
         <ContentStatsCard href={getChurchRoutePath("podcasts")} kind="podcasts" title="Podcast" />
-      ) : null}
-      {shows("events.upcoming") ? <UpcomingEventsCard now={now} /> : null}
-    </>
-  );
+      ),
+    },
+    shows("events.upcoming") && {
+      id: "events.upcoming",
+      label: "Próximos eventos",
+      size: "single",
+      node: <UpcomingEventsCard now={now} />,
+    },
+  ];
+  const items = candidates.filter((item): item is SummaryItem => item !== false);
 
   return (
     <div className={dashboardPage.stack}>
@@ -115,21 +186,11 @@ export default async function DashboardPage() {
           configure.
         </p>
       ) : null}
-      {shows("treasury.balances") ? <BalanceCards cards={balanceCards} /> : null}
-      {shows("treasury.recentMovements") ? (
-        <>
-          <div className={dashboardPage.columns}>
-            <RecentMovementsCard movements={recentMovements} />
-            <aside className={dashboardPage.aside}>{sideCards}</aside>
-          </div>
-          <div className={dashboardPage.grid}>{contentCards}</div>
-        </>
-      ) : (
-        <div className={dashboardPage.grid}>
-          {sideCards}
-          {contentCards}
-        </div>
-      )}
+      <SummaryGrid
+        canCustomize={layout !== null && !preview?.active}
+        items={items}
+        layout={layout ?? { order: [], locked: [] }}
+      />
     </div>
   );
 }

@@ -383,6 +383,8 @@ model User {
   image                  String?
   /// Better Auth two-factor plugin flag.
   twoFactorEnabled       Boolean              @default(false)
+  /// How the person arranged the CRM summary (`summaryLayoutDto`); null is the default.
+  summaryLayout          Json?
   createdAt              DateTime             @default(now()) @db.Timestamptz(3)
   updatedAt              DateTime             @updatedAt @db.Timestamptz(3)
   sessions               Session[]

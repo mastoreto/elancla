@@ -89,3 +89,42 @@ describe("GET /api/me/permissions", () => {
     });
   });
 });
+
+describe("/api/me/summary-layout", () => {
+  test("starts empty, keeps what each person saves and rejects unknown items", async () => {
+    const auth = getAuth();
+    const mine = await fixtures.signIn(
+      auth,
+      await fixtures.passwordUser(auth, "layout"),
+    );
+    const other = await fixtures.signIn(
+      auth,
+      await fixtures.passwordUser(auth, "layout-other"),
+    );
+    const read = async (cookie: string) =>
+      (await call("GET", "/me/summary-layout", { cookie })).json();
+    expect(await read(mine)).toEqual({ order: [], locked: [] });
+
+    const layout = {
+      order: ["quickActions", "blog.stats"],
+      locked: ["blog.stats"],
+    };
+    const saved = await call("PUT", "/me/summary-layout", {
+      body: layout,
+      cookie: mine,
+    });
+    expect(saved.status).toBe(204);
+    expect(await read(mine)).toEqual(layout);
+    expect(await read(other)).toEqual({ order: [], locked: [] });
+
+    for (const body of [
+      { order: ["nope"], locked: [] },
+      { order: ["blog.stats", "blog.stats"], locked: [] },
+    ]) {
+      expect(
+        (await call("PUT", "/me/summary-layout", { body, cookie: mine }))
+          .status,
+      ).toBe(400);
+    }
+  });
+});
