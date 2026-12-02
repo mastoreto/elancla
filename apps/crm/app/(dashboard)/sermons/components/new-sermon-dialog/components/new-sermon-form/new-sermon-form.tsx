@@ -1,13 +1,16 @@
 "use client";
 
-import { Search } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
-import { BoardInput } from "@/components/dashboard/board/board-form";
+import {
+  SuggestionsPanel,
+  useVideoLookup,
+  VideoLookupField,
+  VideoPreview,
+} from "@/components/dashboard/platform-video";
 import { cn } from "@/lib/utils";
 import type { SermonSeriesOption } from "../../../../types";
 import { useCreateSermon } from "../../hooks/useCreateSermon";
-import { useVideoLookup } from "../../hooks/useVideoLookup";
 import {
   isSeriesChoiceValid,
   NO_SERIES_CHOICE,
@@ -15,16 +18,14 @@ import {
   toCreateSermonBody,
 } from "../../utils/seriesChoice";
 import { SeriesChoiceField } from "../series-choice-field";
-import { SuggestionsPanel } from "../suggestions-panel";
-import { VideoPreview } from "../video-preview";
+
+const SERMON_TEST_ID_PREFIX = "sermon";
+const ALREADY_LINKED_MESSAGE =
+  "Este video ya está cargado en otro sermón. No se puede crear de nuevo.";
 
 const newSermonFormSermonsPage = {
   container: cn("flex flex-col gap-4"),
-  lookup: cn("flex items-end gap-2"),
-  field: cn("min-w-0 flex-1"),
-  error: cn("text-[13px] font-semibold text-primary"),
   footer: cn("flex flex-wrap justify-end gap-2.5"),
-  icon: cn("size-4"),
 };
 
 interface NewSermonFormProps {
@@ -35,7 +36,7 @@ interface NewSermonFormProps {
 export function NewSermonForm({ series }: NewSermonFormProps) {
   const [input, setInput] = useState("");
   const [choice, setChoice] = useState<SeriesChoice>(NO_SERIES_CHOICE);
-  const { state, lookup, reset } = useVideoLookup();
+  const { state, lookup, reset } = useVideoLookup("sermon");
   const { busy, create } = useCreateSermon();
   const preview = state.status === "ready" ? state.preview : null;
   const canCreate = preview !== null && !preview.alreadyLinked && isSeriesChoiceValid(choice);
@@ -51,46 +52,24 @@ export function NewSermonForm({ series }: NewSermonFormProps) {
     void lookup(externalId);
   }
 
-  function submitLookup(event: FormEvent): void {
-    event.preventDefault();
-    void lookup(input);
-  }
-
   return (
     <div className={newSermonFormSermonsPage.container}>
-      <form className={newSermonFormSermonsPage.lookup} onSubmit={submitLookup}>
-        <div className={newSermonFormSermonsPage.field}>
-          <BoardInput
-            data-testid="sermon-video-input"
-            id="new-sermon-video"
-            label="Enlace o ID del video de YouTube"
-            onChange={(event) => changeInput(event.target.value)}
-            placeholder="https://www.youtube.com/watch?v=…"
-            value={input}
-          />
-        </div>
-        <BoardButton
-          data-testid="sermon-lookup"
-          disabled={state.status === "loading" || input.trim() === ""}
-          type="submit"
-          variant="outline"
-        >
-          <Search aria-hidden="true" className={newSermonFormSermonsPage.icon} />
-          {state.status === "loading" ? "Buscando…" : "Buscar"}
-        </BoardButton>
-      </form>
-      {state.status === "error" ? (
-        <p
-          className={newSermonFormSermonsPage.error}
-          data-testid="sermon-lookup-error"
-          role="alert"
-        >
-          {state.message}
-        </p>
+      <VideoLookupField
+        onChange={changeInput}
+        onLookup={() => void lookup(input)}
+        state={state}
+        testIdPrefix={SERMON_TEST_ID_PREFIX}
+        value={input}
+      />
+      {preview ? (
+        <VideoPreview
+          alreadyLinkedMessage={ALREADY_LINKED_MESSAGE}
+          preview={preview}
+          testIdPrefix={SERMON_TEST_ID_PREFIX}
+        />
       ) : null}
-      {preview ? <VideoPreview preview={preview} /> : null}
       <SeriesChoiceField onChange={setChoice} series={series} value={choice} />
-      <SuggestionsPanel onSelect={pickSuggestion} />
+      <SuggestionsPanel onSelect={pickSuggestion} testIdPrefix={SERMON_TEST_ID_PREFIX} />
       <div className={newSermonFormSermonsPage.footer}>
         <BoardButton
           data-testid="sermon-create"

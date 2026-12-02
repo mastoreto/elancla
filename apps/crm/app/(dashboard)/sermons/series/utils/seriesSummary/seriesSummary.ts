@@ -1,5 +1,5 @@
 import type { SermonSeriesDto } from "@ancla/contracts";
-import { formatPlatformDate } from "../../../utils/formatPlatformDate";
+import { formatPlatformDate } from "@/lib/formatPlatformDate";
 
 type SeriesCounts = Pick<SermonSeriesDto, "sermonCount" | "plannedCount">;
 type SeriesRange = Pick<SermonSeriesDto, "firstPreachedOn" | "lastPreachedOn">;

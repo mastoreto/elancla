@@ -1,6 +1,6 @@
 "use client";
 
-import type { PlatformLookupDto } from "@ancla/contracts";
+import type { PlatformLookupDto, PlatformLookupTarget } from "@ancla/contracts";
 import { useRef, useState } from "react";
 import { describeEditorialFailure } from "@/components/editorial/editorial-status-bar/utils";
 import { sermonsApiClient } from "@/lib/api/sermonsApiClient";
@@ -20,8 +20,11 @@ interface UseVideoLookup {
   reset: () => void;
 }
 
-/** The preview of a pasted video: nothing is created, it only says what the platform knows. */
-export function useVideoLookup(): UseVideoLookup {
+/**
+ * The preview of a pasted video for a sermon or a podcast episode: nothing is created, it only
+ * says what the platform knows.
+ */
+export function useVideoLookup(target: PlatformLookupTarget): UseVideoLookup {
   const [state, setState] = useState<VideoLookupState>(IDLE);
   // A slow answer for text the user has already replaced must not overwrite the newer state.
   const latestRequest = useRef(0);
@@ -37,7 +40,7 @@ export function useVideoLookup(): UseVideoLookup {
     setState({ status: "loading" });
     try {
       const response = await sermonsApiClient.content["platform-lookup"].$post({
-        json: { input: trimmed, for: "sermon" },
+        json: { input: trimmed, for: target },
       });
       if (!response.ok) {
         settle({ status: "error", message: await describeEditorialFailure(response) });
