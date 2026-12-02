@@ -2,6 +2,7 @@ export { createSermon } from "./createSermon";
 export { createSermonSeries } from "./createSermonSeries";
 export { deleteSermon } from "./deleteSermon";
 export { deleteSermonSeries } from "./deleteSermonSeries";
+export { fetchVideo } from "./fetchVideo";
 export { importSermonSeries } from "./importSermonSeries";
 export {
   clearPlatformSuggestionsCache,

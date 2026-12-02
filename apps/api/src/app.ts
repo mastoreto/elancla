@@ -27,6 +27,7 @@ import {
 } from "./modules/ministries";
 import { pagesRoutes } from "./modules/pages";
 import { peopleRoutes } from "./modules/people";
+import { podcastEpisodesRoutes, podcastShowsRoutes } from "./modules/podcasts";
 import { publicRoutes } from "./modules/public";
 import {
   platformsInternalRoutes,
@@ -91,11 +92,21 @@ const sermonRoutes = createRouter()
   .route("/", platformsRoutes)
   .route("/", platformsInternalRoutes);
 
+/**
+ * The podcast routes have their own type for the same reason: chained into `routes` they push
+ * `hc<AppType>` over the instantiation depth limit. The CRM podcast pages use
+ * `hc<PodcastsAppType>`.
+ */
+const podcastRoutes = createRouter()
+  .route("/", podcastShowsRoutes)
+  .route("/", podcastEpisodesRoutes);
+
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
   .route("/", routes)
   .route("/", calendarRoutes)
   .route("/", sermonRoutes)
+  .route("/", podcastRoutes)
   .route("/public/v1", publicRoutes)
   .route("/", createAuthRouter());
 
@@ -107,3 +118,4 @@ if (process.env.NODE_ENV !== "production") {
 export type AppType = typeof routes;
 export type CalendarAppType = typeof calendarRoutes;
 export type SermonsAppType = typeof sermonRoutes;
+export type PodcastsAppType = typeof podcastRoutes;

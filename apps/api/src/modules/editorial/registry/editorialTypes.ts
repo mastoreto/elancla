@@ -21,7 +21,10 @@ import {
   eventVisibleTo,
 } from "./event";
 import { ministryBeforeGoLive, ministryExists } from "./ministry";
-import { podcastEpisodeExists } from "./podcastEpisode";
+import {
+  podcastEpisodeBeforeGoLive,
+  podcastEpisodeExists,
+} from "./podcastEpisode";
 import { sermonBeforeGoLive, sermonExists } from "./sermon";
 import { assertSimplePageSlugsFree, simplePageExists } from "./simplePage";
 import { validateSnapshotLocales } from "./validateSnapshotLocales";
@@ -182,7 +185,6 @@ export const EDITORIAL_TYPES: Record<
     beforeGoLive: sermonBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },
-  // `beforeGoLive` (the show of the organization, media) arrives with the podcasts API layer.
   "podcast-episode": {
     contentType: "PODCAST_EPISODE",
     param: "podcast-episode",
@@ -196,6 +198,7 @@ export const EDITORIAL_TYPES: Record<
     snapshotSchema: podcastEpisodeSnapshot,
     crmPath: (entityId) => `/podcasts/episodes/${entityId}`,
     entityExists: podcastEpisodeExists,
+    beforeGoLive: podcastEpisodeBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },
 };
