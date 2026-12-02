@@ -5,6 +5,12 @@ export { toPublicMinistriesDto } from "./toPublicMinistriesDto";
 export { toPublicMinistryDto } from "./toPublicMinistryDto";
 export { toPublicPageDto, toPublicPageSummaryDto } from "./toPublicPageDto";
 export { toPublicPersonDto } from "./toPublicPersonDto";
+export { toPublicPodcastEpisodeDto } from "./toPublicPodcastEpisodeDto";
+export { toPublicPodcastIndexDto } from "./toPublicPodcastIndexDto";
+export {
+  toPublicPodcastShowDto,
+  toPublicPodcastShowSummaryDto,
+} from "./toPublicPodcastShowDto";
 export { toPublicPostAuthorDto } from "./toPublicPostAuthorDto";
 export { toPublicPostDto } from "./toPublicPostDto";
 export {

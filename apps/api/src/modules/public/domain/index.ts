@@ -1,4 +1,10 @@
 export {
+  buildPodcastEpisodeEntries,
+  type LivePodcastEpisodeRevision,
+  type PodcastEpisodeEntry,
+  type PodcastLinkData,
+} from "./buildPodcastEpisodeEntries";
+export {
   buildSermonEntries,
   type LiveSermonRevision,
   type SermonEntry,
@@ -13,6 +19,10 @@ export {
   type PickedPageTranslation,
   pickPageTranslation,
 } from "./pickPageTranslation";
+export {
+  type PickedPodcastEpisodeTranslation,
+  pickPodcastEpisodeTranslation,
+} from "./pickPodcastEpisodeTranslation";
 export {
   type PickedSermonTranslation,
   pickSermonTranslation,

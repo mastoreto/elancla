@@ -14,6 +14,9 @@ import {
   publicPageQuery,
   publicPeopleQuery,
   publicPersonDto,
+  publicPodcastIndexDto,
+  publicPodcastQuery,
+  publicPodcastShowDto,
   publicPostDto,
   publicSermonDto,
   publicSermonIndexDto,
@@ -41,6 +44,8 @@ import {
   getPublicPage,
   getPublicPages,
   getPublicPeople,
+  getPublicPodcastShow,
+  getPublicPodcasts,
   getPublicPost,
   getPublicSermon,
   getPublicSermonIndex,
@@ -303,6 +308,47 @@ const sermonRoute = createRoute({
   },
 });
 
+const podcastsRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/podcasts",
+  tags: ["podcasts"],
+  summary:
+    "The podcasts index: the shows with at least one published episode, in the order set in the CRM.",
+  middleware: [requireSiteKey],
+  request: { params: churchParams, query: publicPodcastQuery },
+  responses: {
+    200: jsonResponse("The podcasts index", publicPodcastIndexDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid or not for this church",
+    ),
+    404: problemResponse("The church was not found"),
+  },
+});
+
+const podcastShowRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/podcasts/{slug}",
+  tags: ["podcasts"],
+  summary:
+    "A show by its slug (in any of its languages) with its published episodes and their links per platform, in the requested language.",
+  middleware: [requireSiteKey],
+  request: {
+    params: churchParams.extend({ slug: z.string() }),
+    query: publicPodcastQuery,
+  },
+  responses: {
+    200: jsonResponse("The show", publicPodcastShowDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid or not for this church",
+    ),
+    404: problemResponse(
+      "There is no show with published episodes with that slug",
+    ),
+  },
+});
+
 const liveRoute = createRoute({
   method: "get",
   path: "/{churchSlug}/live",
@@ -466,6 +512,25 @@ export const publicRoutes = createRouter()
     });
     c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
     return c.json(sermon, 200);
+  })
+  .openapi(podcastsRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const index = await getPublicPodcasts({
+      organizationId: organizationId as string,
+      requestedLocale: c.req.valid("query").locale,
+    });
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(index, 200);
+  })
+  .openapi(podcastShowRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const show = await getPublicPodcastShow({
+      organizationId: organizationId as string,
+      slug: c.req.valid("param").slug,
+      requestedLocale: c.req.valid("query").locale,
+    });
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(show, 200);
   })
   .openapi(liveRoute, async (c) => {
     const { organizationId } = c.get("ctx");

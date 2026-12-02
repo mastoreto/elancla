@@ -242,6 +242,8 @@ describe("GET /api/public/v1/openapi.json", () => {
       "/{churchSlug}/calendar",
       "/{churchSlug}/sermons",
       "/{churchSlug}/sermons/{slug}",
+      "/{churchSlug}/podcasts",
+      "/{churchSlug}/podcasts/{slug}",
       "/{churchSlug}/live",
       "/{churchSlug}/posts/{slug}/views",
     ]);
