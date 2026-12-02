@@ -598,6 +598,8 @@ model Role {
   maxSessionSeconds Int?
   /// Cards of the CRM summary this role shows, keys of `SUMMARY_WIDGETS`.
   summaryWidgets    String[]            @default([])
+  /// Default order of the summary for who holds this role; empty is the CRM order.
+  summaryOrder      String[]            @default([])
   permissions       RolePermission[]
   members           UserRole[]
   eventAudiences    EventAudienceRole[]

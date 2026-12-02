@@ -246,6 +246,14 @@ const rows: MatrixRow[] = [
     expected: 403,
   },
   {
+    who: PERMISSIONS.roles.edit,
+    caller: [grant(PERMISSIONS.roles.edit)],
+    method: "PUT",
+    path: `/roles/${UNKNOWN_ID}/summary`,
+    body: {},
+    expected: 403,
+  },
+  {
     who: PERMISSIONS.roles.create,
     caller: [grant(PERMISSIONS.roles.create)],
     method: "POST",

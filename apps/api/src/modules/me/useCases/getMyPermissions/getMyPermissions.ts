@@ -14,5 +14,6 @@ export function getMyPermissions({
     })),
     ministryIds: access.ministryIds,
     summaryWidgets: access.summaryWidgets,
+    summaryOrder: access.summaryOrder,
   };
 }

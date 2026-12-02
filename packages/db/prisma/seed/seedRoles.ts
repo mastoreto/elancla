@@ -1,4 +1,8 @@
-import { ADMIN_ROLE, SYSTEM_ROLE_PRESETS } from "@ancla/contracts";
+import {
+  ADMIN_ROLE,
+  SUMMARY_WIDGET_KEYS,
+  SYSTEM_ROLE_PRESETS,
+} from "@ancla/contracts";
 import type { PrismaClient } from "../../src";
 
 /**
@@ -11,7 +15,11 @@ export async function seedRoles(
 ): Promise<void> {
   await client.role.upsert({
     where: { organizationId_key: { organizationId, key: ADMIN_ROLE.key } },
-    create: { organizationId, ...ADMIN_ROLE },
+    create: {
+      organizationId,
+      ...ADMIN_ROLE,
+      summaryWidgets: SUMMARY_WIDGET_KEYS,
+    },
     update: {},
   });
 

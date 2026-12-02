@@ -1,4 +1,4 @@
-import type { CreateRoleBody } from "@ancla/contracts";
+import type { CreateRoleBody, RoleSummaryBody } from "@ancla/contracts";
 import { db, Prisma } from "@ancla/db";
 import { forOrganization } from "../../../../core/tenancy";
 
@@ -73,6 +73,15 @@ export async function replaceRoleRow(
   await tx.rolePermission.createMany({
     data: grants.map((grant) => ({ roleId: id, ...grant })),
   });
+}
+
+export async function updateRoleSummaryRow(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  id: string,
+  body: RoleSummaryBody,
+): Promise<void> {
+  await tx.role.update({ where: { id, organizationId }, data: body });
 }
 
 export async function deleteRoleRow(

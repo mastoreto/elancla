@@ -3,6 +3,7 @@ export {
   type SummaryItemId,
   type SummaryLayoutBody,
   type SummaryLayoutDto,
+  summaryItemIdList,
   summaryLayoutBody,
   summaryLayoutDto,
 } from "./summaryLayout";

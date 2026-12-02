@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
 import { getAccess, getRolePreview } from "@/lib/authz/getAccess";
 import { churchConfig, getChurchRoutePath } from "@/lib/church";
+import { applyLayout, DEFAULT_SUMMARY_ORDER } from "@/lib/summary";
 import { cn } from "@/lib/utils";
 import {
   BalanceCards,
@@ -33,6 +34,8 @@ import {
 import { loadPendingCalendar } from "./lib/loadPendingCalendar";
 import type { SummaryItem } from "./types";
 import { formatLongDate, getGreeting } from "./utils";
+
+const DEFAULT_LAYOUT: SummaryLayoutDto = { order: [], locked: [], hidden: [] };
 
 const dashboardPage = {
   stack: cn("flex flex-col gap-5"),
@@ -71,7 +74,7 @@ export default async function DashboardPage() {
     shows("calendar.pending") ? loadPendingCalendar() : null,
   ]);
 
-  // The default arrangement; each person may reorder it.
+  // The CRM arrangement. The roles may set another default, and each person may change theirs.
   const candidates: (SummaryItem | false)[] = [
     shows("treasury.balances") && {
       id: "treasury.balances",
@@ -169,7 +172,17 @@ export default async function DashboardPage() {
       node: <UpcomingEventsCard now={now} />,
     },
   ];
-  const items = candidates.filter((item): item is SummaryItem => item !== false);
+  const available = candidates.filter((item): item is SummaryItem => item !== false);
+  const byId = new Map(available.map((item) => [item.id, item]));
+  const items = applyLayout(
+    applyLayout(
+      available.map((item) => item.id),
+      DEFAULT_SUMMARY_ORDER,
+    ),
+    access.summaryOrder,
+  ).map((id) => byId.get(id) as SummaryItem);
+  // While previewing a role the admin sees that role's default, not their own arrangement.
+  const isPreview = Boolean(preview?.active);
 
   return (
     <div className={dashboardPage.stack}>
@@ -187,9 +200,9 @@ export default async function DashboardPage() {
         </p>
       ) : null}
       <SummaryGrid
-        canCustomize={layout !== null && !preview?.active}
+        canCustomize={layout !== null && !isPreview}
         items={items}
-        layout={layout ?? { order: [], locked: [] }}
+        layout={(isPreview ? null : layout) ?? DEFAULT_LAYOUT}
       />
     </div>
   );

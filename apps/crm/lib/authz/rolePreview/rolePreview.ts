@@ -21,6 +21,7 @@ export function applyRolePreview(
     grants: role.grants,
     ministryIds: access.ministryIds,
     summaryWidgets: role.summaryWidgets,
+    summaryOrder: role.summaryOrder,
   };
 }
 

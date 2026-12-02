@@ -103,11 +103,12 @@ describe("/api/me/summary-layout", () => {
     );
     const read = async (cookie: string) =>
       (await call("GET", "/me/summary-layout", { cookie })).json();
-    expect(await read(mine)).toEqual({ order: [], locked: [] });
+    expect(await read(mine)).toEqual({ order: [], locked: [], hidden: [] });
 
     const layout = {
       order: ["quickActions", "blog.stats"],
       locked: ["blog.stats"],
+      hidden: ["sermons.stats"],
     };
     const saved = await call("PUT", "/me/summary-layout", {
       body: layout,
@@ -115,7 +116,7 @@ describe("/api/me/summary-layout", () => {
     });
     expect(saved.status).toBe(204);
     expect(await read(mine)).toEqual(layout);
-    expect(await read(other)).toEqual({ order: [], locked: [] });
+    expect(await read(other)).toEqual({ order: [], locked: [], hidden: [] });
 
     for (const body of [
       { order: ["nope"], locked: [] },

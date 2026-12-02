@@ -112,6 +112,38 @@ describe("roles CRUD", () => {
     }
   });
 
+  test("the summary of the admin role can be chosen, without touching anything else", async () => {
+    // Through the API: other organizations of the test database have an admin role too.
+    const listed = (await (
+      await call("GET", "/roles", { cookie: adminCookie })
+    ).json()) as RoleDto[];
+    const admin = listed.find((role) => role.key === "admin");
+    if (!admin) throw new Error("The admin role is not seeded");
+    const res = await call("PUT", `/roles/${admin.id}/summary`, {
+      body: {
+        summaryWidgets: ["blog.stats"],
+        summaryOrder: ["blog.stats", "quickActions"],
+      },
+      cookie: adminCookie,
+    });
+    const body = (await res.json()) as RoleDto;
+    await db.role.update({
+      where: { id: admin.id },
+      data: {
+        summaryWidgets: admin.summaryWidgets,
+        summaryOrder: admin.summaryOrder,
+      },
+    });
+
+    expect(res.status).toBe(200);
+    expect(body).toMatchObject({
+      key: "admin",
+      name: admin.name,
+      summaryWidgets: ["blog.stats"],
+      summaryOrder: ["blog.stats", "quickActions"],
+    });
+  });
+
   test("a repeated name is a 409", async () => {
     const name = uniqueName("same-name");
     expect((await createRole({ name, grants: [] })).status).toBe(201);

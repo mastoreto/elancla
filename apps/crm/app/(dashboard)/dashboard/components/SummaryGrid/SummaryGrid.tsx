@@ -1,6 +1,11 @@
 "use client";
 
-import type { SummaryItemId, SummaryLayoutDto } from "@ancla/contracts";
+import {
+  SUMMARY_WIDGETS,
+  type SummaryItemId,
+  type SummaryLayoutDto,
+  type SummaryWidget,
+} from "@ancla/contracts";
 import {
   DndContext,
   type DragEndEvent,
@@ -14,14 +19,21 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { apiClient } from "@/lib/api/apiClient";
+import { applyLayout, moveItem, neighbourOf } from "@/lib/summary";
 import { cn } from "@/lib/utils";
 import type { SummaryItem } from "../../types";
-import { applyLayout } from "../../utils/applyLayout";
-import { moveItem, neighbourOf } from "../../utils/moveItem";
 import { SummaryGridItem } from "./components/SummaryGridItem";
 
 /** Pixels a pointer travels before a press on the handle counts as a drag. */
 const DRAG_THRESHOLD = 4;
+
+/** The cards a role cannot switch off cannot be hidden by the person either. */
+const ALWAYS_SHOWN = new Set<string>(
+  SUMMARY_WIDGETS.filter((widget: SummaryWidget) => widget.fixed).map((widget) => widget.key),
+);
+
+/** What "reset" saves: nothing of the person's own, so the default of their roles applies. */
+const RESET_LAYOUT: SummaryLayoutDto = { order: [], locked: [], hidden: [] };
 
 const summaryGridDashboardPage = {
   container: cn("flex flex-col gap-3"),
@@ -49,7 +61,7 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
     useSensor(PointerSensor, { activationConstraint: { distance: DRAG_THRESHOLD } }),
   );
 
-  const { order: savedOrder, locked } = draft ?? saved;
+  const { order: savedOrder, locked, hidden } = draft ?? saved;
   const order = applyLayout(
     items.map((item) => item.id),
     savedOrder,
@@ -57,13 +69,16 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
   const byId = new Map(items.map((item) => [item.id, item]));
   const editing = draft !== null;
 
-  function move(id: SummaryItemId, targetId: SummaryItemId): void {
-    setDraft({ order: moveItem(order, locked, id, targetId), locked });
+  function change(patch: Partial<SummaryLayoutDto>): void {
+    setDraft({ order, locked, hidden, ...patch });
   }
 
-  function toggleLock(id: SummaryItemId): void {
-    const next = locked.includes(id) ? locked.filter((item) => item !== id) : [...locked, id];
-    setDraft({ order, locked: next });
+  function toggle(list: string[], id: string): string[] {
+    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+  }
+
+  function move(id: SummaryItemId, targetId: SummaryItemId): void {
+    change({ order: moveItem(order, locked, id, targetId) });
   }
 
   function onDragEnd({ active, over }: DragEndEvent): void {
@@ -72,11 +87,11 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
 
   async function save(): Promise<void> {
     if (!draft) return;
-    // An empty draft is the reset: it stays empty so the default order applies again.
-    const next = draft.order.length === 0 ? draft : { order, locked };
+    // An empty order is the reset: it stays empty so the default order applies again.
+    const next = draft.order.length === 0 ? draft : { order, locked, hidden };
     setIsSaving(true);
     const response = await apiClient.me["summary-layout"].$put({
-      json: next as { order: SummaryItemId[]; locked: SummaryItemId[] },
+      json: next as Record<keyof SummaryLayoutDto, SummaryItemId[]>,
     });
     setIsSaving(false);
     if (!response.ok) {
@@ -89,14 +104,15 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
 
   return (
     <div className={summaryGridDashboardPage.container}>
-      {canCustomize && items.length > 1 ? (
+      {canCustomize && items.length > 0 ? (
         <div className={summaryGridDashboardPage.actions}>
           {editing ? (
             <>
               <p className={summaryGridDashboardPage.hint}>
-                Arrastrá las tarjetas o usá las flechas. Las fijadas no se mueven.
+                Arrastrá las tarjetas o usá las flechas. Las fijadas no se mueven y las ocultas no
+                se ven.
               </p>
-              <BoardButton onClick={() => setDraft({ order: [], locked: [] })} size="sm">
+              <BoardButton onClick={() => setDraft(RESET_LAYOUT)} size="sm">
                 <RotateCcw aria-hidden="true" className={summaryGridDashboardPage.icon} />
                 Restablecer
               </BoardButton>
@@ -114,7 +130,7 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
               </BoardButton>
             </>
           ) : (
-            <BoardButton onClick={() => setDraft({ order, locked })} size="sm">
+            <BoardButton onClick={() => setDraft({ order, locked, hidden })} size="sm">
               <LayoutGrid aria-hidden="true" className={summaryGridDashboardPage.icon} />
               Organizar
             </BoardButton>
@@ -131,17 +147,23 @@ export function SummaryGrid({ items, layout, canCustomize }: SummaryGridProps) {
         <div className={summaryGridDashboardPage.grid}>
           {order.map((id) => {
             const item = byId.get(id) as SummaryItem;
+            const isHidden = hidden.includes(id) && !ALWAYS_SHOWN.has(id);
+            if (isHidden && !editing) return null;
             const previous = neighbourOf(order, locked, id, -1);
             const following = neighbourOf(order, locked, id, 1);
             return (
               <SummaryGridItem
                 editing={editing}
+                hidden={isHidden}
                 item={item}
                 key={id}
                 locked={locked.includes(id)}
                 onMoveBack={previous ? () => move(id, previous) : undefined}
                 onMoveForward={following ? () => move(id, following) : undefined}
-                onToggleLock={() => toggleLock(id)}
+                onToggleHidden={
+                  ALWAYS_SHOWN.has(id) ? undefined : () => change({ hidden: toggle(hidden, id) })
+                }
+                onToggleLock={() => change({ locked: toggle(locked, id) })}
               />
             );
           })}

@@ -29,6 +29,7 @@ export interface Access {
   ministryIds: string[];
   /** Union of the summary cards of every role. */
   summaryWidgets: string[];
+  summaryOrder: string[];
   sessionPolicy: SessionPolicy;
 }
 
