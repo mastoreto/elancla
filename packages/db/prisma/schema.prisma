@@ -63,6 +63,8 @@ model Organization {
   sermons             Sermon[]
   sermonSeries        SermonSeries[]
   platformLinks       PlatformLink[]
+  podcastShows        PodcastShow[]
+  podcastEpisodes     PodcastEpisode[]
 
   @@map("organizations")
 }
@@ -304,6 +306,7 @@ enum PersonContext {
   BLOG_AUTHOR
   PREACHER
   MINISTRY_LEADER
+  PODCAST_HOST
 }
 
 model PersonProfile {
@@ -318,6 +321,7 @@ model PersonProfile {
   user           User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
   translations   PersonProfileTranslation[]
   roles          PersonRole[]
+  podcastShows   PodcastShowHost[]
   createdAt      DateTime                   @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime                   @updatedAt @db.Timestamptz(3)
 
@@ -712,6 +716,7 @@ model MediaFile {
   personProfiles     PersonProfile[]
   ministryLandings   Ministry[]      @relation("MinistryLandingPhoto")
   sermonSeriesCovers SermonSeries[]  @relation("SermonSeriesCover")
+  podcastShowCovers  PodcastShow[]   @relation("PodcastShowCover")
 
   @@index([organizationId, status, createdAt])
   @@map("media_files")
@@ -743,6 +748,7 @@ enum EditorialContentType {
   SIMPLE_PAGE
   EVENT
   SERMON
+  PODCAST_EPISODE
 }
 
 /// SUPERSEDED is internal: the live revision that a newer one replaced. History is never deleted.
@@ -1154,4 +1160,71 @@ model PlatformLink {
   @@unique([organizationId, platform, externalId])
   @@index([organizationId, entityType, entityId])
   @@map("platform_links")
+}
+
+// ─── Podcasts (phase 1.7d) ───────────────────────────────────────────────────
+
+/// A podcast show, edited directly (with audit), not through the editorial workflow. Its hosts are
+/// `PersonProfile`s with the `PODCAST_HOST` role.
+model PodcastShow {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @db.Uuid
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  coverMediaId   String?                  @db.Uuid
+  coverMedia     MediaFile?               @relation("PodcastShowCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  order          Int                      @default(0)
+  /// Optimistic lock (409 stale_version).
+  version        Int                      @default(1)
+  /// Logical delete; slug uniqueness is checked in the use case so deleted rows never block it.
+  deletedAt      DateTime?                @db.Timestamptz(3)
+  translations   PodcastShowTranslation[]
+  hosts          PodcastShowHost[]
+  episodes       PodcastEpisode[]
+
+  @@index([organizationId])
+  @@map("podcast_shows")
+}
+
+model PodcastShowTranslation {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  showId      String      @db.Uuid
+  show        PodcastShow @relation(fields: [showId], references: [id], onDelete: Cascade)
+  locale      String
+  /// Max 80 chars (validated by the contracts).
+  name        String
+  slug        String
+  /// Max 1000 chars (validated by the contracts).
+  description String?
+
+  @@unique([showId, locale])
+  @@map("podcast_show_translations")
+}
+
+model PodcastShowHost {
+  showId          String        @db.Uuid
+  show            PodcastShow   @relation(fields: [showId], references: [id], onDelete: Cascade)
+  personProfileId String        @db.Uuid
+  personProfile   PersonProfile @relation(fields: [personProfileId], references: [id], onDelete: Cascade)
+
+  @@id([showId, personProfileId])
+  @@map("podcast_show_hosts")
+}
+
+/// A podcast episode. Only the identity and what the workflow cannot own live here: season,
+/// number, date, guests, cover, title and description are in the snapshot of its ContentRevision
+/// (`PODCAST_EPISODE`), so there is no translation table and no per-episode slug. What comes from
+/// a platform is in its `PlatformLink`.
+model PodcastEpisode {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  showId         String       @db.Uuid
+  /// Restrict: a show with episodes is never removed (409 `show_in_use` before it gets here).
+  show           PodcastShow  @relation(fields: [showId], references: [id], onDelete: Restrict)
+  /// Set the first time the episode goes live.
+  firstLiveAt    DateTime?    @db.Timestamptz(3)
+
+  @@index([organizationId])
+  @@index([showId])
+  @@map("podcast_episodes")
 }
