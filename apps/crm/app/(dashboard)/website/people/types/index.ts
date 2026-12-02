@@ -1,4 +1,4 @@
-import type { MediaFileDto, PersonRoleDto } from "@ancla/contracts";
+import type { MediaFileDto } from "@ancla/contracts";
 
 /** A free-form figure of a role while it is being edited. */
 export interface RoleStatFormValues {
@@ -6,7 +6,7 @@ export interface RoleStatFormValues {
   value: string;
 }
 
-/** What a role (team, blog author) looks like while it is being edited (strings, as inputs hold them). */
+/** What a role (team, blog author, preacher) looks like while it is being edited (strings, as inputs hold them). */
 export interface RoleFormValues {
   visible: boolean;
   order: string;
@@ -24,8 +24,7 @@ export interface PersonFormValues {
   bios: Record<string, string>;
   team: RoleFormValues;
   blogAuthor: RoleFormValues;
-  /** Roles of other contexts: not editable yet, but sent back untouched so a save never drops them. */
-  otherRoles: PersonRoleDto[];
+  preacher: RoleFormValues;
 }
 
 export interface PersonFormErrors {
@@ -35,6 +34,8 @@ export interface PersonFormErrors {
   blogAuthorOrder?: string;
   blogAuthorTitle?: string;
   blogAuthorStats?: string;
+  preacherOrder?: string;
+  preacherTitle?: string;
   bio?: string;
 }
 

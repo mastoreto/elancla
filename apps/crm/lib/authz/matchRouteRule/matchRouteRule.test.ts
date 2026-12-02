@@ -46,6 +46,14 @@ describe("matchRouteRule", () => {
     ]);
   });
 
+  test("the sermons need the view permission, their series the edit one", () => {
+    expect(matchRouteRule("/sermons")?.requires).toEqual([PERMISSIONS.sermons.view]);
+    expect(matchRouteRule("/sermons/0190-id")?.requires).toEqual([PERMISSIONS.sermons.view]);
+    expect(matchRouteRule("/sermons/series")?.requires).toEqual([PERMISSIONS.sermons.edit]);
+    expect(matchRouteRule("/sermons/series/new")?.requires).toEqual([PERMISSIONS.sermons.edit]);
+    expect(matchRouteRule("/sermons/series/0190-id")?.requires).toEqual([PERMISSIONS.sermons.edit]);
+  });
+
   test("an undeclared route has no rule (the proxy denies it)", () => {
     expect(matchRouteRule("/nope")).toBeUndefined();
     expect(matchRouteRule("/")).toBeUndefined();

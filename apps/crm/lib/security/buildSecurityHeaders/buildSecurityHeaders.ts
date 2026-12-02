@@ -1,6 +1,8 @@
 const ONE_YEAR_IN_SECONDS = 31_536_000;
 const HSTS_MAX_AGE = ONE_YEAR_IN_SECONDS * 2;
 const GOOGLE_AVATAR_ORIGIN = "https://lh3.googleusercontent.com";
+/** Thumbnails of the videos a sermon is linked to (preview, suggestions, platform card). */
+const YOUTUBE_THUMBNAIL_ORIGIN = "https://i.ytimg.com";
 const ASSEMBLY_REPORT_PATH_PREFIX = "/informe";
 /** Features the CRM never uses; denied everywhere. Geolocation is re-enabled only for /informe. */
 const DENIED_FEATURES = [
@@ -30,7 +32,7 @@ function buildContentSecurityPolicy({
   uploadOrigin,
   mediaOrigin,
 }: Pick<SecurityHeadersInput, "nonce" | "isDevelopment" | "uploadOrigin" | "mediaOrigin">): string {
-  const imageSources = ["'self'", "blob:", "data:", GOOGLE_AVATAR_ORIGIN];
+  const imageSources = ["'self'", "blob:", "data:", GOOGLE_AVATAR_ORIGIN, YOUTUBE_THUMBNAIL_ORIGIN];
   if (mediaOrigin) imageSources.push(mediaOrigin);
   const connectSources = ["'self'"];
   if (uploadOrigin) connectSources.push(uploadOrigin);
@@ -41,7 +43,7 @@ function buildContentSecurityPolicy({
     // Radix UI positions popovers with inline styles, so styles cannot be nonce-only.
     "style-src 'self' 'unsafe-inline'",
     // Google profile pictures stay remote (copying them to our storage is out of scope for 0.6),
-    // plus the public media origin.
+    // YouTube thumbnails (exact host, no wildcard) and the public media origin.
     `img-src ${imageSources.join(" ")}`,
     "font-src 'self'",
     `connect-src ${connectSources.join(" ")}`,

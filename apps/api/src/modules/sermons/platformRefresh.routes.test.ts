@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import path from "node:path";
 import {
   type CreateSermonResponse,
   grant,
@@ -11,16 +10,18 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import { auditRowsOf, requestIdOf } from "../../../test/support/auditRows";
 import { createFixtures } from "../../../test/support/fixtures";
-import {
-  createRecordedYoutubeFetch,
-  RECORDED_YOUTUBE_API_KEY,
-} from "../../../test/support/recordedYoutubeFetch";
+import { releaseRecordedVideo } from "../../../test/support/releaseRecordedVideo";
 import { getAuth } from "../../core/auth";
 import {
   createYoutubePlatform,
   MAX_VIDEOS_PER_BATCH,
   setVideoPlatformForTests,
 } from "../../core/platforms";
+import {
+  createRecordedYoutubeFetch,
+  RECORDED_YOUTUBE_API_KEY,
+} from "../../core/platforms/recordedYoutubeFetch";
+import recordedVideosBatch from "../../core/platforms/recordedYoutubeFetch/fixtures/videos-batch.json";
 import { VIDEO_PLATFORM_CONTRACT_IDS as IDS } from "../../core/platforms/videoPlatformContract";
 import { getStorageEnv } from "../../core/storage";
 import { resolveOrganizationId } from "../../core/tenancy";
@@ -31,10 +32,6 @@ const RUN = crypto.randomUUID().slice(0, 8);
 const UNKNOWN_ID = "01900000-0000-7000-8000-000000000000";
 const FILLER_PREFIX = `fill-${RUN}-`;
 const FILLER_COUNT = 60;
-const FIXTURES_DIR = path.resolve(
-  import.meta.dir,
-  "../../../test/fixtures/youtube",
-);
 
 let organizationId = "";
 let editor = "";
@@ -49,6 +46,7 @@ const recordedPlatform = () =>
 
 beforeAll(async () => {
   organizationId = await resolveOrganizationId();
+  await releaseRecordedVideo(organizationId, IDS.publicVideoId);
   const auth = getAuth();
   const cookieOf = async (
     label: string,
@@ -244,9 +242,7 @@ describe("the daily refresh (cron)", () => {
   });
 
   test("with the secret it refreshes the links in batches of 50 and leaves the videos it cannot read alone", async () => {
-    const batchBody = (await Bun.file(
-      path.join(FIXTURES_DIR, "videos-batch.json"),
-    ).json()) as { items: { id: string }[] };
+    const batchBody: { items: { id: string }[] } = recordedVideosBatch;
     const requested: string[][] = [];
     // Answers any batch with the recorded items it asks for, so the real table can be any size.
     const batchFetch = async (input: string): Promise<Response> => {

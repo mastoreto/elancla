@@ -1,0 +1,1 @@
+export { useDeleteSermon } from "./useDeleteSermon";

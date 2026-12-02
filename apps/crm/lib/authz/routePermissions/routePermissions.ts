@@ -36,6 +36,11 @@ export const CALENDAR_EDIT_ROUTE_PERMISSIONS = [
   PERMISSIONS.events.edit,
 ] as const satisfies readonly Permission[];
 
+/** The sermon series live under /sermons but only make sense to editors (the API checks it too). */
+export const SERMON_SERIES_ROUTE_PERMISSIONS = [
+  PERMISSIONS.sermons.edit,
+] as const satisfies readonly Permission[];
+
 /**
  * What a signed-in user needs to see each section: any one of the listed permissions; an empty
  * list means every signed-in user. The sidebar and the route guards read this same table.
