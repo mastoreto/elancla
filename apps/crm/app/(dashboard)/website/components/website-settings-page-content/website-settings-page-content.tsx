@@ -54,7 +54,7 @@ export function WebsiteSettingsPageContent({ settings }: WebsiteSettingsPageCont
         />
       </div>
       <SocialLinksCard
-        key={`social:${JSON.stringify([settings.facebook, settings.instagram, settings.youtube, settings.spotify, settings.twitter, settings.linkedin])}`}
+        key={`social:${JSON.stringify([settings.facebook, settings.instagram, settings.youtube, settings.spotify, settings.twitter, settings.linkedin, settings.youtubeChannelId])}`}
         settings={settings}
       />
       <SectionsCard key={`sections:${JSON.stringify(settings.sections)}`} settings={settings} />

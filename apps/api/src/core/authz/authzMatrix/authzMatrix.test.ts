@@ -9,6 +9,7 @@ import {
 import { createFixtures } from "../../../../test/support/fixtures";
 import { app } from "../../../app";
 import { getAuth } from "../../auth";
+import { setVideoPlatformForTests } from "../../platforms";
 import { resolveOrganizationId } from "../../tenancy";
 import { findUnguardedRoutes } from "../routeCoverage";
 
@@ -24,11 +25,14 @@ const blogPostPath =
     `/editorial/blog-post/${blogPostId}${suffix}`;
 
 beforeAll(async () => {
+  // Under APP_ENV=test the default platform answers from recordings; the matrix expects "no key".
+  setVideoPlatformForTests(null);
   const organizationId = await resolveOrganizationId();
   blogPostId = (await db.post.create({ data: { organizationId } })).id;
 });
 
 afterAll(async () => {
+  setVideoPlatformForTests(undefined);
   await db.post.deleteMany({ where: { id: blogPostId } });
   await fixtures.cleanup();
 });
@@ -1576,7 +1580,7 @@ const rows: MatrixRow[] = [
 
   // sermons: view lists, create makes a sermon from a video, delete removes one that is not live.
   // The video lookup and the channel suggestions are open to whoever may create a sermon or a
-  // podcast episode. With no YOUTUBE_API_KEY in the test environment a permitted call that gets
+  // podcast episode. With no platform (`setVideoPlatformForTests(null)`) a permitted call that gets
   // past validation is a 503.
   ...(
     [

@@ -17,6 +17,13 @@ const PROBLEM_CODE_MESSAGES: Record<string, string> = {
   year_mismatch: "La fecha de inicio tiene que estar dentro del año del evento.",
   invalid_place: "El lugar elegido ya no existe. Elige otro.",
   invalid_ministry: "Uno de los ministerios elegidos ya no existe. Quítalo o elige otro.",
+  invalid_preacher: "El predicador elegido ya no tiene el rol de predicador. Elige otro.",
+  invalid_video_id: "Eso no parece un enlace ni un ID de video de YouTube.",
+  video_not_found: "No encontramos ese video en YouTube. Revisa el enlace.",
+  video_private: "Ese video es privado en YouTube. Hazlo público o no listado para cargarlo.",
+  video_already_linked: "Ese video ya está cargado en otro sermón o episodio.",
+  platform_unavailable: "No se puede consultar YouTube ahora mismo. Inténtalo más tarde.",
+  sermon_live: "El sermón está publicado o pausado. Quítalo del sitio antes de borrarlo.",
 };
 
 /** The message for a problem `code`, or `null` when the code has none of its own. */

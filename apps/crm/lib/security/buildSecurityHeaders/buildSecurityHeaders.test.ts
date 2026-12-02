@@ -12,10 +12,12 @@ describe("buildSecurityHeaders", () => {
     expect(csp).toContain("upgrade-insecure-requests");
   });
 
-  test("allows Google profile pictures and nothing else remote in img-src", () => {
+  test("allows Google profile pictures and YouTube thumbnails, nothing else remote, in img-src", () => {
     const csp = buildSecurityHeaders(base)["Content-Security-Policy"] as string;
     const imgSrc = csp.split("; ").find((directive) => directive.startsWith("img-src"));
-    expect(imgSrc).toBe("img-src 'self' blob: data: https://lh3.googleusercontent.com");
+    expect(imgSrc).toBe(
+      "img-src 'self' blob: data: https://lh3.googleusercontent.com https://i.ytimg.com",
+    );
   });
 
   test("allows uploads to the storage origin and images from the media origin, from the environment", () => {
@@ -27,7 +29,7 @@ describe("buildSecurityHeaders", () => {
     const directive = (name: string) => csp.split("; ").find((entry) => entry.startsWith(name));
     expect(directive("connect-src")).toBe("connect-src 'self' http://localhost:9000");
     expect(directive("img-src")).toBe(
-      "img-src 'self' blob: data: https://lh3.googleusercontent.com https://media.example.org",
+      "img-src 'self' blob: data: https://lh3.googleusercontent.com https://i.ytimg.com https://media.example.org",
     );
   });
 

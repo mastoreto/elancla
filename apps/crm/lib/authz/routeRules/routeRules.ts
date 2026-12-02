@@ -7,6 +7,7 @@ import {
   PAGES_ROUTE_PERMISSIONS,
   PEOPLE_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
+  SERMON_SERIES_ROUTE_PERMISSIONS,
   VISIT_ROUTE_PERMISSIONS,
 } from "../routePermissions";
 
@@ -40,6 +41,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   // The ministry settings need the edit permission (and the all scope, which the pages check).
   { path: "/ministries/landing", requires: MINISTRY_CONFIG_ROUTE_PERMISSIONS },
   { path: "/ministries/categories", requires: MINISTRY_CONFIG_ROUTE_PERMISSIONS },
+  // The series editor needs the edit permission; the sermon list and editor only the view one.
+  { path: "/sermons/series", requires: SERMON_SERIES_ROUTE_PERMISSIONS },
   // The copy wizard and the reminder recipients need the edit permission (the API checks it too).
   { path: "/calendar/copy", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
   { path: "/calendar/reminders", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },

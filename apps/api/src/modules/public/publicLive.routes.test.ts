@@ -12,13 +12,13 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import { createFixtures } from "../../../test/support/fixtures";
 import {
-  createRecordedYoutubeFetch,
-  RECORDED_YOUTUBE_API_KEY,
-} from "../../../test/support/recordedYoutubeFetch";
-import {
   createYoutubePlatform,
   setVideoPlatformForTests,
 } from "../../core/platforms";
+import {
+  createRecordedYoutubeFetch,
+  RECORDED_YOUTUBE_API_KEY,
+} from "../../core/platforms/recordedYoutubeFetch";
 import { VIDEO_PLATFORM_CONTRACT_IDS as IDS } from "../../core/platforms/videoPlatformContract";
 import {
   PUBLIC_LIVE_CACHE_CONTROL,

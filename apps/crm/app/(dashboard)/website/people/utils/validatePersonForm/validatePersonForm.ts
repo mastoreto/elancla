@@ -77,6 +77,8 @@ export function validatePersonForm(values: PersonFormValues, site: SiteLocales):
   errors.blogAuthorOrder = orderError(values.blogAuthor.order);
   errors.blogAuthorTitle = roleTitleError(values.blogAuthor.titles, site);
   errors.blogAuthorStats = roleStatsError(values.blogAuthor, site);
+  errors.preacherOrder = orderError(values.preacher.order);
+  errors.preacherTitle = roleTitleError(values.preacher.titles, site);
   if (site.locales.some((locale) => (values.bios[locale] ?? "").length > PERSON_BIO_MAX_LENGTH)) {
     errors.bio = `Máximo ${PERSON_BIO_MAX_LENGTH} caracteres por idioma.`;
   }

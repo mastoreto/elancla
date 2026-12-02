@@ -1,4 +1,2 @@
-export {
-  runVideoPlatformContract,
-  VIDEO_PLATFORM_CONTRACT_IDS,
-} from "./videoPlatformContract";
+export { VIDEO_PLATFORM_CONTRACT_IDS } from "../videoPlatformContractIds";
+export { runVideoPlatformContract } from "./videoPlatformContract";

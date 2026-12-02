@@ -1,6 +1,8 @@
 export { DASHBOARD_URL, login, submitLogin } from "./login";
 export { clearMailTo, findLink, latestMailTo } from "./mailpit";
+export { getPublic } from "./publicApi";
 export { clientAddressHeaders, expect, test } from "./test";
 export { totp } from "./totp";
 export { WEB_PORT, WEB_URL } from "./urls";
 export { E2E_PASSWORD, E2E_REVIEWER_NAME, E2E_SITE_KEY_NAME, E2E_USERS } from "./users";
+export { RECORDED_YOUTUBE } from "./youtube";

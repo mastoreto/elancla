@@ -1,26 +1,19 @@
-export type SermonStatus = "published" | "draft";
+import type { EditorialStateDto } from "@ancla/contracts";
 
-export type SermonStatusFilter = SermonStatus | "all";
+/** `all` or one editorial state: the state of the version the list shows for a sermon. */
+export type SermonStatusFilter = "all" | EditorialStateDto;
 
-export interface Sermon {
-  id: string;
-  title: string;
-  preacher: string;
-  passage: string;
-  series: string;
-  status: SermonStatus;
-  /** ISO date of the service; undefined while the sermon is a draft. */
-  date: string | undefined;
-  plays: number | undefined;
-  youtubeUrl: string;
+export interface SermonFilters {
+  search: string;
+  /** Empty means every series. */
+  seriesId: string;
+  /** Empty means every preacher. */
+  preacherId: string;
+  status: SermonStatusFilter;
 }
 
-export interface SermonFormValues {
+/** A series as the selects offer it: its title in the default language. */
+export interface SermonSeriesOption {
+  id: string;
   title: string;
-  preacher: string;
-  passage: string;
-  summary: string;
-  series: string;
-  date: string;
-  youtubeUrl: string;
 }

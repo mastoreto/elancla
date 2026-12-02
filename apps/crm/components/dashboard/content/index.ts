@@ -1,4 +1,5 @@
 export { ContentChipInput } from "./content-chip-input";
+export { ContentDocumentDropzone } from "./content-document-dropzone";
 export { ContentFormActions } from "./content-form-actions";
 export { ContentImageDropzone } from "./content-image-dropzone";
 export { ContentListToolbar } from "./content-list-toolbar";
