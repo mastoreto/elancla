@@ -20,6 +20,7 @@ export function applyRolePreview(
     roles: [{ id: role.id, name: role.name }],
     grants: role.grants,
     ministryIds: access.ministryIds,
+    summaryWidgets: role.summaryWidgets,
   };
 }
 

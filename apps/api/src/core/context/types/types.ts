@@ -27,6 +27,8 @@ export interface Access {
   /** Widest scope per permission; empty for an admin (see `isAdmin`). */
   grants: ReadonlyMap<Permission, PermissionScope>;
   ministryIds: string[];
+  /** Union of the summary cards of every role. */
+  summaryWidgets: string[];
   sessionPolicy: SessionPolicy;
 }
 

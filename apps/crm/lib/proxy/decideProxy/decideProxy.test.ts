@@ -4,7 +4,13 @@ import { grant, PERMISSIONS } from "@ancla/contracts";
 import type { ProxyRequestFacts } from "../types";
 import { decideProxy } from "./decideProxy";
 
-const admin: MePermissionsDto = { isAdmin: true, roles: [], grants: [], ministryIds: [] };
+const admin: MePermissionsDto = {
+  isAdmin: true,
+  roles: [],
+  grants: [],
+  ministryIds: [],
+  summaryWidgets: [],
+};
 const leader: MePermissionsDto = {
   isAdmin: false,
   roles: [],
@@ -13,6 +19,7 @@ const leader: MePermissionsDto = {
     grant(PERMISSIONS.ministryProfile.view, "ministry"),
   ],
   ministryIds: [],
+  summaryWidgets: [],
 };
 
 function facts(pathname: string, overrides: Partial<ProxyRequestFacts> = {}): ProxyRequestFacts {

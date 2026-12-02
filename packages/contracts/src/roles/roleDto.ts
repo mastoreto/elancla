@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { permissionGrantsSchema } from "../authz";
+import { SUMMARY_WIDGET_KEYS } from "../summary";
 
 export const MAX_ROLE_NAME_LENGTH = 80;
 export const MAX_ROLE_DESCRIPTION_LENGTH = 300;
@@ -20,6 +21,7 @@ export const roleDto = z.object({
   maxSessionSeconds: z.number().int().positive().nullable(),
   memberCount: z.number().int().nonnegative(),
   grants: permissionGrantsSchema,
+  summaryWidgets: z.array(z.enum(SUMMARY_WIDGET_KEYS)),
 });
 
 /** The editable part of a role: PATCH replaces the whole thing. */
@@ -35,6 +37,13 @@ export const roleBody = z.strictObject({
     .nullable()
     .default(null),
   grants: permissionGrantsSchema,
+  summaryWidgets: z
+    .array(z.enum(SUMMARY_WIDGET_KEYS))
+    .refine(
+      (keys) => new Set(keys).size === keys.length,
+      "Repeated summary card",
+    )
+    .default([]),
 });
 
 export const createRoleBody = roleBody;

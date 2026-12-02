@@ -23,6 +23,7 @@ export async function loadAccess(
               name: true,
               persistentSession: true,
               maxSessionSeconds: true,
+              summaryWidgets: true,
               permissions: {
                 select: { resource: true, action: true, scope: true },
               },
@@ -45,6 +46,7 @@ export async function loadAccess(
       roles.map((role) => toPermissionGrants(role.permissions)),
     ),
     ministryIds: user?.userMinistries.map((row) => row.ministryId) ?? [],
+    summaryWidgets: [...new Set(roles.flatMap((role) => role.summaryWidgets))],
     sessionPolicy: mergeSessionPolicy(roles),
   };
 }

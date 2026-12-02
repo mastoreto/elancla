@@ -47,8 +47,10 @@ import {
   toGrid,
   toggleAction,
   toggleResource,
+  toStoredSummaryWidgets,
 } from "../utils";
 import { PermissionMatrix } from "./permission-matrix";
+import { SummaryWidgetsPicker } from "./SummaryWidgetsPicker";
 
 const roleFormSettingsPage = {
   breadcrumb: cn("mx-auto mb-5 flex w-full max-w-[1060px] items-center gap-2 text-sm"),
@@ -127,6 +129,7 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
   const [grid, setGrid] = useState<PermissionGrid>(role ? toGrid(role.grants) : NEW_ROLE_GRID);
+  const [summaryWidgets, setSummaryWidgets] = useState(role?.summaryWidgets ?? []);
   const [persistentSession, setPersistentSession] = useState(role?.persistentSession ?? true);
   const [duration, setDuration] = useState(toDurationOption(role?.maxSessionSeconds ?? null));
   const [errors, setErrors] = useState<{ name?: string; permissions?: string; form?: string }>({});
@@ -154,6 +157,10 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
       persistentSession,
       maxSessionSeconds,
       grants: toGrants(grid),
+      summaryWidgets: toStoredSummaryWidgets(
+        { isAdmin: false, grants: toGrants(grid) },
+        summaryWidgets,
+      ),
     };
     setIsSaving(true);
     const response = role
@@ -297,6 +304,18 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
             {errors.permissions ? (
               <span className={roleFormSettingsPage.error}>{errors.permissions}</span>
             ) : null}
+          </BoardFormSection>
+
+          <BoardFormDivider />
+
+          <BoardFormSection>
+            <SummaryWidgetsPicker
+              disabled={!canSave}
+              grants={toGrants(grid)}
+              isAdminRole={isAdminRole}
+              onChange={setSummaryWidgets}
+              selected={summaryWidgets}
+            />
           </BoardFormSection>
 
           <BoardFormDivider />

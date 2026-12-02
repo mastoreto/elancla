@@ -594,6 +594,8 @@ model Role {
   persistentSession Boolean             @default(true)
   /// Longest a session may live; null means the default.
   maxSessionSeconds Int?
+  /// Cards of the CRM summary this role shows, keys of `SUMMARY_WIDGETS`.
+  summaryWidgets    String[]            @default([])
   permissions       RolePermission[]
   members           UserRole[]
   eventAudiences    EventAudienceRole[]

@@ -802,3 +802,16 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 - Flujo: en `develop`, con todo mergeado, `bun run release` (bump + changelog + commit + tag) →
   `git push --follow-tags` → PR `develop → main`. El job `version` del CI falla si el `package.json`
   del PR no supera el último tag de `main`.
+
+## D-56 — Resumen del CRM por rol
+
+**Aceptada.** El Resumen muestra a cada persona solo las tarjetas de sus roles.
+
+- **Se ve = (tarjeta marcada en alguno de sus roles, o fija) y con permiso.** El permiso es el
+  piso: marcar una tarjeta nunca da acceso. Lo oculto no se consulta (D-09).
+- El dinero de toda la iglesia exige el permiso con alcance `all`.
+- **Fijas:** «Mis solicitudes» (quien puede crear solicitudes) y «Movimientos de mis presupuestos»
+  (quien ve presupuestos y tiene ministerio asignado).
+- El rol Administrador tiene todas. Con varios roles se suman.
+- Catálogo en `@ancla/contracts` (`SUMMARY_WIDGETS`); lo elegido en `Role.summaryWidgets`.
+- Hasta la fase 2, las tarjetas de tesorería usan datos de ejemplo y las propias están vacías.

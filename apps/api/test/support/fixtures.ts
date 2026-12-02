@@ -30,6 +30,7 @@ interface InviteOptions {
  * `cleanup()`, so the shared development database is left as it was found.
  */
 export interface TestRoleOptions {
+  summaryWidgets?: string[];
   grants?: PermissionGrant[];
   persistentSession?: boolean;
   maxSessionSeconds?: number | null;
@@ -120,6 +121,7 @@ export function createFixtures() {
           name: `test-${label}-${crypto.randomUUID()}`,
           persistentSession: options.persistentSession ?? true,
           maxSessionSeconds: options.maxSessionSeconds ?? null,
+          summaryWidgets: options.summaryWidgets ?? [],
           permissions: { create: options.grants ?? [] },
         },
         select: { id: true },

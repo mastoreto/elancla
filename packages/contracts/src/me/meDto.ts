@@ -42,6 +42,8 @@ export const mePermissionsDto = z.object({
   roles: z.array(roleSummaryDto),
   grants: z.array(permissionGrantSchema),
   ministryIds: z.array(z.uuid()),
+  /** Union of the summary cards of every role. Unknown keys are ignored by the CRM. */
+  summaryWidgets: z.array(z.string()),
 });
 
 export type MePermissionsDto = z.infer<typeof mePermissionsDto>;

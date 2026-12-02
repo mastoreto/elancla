@@ -6,4 +6,5 @@ export const DEV_BYPASS_ACCESS: MePermissionsDto = {
   roles: [],
   grants: [],
   ministryIds: [],
+  summaryWidgets: [],
 };

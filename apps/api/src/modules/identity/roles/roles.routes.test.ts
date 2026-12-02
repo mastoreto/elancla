@@ -91,6 +91,27 @@ describe("roles CRUD", () => {
     expect(duplicated.status).toBe(400);
   });
 
+  test("stores the summary cards and rejects unknown or repeated ones", async () => {
+    const body = {
+      name: uniqueName("cards"),
+      grants: [grant(PERMISSIONS.blogPosts.view)],
+    };
+    const res = await createRole({ ...body, summaryWidgets: ["blog.stats"] });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as RoleDto).summaryWidgets).toEqual([
+      "blog.stats",
+    ]);
+
+    for (const summaryWidgets of [["nope"], ["blog.stats", "blog.stats"]]) {
+      const bad = await createRole({
+        ...body,
+        name: uniqueName("bad"),
+        summaryWidgets,
+      });
+      expect(bad.status).toBe(400);
+    }
+  });
+
   test("a repeated name is a 409", async () => {
     const name = uniqueName("same-name");
     expect((await createRole({ name, grants: [] })).status).toBe(201);

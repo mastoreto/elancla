@@ -1,3 +1,4 @@
+import type { SummaryWidgetKey } from "../../summary";
 import {
   grant,
   PERMISSIONS,
@@ -20,6 +21,8 @@ export interface SystemRolePreset {
   name: string;
   description: string;
   grants: PermissionGrant[];
+  /** Default cards of the summary, see `SUMMARY_WIDGETS`. The fixed ones are not listed. */
+  summaryWidgets: SummaryWidgetKey[];
 }
 
 /** Every action a resource allows, all with the same scope ("todo"). */
@@ -39,6 +42,14 @@ const TREASURY = [
   PERMISSIONS.ministryFinance,
 ];
 
+const TREASURY_CARDS: SummaryWidgetKey[] = [
+  "treasury.balances",
+  "treasury.recentMovements",
+  "treasury.pendingApprovals",
+  "treasury.projectBudgets",
+  "treasury.notes",
+];
+
 /** The ESRE roles (plus the content editor) the seed creates. All remain editable afterwards. */
 export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
   {
@@ -46,6 +57,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     name: "Tesorero",
     description:
       "Gestiona movimientos, comprobantes, solicitudes y presupuestos.",
+    summaryWidgets: TREASURY_CARDS,
     grants: [...TREASURY, PERMISSIONS.reports].flatMap((resource) =>
       everyAction(resource, "all"),
     ),
@@ -54,6 +66,9 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     key: "auditor",
     name: "Síndico",
     description: "Revisa toda la tesorería y los informes, sin modificar nada.",
+    summaryWidgets: TREASURY_CARDS.filter(
+      (card) => card !== "treasury.pendingApprovals",
+    ),
     grants: [
       ...[...TREASURY, PERMISSIONS.reports].map((resource) =>
         grant(resource.view, "all"),
@@ -66,6 +81,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     name: "Directiva",
     description:
       "Supervisa la tesorería, aprueba solicitudes y gestiona proyectos.",
+    summaryWidgets: TREASURY_CARDS,
     grants: [
       ...[...TREASURY, PERMISSIONS.reports].map((resource) =>
         grant(resource.view, "all"),
@@ -80,6 +96,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     name: "Pastoral",
     description:
       "Acompaña a los ministerios y consulta solicitudes e informes.",
+    summaryWidgets: [],
     grants: [
       grant(PERMISSIONS.ministryProfile.view, "all"),
       grant(PERMISSIONS.requests.view, "all"),
@@ -90,6 +107,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     key: "leader",
     name: "Líder",
     description: "Pide fondos y consulta el presupuesto de su ministerio.",
+    summaryWidgets: [],
     grants: [
       grant(PERMISSIONS.requests.view, "ministry"),
       grant(PERMISSIONS.requests.create, "ministry"),
@@ -104,6 +122,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     key: "assembly",
     name: "Asamblea",
     description: "Consulta informes y participa de las votaciones.",
+    summaryWidgets: [],
     grants: [
       grant(PERMISSIONS.reports.view, "all"),
       grant(PERMISSIONS.voting.view, "all"),
@@ -113,6 +132,7 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     key: "office",
     name: "Oficina",
     description: "Carga comprobantes y consulta movimientos.",
+    summaryWidgets: ["treasury.recentMovements"],
     grants: [
       grant(PERMISSIONS.vouchers.view, "all"),
       grant(PERMISSIONS.vouchers.create, "all"),
@@ -123,6 +143,14 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     key: "content-editor",
     name: "Editor de contenido",
     description: "Edita el sitio público y los perfiles de ministerio.",
+    summaryWidgets: [
+      "editorial.inbox",
+      "blog.stats",
+      "sermons.stats",
+      "podcasts.stats",
+      "events.upcoming",
+      "calendar.pending",
+    ],
     grants: [
       ...everyAction(PERMISSIONS.content, "all"),
       ...everyAction(PERMISSIONS.blogPosts, "all"),

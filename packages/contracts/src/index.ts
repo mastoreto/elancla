@@ -18,5 +18,6 @@ export * from "./roles";
 export * from "./sermons";
 export * from "./site";
 export * from "./siteKeys";
+export * from "./summary";
 export * from "./users";
 export * from "./visit";

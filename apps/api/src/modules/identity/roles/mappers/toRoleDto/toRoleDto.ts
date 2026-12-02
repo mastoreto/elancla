@@ -1,4 +1,4 @@
-import type { RoleDto } from "@ancla/contracts";
+import { isSummaryWidgetKey, type RoleDto } from "@ancla/contracts";
 import { toPermissionGrants } from "../../../../../core/authz";
 import type { RoleRow } from "../../data";
 
@@ -12,5 +12,7 @@ export function toRoleDto(row: RoleRow): RoleDto {
     maxSessionSeconds: row.maxSessionSeconds,
     memberCount: row._count.members,
     grants: toPermissionGrants(row.permissions),
+    // A card removed from the catalog may still be stored.
+    summaryWidgets: row.summaryWidgets.filter(isSummaryWidgetKey),
   };
 }

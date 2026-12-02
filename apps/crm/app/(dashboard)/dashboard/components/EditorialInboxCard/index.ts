@@ -1,0 +1,1 @@
+export { EditorialInboxCard } from "./EditorialInboxCard";

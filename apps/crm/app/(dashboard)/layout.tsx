@@ -2,10 +2,10 @@ import { getAuth } from "@ancla/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DashboardLayoutShell } from "@/components/dashboard";
-import { createServerApiClient } from "@/lib/api/createServerApiClient";
 import { AccessProvider } from "@/lib/authz/AccessProvider";
 import { getAccess, getRolePreview } from "@/lib/authz/getAccess";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth-bypass";
+import { loadEditorialInbox } from "@/lib/loadEditorialInbox";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Barrera autoritativa: valida la sesión contra la BD. Sin sesión → login.
@@ -24,10 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // Pending reviews and requested changes for the header bell; the bell is optional, so a failure
   // only means "nothing pending".
-  const inboxResponse = session
-    ? await (await createServerApiClient()).editorial.inbox.$get()
-    : null;
-  const editorialInbox = inboxResponse?.ok ? await inboxResponse.json() : null;
+  const editorialInbox = session ? await loadEditorialInbox() : null;
 
   const rolePreview = await getRolePreview();
 
