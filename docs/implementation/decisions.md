@@ -815,3 +815,14 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 - El rol Administrador tiene todas. Con varios roles se suman.
 - Catálogo en `@ancla/contracts` (`SUMMARY_WIDGETS`); lo elegido en `Role.summaryWidgets`.
 - Hasta la fase 2, las tarjetas de tesorería usan datos de ejemplo y las propias están vacías.
+
+## D-57 — Cada persona ordena su Resumen
+
+**Aceptada.** Sobre las tarjetas que D-56 le muestra, cada persona elige el orden.
+
+- Solo se ordena: no se ocultan tarjetas ni se cambia su tamaño.
+- Una tarjeta **fijada** conserva su posición en el orden mientras las demás se mueven (no una
+  celda exacta: las alturas son automáticas).
+- Se mueve arrastrando o con botones (accesible con teclado y táctil).
+- Se guarda por usuario en `User.summaryLayout` (`GET`/`PUT /me/summary-layout`); no aplica en
+  «Ver como». El orden guardado nunca da acceso a una tarjeta; las nuevas van al final.

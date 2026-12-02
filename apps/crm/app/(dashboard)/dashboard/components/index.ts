@@ -7,6 +7,7 @@ export { PendingCalendarCard } from "./pending-calendar-card";
 export { ProjectBudgetsCard } from "./project-budgets-card";
 export { QuickActionsCard } from "./quick-actions-card";
 export { RecentMovementsCard } from "./recent-movements-card";
+export { SummaryGrid } from "./SummaryGrid";
 export { SummaryHeader } from "./summary-header";
 export { TreasuryNotesCard } from "./treasury-notes-card";
 export { UpcomingEventsCard } from "./UpcomingEventsCard";

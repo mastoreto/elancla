@@ -64,3 +64,57 @@ test.describe("summary by role", () => {
     await setBlogCard(admin, roleId, false);
   });
 });
+
+test("each person arranges their summary, with locked cards staying put", async ({ page }) => {
+  const order = () =>
+    page
+      .locator('[data-testid^="summary-item-"]:visible')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-testid")));
+  const [requests, budgets, actions] = ["my.requests", "my.budgetMovements", "quickActions"].map(
+    (id) => `summary-item-${id}`,
+  );
+  const save = async () => {
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByRole("button", { name: "Organizar" })).toBeVisible();
+    await page.reload();
+  };
+  const reset = async () => {
+    await page.getByRole("button", { name: "Organizar" }).click();
+    await page.getByRole("button", { name: "Restablecer" }).click();
+    await save();
+  };
+
+  await login(page, E2E_USERS.leader);
+  await page.goto(SUMMARY_PATH);
+  await reset();
+  const initial = await order();
+  expect(initial.slice(-1)).toEqual([actions]);
+
+  // Buttons: the locked first card keeps its place.
+  await page.getByRole("button", { name: "Organizar" }).click();
+  await page.getByRole("button", { name: "Fijar Mis solicitudes" }).click();
+  await page.getByRole("button", { name: "Mover Acciones rápidas antes" }).click();
+  await save();
+  const moved = await order();
+  expect(moved[0]).toBe(requests);
+  expect(moved.indexOf(actions as string)).toBeLessThan(moved.indexOf(budgets as string));
+
+  // Dragging the handle onto another card trades their places back.
+  await page.getByRole("button", { name: "Organizar" }).click();
+  const handle = await page
+    .getByRole("button", { name: "Arrastrar Acciones rápidas" })
+    .boundingBox();
+  const target = await page.getByTestId(budgets as string).boundingBox();
+  if (!(handle && target)) throw new Error("The cards are not on screen");
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(order).toEqual(initial);
+  // dnd-kit swallows clicks for a few milliseconds after a drop.
+  await page.waitForTimeout(100);
+  await save();
+  expect(await order()).toEqual(initial);
+
+  await reset();
+});
