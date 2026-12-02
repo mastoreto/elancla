@@ -564,7 +564,7 @@ los tokens de `apps/web/src/styles/global.css`), porque el CRM no carga el `@the
 propio: **activa**, **mantenimiento** (muestra la pantalla de mantenimiento de esa sección) o **fuera
 de servicio** (no se enruta y sale de la navegación). Convive con el estado general del sitio.
 
-*Implementación (1.3a):* el estado vive en la columna JSON `SiteSettings.sectionStatuses` (no hay tabla `SiteSection`; una clave ausente es `activa`), con claves `blog`, `calendar`, `sermons`, `ministries`, `visit` (`SITE_SECTION_KEYS`). La web responde 503 con la pantalla de mantenimiento de sección o reescribe a 404 y oculta la sección de Nav, Footer, sitemap y `llms.txt`.
+*Implementación (1.3a):* el estado vive en la columna JSON `SiteSettings.sectionStatuses` (no hay tabla `SiteSection`; una clave ausente es `activa`), con claves `blog`, `calendar`, `sermons`, `ministries`, `visit` (`SITE_SECTION_KEYS`); la 1.7d suma `podcasts` (`/podcasts`: entra en `sectionForPath`, Nav, Footer, sitemap y `llms.txt` igual que el resto, y `podcasts` pasa a ser un slug raíz reservado). La web responde 503 con la pantalla de mantenimiento de sección o reescribe a 404 y oculta la sección de Nav, Footer, sitemap y `llms.txt`.
 
 ## D-34 — Newsletter
 
@@ -611,10 +611,20 @@ vincula las series desde las playlists del canal; se corre en la 1.10.
 plataformas externas (hoy YouTube; preparado para Spotify for Creators y otras) y se cargan igual que
 los sermones: por identificador, con precarga. Nunca se aloja audio propio.
 
-*Implementación (1.7a, solo lo que ya queda fijado):* el puerto `VideoPlatform` (`core/platforms`) tiene el
-adaptador de YouTube y se reusa para los episodios; no habrá `PodcastPlatform` hasta que exista el adaptador de
-Spotify for Creators. Los enlaces por plataforma se guardan en `PlatformLink` (`entityType` `PODCAST_EPISODE`,
-`platform` `YOUTUBE | SPOTIFY | APPLE_PODCASTS`); los modelos de podcast llegan en 1.7d.
+*Implementación (1.7a y 1.7d):* el puerto `VideoPlatform` (`core/platforms`) tiene el adaptador de YouTube y se reusa para los
+episodios; no habrá `PodcastPlatform` hasta que exista el adaptador de Spotify for Creators. El episodio es un tipo editorial
+(`podcast-episode`) con el snapshot como fuente, sin `PodcastEpisodeTranslation` ni slug de episodio (**sin página por episodio**: el
+programa los lista con ancla `#t<season>e<number>`); la fila `PodcastEpisode` es `{ id, organizationId, showId, firstLiveAt? }`.
+`PodcastShow` (+ traducción, `PodcastShowHost`) se guarda directo con auditoría (`podcastShow.*`, `podcastEpisode.*`), sin flujo
+editorial; los conductores son `PersonProfile` con rol `PODCAST_HOST` (hasta 6 por programa, tope fijado en los contratos, no en el
+plan) y un conductor sin ese rol es 400 `invalid_host`. Los enlaces por plataforma se guardan en `PlatformLink` (`entityType`
+`PODCAST_EPISODE`, `platform` `YOUTUBE | SPOTIFY | APPLE_PODCASTS`); el de YouTube se vincula al cargar el episodio con un video
+(`video_already_linked` si ya está tomado; sin video, el episodio nace sin YouTube) y los de Spotify y Apple se reemplazan con
+`PUT /content/podcasts/episodes/:id/links` (https y host de la plataforma; 204; 409 `link_already_used` si otro episodio los
+tiene). Otros errores: 400 `invalid_show` (el programa del alta no existe), 409 `show_in_use` (borrar un programa con episodios) y
+409 `episode_live` (borrar un episodio publicado o pausado). Un programa sin episodios publicados no sale en el índice público y su
+detalle es 404. El cron diario de métricas refresca también los enlaces de YouTube de los episodios; no hay refresco manual por
+episodio. Las rutas tienen tipo de app propio (`PodcastsAppType`).
 
 ## D-37 — Galería diferida
 
@@ -645,7 +655,9 @@ quedar desactualizadas. Confesión de fe, nav y footer: fijos.
 usado en varios contextos: autor del blog, predicador, responsable de ministerio, equipo. En cada
 contexto se define rol, orden y si se muestra en la web.
 
-*Implementación (1.3b):* `PersonProfile` (+ traducción de la bio) y `PersonRole` (+ traducción del título) con `@@unique([personProfileId, contexto])`; el enum `PersonContext` ya trae los cuatro contextos para que 1.4, 1.5 y 1.7 solo sumen su pantalla en el CRM. Se guardan directo (permiso `content.people`, auditoría `personProfile.*`), sin flujo editorial. La API pública (`people?context=`) devuelve solo los roles visibles del contexto, sin ids, con la foto como lista de variantes `webp`. Las iniciales se calculan en la API. El CRM de 1.3b muestra solo el contexto Equipo y conserva los roles de otros contextos al guardar. Borrar una persona borra sus roles en cascada.
+*Implementación (1.3b):* `PersonProfile` (+ traducción de la bio) y `PersonRole` (+ traducción del título) con `@@unique([personProfileId, contexto])`; el enum `PersonContext` ya trae los cuatro contextos para que 1.4, 1.5 y 1.7 solo sumen su pantalla en el CRM (la 1.7d suma el quinto, `PODCAST_HOST`). Se guardan directo (permiso `content.people`, auditoría `personProfile.*`), sin flujo editorial. La API pública (`people?context=`) devuelve solo los roles visibles del contexto, sin ids, con la foto como lista de variantes `webp`. Las iniciales se calculan en la API. El CRM de 1.3b muestra solo el contexto Equipo y conserva los roles de otros contextos al guardar. Borrar una persona borra sus roles en cascada.
+
+*Implementación (1.7a y 1.7d):* el contexto `PREACHER` (`preacher`, 1.7a) y `PODCAST_HOST` (`podcast-host`, 1.7d) son editables en el CRM desde Personas (secciones **Predicador** y **Conductor de podcast**; `PERSON_CONTEXTS` y `EDITABLE_PERSON_CONTEXTS`). La API valida el rol al poner en vivo el sermón (`invalid_preacher`) y al guardar un programa (`invalid_host`).
 
 ## D-41 — Páginas simples
 
