@@ -14,3 +14,4 @@ export {
   toggleAction,
   toggleResource,
 } from "./permissions";
+export { availableSummaryWidgets, toStoredSummaryWidgets } from "./summaryWidgets";

@@ -19,6 +19,7 @@ export interface ChecklistOption {
   value: string;
   label: string;
   hint?: string;
+  disabled?: boolean;
 }
 
 interface OptionChecklistProps {
@@ -31,7 +32,7 @@ interface OptionChecklistProps {
   error?: string;
 }
 
-/** A labelled group of checkboxes that edits a list of ids (roles or ministries). */
+/** A labelled group of checkboxes that edits a list of ids (roles, ministries or summary cards). */
 export function OptionChecklist({
   legend,
   options,
@@ -56,7 +57,7 @@ export function OptionChecklist({
             <input
               checked={selected.includes(option.value)}
               className={optionChecklistSettingsPage.input}
-              disabled={disabled}
+              disabled={disabled || option.disabled}
               onChange={(event) => toggle(option.value, event.target.checked)}
               type="checkbox"
             />
