@@ -28,7 +28,8 @@ import { parseDateOnly, weekdayOf } from "./domain";
 const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 
-// Far from the seeded years (2026, 2027) so the tests never touch them.
+// Far from the seeded years (2026, 2027) and from the CRM e2e's spare years (2070–2089), which
+// share the test database, so the tests never touch them.
 const YEAR_A = 2090;
 const YEAR_B = 2091;
 const SOURCE_YEAR = 2095;

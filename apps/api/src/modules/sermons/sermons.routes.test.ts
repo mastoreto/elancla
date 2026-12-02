@@ -13,6 +13,7 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import { auditRowsOf, requestIdOf } from "../../../test/support/auditRows";
 import { createFixtures } from "../../../test/support/fixtures";
+import { releaseRecordedVideo } from "../../../test/support/releaseRecordedVideo";
 import { getAuth } from "../../core/auth";
 import {
   createYoutubePlatform,
@@ -48,6 +49,7 @@ const recorded = createRecordedYoutubeFetch();
 
 beforeAll(async () => {
   organizationId = await resolveOrganizationId();
+  await releaseRecordedVideo(organizationId, IDS.publicVideoId);
   const auth = getAuth();
   const cookieOf = async (
     label: string,

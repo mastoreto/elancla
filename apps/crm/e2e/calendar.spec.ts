@@ -12,8 +12,11 @@ const HTTP_CREATED = 201;
 const HTTP_CONFLICT = 409;
 const WEB_POLL_TIMEOUT_MS = 20_000;
 const TEST_TIMEOUT_MS = 120_000;
-/** Far-away years nothing else uses: the first one still free is the copy target. */
-const SPARE_YEARS = [2090, 2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099];
+/**
+ * Far-away years only this spec uses: the first one still free is the copy target. 2090+ belongs
+ * to the API tests, which share the test database and must find their years free.
+ */
+const SPARE_YEARS = Array.from({ length: 20 }, (_, index) => 2070 + index);
 
 /** Every title carries the run id, so reruns never collide with earlier events. */
 const RUN_ID = Date.now().toString(36);
