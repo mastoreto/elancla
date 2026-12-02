@@ -122,6 +122,16 @@ export const AUDIT_ACTIONS = {
     deleted: "sermonSeries.deleted",
     imported: "sermonSeries.imported",
   },
+  podcastShow: {
+    created: "podcastShow.created",
+    updated: "podcastShow.updated",
+    deleted: "podcastShow.deleted",
+  },
+  podcastEpisode: {
+    created: "podcastEpisode.created",
+    deleted: "podcastEpisode.deleted",
+    linksUpdated: "podcastEpisode.linksUpdated",
+  },
   series: {
     created: "series.created",
     updated: "series.updated",
