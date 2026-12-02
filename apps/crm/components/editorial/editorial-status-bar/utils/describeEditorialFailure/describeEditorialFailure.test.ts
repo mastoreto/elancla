@@ -25,6 +25,7 @@ describe("describeEditorialFailure", () => {
   });
 
   test("the sermon and video platform codes get their own message", async () => {
+    expect(await describeEditorialFailure(problem(400, "invalid_show"))).toContain("programa");
     expect(await describeEditorialFailure(problem(400, "invalid_preacher"))).toContain(
       "predicador",
     );

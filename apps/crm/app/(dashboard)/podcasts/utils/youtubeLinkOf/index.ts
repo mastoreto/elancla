@@ -1,0 +1,1 @@
+export { youtubeLinkOf } from "./youtubeLinkOf";

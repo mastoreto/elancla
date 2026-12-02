@@ -24,6 +24,7 @@ const PROBLEM_CODE_MESSAGES: Record<string, string> = {
   video_already_linked: "Ese video ya está cargado en otro sermón o episodio.",
   platform_unavailable: "No se puede consultar YouTube ahora mismo. Inténtalo más tarde.",
   sermon_live: "El sermón está publicado o pausado. Quítalo del sitio antes de borrarlo.",
+  invalid_show: "El programa elegido ya no existe. Elige otro.",
 };
 
 /** The message for a problem `code`, or `null` when the code has none of its own. */
@@ -31,14 +32,18 @@ export function messageForProblemCode(code: unknown): string | null {
   return typeof code === "string" ? (PROBLEM_CODE_MESSAGES[code] ?? null) : null;
 }
 
-/** The API answers 409/400 for several reasons; the problem `code` says which one it was. */
-export async function describeEditorialFailure(response: Response): Promise<string> {
+/** The `code` of the problem the API answered, or `null` when the body is not a problem. */
+export async function readProblemCode(response: Response): Promise<unknown> {
   const problem: unknown = await response
     .clone()
     .json()
     .catch(() => null);
-  const code =
-    typeof problem === "object" && problem !== null ? Reflect.get(problem, "code") : null;
+  return typeof problem === "object" && problem !== null ? Reflect.get(problem, "code") : null;
+}
+
+/** The API answers 409/400 for several reasons; the problem `code` says which one it was. */
+export async function describeEditorialFailure(response: Response): Promise<string> {
+  const code = await readProblemCode(response);
   return (
     messageForProblemCode(code) ?? describeApiFailure(response.status, INVALID_TRANSITION_MESSAGE)
   );
