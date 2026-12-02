@@ -1,1 +1,5 @@
-export { describeEditorialFailure, messageForProblemCode } from "./describeEditorialFailure";
+export {
+  describeEditorialFailure,
+  messageForProblemCode,
+  readProblemCode,
+} from "./describeEditorialFailure";

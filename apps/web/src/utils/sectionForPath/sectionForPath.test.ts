@@ -9,6 +9,7 @@ describe('sectionForPath', () => {
     expect(sectionForPath('/calendario-anual/imprimir/a4')).toBe('calendar');
     expect(sectionForPath('/calendario-anual.ics')).toBe('calendar');
     expect(sectionForPath('/sermones')).toBe('sermons');
+    expect(sectionForPath('/podcasts/voces')).toBe('podcasts');
     expect(sectionForPath('/ministerios/jovenes')).toBe('ministries');
     expect(sectionForPath('/visitanos')).toBe('visit');
   });

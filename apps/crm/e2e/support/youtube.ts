@@ -9,6 +9,9 @@ export const RECORDED_YOUTUBE = {
   /** A second public upload of the channel: it stays suggested while the first one is loaded. */
   secondVideoId: "Sd7kJ4bTe-9",
   secondVideoTitle: "Esperanza en medio de la prueba",
+  /** An older upload with its own recorded lookup: the podcast suite loads it, leaving the first two to the sermons. */
+  olderVideoId: "Ab3dEf5GhIj",
+  olderVideoTitle: "Gratitud",
   privateVideoId: "Pv8tR3nLw0Z",
   privateVideoTitle: "Reunión de líderes (privado)",
   missingVideoId: "Mi5sSiNg_42",

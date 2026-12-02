@@ -8,6 +8,8 @@ import {
   type PublicPageDto,
   type PublicPageSummaryDto,
   type PublicPersonDto,
+  type PublicPodcastIndexDto,
+  type PublicPodcastShowDto,
   type PublicPostDto,
   type PublicSermonDto,
   type PublicSermonIndexDto,
@@ -21,6 +23,8 @@ import {
   publicPageDto,
   publicPageListDto,
   publicPersonDto,
+  publicPodcastIndexDto,
+  publicPodcastShowDto,
   publicPostDto,
   publicSermonDto,
   publicSermonIndexDto,
@@ -69,6 +73,13 @@ export interface PublicClient {
   getSermon(slug: string, locale: string): Promise<PublicSermonDto | null>;
   /** Whether the channel is streaming right now. */
   getLive(): Promise<PublicLiveDto>;
+  /** The podcast shows with at least one live episode, in `locale`. */
+  getPodcasts(locale: string): Promise<PublicPodcastIndexDto>;
+  /** One show by the slug of any of its languages, with its live episodes; `null` when there is none. */
+  getPodcastShow(
+    slug: string,
+    locale: string,
+  ): Promise<PublicPodcastShowDto | null>;
   /**
    * Counts an anonymous view. `visitor.ip` is also sent as `x-forwarded-for`: the API rate limits
    * per forwarded address, so without it every visitor of the site would share one bucket.
@@ -325,6 +336,33 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       if (!parsed.success) {
         throw new PublicApiError(
           "Public API live status does not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getPodcasts(locale) {
+      const parsed = publicPodcastIndexDto.safeParse(
+        await getJson(`/podcasts?locale=${encodeURIComponent(locale)}`),
+      );
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API podcasts do not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getPodcastShow(slug, locale) {
+      const body = await getJson(
+        `/podcasts/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+        { nullOn404: true },
+      );
+      if (body === null) return null;
+      const parsed = publicPodcastShowDto.safeParse(body);
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API podcast show does not match the contract",
           null,
         );
       }

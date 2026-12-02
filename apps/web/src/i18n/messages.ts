@@ -10,6 +10,7 @@ import enLanding from './messages/en/landing.json';
 import enMinistries from './messages/en/ministries.json';
 import enNav from './messages/en/nav.json';
 import enNotFound from './messages/en/not-found.json';
+import enPodcastsPage from './messages/en/podcasts-page.json';
 import enSermonsPage from './messages/en/sermons-page.json';
 import enSimplePage from './messages/en/simple-page.json';
 import enSiteStatus from './messages/en/site-status.json';
@@ -25,6 +26,7 @@ import esLanding from './messages/es/landing.json';
 import esMinistries from './messages/es/ministries.json';
 import esNav from './messages/es/nav.json';
 import esNotFound from './messages/es/not-found.json';
+import esPodcastsPage from './messages/es/podcasts-page.json';
 import esSermonsPage from './messages/es/sermons-page.json';
 import esSimplePage from './messages/es/simple-page.json';
 import esSiteStatus from './messages/es/site-status.json';
@@ -40,6 +42,7 @@ import ptLanding from './messages/pt/landing.json';
 import ptMinistries from './messages/pt/ministries.json';
 import ptNav from './messages/pt/nav.json';
 import ptNotFound from './messages/pt/not-found.json';
+import ptPodcastsPage from './messages/pt/podcasts-page.json';
 import ptSermonsPage from './messages/pt/sermons-page.json';
 import ptSimplePage from './messages/pt/simple-page.json';
 import ptSiteStatus from './messages/pt/site-status.json';
@@ -58,6 +61,7 @@ export const messages = {
     ministries: esMinistries,
     nav: esNav,
     notFound: esNotFound,
+    podcastsPage: esPodcastsPage,
     sermonsPage: esSermonsPage,
     simplePage: esSimplePage,
     visit: esVisit,
@@ -75,6 +79,7 @@ export const messages = {
     ministries: ptMinistries,
     nav: ptNav,
     notFound: ptNotFound,
+    podcastsPage: ptPodcastsPage,
     sermonsPage: ptSermonsPage,
     simplePage: ptSimplePage,
     visit: ptVisit,
@@ -92,6 +97,7 @@ export const messages = {
     ministries: enMinistries,
     nav: enNav,
     notFound: enNotFound,
+    podcastsPage: enPodcastsPage,
     sermonsPage: enSermonsPage,
     simplePage: enSimplePage,
     visit: enVisit,

@@ -50,6 +50,7 @@ function sections(entries: SiteIndexEntry[], site: SiteConfig) {
   const ministries = entries.filter((e) => e.path.startsWith('/ministerios/'));
   const posts = entries.filter((e) => e.kind === 'post');
   const pages = entries.filter((e) => e.kind === 'simplePage');
+  const podcasts = entries.filter((e) => e.kind === 'podcast');
   const block = (title: string, items: string[]) =>
     items.length ? ['', `## ${title}`, ...items] : [];
   // Fixed entries point into a section; the ones out of service are left out.
@@ -77,6 +78,11 @@ function sections(entries: SiteIndexEntry[], site: SiteConfig) {
         '/sermones',
         `- [Sermones](${site.url}/sermones): culto en vivo por YouTube y predicaciones por serie, predicador y pasaje`
       ),
+      ...available(
+        '/podcasts',
+        `- [Podcasts](${site.url}/podcasts): programas de conversación sobre la fe, con episodios en YouTube, Spotify y Apple Podcasts`
+      ),
+      ...podcasts.map((e) => link(e, site, e.path)),
       ...available(
         '/blog',
         `- [Blog](${site.url}/blog): reflexiones y estudios bíblicos`

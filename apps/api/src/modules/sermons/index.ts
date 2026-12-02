@@ -7,6 +7,7 @@ export {
   findPreacherNames,
   findSeriesIdByPlaylist,
   findYoutubeChannelId,
+  isVideoLinked,
   listSeriesRows as listSermonSeriesRows,
   listSeriesSlugs,
   listSermonLinks,
@@ -17,6 +18,7 @@ export {
   buildSermonDraft,
   createTtlCache,
   nextSeriesOrder,
+  type PlatformLinkFields,
   PlatformUnavailableError,
   pickFreeSlug,
   type SeriesSummary,
@@ -25,10 +27,12 @@ export {
   type TtlCache,
   toPlatformLinkFields,
   truncateText,
+  VideoAlreadyLinkedError,
   youtubeWatchUrl,
 } from "./domain";
 export { platformsInternalRoutes } from "./internal.routes";
+export { toPlatformLinkDto } from "./mappers";
 export { platformsRoutes } from "./platforms.routes";
 export { sermonSeriesRoutes } from "./series.routes";
 export { sermonsRoutes } from "./sermons.routes";
-export { clearPlatformSuggestionsCache } from "./useCases";
+export { clearPlatformSuggestionsCache, fetchVideo } from "./useCases";

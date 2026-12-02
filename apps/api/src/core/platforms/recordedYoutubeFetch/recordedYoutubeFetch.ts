@@ -13,6 +13,7 @@ import videosBatch from "./fixtures/videos-batch.json";
 import videosLiveCheck from "./fixtures/videos-live-check.json";
 import videosMissing from "./fixtures/videos-missing.json";
 import videosOfflineCheck from "./fixtures/videos-offline-check.json";
+import videosOlderUpload from "./fixtures/videos-older-upload.json";
 import videosPlaylistBatch from "./fixtures/videos-playlist-batch.json";
 import videosPrivate from "./fixtures/videos-private.json";
 import videosPublic from "./fixtures/videos-public.json";
@@ -27,6 +28,9 @@ const uploadsOf = (channelId: string) => `UU${channelId.slice(2)}`;
 const RECORDED_RESPONSES: Record<string, unknown> = {
   [`videos?id=${IDS.publicVideoId}`]: videosPublic,
   [`videos?id=${IDS.privateVideoId}`]: videosPrivate,
+  // The older upload looked up on its own: the e2e suites load it so they do not compete for the
+  // public video, which only one sermon or episode can link.
+  [`videos?id=${OLDER_UPLOAD_ID}`]: videosOlderUpload,
   [`videos?id=${IDS.missingVideoId}`]: videosMissing,
   [`videos?id=${[IDS.secondVideoId, IDS.missingVideoId, IDS.publicVideoId, IDS.privateVideoId].join(",")}`]:
     videosBatch,

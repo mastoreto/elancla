@@ -148,6 +148,20 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
             titleError={visibleErrors.preacherTitle}
           />
         </BoardFormSection>
+        <BoardFormDivider />
+        <BoardFormSection>
+          <RoleSection
+            {...site}
+            disabled={!canEdit}
+            hint="Sin cargo, la persona no puede ser elegida como conductora de un programa de podcast."
+            id="person-podcast-host"
+            onChange={(podcastHost) => update({ podcastHost })}
+            orderError={visibleErrors.podcastHostOrder}
+            role={values.podcastHost}
+            title={PERSON_CONTEXT_LABELS["podcast-host"]}
+            titleError={visibleErrors.podcastHostTitle}
+          />
+        </BoardFormSection>
         {person && person.ministryRoles.length > 0 ? (
           <>
             <BoardFormDivider />

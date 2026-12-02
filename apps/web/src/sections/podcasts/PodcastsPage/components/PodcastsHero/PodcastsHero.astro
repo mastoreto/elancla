@@ -1,0 +1,49 @@
+---
+// Opening of the podcasts page when there is no single show to present: the h1 and a way down.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+import { RISE_IN } from 'src/utils/riseIn';
+
+interface Props {
+  copy: Messages['podcastsPage']['hero'];
+  /** Anchor of the list of shows; no button when there are none. */
+  listHref?: string;
+}
+
+const { copy, listHref } = Astro.props;
+
+const podcastsHeroStyles = {
+  container: cn('relative mx-auto w-full max-w-300 px-gutter'),
+  mark: cn(
+    'pointer-events-none absolute top-0 right-gutter h-auto w-[clamp(9rem,24vw,18rem)] text-obra-red opacity-[0.08] max-sm:hidden'
+  ),
+  copy: cn('relative flex max-w-3xl flex-col items-start gap-6'),
+  title: cn(
+    'ln-h text-[clamp(3rem,8vw,6.75rem)] leading-[0.94] tracking-[-0.03em] text-balance',
+    RISE_IN
+  ),
+  emphasis: cn('text-obra-red not-italic'),
+  body: cn(
+    'm-0 max-w-[52ch] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.6] text-obra-ink-soft',
+    RISE_IN
+  ),
+  actions: cn('flex flex-wrap gap-3', RISE_IN),
+};
+---
+
+<header class={podcastsHeroStyles.container}>
+  <AnchorMark id="podcasts-hero-mark" outline={false} class={podcastsHeroStyles.mark} />
+  <div class={podcastsHeroStyles.copy}>
+    <h1 class={podcastsHeroStyles.title} style="--d: .1s">{copy.titleBefore}<em class={podcastsHeroStyles.emphasis}>{copy.titleEmphasis}</em></h1>
+    <p class={podcastsHeroStyles.body} style="--d: .25s">{copy.body}</p>
+    {
+      listHref && (
+        <div class={podcastsHeroStyles.actions} style="--d: .4s">
+          <Button href={listHref} arrow>{copy.cta}</Button>
+        </div>
+      )
+    }
+  </div>
+</header>

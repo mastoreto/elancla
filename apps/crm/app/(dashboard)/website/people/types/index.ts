@@ -6,7 +6,7 @@ export interface RoleStatFormValues {
   value: string;
 }
 
-/** What a role (team, blog author, preacher) looks like while it is being edited (strings, as inputs hold them). */
+/** What a role (team, blog author, preacher, podcast host) looks like while it is being edited (strings, as inputs hold them). */
 export interface RoleFormValues {
   visible: boolean;
   order: string;
@@ -25,6 +25,7 @@ export interface PersonFormValues {
   team: RoleFormValues;
   blogAuthor: RoleFormValues;
   preacher: RoleFormValues;
+  podcastHost: RoleFormValues;
 }
 
 export interface PersonFormErrors {
@@ -36,6 +37,8 @@ export interface PersonFormErrors {
   blogAuthorStats?: string;
   preacherOrder?: string;
   preacherTitle?: string;
+  podcastHostOrder?: string;
+  podcastHostTitle?: string;
   bio?: string;
 }
 

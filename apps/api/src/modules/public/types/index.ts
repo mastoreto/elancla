@@ -10,9 +10,12 @@ import type {
   PublicBlogCategoryRow,
   PublicBlogSeriesRow,
   PublicMinistryRow,
+  PublicPodcastShowRow,
 } from "../data";
 import type {
+  PickedPodcastEpisodeTranslation,
   PickedSermonTranslation,
+  PodcastEpisodeEntry,
   SermonEntry,
   ServedLocales,
 } from "../domain";
@@ -47,6 +50,27 @@ export interface PublicSermonContext extends ServedLocales {
   /** Webp variants of the covers of the sermons that are ready, by media id. */
   covers: ReadonlyMap<string, PublicBlogImageDto[]>;
   publicBaseUrl: string;
+}
+
+/** A published episode together with the language it is served in. */
+export interface ServedPodcastEpisode
+  extends PodcastEpisodeEntry,
+    PickedPodcastEpisodeTranslation {}
+
+/** What the podcast mappers read besides the episodes; everything is already loaded. */
+export interface PublicPodcastContext extends ServedLocales {
+  /** Webp variants of the own covers that are ready, by media id. */
+  covers: ReadonlyMap<string, PublicBlogImageDto[]>;
+  publicBaseUrl: string;
+}
+
+/** A show with at least one published episode, in the language it is served in. */
+export interface ServedPodcastShow {
+  row: PublicPodcastShowRow;
+  locale: string;
+  translation: { name: string; slug: string; description: string | null };
+  /** Its published episodes, newest first. */
+  episodes: ServedPodcastEpisode[];
 }
 
 /** A ministry whose profile is published, with the language it is served in. */

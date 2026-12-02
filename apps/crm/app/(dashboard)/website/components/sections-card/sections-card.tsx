@@ -22,6 +22,7 @@ const SECTION_LABELS: Record<SiteSectionKey, string> = {
   blog: "Blog",
   calendar: "Calendario",
   sermons: "Sermones",
+  podcasts: "Podcasts",
   ministries: "Ministerios",
   visit: "Visítanos",
 };

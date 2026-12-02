@@ -41,6 +41,11 @@ export const SERMON_SERIES_ROUTE_PERMISSIONS = [
   PERMISSIONS.sermons.edit,
 ] as const satisfies readonly Permission[];
 
+/** The show editor lives under /podcasts but only makes sense to editors (the API checks it too). */
+export const PODCAST_SHOWS_ROUTE_PERMISSIONS = [
+  PERMISSIONS.podcasts.edit,
+] as const satisfies readonly Permission[];
+
 /**
  * What a signed-in user needs to see each section: any one of the listed permissions; an empty
  * list means every signed-in user. The sidebar and the route guards read this same table.

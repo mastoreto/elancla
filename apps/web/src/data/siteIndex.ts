@@ -4,6 +4,8 @@ import {
   getMinistry,
   getPage,
   getPages,
+  getPodcastShow,
+  getPodcasts,
   getPost,
   getSermon,
   getSermons,
@@ -13,6 +15,7 @@ import { getContentPages } from 'src/data/contentPages';
 import { defaultLocale, isLocale, type Locale, locales } from 'src/i18n/config';
 import { localizePath } from 'src/i18n/utils';
 import { getBlogArticlePath } from 'src/sections/blog/utils/getBlogArticlePath';
+import { buildPodcastIndexEntry } from 'src/utils/buildPodcastIndexEntry';
 import { buildSermonIndexEntry } from 'src/utils/buildSermonIndexEntry';
 import { buildSiteTokens } from 'src/utils/siteTokens';
 import { withoutOutOfService } from 'src/utils/withoutOutOfService';
@@ -28,7 +31,7 @@ export interface SiteIndexEntry {
   description?: string;
   /** Simple pages, posts and ministries: their slug differs per language, so `path` is the default one. */
   localizedPaths?: Partial<Record<Locale, string>>;
-  kind?: 'simplePage' | 'post' | 'ministry' | 'sermon';
+  kind?: 'simplePage' | 'post' | 'ministry' | 'sermon' | 'podcast';
 }
 
 /** Pages that exist in every locale and are not content pages. */
@@ -37,6 +40,7 @@ const STATIC_PATHS = [
   '/visitanos',
   '/confesion-de-fe',
   '/sermones',
+  '/podcasts',
   '/calendario-anual',
   '/blog',
 ];
@@ -66,6 +70,7 @@ export async function getSiteIndex(
   entries.push(...(await getMinistryEntries()));
   entries.push(...(await getPostEntries()));
   entries.push(...(await getSermonEntries()));
+  entries.push(...(await getPodcastEntries()));
   entries.push(...(await getSimplePageEntries()));
   return withoutOutOfService(entries, site.sections, (entry) => entry.path);
 }
@@ -177,6 +182,23 @@ async function getSermonEntries(): Promise<SiteIndexEntry[]> {
       buildSermonIndexEntry(
         summary,
         await getSermon(summary.slug, defaultLocale)
+      )
+    )
+  );
+}
+
+/**
+ * Shows with at least one live episode. The index comes in the default language; each show is
+ * asked once more for the slug it has in every language and its newest episode (the SDK caches
+ * both, and the sitemap is cached too). Without the API there are none: only `/podcasts` stays.
+ */
+async function getPodcastEntries(): Promise<SiteIndexEntry[]> {
+  const { shows } = await getPodcasts(defaultLocale);
+  return Promise.all(
+    shows.map(async (summary) =>
+      buildPodcastIndexEntry(
+        summary,
+        await getPodcastShow(summary.slug, defaultLocale)
       )
     )
   );

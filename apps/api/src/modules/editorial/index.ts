@@ -16,6 +16,7 @@ export { toRevisionSummaryDto } from "./mappers";
 export { EDITORIAL_TYPES } from "./registry";
 export { canSeeEvent } from "./registry/event";
 export { assertMediaValid } from "./registry/media";
+export { InvalidPodcastReferenceError } from "./registry/podcastEpisode/errors";
 export { InvalidSermonReferenceError } from "./registry/sermon/errors";
 export { goLiveWorkingRevision } from "./useCases";
 export type { EditorialInput } from "./useCases/editorialState";

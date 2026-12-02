@@ -1,0 +1,16 @@
+---
+import { getPodcastShow } from '@ancla/content';
+import { defaultLocale, isLocale } from 'src/i18n/config';
+import PodcastShowPage from 'src/sections/podcasts/PodcastShowPage';
+
+const { locale, slug } = Astro.params;
+if (!isLocale(locale) || locale === defaultLocale) {
+  return Astro.rewrite('/404');
+}
+const show = slug ? await getPodcastShow(slug, locale) : null;
+if (!show) {
+  return Astro.rewrite('/404');
+}
+---
+
+<PodcastShowPage show={show} locale={locale} />

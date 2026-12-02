@@ -10,7 +10,14 @@ const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 
 const SEO_ES = "Descripción en español (test)";
-const SECTION_KEYS = ["blog", "calendar", "sermons", "ministries", "visit"];
+const SECTION_KEYS = [
+  "blog",
+  "calendar",
+  "sermons",
+  "podcasts",
+  "ministries",
+  "visit",
+];
 const FORBIDDEN_KEYS = [
   "id",
   "organizationId",
@@ -235,6 +242,8 @@ describe("GET /api/public/v1/openapi.json", () => {
       "/{churchSlug}/calendar",
       "/{churchSlug}/sermons",
       "/{churchSlug}/sermons/{slug}",
+      "/{churchSlug}/podcasts",
+      "/{churchSlug}/podcasts/{slug}",
       "/{churchSlug}/live",
       "/{churchSlug}/posts/{slug}/views",
     ]);

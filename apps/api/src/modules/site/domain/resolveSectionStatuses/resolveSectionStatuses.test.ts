@@ -5,6 +5,7 @@ const ALL_ACTIVE = {
   blog: "active",
   calendar: "active",
   sermons: "active",
+  podcasts: "active",
   ministries: "active",
   visit: "active",
 };

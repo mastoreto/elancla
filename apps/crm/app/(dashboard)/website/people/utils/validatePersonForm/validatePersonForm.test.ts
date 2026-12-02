@@ -63,6 +63,19 @@ describe("validatePersonForm", () => {
     expect(hasFormErrors(validatePersonForm(values, SITE))).toBe(false);
   });
 
+  test("the podcast host role has its own order and title rules", () => {
+    const values = validValues();
+    values.podcastHost.order = "x";
+    values.podcastHost.titles = { es: "", en: "Host" };
+    const errors = validatePersonForm(values, SITE);
+    expect(errors.podcastHostOrder).toBeDefined();
+    expect(errors.podcastHostTitle).toBeDefined();
+    expect(errors.order).toBeUndefined();
+    values.podcastHost.order = "2";
+    values.podcastHost.titles = { es: "Conductor", en: "" };
+    expect(hasFormErrors(validatePersonForm(values, SITE))).toBe(false);
+  });
+
   test("the blog author role has its own order and title rules", () => {
     const values = validValues();
     values.blogAuthor.order = "x";

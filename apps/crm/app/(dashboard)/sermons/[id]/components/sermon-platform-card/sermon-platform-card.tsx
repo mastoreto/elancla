@@ -7,9 +7,9 @@ import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { formatCount } from "@/lib/format-content";
+import { formatDuration } from "@/lib/formatDuration";
+import { formatPlatformDate } from "@/lib/formatPlatformDate";
 import { cn } from "@/lib/utils";
-import { formatDuration } from "../../../utils/formatDuration";
-import { formatPlatformDate } from "../../../utils/formatPlatformDate";
 import { useRefreshSermonPlatform } from "../../hooks/useRefreshSermonPlatform";
 
 const THUMBNAIL_WIDTH = 192;

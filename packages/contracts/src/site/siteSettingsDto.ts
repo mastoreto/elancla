@@ -5,6 +5,7 @@ export const SITE_SECTION_KEYS = [
   "blog",
   "calendar",
   "sermons",
+  "podcasts",
   "ministries",
   "visit",
 ] as const;

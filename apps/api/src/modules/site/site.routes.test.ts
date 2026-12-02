@@ -94,6 +94,7 @@ describe("GET /site/settings", () => {
       "blog",
       "calendar",
       "ministries",
+      "podcasts",
       "sermons",
       "visit",
     ]);

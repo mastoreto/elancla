@@ -12,6 +12,7 @@ export * from "./ministries";
 export * from "./pages";
 export * from "./people";
 export * from "./platforms";
+export * from "./podcasts";
 export * from "./public";
 export * from "./roles";
 export * from "./sermons";

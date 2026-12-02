@@ -1789,6 +1789,115 @@ const rows: MatrixRow[] = [
     expected: 403,
   },
 
+  // podcast shows: view lists, edit creates, changes and deletes. Episodes: view lists, create
+  // makes one, edit replaces its links and delete removes one that is not live.
+  ...(
+    [
+      ["GET", "/content/podcasts/shows", undefined],
+      ["POST", "/content/podcasts/shows", {}],
+      ["PATCH", `/content/podcasts/shows/${UNKNOWN_ID}`, {}],
+      ["DELETE", `/content/podcasts/shows/${UNKNOWN_ID}`, undefined],
+      ["GET", "/content/podcasts/episodes", undefined],
+      ["POST", "/content/podcasts/episodes", {}],
+      ["PUT", `/content/podcasts/episodes/${UNKNOWN_ID}/links`, {}],
+      ["DELETE", `/content/podcasts/episodes/${UNKNOWN_ID}`, undefined],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+    {
+      who: PERMISSIONS.ministryFinance.view,
+      caller: [grant(PERMISSIONS.ministryFinance.view, "all")],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+    // Sermon permissions open nothing here.
+    {
+      who: PERMISSIONS.sermons.edit,
+      caller: [grant(PERMISSIONS.sermons.edit)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+  ...["/content/podcasts/shows", "/content/podcasts/episodes"].map(
+    (path): MatrixRow => ({
+      who: PERMISSIONS.podcasts.view,
+      caller: [grant(PERMISSIONS.podcasts.view)],
+      method: "GET",
+      path,
+      expected: 200,
+    }),
+  ),
+  ...(
+    [
+      ["POST", "/content/podcasts/shows", {}, PERMISSIONS.podcasts.edit, 400],
+      [
+        "PATCH",
+        `/content/podcasts/shows/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.podcasts.edit,
+        400,
+      ],
+      [
+        "DELETE",
+        `/content/podcasts/shows/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.podcasts.edit,
+        404,
+      ],
+      [
+        "POST",
+        "/content/podcasts/episodes",
+        {},
+        PERMISSIONS.podcasts.create,
+        400,
+      ],
+      [
+        "PUT",
+        `/content/podcasts/episodes/${UNKNOWN_ID}/links`,
+        {},
+        PERMISSIONS.podcasts.edit,
+        400,
+      ],
+      [
+        "DELETE",
+        `/content/podcasts/episodes/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.podcasts.delete,
+        404,
+      ],
+    ] as const
+  ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
+    {
+      // An empty body never reaches the use case; a delete reaches it and finds nothing.
+      who: permission,
+      caller: [grant(permission)],
+      method,
+      path,
+      body,
+      expected: allowed,
+    },
+    {
+      who: PERMISSIONS.podcasts.view,
+      caller: [grant(PERMISSIONS.podcasts.view)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+
   // The seeded admin holds everything, resources added later included.
   {
     who: "admin",

@@ -1,0 +1,1 @@
+export { getCoverSources } from './getCoverSources';

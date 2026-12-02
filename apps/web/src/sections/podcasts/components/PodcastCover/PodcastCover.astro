@@ -1,0 +1,56 @@
+---
+// Square cover of a show. Without artwork it shows the anchor mark on the warm tone of the site,
+// so a show never looks broken.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import type { CoverSources } from '../../types';
+
+interface Props {
+  cover: CoverSources | null;
+  /** Unique id for the anchor mark of the fallback. */
+  markId: string;
+  sizes: string;
+  /** The cover leads the page (LCP): load it right away. */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  cover,
+  markId,
+  sizes,
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const podcastCoverStyles = {
+  container: cn(
+    'relative grid aspect-square place-items-center overflow-hidden rounded-[36px] bg-obra-warm',
+    'max-sm:rounded-[28px]',
+    className
+  ),
+  image: cn('size-full object-cover'),
+  mark: cn('h-auto w-[34%] text-obra-red-live opacity-70'),
+};
+---
+
+<div class={podcastCoverStyles.container}>
+  {
+    cover ? (
+      <img
+        class={podcastCoverStyles.image}
+        src={cover.src}
+        srcset={cover.srcset ?? undefined}
+        sizes={sizes}
+        alt=""
+        width="640"
+        height="640"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : undefined}
+        decoding="async"
+      />
+    ) : (
+      <AnchorMark id={markId} outline={false} class={podcastCoverStyles.mark} />
+    )
+  }
+</div>

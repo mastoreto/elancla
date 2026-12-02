@@ -37,6 +37,11 @@
         "description": "Sermons on video"
       },
       {
+        "label": "Podcasts",
+        "href": "/podcasts",
+        "description": "Conversations about faith"
+      },
+      {
         "label": "Blog",
         "href": "/blog",
         "description": "Reflections and studies"

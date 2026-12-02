@@ -263,3 +263,76 @@ export function buildVideoLd(params: VideoLdParams) {
     publisher: { '@id': `${site.url}#organization` },
   };
 }
+
+export interface PodcastEpisodeLdParams {
+  name: string;
+  description?: string | null;
+  /** Canonical URL of the show plus the episode fragment (`#t1e2`) when it has one. */
+  url: string;
+  /** `YYYY-MM-DD`. */
+  publishedOn: string;
+  season?: number | null;
+  number?: number | null;
+  /** ISO 8601 duration (`PT1H2M3S`); left out when unknown. */
+  duration?: string | null;
+  image?: string | null;
+  guests?: readonly string[];
+  /** Where the episode can be played (YouTube, Spotify, Apple Podcasts). */
+  playUrls?: readonly string[];
+  language?: string;
+  site?: SiteConfig;
+}
+
+/** schema.org `PodcastEpisode`, to nest in the `episode` list of its series (no `@context`). */
+export function buildPodcastEpisodeLd(params: PodcastEpisodeLdParams) {
+  const site = params.site ?? SITE;
+  return {
+    '@type': 'PodcastEpisode',
+    name: params.name,
+    ...(params.description && { description: params.description }),
+    url: absoluteUrl(params.url, site.url),
+    datePublished: params.publishedOn,
+    ...(params.number != null && { episodeNumber: params.number }),
+    ...(params.season != null && {
+      partOfSeason: { '@type': 'PodcastSeason', seasonNumber: params.season },
+    }),
+    ...(params.duration && { timeRequired: params.duration }),
+    ...(params.image && { image: absoluteUrl(params.image, site.url) }),
+    ...(params.guests?.length && {
+      actor: params.guests.map((name) => ({ '@type': 'Person', name })),
+    }),
+    ...(params.playUrls?.length && { sameAs: [...params.playUrls] }),
+    inLanguage: params.language ?? site.lang,
+  };
+}
+
+export interface PodcastSeriesLdParams {
+  name: string;
+  description?: string | null;
+  /** Canonical URL of the show page. */
+  url: string;
+  image?: string | null;
+  hosts?: readonly string[];
+  episodes?: readonly ReturnType<typeof buildPodcastEpisodeLd>[];
+  language?: string;
+  site?: SiteConfig;
+}
+
+/** schema.org `PodcastSeries` for a show page, with its episodes nested. */
+export function buildPodcastSeriesLd(params: PodcastSeriesLdParams) {
+  const site = params.site ?? SITE;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'PodcastSeries',
+    name: params.name,
+    ...(params.description && { description: params.description }),
+    url: absoluteUrl(params.url, site.url),
+    ...(params.image && { image: absoluteUrl(params.image, site.url) }),
+    ...(params.hosts?.length && {
+      actor: params.hosts.map((name) => ({ '@type': 'Person', name })),
+    }),
+    ...(params.episodes?.length && { episode: [...params.episodes] }),
+    inLanguage: params.language ?? site.lang,
+    publisher: { '@id': `${site.url}#organization` },
+  };
+}

@@ -37,6 +37,11 @@
         "description": "Pregações em vídeo"
       },
       {
+        "label": "Podcasts",
+        "href": "/podcasts",
+        "description": "Conversas sobre a fé"
+      },
+      {
         "label": "Blog",
         "href": "/blog",
         "description": "Reflexões e estudos"

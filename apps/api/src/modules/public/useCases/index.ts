@@ -6,6 +6,8 @@ export { getPublicMinistry } from "./getPublicMinistry";
 export { getPublicPage } from "./getPublicPage";
 export { getPublicPages } from "./getPublicPages";
 export { getPublicPeople } from "./getPublicPeople";
+export { getPublicPodcastShow } from "./getPublicPodcastShow";
+export { getPublicPodcasts } from "./getPublicPodcasts";
 export { getPublicPost } from "./getPublicPost";
 export { getPublicSermon } from "./getPublicSermon";
 export { getPublicSermonIndex } from "./getPublicSermonIndex";

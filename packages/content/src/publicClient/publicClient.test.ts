@@ -26,6 +26,7 @@ const SETTINGS: PublicSiteSettingsDto = {
     blog: "active",
     calendar: "active",
     sermons: "active",
+    podcasts: "active",
     ministries: "active",
     visit: "active",
   },
@@ -403,6 +404,41 @@ describe("createPublicClient", () => {
     expect((error as PublicApiError).status).toBe(500);
     await expect(
       pageClient(() => json({ slug: "x" })).getSermon("x", "es"),
+    ).rejects.toBeInstanceOf(PublicApiError);
+  });
+
+  test("getPodcasts sends the locale and parses the index", async () => {
+    const calls: Call[] = [];
+    const index = { locale: "es", shows: [] };
+    const client = pageClient(() => json(index), calls);
+    expect(await client.getPodcasts("en")).toEqual(index);
+    expect(calls[0]?.url).toEndWith("/podcasts?locale=en");
+  });
+
+  test("getPodcasts rejects an index that leaks an id", async () => {
+    const client = pageClient(() =>
+      json({ locale: "es", shows: [], id: "leaked" }),
+    );
+    await expect(client.getPodcasts("es")).rejects.toBeInstanceOf(
+      PublicApiError,
+    );
+  });
+
+  test("getPodcastShow answers null for a 404 and encodes the slug", async () => {
+    const calls: Call[] = [];
+    const client = pageClient(() => json({}, 404), calls);
+    expect(await client.getPodcastShow("a b", "es")).toBeNull();
+    expect(calls[0]?.url).toEndWith("/podcasts/a%20b?locale=es");
+  });
+
+  test("getPodcastShow throws for other statuses and for a body off the contract", async () => {
+    const error = await pageClient(() => json({}, 500))
+      .getPodcastShow("x", "es")
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PublicApiError);
+    expect((error as PublicApiError).status).toBe(500);
+    await expect(
+      pageClient(() => json({ slug: "x" })).getPodcastShow("x", "es"),
     ).rejects.toBeInstanceOf(PublicApiError);
   });
 

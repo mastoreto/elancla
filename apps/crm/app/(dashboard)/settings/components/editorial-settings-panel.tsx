@@ -25,6 +25,7 @@ const CONTENT_TYPE_LABELS: Record<EditorialContentTypeParam, string> = {
   "simple-page": "Páginas",
   event: "Eventos",
   sermon: "Sermones",
+  "podcast-episode": "Podcasts",
 };
 
 const editorialSettingsPanelSettingsPage = {

@@ -39,6 +39,7 @@ describe("toPersonFormValues", () => {
     });
     expect(values.blogAuthor.titles).toEqual({ es: "", en: "", pt: "" });
     expect(values.preacher).toEqual(values.team);
+    expect(values.podcastHost).toEqual(values.team);
   });
 
   test("fills every locale, with empty text where the person has none", () => {
@@ -61,6 +62,42 @@ describe("toPersonFormValues", () => {
       stats: { es: [], en: [], pt: [] },
     });
     expect(values.team.titles.es).toBe("Pastora");
+  });
+});
+
+describe("the podcast host role", () => {
+  test("is edited apart and round trips in the body", () => {
+    const withHost: PersonProfileDto = {
+      ...person,
+      roles: [
+        ...person.roles,
+        {
+          context: "podcast-host",
+          visible: true,
+          order: 2,
+          translations: { es: { title: "Conductora", stats: [] } },
+        },
+      ],
+    };
+    const values = toPersonFormValues(withHost, LOCALES);
+    expect(values.podcastHost.titles).toEqual({ es: "Conductora", en: "", pt: "" });
+    expect(values.preacher.titles.es).toBe("Predicadora");
+    expect(toUpsertPersonBody(values, LOCALES).roles).toEqual(withHost.roles);
+  });
+
+  test("clearing its titles removes the role; a new title adds it", () => {
+    const blank = toPersonFormValues(null, LOCALES);
+    blank.podcastHost = { ...blank.podcastHost, order: "3", titles: { es: " Host " } };
+    expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([
+      {
+        context: "podcast-host",
+        visible: true,
+        order: 3,
+        translations: { es: { title: "Host", stats: [] } },
+      },
+    ]);
+    blank.podcastHost.titles = { es: "" };
+    expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([]);
   });
 });
 

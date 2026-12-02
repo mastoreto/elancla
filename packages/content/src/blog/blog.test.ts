@@ -55,6 +55,8 @@ function clientFor(options: {
     },
     getSermon: async () => null,
     getLive: async () => ({ live: false }),
+    getPodcasts: async () => ({ locale: "es", shows: [] }),
+    getPodcastShow: async () => null,
     getVisit: async () => {
       throw new Error("not used");
     },

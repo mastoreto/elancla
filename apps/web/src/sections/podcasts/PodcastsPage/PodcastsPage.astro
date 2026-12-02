@@ -1,0 +1,121 @@
+---
+// Podcasts page. With a single show its presentation leads the page together with its latest
+// episodes; with several, an intro and a card per show; with none (or the API down), a warm
+// placeholder. Data comes from the public API through the SDK.
+import { getPodcastShow, getPodcasts } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, interpolate, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { buildEpisodeView } from '../utils/buildEpisodeView';
+import { getPodcastPath, PODCASTS_PATH } from '../utils/buildPodcastMeta';
+import { getCoverSources } from '../utils/getCoverSources';
+import { groupEpisodesBySeason } from '../utils/groupEpisodesBySeason';
+import FeaturedShow from './components/FeaturedShow';
+import PodcastShowCard from './components/PodcastShowCard';
+import PodcastsEmpty from './components/PodcastsEmpty';
+import PodcastsHero from './components/PodcastsHero';
+
+interface Props {
+  locale: Locale;
+}
+
+const RECENT_EPISODES = 3;
+
+const { locale } = Astro.props;
+const copy = getMessages(locale).podcastsPage;
+const lang = getHtmlLang(locale);
+const path = localizePath(PODCASTS_PATH, locale);
+
+const { shows } = await getPodcasts(locale);
+const [onlyShow] = shows;
+const isSingle = shows.length === 1;
+const showHref = (slug: string): string =>
+  localizePath(getPodcastPath(slug), locale);
+
+// The single show's latest episodes come from its own page data; if that call fails the page
+// still presents the show.
+const detail = isSingle ? await getPodcastShow(onlyShow.slug, locale) : null;
+const recent = groupEpisodesBySeason(
+  (detail?.episodes ?? [])
+    .slice(0, RECENT_EPISODES)
+    .map((episode) => buildEpisodeView(episode, lang))
+);
+
+const countLabel = (count: number): string =>
+  count === 1
+    ? copy.list.episodeCountOne
+    : interpolate(copy.list.episodeCount, { n: String(count) });
+
+const podcastsPageStyles = {
+  container: cn(
+    'ln overflow-x-clip bg-obra-paper pt-[clamp(8rem,16vh,10rem)] pb-[clamp(3rem,8vw,6rem)]'
+  ),
+  stack: cn('flex flex-col gap-[clamp(2.5rem,6vw,4.5rem)]'),
+  list: cn(
+    'mx-auto flex w-full max-w-300 scroll-mt-28 flex-col gap-6 px-gutter'
+  ),
+  listTitle: cn('ln-h text-[clamp(2rem,4.2vw,3.25rem)]'),
+  grid: cn(
+    'm-0 grid list-none grid-cols-3 gap-5 p-0',
+    'max-lg:grid-cols-2 max-sm:grid-cols-[1fr]'
+  ),
+};
+---
+
+<Layout
+  title={copy.seo.title}
+  description={copy.seo.description}
+  keywords={copy.seo.keywords}
+  breadcrumbs={[
+    { name: copy.breadcrumbs.home, url: localizePath('/', locale) },
+    { name: copy.breadcrumbs.current, url: path },
+  ]}
+  locale={locale}
+>
+  <div class={podcastsPageStyles.container}>
+    {
+      isSingle ? (
+        <FeaturedShow
+          name={onlyShow.name}
+          description={onlyShow.description}
+          cover={getCoverSources(onlyShow.cover)}
+          hosts={onlyShow.hosts.map((host) => host.name)}
+          recent={recent}
+          showHref={showHref(onlyShow.slug)}
+          copy={copy}
+        />
+      ) : (
+        <div class={podcastsPageStyles.stack}>
+          <PodcastsHero copy={copy.hero} listHref={shows.length > 0 ? '#programas' : undefined} />
+          {
+            shows.length > 0 ? (
+              <section class={podcastsPageStyles.list} id="programas" aria-labelledby="programas-title">
+                <h2 class={podcastsPageStyles.listTitle} id="programas-title">{copy.list.title}</h2>
+                <ul class={podcastsPageStyles.grid}>
+                  {shows.map((show, index) => (
+                    <li>
+                      <PodcastShowCard
+                        name={show.name}
+                        description={show.description}
+                        cover={getCoverSources(show.cover)}
+                        hosts={show.hosts.map((host) => host.name)}
+                        href={showHref(show.slug)}
+                        episodeCountLabel={countLabel(show.episodeCount)}
+                        viewLabel={copy.list.view}
+                        markId={`podcast-card-mark-${index}`}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : (
+              <PodcastsEmpty copy={copy.empty} ctaHref={localizePath('/sermones', locale)} />
+            )
+          }
+        </div>
+      )
+    }
+  </div>
+</Layout>

@@ -10,6 +10,7 @@ import type { PersonFormValues, RoleFormValues, RoleStatFormValues } from "../..
 export const TEAM_CONTEXT = "team" as const;
 export const BLOG_AUTHOR_CONTEXT = "blog-author" as const;
 export const PREACHER_CONTEXT = "preacher" as const;
+export const PODCAST_HOST_CONTEXT = "podcast-host" as const;
 
 const NEW_PERSON_ROLE_ORDER = "0";
 
@@ -49,6 +50,7 @@ export function toPersonFormValues(
     team: toRoleFormValues(roleOf(TEAM_CONTEXT), locales),
     blogAuthor: toRoleFormValues(roleOf(BLOG_AUTHOR_CONTEXT), locales),
     preacher: toRoleFormValues(roleOf(PREACHER_CONTEXT), locales),
+    podcastHost: toRoleFormValues(roleOf(PODCAST_HOST_CONTEXT), locales),
   };
 }
 
@@ -83,6 +85,7 @@ export function toUpsertPersonBody(
     toRole(TEAM_CONTEXT, values.team, locales),
     toRole(BLOG_AUTHOR_CONTEXT, values.blogAuthor, locales),
     toRole(PREACHER_CONTEXT, values.preacher, locales),
+    toRole(PODCAST_HOST_CONTEXT, values.podcastHost, locales),
   ].filter((role): role is PersonRoleDto => role !== null);
   return {
     name: values.name.trim(),
