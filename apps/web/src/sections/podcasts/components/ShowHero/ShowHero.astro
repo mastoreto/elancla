@@ -1,0 +1,66 @@
+---
+// Presentation of one show: cover, name (the h1 of the page), description and hosts. Actions go
+// in the slot. Used by the show page and by the index when there is a single show.
+import { cn } from '@ancla/utils';
+import { RISE_IN } from 'src/utils/riseIn';
+import type { CoverSources } from '../../types';
+import PodcastCover from '../PodcastCover';
+
+interface Props {
+  name: string;
+  description: string | null;
+  cover: CoverSources | null;
+  hosts: string[];
+  hostsLabel: string;
+}
+
+const { name, description, cover, hosts, hostsLabel } = Astro.props;
+
+const showHeroStyles = {
+  container: cn(
+    'mx-auto flex w-full max-w-300 items-center gap-[clamp(2rem,5vw,4rem)] px-gutter',
+    'max-lg:flex-col-reverse max-lg:items-stretch'
+  ),
+  copy: cn('flex min-w-0 flex-1 flex-col items-start gap-6'),
+  title: cn(
+    'ln-h max-w-[16ch] text-[clamp(2.875rem,7vw,6rem)] leading-[0.96] text-balance wrap-anywhere',
+    RISE_IN
+  ),
+  description: cn(
+    'm-0 max-w-[58ch] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.6] whitespace-pre-line text-obra-ink-soft',
+    RISE_IN
+  ),
+  hosts: cn('m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1', RISE_IN),
+  hostsLabel: cn(
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.12em] text-obra-muted uppercase'
+  ),
+  hostsNames: cn('font-obra-serif text-[1.375rem] leading-[1.2] text-obra-ink'),
+  actions: cn('flex flex-wrap gap-3', RISE_IN),
+  frame: cn(
+    'flex-[0_0_min(30rem,42%)] rounded-[48px] bg-obra-mist p-4',
+    'max-lg:w-full max-lg:max-w-md max-lg:flex-none max-lg:self-start max-lg:rounded-[36px] max-lg:p-3',
+    RISE_IN
+  ),
+};
+---
+
+<header class={showHeroStyles.container}>
+  <div class={showHeroStyles.copy}>
+    <h1 class={showHeroStyles.title} style="--d: .1s">{name}</h1>
+    {description && <p class={showHeroStyles.description} style="--d: .25s">{description}</p>}
+    {
+      hosts.length > 0 && (
+        <p class={showHeroStyles.hosts} style="--d: .35s">
+          <span class={showHeroStyles.hostsLabel}>{hostsLabel}</span>
+          <span class={showHeroStyles.hostsNames}>{hosts.join(', ')}</span>
+        </p>
+      )
+    }
+    <div class={showHeroStyles.actions} style="--d: .45s">
+      <slot />
+    </div>
+  </div>
+  <div class={showHeroStyles.frame} style="--d: .2s">
+    <PodcastCover cover={cover} markId="podcast-hero-mark" sizes="(min-width: 1024px) 30rem, 90vw" priority />
+  </div>
+</header>

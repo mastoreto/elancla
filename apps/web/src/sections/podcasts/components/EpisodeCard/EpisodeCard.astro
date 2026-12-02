@@ -1,0 +1,114 @@
+---
+// One episode. It has no page of its own: the show lists it and its anchor (`#t1e2`) is the link.
+// The YouTube iframe (privacy-enhanced domain) is only created when the visitor presses play
+// (../../scripts/player.ts); without JS the poster is a plain link to the video.
+import { cn } from '@ancla/utils';
+import type { Messages } from 'src/i18n/messages';
+import { interpolate } from 'src/i18n/utils';
+import { PHOTO } from 'src/styles/classes';
+import { watchUrl } from 'src/utils/youtubeUrls';
+import type { EpisodeView } from '../../types';
+import PlatformLinks from '../PlatformLinks';
+
+interface Props {
+  episode: EpisodeView;
+  copy: Messages['podcastsPage']['episode'];
+  /** Heading level of the title, one below the heading that introduces the list. */
+  headingTag?: 'h3' | 'h4';
+}
+
+const { episode, copy, headingTag: Heading = 'h3' } = Astro.props;
+
+const POSTER_SIZES = '(min-width: 1024px) 360px, (min-width: 768px) 40vw, 92vw';
+const { poster, videoId } = episode;
+const numberLabel =
+  episode.number === null
+    ? null
+    : interpolate(copy.number, { n: String(episode.number) });
+const meta = [episode.dateLabel, episode.durationLabel].filter(Boolean);
+
+const episodeCardStyles = {
+  container: cn(
+    'scroll-mt-28 grid gap-5 rounded-[32px] bg-obra-mist p-4',
+    'md:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)] md:items-start md:gap-7 md:p-5',
+    'target:outline-2 target:outline-offset-4 target:outline-obra-red'
+  ),
+  media: cn(
+    'relative aspect-video overflow-hidden rounded-[22px] bg-obra-linen',
+    '[&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:size-full [&_iframe]:border-0'
+  ),
+  facade: cn(
+    'group absolute inset-0 block text-white',
+    'focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-obra-white'
+  ),
+  image: cn(PHOTO),
+  play: cn(
+    'absolute top-1/2 left-1/2 flex size-16 -translate-1/2 items-center justify-center',
+    'rounded-full bg-obra-white text-obra-red shadow-obra-float',
+    '[transition:scale_0.5s_var(--ease-obra)] group-hover:scale-108 group-focus-visible:scale-108',
+    'motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100'
+  ),
+  body: cn('flex min-w-0 flex-col items-start gap-4 px-1 pb-1 md:px-0 md:py-2'),
+  meta: cn(
+    'm-0 flex flex-wrap items-center gap-x-3 gap-y-1 font-obra-sans-bold text-[0.8125rem] text-obra-muted'
+  ),
+  permalink: cn(
+    'rounded-full bg-obra-white px-3 py-1 tracking-[0.04em] text-obra-red no-underline',
+    'hover:bg-obra-ink hover:text-white',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+  title: cn(
+    'm-0 font-obra-serif text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-bold text-balance wrap-anywhere'
+  ),
+  description: cn(
+    'm-0 max-w-[62ch] text-[1rem] leading-[1.6] whitespace-pre-line text-obra-ink-soft'
+  ),
+  guests: cn('m-0 text-[0.9375rem] leading-[1.45] text-obra-ink-soft'),
+  guestsLabel: cn('font-obra-sans-bold text-obra-ink'),
+};
+---
+
+<article class={episodeCardStyles.container} id={episode.anchor ?? undefined}>
+  {
+    poster && (
+      <div
+        class={episodeCardStyles.media}
+        data-podcast-player={videoId ? '' : undefined}
+        data-video-id={videoId ?? undefined}
+        data-iframe-title={videoId ? interpolate(copy.iframeTitle, { title: episode.title }) : undefined}
+      >
+        {videoId ? (
+          <a href={watchUrl(videoId)} class={episodeCardStyles.facade} data-podcast-play aria-label={interpolate(copy.play, { title: episode.title })} target="_blank" rel="noopener">
+            <img class={episodeCardStyles.image} src={poster.src} srcset={poster.srcset ?? undefined} sizes={POSTER_SIZES} alt="" width="480" height="360" loading="lazy" decoding="async" />
+            <span class={episodeCardStyles.play} aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg></span>
+          </a>
+        ) : (
+          <img class={episodeCardStyles.image} src={poster.src} srcset={poster.srcset ?? undefined} sizes={POSTER_SIZES} alt="" width="480" height="360" loading="lazy" decoding="async" />
+        )}
+      </div>
+    )
+  }
+  <div class={episodeCardStyles.body}>
+    <p class={episodeCardStyles.meta}>
+      {
+        numberLabel && episode.anchor && (
+          <a class={episodeCardStyles.permalink} href={`#${episode.anchor}`} aria-label={`${copy.permalink}: ${numberLabel}`}>{numberLabel}</a>
+        )
+      }
+      {meta.map((item) => <span>{item}</span>)}
+    </p>
+    <Heading class={episodeCardStyles.title}>{episode.title}</Heading>
+    {episode.description && <p class={episodeCardStyles.description}>{episode.description}</p>}
+    {
+      episode.guests.length > 0 && (
+        <p class={episodeCardStyles.guests}><span class={episodeCardStyles.guestsLabel}>{copy.guests}:</span> {episode.guests.join(', ')}</p>
+      )
+    }
+    <PlatformLinks links={episode.links} labels={copy.platforms} groupLabel={`${copy.listenGroup}: ${episode.title}`} />
+  </div>
+</article>
+
+<script>
+  import { initPodcastPlayers } from 'src/sections/podcasts/scripts/player';
+  document.addEventListener('astro:page-load', initPodcastPlayers);
+</script>

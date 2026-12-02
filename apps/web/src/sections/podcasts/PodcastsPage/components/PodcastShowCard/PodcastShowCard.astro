@@ -1,0 +1,62 @@
+---
+// One show of the list; the whole card links to its page.
+import { cn } from '@ancla/utils';
+import PodcastCover from '../../../components/PodcastCover';
+import type { CoverSources } from '../../../types';
+
+interface Props {
+  name: string;
+  description: string | null;
+  cover: CoverSources | null;
+  hosts: string[];
+  href: string;
+  episodeCountLabel: string;
+  viewLabel: string;
+  /** Unique per card: the fallback cover draws an anchor mark with it. */
+  markId: string;
+}
+
+const {
+  name,
+  description,
+  cover,
+  hosts,
+  href,
+  episodeCountLabel,
+  viewLabel,
+  markId,
+} = Astro.props;
+
+const podcastShowCardStyles = {
+  container: cn(
+    'group flex flex-col gap-5 rounded-[32px] bg-obra-mist p-4 pb-6 text-inherit no-underline',
+    '[transition:translate_0.5s_var(--ease-obra),box-shadow_0.5s,background-color_0.4s]',
+    'hover:-translate-y-1 hover:bg-obra-white hover:shadow-obra-lift',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  ),
+  body: cn('flex flex-col items-start gap-2.5 px-2'),
+  count: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] text-obra-muted uppercase'
+  ),
+  title: cn(
+    'm-0 font-obra-serif text-[1.75rem] leading-[1.08] font-bold text-balance wrap-anywhere'
+  ),
+  description: cn(
+    'm-0 line-clamp-3 text-[0.9375rem] leading-[1.5] text-obra-ink-soft'
+  ),
+  hosts: cn('m-0 font-obra-sans-bold text-[0.8125rem] text-obra-ink-soft'),
+  view: cn('font-obra-sans-bold text-[0.875rem] text-obra-red'),
+};
+---
+
+<a href={href} class={podcastShowCardStyles.container}>
+  <PodcastCover cover={cover} markId={markId} sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" />
+  <div class={podcastShowCardStyles.body}>
+    <span class={podcastShowCardStyles.count}>{episodeCountLabel}</span>
+    <h2 class={podcastShowCardStyles.title}>{name}</h2>
+    {description && <p class={podcastShowCardStyles.description}>{description}</p>}
+    {hosts.length > 0 && <p class={podcastShowCardStyles.hosts}>{hosts.join(', ')}</p>}
+    <span class={podcastShowCardStyles.view}>{viewLabel} →</span>
+  </div>
+</a>

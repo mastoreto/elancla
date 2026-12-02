@@ -1,0 +1,58 @@
+{
+  "seo": {
+    "title": "Church podcasts",
+    "description": "Shows from Iglesia Bautista El Ancla to watch and listen to wherever you are: conversations about faith, the Bible and everyday life, on YouTube, Spotify and Apple Podcasts.",
+    "keywords": [
+      "christian podcast",
+      "podcasts",
+      "conversations about faith",
+      "Baptist church Montevideo"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "current": "Podcasts"
+  },
+  "hero": {
+    "titleBefore": "Faith, ",
+    "titleEmphasis": "in conversation.",
+    "body": "Shows to listen to at home, on the road or whenever the week gives you a breather. Every episode is on video and on your favorite platform.",
+    "cta": "See the shows"
+  },
+  "list": {
+    "title": "Our shows",
+    "view": "View show",
+    "episodeCount": "{n} episodes",
+    "episodeCountOne": "1 episode"
+  },
+  "featured": {
+    "recentTitle": "Latest episodes",
+    "viewAll": "See all episodes"
+  },
+  "empty": {
+    "title": "Shows are coming soon",
+    "body": "We are getting our podcasts ready. In the meantime, you can listen to the Sunday sermons.",
+    "cta": "Go to sermons"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Breadcrumb",
+    "hosts": "Hosted by",
+    "episodes": "Episodes",
+    "season": "Season {n}",
+    "otherEpisodes": "More episodes",
+    "backToList": "All podcasts"
+  },
+  "episode": {
+    "number": "Episode {n}",
+    "guests": "Guests",
+    "permalink": "Link to this episode",
+    "play": "Play the episode: {title}",
+    "iframeTitle": "YouTube player: {title}",
+    "listenGroup": "Where to listen",
+    "platforms": {
+      "youtube": "Watch on YouTube",
+      "spotify": "Spotify",
+      "apple_podcasts": "Apple Podcasts"
+    }
+  }
+}

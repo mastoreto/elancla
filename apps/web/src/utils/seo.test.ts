@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { SITE_FALLBACK } from '@ancla/content';
-import { buildBreadcrumbsLd, buildVideoLd } from './seo';
+import {
+  buildBreadcrumbsLd,
+  buildPodcastEpisodeLd,
+  buildPodcastSeriesLd,
+  buildVideoLd,
+} from './seo';
 
 const base = {
   name: 'A sermon',
@@ -42,6 +47,74 @@ describe('buildVideoLd', () => {
 
   test('is valid JSON', () => {
     expect(() => JSON.parse(JSON.stringify(buildVideoLd(base)))).not.toThrow();
+  });
+});
+
+describe('buildPodcastEpisodeLd', () => {
+  const episode = {
+    name: 'Gracia',
+    url: 'https://iglesia.example.org/podcasts/voces#t1e2',
+    publishedOn: '2026-11-22',
+    site: base.site,
+    language: 'es-UY',
+  };
+
+  test('describes the episode with its season and number', () => {
+    const ld = buildPodcastEpisodeLd({
+      ...episode,
+      season: 1,
+      number: 2,
+      duration: 'PT42M',
+      guests: ['Ana'],
+      playUrls: ['https://open.spotify.com/episode/x'],
+    });
+    expect(ld['@type']).toBe('PodcastEpisode');
+    expect(ld.episodeNumber).toBe(2);
+    expect(ld.partOfSeason).toEqual({
+      '@type': 'PodcastSeason',
+      seasonNumber: 1,
+    });
+    expect(ld.actor).toEqual([{ '@type': 'Person', name: 'Ana' }]);
+    expect(ld.sameAs).toEqual(['https://open.spotify.com/episode/x']);
+  });
+
+  test('leaves out what is unknown', () => {
+    const ld = buildPodcastEpisodeLd(episode);
+    for (const key of [
+      'episodeNumber',
+      'partOfSeason',
+      'timeRequired',
+      'actor',
+    ]) {
+      expect(key in ld).toBe(false);
+    }
+  });
+});
+
+describe('buildPodcastSeriesLd', () => {
+  test('nests the episodes and points at the organization', () => {
+    const ld = buildPodcastSeriesLd({
+      name: 'Voces',
+      description: 'Conversaciones',
+      url: '/podcasts/voces',
+      hosts: ['Marta'],
+      episodes: [
+        buildPodcastEpisodeLd({
+          name: 'Gracia',
+          url: '/podcasts/voces#e1',
+          publishedOn: '2026-11-22',
+          site: base.site,
+        }),
+      ],
+      site: base.site,
+    });
+    expect(ld['@type']).toBe('PodcastSeries');
+    expect(ld.url).toBe('https://iglesia.example.org/podcasts/voces');
+    expect(ld.episode).toHaveLength(1);
+    expect(ld.publisher).toEqual({
+      '@id': 'https://iglesia.example.org#organization',
+    });
+    expect(() => JSON.parse(JSON.stringify(ld))).not.toThrow();
   });
 });
 
