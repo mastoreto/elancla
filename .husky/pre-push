@@ -1,1 +1,3 @@
-bun scripts/hooks/runHook/runHook.ts pre-push "$@"
+# --no-env-file: otherwise Bun loads the dev .env into the hook, and its variables win over the
+# .env.test that each step loads, so the test migrations would target the dev database.
+bun --no-env-file scripts/hooks/runHook/runHook.ts pre-push "$@"
