@@ -586,6 +586,7 @@ describe("settings", () => {
       "simple-page",
       "event",
       "sermon",
+      "podcast-episode",
     ]);
     expect(list[1]?.reviewerUserIds).toEqual([editor.id]);
     expect(list[0]?.reviewerUserIds).toEqual([]);

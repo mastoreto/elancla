@@ -5,6 +5,7 @@ const SECTION_ROOTS: Record<SiteSectionKey, string> = {
   blog: '/blog',
   calendar: '/calendario-anual',
   sermons: '/sermones',
+  podcasts: '/podcasts',
   ministries: '/ministerios',
   visit: '/visitanos',
 };

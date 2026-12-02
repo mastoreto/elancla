@@ -99,6 +99,7 @@ export const SITE_FALLBACK: SiteConfig = {
     blog: "active",
     calendar: "active",
     sermons: "active",
+    podcasts: "active",
     ministries: "active",
     visit: "active",
   },

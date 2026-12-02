@@ -10,7 +10,14 @@ const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 
 const SEO_ES = "Descripción en español (test)";
-const SECTION_KEYS = ["blog", "calendar", "sermons", "ministries", "visit"];
+const SECTION_KEYS = [
+  "blog",
+  "calendar",
+  "sermons",
+  "podcasts",
+  "ministries",
+  "visit",
+];
 const FORBIDDEN_KEYS = [
   "id",
   "organizationId",

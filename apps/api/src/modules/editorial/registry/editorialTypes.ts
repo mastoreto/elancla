@@ -5,6 +5,7 @@ import {
   ministrySnapshot,
   PERMISSIONS,
   type Permission,
+  podcastEpisodeSnapshot,
   sermonSnapshot,
   simplePageSnapshot,
 } from "@ancla/contracts";
@@ -20,6 +21,7 @@ import {
   eventVisibleTo,
 } from "./event";
 import { ministryBeforeGoLive, ministryExists } from "./ministry";
+import { podcastEpisodeExists } from "./podcastEpisode";
 import { sermonBeforeGoLive, sermonExists } from "./sermon";
 import { assertSimplePageSlugsFree, simplePageExists } from "./simplePage";
 import { validateSnapshotLocales } from "./validateSnapshotLocales";
@@ -178,6 +180,22 @@ export const EDITORIAL_TYPES: Record<
     crmPath: (entityId) => `/sermons/${entityId}`,
     entityExists: sermonExists,
     beforeGoLive: sermonBeforeGoLive,
+    validateSnapshot: validateSnapshotLocales,
+  },
+  // `beforeGoLive` (the show of the organization, media) arrives with the podcasts API layer.
+  "podcast-episode": {
+    contentType: "PODCAST_EPISODE",
+    param: "podcast-episode",
+    label: "un episodio de podcast",
+    permissions: {
+      view: PERMISSIONS.podcasts.view,
+      edit: PERMISSIONS.podcasts.edit,
+      publish: PERMISSIONS.podcasts.publish,
+    },
+    ministryScoped: false,
+    snapshotSchema: podcastEpisodeSnapshot,
+    crmPath: (entityId) => `/podcasts/episodes/${entityId}`,
+    entityExists: podcastEpisodeExists,
     validateSnapshot: validateSnapshotLocales,
   },
 };

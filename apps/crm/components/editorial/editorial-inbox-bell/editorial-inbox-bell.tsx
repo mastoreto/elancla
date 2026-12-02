@@ -12,6 +12,7 @@ const CONTENT_TYPE_LABELS: Record<InboxItemDto["contentType"], string> = {
   "simple-page": "Página del sitio",
   event: "Evento del calendario",
   sermon: "Sermón",
+  "podcast-episode": "Episodio de podcast",
 };
 
 const editorialInboxBellEditorialPage = {

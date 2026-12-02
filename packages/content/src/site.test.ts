@@ -33,6 +33,7 @@ const SETTINGS: PublicSiteSettingsDto = {
     blog: "maintenance",
     calendar: "active",
     sermons: "active",
+    podcasts: "active",
     ministries: "active",
     visit: "outOfService",
   },
