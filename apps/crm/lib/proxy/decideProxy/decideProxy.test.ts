@@ -10,6 +10,7 @@ const admin: MePermissionsDto = {
   grants: [],
   ministryIds: [],
   summaryWidgets: [],
+  summaryOrder: [],
 };
 const leader: MePermissionsDto = {
   isAdmin: false,
@@ -20,6 +21,7 @@ const leader: MePermissionsDto = {
   ],
   ministryIds: [],
   summaryWidgets: [],
+  summaryOrder: [],
 };
 
 function facts(pathname: string, overrides: Partial<ProxyRequestFacts> = {}): ProxyRequestFacts {

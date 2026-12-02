@@ -118,3 +118,59 @@ test("each person arranges their summary, with locked cards staying put", async 
 
   await reset();
 });
+
+test("the admin sets a role's default order and each person can hide cards", async ({ page }) => {
+  await login(page, E2E_USERS.admin);
+  const roles = (await (await page.request.get("/api/roles")).json()) as {
+    id: string;
+    key: string | null;
+    summaryWidgets: string[];
+    summaryOrder: string[];
+  }[];
+  const role = roles.find((candidate) => candidate.key === "admin");
+  if (!role) throw new Error("The admin role is not seeded");
+  const first = page.locator('[data-testid^="summary-item-"]').first();
+  const quickActions = page.getByTestId("summary-item-quickActions");
+  const organize = page.getByRole("button", { name: "Organizar" });
+  const save = async () => {
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(organize).toBeVisible();
+    await page.reload();
+  };
+  const reset = async () => {
+    await organize.click();
+    await page.getByRole("button", { name: "Restablecer" }).click();
+    await save();
+  };
+
+  // Even the admin role, whose grid is fixed, lets its summary be arranged.
+  await page.goto(`/el-ancla/settings/roles/${role.id}/edit`);
+  const up = page.getByRole("button", { name: "Subir Acciones rápidas" });
+  while (await up.isEnabled()) await up.click();
+  await page.getByRole("button", { name: "Guardar resumen" }).click();
+  await expect(page.getByText("Resumen del rol actualizado")).toBeVisible();
+
+  await page.goto(SUMMARY_PATH);
+  await reset();
+  await expect(first).toHaveAttribute("data-testid", "summary-item-quickActions");
+
+  await organize.click();
+  await page.getByRole("button", { name: "Ocultar Acciones rápidas" }).click();
+  await save();
+  await expect(quickActions).toHaveCount(0);
+  await reset();
+  await expect(quickActions).toBeVisible();
+
+  const restored = await page.evaluate(
+    async ({ id, summaryWidgets, summaryOrder }) =>
+      (
+        await fetch(`/api/roles/${id}/summary`, {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ summaryWidgets, summaryOrder }),
+        })
+      ).status,
+    role,
+  );
+  expect(restored).toBe(200);
+});

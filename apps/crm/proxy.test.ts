@@ -19,6 +19,7 @@ const admin: MePermissionsDto = {
   grants: [],
   ministryIds: [],
   summaryWidgets: [],
+  summaryOrder: [],
 };
 
 let devBypass = false;
@@ -102,6 +103,7 @@ describe("proxy: authorization", () => {
     grants: [],
     ministryIds: [],
     summaryWidgets: [],
+    summaryOrder: [],
   };
 
   function proxyFor(access: MePermissionsDto | null) {

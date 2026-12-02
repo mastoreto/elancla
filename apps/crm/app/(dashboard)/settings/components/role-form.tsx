@@ -37,6 +37,7 @@ import {
 import type { PermissionGrid } from "../types";
 import {
   applyPreset,
+  availableSummaryWidgets,
   countActivePermissions,
   detectPreset,
   NEW_ROLE_GRID,
@@ -50,6 +51,7 @@ import {
   toStoredSummaryWidgets,
 } from "../utils";
 import { PermissionMatrix } from "./permission-matrix";
+import { SummaryOrderList } from "./SummaryOrderList";
 import { SummaryWidgetsPicker } from "./SummaryWidgetsPicker";
 
 const roleFormSettingsPage = {
@@ -123,6 +125,10 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
     can(access, isEdit ? PERMISSIONS.roles.edit : PERMISSIONS.roles.create) &&
     !isAdminRole &&
     !holdsRole;
+  // The cards grant nothing, so they can change even where the grid cannot (the admin role).
+  const canSaveSummaryOnly =
+    isEdit && !canSave && access.isAdmin && can(access, PERMISSIONS.roles.edit);
+  const canEditSummary = canSave || canSaveSummaryOnly;
   const canDelete =
     isEdit && role.key === null && access.isAdmin && can(access, PERMISSIONS.roles.delete);
 
@@ -130,6 +136,7 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
   const [description, setDescription] = useState(role?.description ?? "");
   const [grid, setGrid] = useState<PermissionGrid>(role ? toGrid(role.grants) : NEW_ROLE_GRID);
   const [summaryWidgets, setSummaryWidgets] = useState(role?.summaryWidgets ?? []);
+  const [summaryOrder, setSummaryOrder] = useState<string[]>(role?.summaryOrder ?? []);
   const [persistentSession, setPersistentSession] = useState(role?.persistentSession ?? true);
   const [duration, setDuration] = useState(toDurationOption(role?.maxSessionSeconds ?? null));
   const [errors, setErrors] = useState<{ name?: string; permissions?: string; form?: string }>({});
@@ -144,6 +151,31 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
   const maxSessionSeconds =
     SESSION_DURATION_OPTIONS.find((option) => option.value === duration)?.seconds ?? null;
 
+  function summaryBody() {
+    const summaryAccess = { isAdmin: isAdminRole, grants: toGrants(grid) };
+    return {
+      summaryWidgets: toStoredSummaryWidgets(summaryAccess, summaryWidgets),
+      summaryOrder: summaryOrder as RoleDto["summaryOrder"],
+    };
+  }
+
+  async function saveSummary(): Promise<void> {
+    if (!role) return;
+    setIsSaving(true);
+    const response = await apiClient.roles[":id"].summary.$put({
+      param: { id: role.id },
+      json: summaryBody(),
+    });
+    setIsSaving(false);
+    if (!response.ok) {
+      setErrors({ form: describeApiFailure(response.status, "No se pudo guardar el resumen.") });
+      return;
+    }
+    toast.success("Resumen del rol actualizado");
+    router.push(settingsPath);
+    router.refresh();
+  }
+
   async function save(): Promise<void> {
     const next: typeof errors = {};
     if (!name.trim()) next.name = "Ponle un nombre al rol";
@@ -157,10 +189,7 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
       persistentSession,
       maxSessionSeconds,
       grants: toGrants(grid),
-      summaryWidgets: toStoredSummaryWidgets(
-        { isAdmin: false, grants: toGrants(grid) },
-        summaryWidgets,
-      ),
+      ...summaryBody(),
     };
     setIsSaving(true);
     const response = role
@@ -192,9 +221,9 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
 
   const lockedReason = access.isAdmin
     ? isAdminRole
-      ? "El rol Administrador tiene acceso total y no se puede modificar."
+      ? "El rol Administrador tiene acceso total: solo se pueden cambiar las tarjetas de su resumen."
       : holdsRole
-        ? "No puedes editar un rol que tienes asignado: pídele a otra persona que lo haga."
+        ? "En un rol que tienes asignado solo puedes cambiar las tarjetas del resumen."
         : null
     : "Solo un administrador puede crear o modificar roles.";
 
@@ -217,7 +246,7 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
         noValidate={true}
         onSubmit={(event) => {
           event.preventDefault();
-          void save();
+          void (canSaveSummaryOnly ? saveSummary() : save());
         }}
       >
         <header className={roleFormSettingsPage.header}>
@@ -310,11 +339,20 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
 
           <BoardFormSection>
             <SummaryWidgetsPicker
-              disabled={!canSave}
+              disabled={!canEditSummary}
               grants={toGrants(grid)}
               isAdminRole={isAdminRole}
               onChange={setSummaryWidgets}
               selected={summaryWidgets}
+            />
+            <SummaryOrderList
+              disabled={!canEditSummary}
+              onChange={setSummaryOrder}
+              order={summaryOrder}
+              widgets={availableSummaryWidgets(
+                { isAdmin: isAdminRole, grants: toGrants(grid) },
+                summaryWidgets,
+              )}
             />
           </BoardFormSection>
 
@@ -376,7 +414,12 @@ export function RoleForm({ role, members = [] }: RoleFormProps) {
           <BoardButton href={settingsPath} variant="ghost">
             Cancelar
           </BoardButton>
-          {dangerousGrants.length > 0 ? (
+          {canSaveSummaryOnly ? (
+            <BoardButton disabled={isSaving} onClick={() => void saveSummary()} variant="primary">
+              <Check aria-hidden="true" className={roleFormSettingsPage.icon} />
+              Guardar resumen
+            </BoardButton>
+          ) : dangerousGrants.length > 0 ? (
             <BoardConfirmDialog
               confirmLabel={isEdit ? "Guardar de todos modos" : "Crear de todos modos"}
               description="Este rol incluye permisos que permiten controlar accesos (invitar, asignar roles o cambiar la configuración)."

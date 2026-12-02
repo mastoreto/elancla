@@ -268,6 +268,12 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "summaryOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -275,7 +281,8 @@
                     "roles",
                     "grants",
                     "ministryIds",
-                    "summaryWidgets"
+                    "summaryWidgets",
+                    "summaryOrder"
                   ]
                 }
               }
@@ -364,6 +371,13 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "default": []
                     }
                   },
                   "required": [
@@ -487,6 +501,29 @@
                         "quickActions"
                       ]
                     }
+                  },
+                  "hidden": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending",
+                        "quickActions"
+                      ]
+                    },
+                    "default": []
                   }
                 },
                 "required": [
@@ -2414,6 +2451,28 @@
                             "calendar.pending"
                           ]
                         }
+                      },
+                      "summaryOrder": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "treasury.balances",
+                            "treasury.recentMovements",
+                            "treasury.pendingApprovals",
+                            "treasury.projectBudgets",
+                            "treasury.notes",
+                            "my.requests",
+                            "my.budgetMovements",
+                            "editorial.inbox",
+                            "blog.stats",
+                            "sermons.stats",
+                            "podcasts.stats",
+                            "events.upcoming",
+                            "calendar.pending",
+                            "quickActions"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -2425,7 +2484,8 @@
                       "maxSessionSeconds",
                       "memberCount",
                       "grants",
-                      "summaryWidgets"
+                      "summaryWidgets",
+                      "summaryOrder"
                     ]
                   }
                 }
@@ -2666,6 +2726,29 @@
                       ]
                     },
                     "default": []
+                  },
+                  "summaryOrder": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending",
+                        "quickActions"
+                      ]
+                    },
+                    "default": []
                   }
                 },
                 "required": [
@@ -2801,6 +2884,28 @@
                           "calendar.pending"
                         ]
                       }
+                    },
+                    "summaryOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending",
+                          "quickActions"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -2812,7 +2917,8 @@
                     "maxSessionSeconds",
                     "memberCount",
                     "grants",
-                    "summaryWidgets"
+                    "summaryWidgets",
+                    "summaryOrder"
                   ]
                 }
               }
@@ -3182,6 +3288,28 @@
                           "calendar.pending"
                         ]
                       }
+                    },
+                    "summaryOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending",
+                          "quickActions"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -3193,7 +3321,8 @@
                     "maxSessionSeconds",
                     "memberCount",
                     "grants",
-                    "summaryWidgets"
+                    "summaryWidgets",
+                    "summaryOrder"
                   ]
                 }
               }
@@ -3499,6 +3628,29 @@
                       ]
                     },
                     "default": []
+                  },
+                  "summaryOrder": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending",
+                        "quickActions"
+                      ]
+                    },
+                    "default": []
                   }
                 },
                 "required": [
@@ -3634,6 +3786,28 @@
                           "calendar.pending"
                         ]
                       }
+                    },
+                    "summaryOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending",
+                          "quickActions"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -3645,7 +3819,8 @@
                     "maxSessionSeconds",
                     "memberCount",
                     "grants",
-                    "summaryWidgets"
+                    "summaryWidgets",
+                    "summaryOrder"
                   ]
                 }
               }
@@ -4115,6 +4290,468 @@
           },
           "409": {
             "description": "Seeded role or role with members",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roles/{id}/summary": {
+      "put": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Choose a role's summary cards and their default order, the admin role included.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "summaryWidgets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending"
+                      ]
+                    },
+                    "default": []
+                  },
+                  "summaryOrder": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "treasury.balances",
+                        "treasury.recentMovements",
+                        "treasury.pendingApprovals",
+                        "treasury.projectBudgets",
+                        "treasury.notes",
+                        "my.requests",
+                        "my.budgetMovements",
+                        "editorial.inbox",
+                        "blog.stats",
+                        "sermons.stats",
+                        "podcasts.stats",
+                        "events.upcoming",
+                        "calendar.pending",
+                        "quickActions"
+                      ]
+                    },
+                    "default": []
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "persistentSession": {
+                      "type": "boolean"
+                    },
+                    "maxSessionSeconds": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "exclusiveMinimum": 0
+                    },
+                    "memberCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "grants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "resource": {
+                            "type": "string",
+                            "enum": [
+                              "movements",
+                              "requests",
+                              "vouchers",
+                              "projects",
+                              "budgets",
+                              "voting",
+                              "reports",
+                              "content",
+                              "content.posts",
+                              "site",
+                              "content.people",
+                              "content.visit",
+                              "content.pages",
+                              "content.events",
+                              "content.sermons",
+                              "content.podcasts",
+                              "calendar.internal",
+                              "calendar.year",
+                              "ministries.profile",
+                              "ministries.finance",
+                              "users",
+                              "roles",
+                              "invitations",
+                              "site.keys",
+                              "audit",
+                              "editorial",
+                              "settings"
+                            ]
+                          },
+                          "action": {
+                            "type": "string",
+                            "enum": [
+                              "view",
+                              "create",
+                              "edit",
+                              "approve",
+                              "delete",
+                              "publish"
+                            ]
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "own",
+                              "ministry",
+                              "all"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "resource",
+                          "action",
+                          "scope"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 162
+                    },
+                    "summaryWidgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending"
+                        ]
+                      }
+                    },
+                    "summaryOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "treasury.balances",
+                          "treasury.recentMovements",
+                          "treasury.pendingApprovals",
+                          "treasury.projectBudgets",
+                          "treasury.notes",
+                          "my.requests",
+                          "my.budgetMovements",
+                          "editorial.inbox",
+                          "blog.stats",
+                          "sermons.stats",
+                          "podcasts.stats",
+                          "events.upcoming",
+                          "calendar.pending",
+                          "quickActions"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "key",
+                    "name",
+                    "description",
+                    "persistentSession",
+                    "maxSessionSeconds",
+                    "memberCount",
+                    "grants",
+                    "summaryWidgets",
+                    "summaryOrder"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/problem+json": {
                 "schema": {

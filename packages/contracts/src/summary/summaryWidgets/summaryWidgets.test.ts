@@ -65,14 +65,15 @@ describe("visibleSummaryWidgets", () => {
     ).toHaveLength(5);
   });
 
-  test("an admin sees everything but the budgets of ministries they are not in", () => {
+  test("an admin needs no grants, but sees only the cards chosen on the role", () => {
     const admin = visibleSummaryWidgets({
       isAdmin: true,
       grants: [],
       ministryIds: [],
-      summaryWidgets: [],
+      summaryWidgets: ["treasury.balances"],
     });
     expect(admin.has("treasury.balances")).toBe(true);
+    expect(admin.has("blog.stats")).toBe(false);
     expect(admin.has("my.budgetMovements")).toBe(false);
   });
 });

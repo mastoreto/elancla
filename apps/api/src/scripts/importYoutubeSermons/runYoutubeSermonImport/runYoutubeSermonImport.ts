@@ -127,6 +127,7 @@ function systemContext(
       grants: new Map(),
       ministryIds: [],
       summaryWidgets: [],
+      summaryOrder: [],
       sessionPolicy: { persistent: false, maxSessionSeconds: null },
     },
     ip: null,

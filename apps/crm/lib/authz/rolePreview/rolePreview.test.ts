@@ -9,6 +9,7 @@ const admin: MePermissionsDto = {
   grants: [],
   ministryIds: [],
   summaryWidgets: [],
+  summaryOrder: [],
 };
 
 const editor: RoleDto = {

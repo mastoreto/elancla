@@ -120,8 +120,8 @@ export function allowsSummaryWidget(
 }
 
 /**
- * The cards a person sees: permitted, and either fixed or chosen by one of their roles. The admin
- * role has them all chosen.
+ * The cards a person sees: permitted, and either fixed or chosen by one of their roles. This holds
+ * for the admin role too: it has every permission, but its cards are chosen like any other.
  */
 export function visibleSummaryWidgets(
   access: SummaryAccess & {
@@ -131,10 +131,7 @@ export function visibleSummaryWidgets(
 ): Set<SummaryWidgetKey> {
   const visible = SUMMARY_WIDGETS.filter((widget: SummaryWidget) => {
     if (widget.needsMinistry && access.ministryIds.length === 0) return false;
-    const chosen =
-      widget.fixed ||
-      access.isAdmin ||
-      access.summaryWidgets.includes(widget.key);
+    const chosen = widget.fixed || access.summaryWidgets.includes(widget.key);
     return chosen && allowsSummaryWidget(widget, access);
   });
   return new Set(visible.map((widget) => widget.key));

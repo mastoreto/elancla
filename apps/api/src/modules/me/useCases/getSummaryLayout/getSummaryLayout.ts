@@ -6,5 +6,5 @@ export async function getSummaryLayout(
   userId: string,
 ): Promise<SummaryLayoutDto> {
   const parsed = summaryLayoutDto.safeParse(await findSummaryLayout(userId));
-  return parsed.success ? parsed.data : { order: [], locked: [] };
+  return parsed.success ? parsed.data : { order: [], locked: [], hidden: [] };
 }

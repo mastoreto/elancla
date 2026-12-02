@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, GripVertical, Lock, LockOpen } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Lock, LockOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SummaryItem, SummaryItemSize } from "../../../../types";
 
@@ -28,13 +28,17 @@ const summaryGridItemDashboardPage = {
   pressed: cn("bg-primary text-white hover:bg-primary"),
   icon: cn("size-4"),
   body: cn("flex flex-col"),
+  hidden: cn("opacity-35"),
 };
 
 interface SummaryGridItemProps {
   item: SummaryItem;
   editing: boolean;
   locked: boolean;
+  hidden: boolean;
   onToggleLock: () => void;
+  /** `undefined` for the cards that are always shown. */
+  onToggleHidden?: () => void;
   /** `undefined` when there is nowhere to move in that direction. */
   onMoveBack?: () => void;
   onMoveForward?: () => void;
@@ -44,7 +48,9 @@ export function SummaryGridItem({
   item,
   editing,
   locked,
+  hidden,
   onToggleLock,
+  onToggleHidden,
   onMoveBack,
   onMoveForward,
 }: SummaryGridItemProps) {
@@ -53,6 +59,7 @@ export function SummaryGridItem({
   const droppable = useDroppable({ id: item.id, disabled });
   const { transform, isDragging } = draggable;
   const LockIcon = locked ? Lock : LockOpen;
+  const VisibilityIcon = hidden ? EyeOff : Eye;
 
   return (
     <div
@@ -101,6 +108,20 @@ export function SummaryGridItem({
           >
             <ArrowDown aria-hidden="true" className={summaryGridItemDashboardPage.icon} />
           </button>
+          {onToggleHidden ? (
+            <button
+              aria-label={`Ocultar ${item.label}`}
+              aria-pressed={hidden}
+              className={cn(
+                summaryGridItemDashboardPage.button,
+                hidden && summaryGridItemDashboardPage.pressed,
+              )}
+              onClick={onToggleHidden}
+              type="button"
+            >
+              <VisibilityIcon aria-hidden="true" className={summaryGridItemDashboardPage.icon} />
+            </button>
+          ) : null}
           <button
             aria-label={`Fijar ${item.label}`}
             aria-pressed={locked}
@@ -116,7 +137,14 @@ export function SummaryGridItem({
         </div>
       ) : null}
       {/* Links inside a card must not be followed while arranging. */}
-      <div className={summaryGridItemDashboardPage.body} data-slot="body" inert={editing}>
+      <div
+        className={cn(
+          summaryGridItemDashboardPage.body,
+          hidden && summaryGridItemDashboardPage.hidden,
+        )}
+        data-slot="body"
+        inert={editing}
+      >
         {item.node}
       </div>
     </div>

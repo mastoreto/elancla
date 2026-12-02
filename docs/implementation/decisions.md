@@ -812,7 +812,8 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 - El dinero de toda la iglesia exige el permiso con alcance `all`.
 - **Fijas:** «Mis solicitudes» (quien puede crear solicitudes) y «Movimientos de mis presupuestos»
   (quien ve presupuestos y tiene ministerio asignado).
-- El rol Administrador tiene todas. Con varios roles se suman.
+- El rol Administrador también las elige (por defecto todas); sus permisos siguen siendo totales.
+  Con varios roles se suman.
 - Catálogo en `@ancla/contracts` (`SUMMARY_WIDGETS`); lo elegido en `Role.summaryWidgets`.
 - Hasta la fase 2, las tarjetas de tesorería usan datos de ejemplo y las propias están vacías.
 
@@ -820,7 +821,10 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 
 **Aceptada.** Sobre las tarjetas que D-56 le muestra, cada persona elige el orden.
 
-- Solo se ordena: no se ocultan tarjetas ni se cambia su tamaño.
+- Se puede ordenar y **ocultar** (menos las fijas de D-56); el tamaño no se cambia.
+- El administrador define por rol el **orden por defecto** (`Role.summaryOrder`), también del rol
+  Administrador: `PUT /roles/{id}/summary` solo toca el resumen, que no da permisos. Lo que la
+  persona guarda gana sobre ese orden; «Restablecer» vuelve a él.
 - Una tarjeta **fijada** conserva su posición en el orden mientras las demás se mueven (no una
   celda exacta: las alturas son automáticas).
 - Se mueve arrastrando o con botones (accesible con teclado y táctil).

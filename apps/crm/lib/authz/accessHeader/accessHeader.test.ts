@@ -8,6 +8,7 @@ const access = {
   grants: [grant(PERMISSIONS.requests.view, "ministry")],
   ministryIds: [],
   summaryWidgets: [],
+  summaryOrder: [],
 } as const;
 
 describe("access header", () => {

@@ -2,6 +2,7 @@ import {
   createRoleBody,
   PERMISSIONS,
   roleDto,
+  roleSummaryBody,
   updateRoleBody,
 } from "@ancla/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
@@ -20,6 +21,7 @@ import {
   getRole,
   listRoles,
   updateRole,
+  updateRoleSummary,
 } from "./useCases";
 
 const idParams = z.object({ id: z.uuid() });
@@ -94,6 +96,28 @@ const updateRoute = createRoute({
   },
 });
 
+const updateSummaryRoute = createRoute({
+  method: "put",
+  path: "/roles/{id}/summary",
+  tags: ["roles"],
+  summary:
+    "Choose a role's summary cards and their default order, the admin role included.",
+  middleware: [requireSession, requirePermission(PERMISSIONS.roles.edit)],
+  request: {
+    params: idParams,
+    body: {
+      content: { "application/json": { schema: roleSummaryBody } },
+      required: true,
+    },
+  },
+  responses: {
+    200: jsonResponse("The updated role", roleDto),
+    400: problemResponse("The request is not valid"),
+    404: problemResponse("Not found"),
+    ...guardedResponses,
+  },
+});
+
 const deleteRoute = createRoute({
   method: "delete",
   path: "/roles/{id}",
@@ -131,6 +155,16 @@ export const rolesRoutes = createRouter()
   .openapi(updateRoute, async (c) =>
     c.json(
       await updateRole({
+        ctx: asAuthenticated(c.get("ctx")),
+        id: c.req.valid("param").id,
+        body: c.req.valid("json"),
+      }),
+      200,
+    ),
+  )
+  .openapi(updateSummaryRoute, async (c) =>
+    c.json(
+      await updateRoleSummary({
         ctx: asAuthenticated(c.get("ctx")),
         id: c.req.valid("param").id,
         body: c.req.valid("json"),
