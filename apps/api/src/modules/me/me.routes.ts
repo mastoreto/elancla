@@ -1,4 +1,10 @@
-import { createPasswordBody, meDto, mePermissionsDto } from "@ancla/contracts";
+import {
+  createPasswordBody,
+  meDto,
+  mePermissionsDto,
+  summaryLayoutBody,
+  summaryLayoutDto,
+} from "@ancla/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import {
   allowAnySession,
@@ -8,7 +14,13 @@ import {
 import type { AuthenticatedContext } from "../../core/context";
 import { createRouter } from "../../core/createApp";
 import { jsonResponse, problemResponse } from "../../core/openapi";
-import { createPassword, getMe, getMyPermissions } from "./useCases";
+import {
+  createPassword,
+  getMe,
+  getMyPermissions,
+  getSummaryLayout,
+  updateSummaryLayout,
+} from "./useCases";
 
 const getMeRoute = createRoute({
   method: "get",
@@ -58,6 +70,37 @@ const createPasswordRoute = createRoute({
   },
 });
 
+const getSummaryLayoutRoute = createRoute({
+  method: "get",
+  path: "/me/summary-layout",
+  tags: ["me"],
+  summary: "How the authenticated user arranged their summary.",
+  middleware: [allowAnySession],
+  responses: {
+    200: jsonResponse("Order and locked items", summaryLayoutDto),
+    401: problemResponse("No valid session"),
+  },
+});
+
+const updateSummaryLayoutRoute = createRoute({
+  method: "put",
+  path: "/me/summary-layout",
+  tags: ["me"],
+  summary: "Save how the authenticated user arranged their summary.",
+  middleware: [allowAnySession],
+  request: {
+    body: {
+      content: { "application/json": { schema: summaryLayoutBody } },
+      required: true,
+    },
+  },
+  responses: {
+    204: { description: "Saved" },
+    400: problemResponse("Unknown or repeated items"),
+    401: problemResponse("No valid session"),
+  },
+});
+
 export const meRoutes = createRouter()
   // requireSession guarantees user and organization.
   .openapi(getMeRoute, async (c) =>
@@ -66,6 +109,15 @@ export const meRoutes = createRouter()
   .openapi(getMyPermissionsRoute, (c) =>
     c.json(getMyPermissions(c.get("ctx") as AuthenticatedContext), 200),
   )
+  .openapi(getSummaryLayoutRoute, async (c) => {
+    const { user } = c.get("ctx") as AuthenticatedContext;
+    return c.json(await getSummaryLayout(user.id), 200);
+  })
+  .openapi(updateSummaryLayoutRoute, async (c) => {
+    const { user } = c.get("ctx") as AuthenticatedContext;
+    await updateSummaryLayout(user.id, c.req.valid("json"));
+    return c.body(null, 204);
+  })
   .openapi(createPasswordRoute, async (c) => {
     await createPassword({
       ctx: c.get("ctx") as AuthenticatedContext,
