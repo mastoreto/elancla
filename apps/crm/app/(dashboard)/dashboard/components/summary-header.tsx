@@ -18,9 +18,17 @@ interface SummaryHeaderProps {
   firstName: string | null;
   dateLabel: string;
   churchName: string;
+  /** The role sees the money of the church. */
+  showsTreasury: boolean;
 }
 
-export function SummaryHeader({ greeting, firstName, dateLabel, churchName }: SummaryHeaderProps) {
+export function SummaryHeader({
+  greeting,
+  firstName,
+  dateLabel,
+  churchName,
+  showsTreasury,
+}: SummaryHeaderProps) {
   return (
     <header className={summaryHeaderDashboardPage.container}>
       <div className={summaryHeaderDashboardPage.text}>
@@ -29,7 +37,8 @@ export function SummaryHeader({ greeting, firstName, dateLabel, churchName }: Su
           {firstName ? `, ${firstName}` : ""}.
         </h2>
         <p className={summaryHeaderDashboardPage.subtitle}>
-          Así está la tesorería de Iglesia {churchName} este {dateLabel}.
+          {showsTreasury ? "Así está la tesorería" : "Esto es lo que hay"} de Iglesia {churchName}{" "}
+          este {dateLabel}.
         </p>
       </div>
       <Can permission={PERMISSIONS.reports.view}>

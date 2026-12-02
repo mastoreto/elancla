@@ -50,7 +50,7 @@ import {
   toStoredSummaryWidgets,
 } from "../utils";
 import { PermissionMatrix } from "./permission-matrix";
-import { SummaryWidgetsPicker } from "./summary-widgets-picker";
+import { SummaryWidgetsPicker } from "./SummaryWidgetsPicker";
 
 const roleFormSettingsPage = {
   breadcrumb: cn("mx-auto mb-5 flex w-full max-w-[1060px] items-center gap-2 text-sm"),

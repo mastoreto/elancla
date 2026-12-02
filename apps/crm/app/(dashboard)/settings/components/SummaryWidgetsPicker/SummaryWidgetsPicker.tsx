@@ -8,10 +8,10 @@ import {
   type SummaryWidgetKey,
 } from "@ancla/contracts";
 import { cn } from "@/lib/utils";
-import { PERMISSION_ACTION_LABELS, PERMISSION_RESOURCE_INFO } from "../data/permission-labels";
-import { SUMMARY_WIDGET_GROUP_LABELS, SUMMARY_WIDGET_INFO } from "../data/summary-widget-labels";
-import { availableSummaryWidgets } from "../utils";
-import { OptionChecklist } from "./option-checklist";
+import { PERMISSION_ACTION_LABELS, PERMISSION_RESOURCE_INFO } from "../../data/permission-labels";
+import { SUMMARY_WIDGET_GROUP_LABELS, SUMMARY_WIDGET_INFO } from "../../data/summary-widget-labels";
+import { availableSummaryWidgets } from "../../utils";
+import { OptionChecklist } from "../option-checklist";
 
 const summaryWidgetsPickerSettingsPage = {
   header: cn("flex flex-col gap-[3px]"),

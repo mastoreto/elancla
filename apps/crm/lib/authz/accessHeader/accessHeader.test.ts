@@ -7,6 +7,7 @@ const access = {
   roles: [{ id: "01900000-0000-7000-8000-000000000001", name: "Líder" }],
   grants: [grant(PERMISSIONS.requests.view, "ministry")],
   ministryIds: [],
+  summaryWidgets: [],
 } as const;
 
 describe("access header", () => {

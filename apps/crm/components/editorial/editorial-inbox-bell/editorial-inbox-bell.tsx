@@ -4,16 +4,8 @@ import type { EditorialInboxDto, InboxItemDto } from "@ancla/contracts";
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CONTENT_TYPE_LABELS } from "@/lib/contentTypeLabels";
 import { cn } from "@/lib/utils";
-
-const CONTENT_TYPE_LABELS: Record<InboxItemDto["contentType"], string> = {
-  "blog-post": "Entrada del blog",
-  ministry: "Perfil de ministerio",
-  "simple-page": "Página del sitio",
-  event: "Evento del calendario",
-  sermon: "Sermón",
-  "podcast-episode": "Episodio de podcast",
-};
 
 const editorialInboxBellEditorialPage = {
   trigger: cn(

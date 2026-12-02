@@ -13,7 +13,13 @@ function request(path: string, headers: Record<string, string> = {}): NextReques
 }
 
 const signedIn = { cookie: SESSION_COOKIE };
-const admin: MePermissionsDto = { isAdmin: true, roles: [], grants: [], ministryIds: [] };
+const admin: MePermissionsDto = {
+  isAdmin: true,
+  roles: [],
+  grants: [],
+  ministryIds: [],
+  summaryWidgets: [],
+};
 
 let devBypass = false;
 const proxy = createProxy({
@@ -90,7 +96,13 @@ describe("proxy: session gate", () => {
 });
 
 describe("proxy: authorization", () => {
-  const leader: MePermissionsDto = { isAdmin: false, roles: [], grants: [], ministryIds: [] };
+  const leader: MePermissionsDto = {
+    isAdmin: false,
+    roles: [],
+    grants: [],
+    ministryIds: [],
+    summaryWidgets: [],
+  };
 
   function proxyFor(access: MePermissionsDto | null) {
     return createProxy({
