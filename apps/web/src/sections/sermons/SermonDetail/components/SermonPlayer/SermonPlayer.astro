@@ -1,0 +1,61 @@
+---
+// Poster of the sermon video; the YouTube iframe (privacy-enhanced domain) is only created when
+// the visitor presses play (../../scripts/player.ts). Without JS the poster links to YouTube.
+import { cn } from '@ancla/utils';
+import { watchUrl } from 'src/utils/youtubeUrls';
+
+interface Props {
+  videoId: string;
+  /** Absolute or site-relative URL of the poster image. */
+  posterUrl: string;
+  /** Accessible name of the play control. */
+  playLabel: string;
+  /** `title` of the iframe once it exists. */
+  iframeTitle: string;
+  watchLabel: string;
+}
+
+const { videoId, posterUrl, playLabel, iframeTitle, watchLabel } = Astro.props;
+
+const sermonPlayerStyles = {
+  container: cn(
+    'flex flex-col gap-4 rounded-[36px] bg-obra-mist p-3',
+    'sm:p-4'
+  ),
+  frame: cn(
+    'relative aspect-video overflow-hidden rounded-[26px] bg-obra-warm',
+    '[&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:size-full [&_iframe]:border-0'
+  ),
+  facade: cn(
+    'group absolute inset-0 block text-white',
+    'focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-obra-white'
+  ),
+  poster: cn('size-full object-cover'),
+  play: cn(
+    'absolute top-1/2 left-1/2 flex size-18 -translate-1/2 items-center justify-center',
+    'rounded-full bg-obra-white text-obra-red shadow-obra-float',
+    '[transition:scale_0.5s_var(--ease-obra)] group-hover:scale-108 group-focus-visible:scale-108',
+    'motion-reduce:transition-none motion-reduce:group-hover:scale-100'
+  ),
+  link: cn(
+    'self-start px-2 pb-1 font-obra-sans-bold text-[0.875rem] text-obra-red',
+    'underline underline-offset-4',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+};
+---
+
+<div class={sermonPlayerStyles.container}>
+  <div class={sermonPlayerStyles.frame} data-sermon-player data-video-id={videoId} data-iframe-title={iframeTitle}>
+    <a href={watchUrl(videoId)} class={sermonPlayerStyles.facade} data-sermon-play aria-label={playLabel} target="_blank" rel="noopener">
+      <img class={sermonPlayerStyles.poster} src={posterUrl} alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
+      <span class={sermonPlayerStyles.play} aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg></span>
+    </a>
+  </div>
+  <a href={watchUrl(videoId)} class={sermonPlayerStyles.link} target="_blank" rel="noopener">{watchLabel} ↗</a>
+</div>
+
+<script>
+  import { initSermonPlayers } from 'src/sections/sermons/SermonDetail/scripts/player';
+  document.addEventListener('astro:page-load', initSermonPlayers);
+</script>

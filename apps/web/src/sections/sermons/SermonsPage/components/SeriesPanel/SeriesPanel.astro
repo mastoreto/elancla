@@ -1,0 +1,75 @@
+---
+// Dark panel with one card per preaching series; each links to the list filtered by that series.
+import { cn } from '@ancla/utils';
+import type { Messages } from 'src/i18n/messages';
+
+interface SeriesCardView {
+  slug: string;
+  title: string;
+  count: number;
+}
+
+interface Props {
+  copy: Messages['sermonsPage']['series'];
+  series: SeriesCardView[];
+  /** Localized path of the sermons page. */
+  path: string;
+}
+
+const { copy, series, path } = Astro.props;
+
+const seriesPanelStyles = {
+  section: cn('flex flex-col gap-5 px-gutter pt-[clamp(3.5rem,7vw,5rem)]'),
+  panel: cn(
+    'rounded-[48px] bg-obra-warm p-[clamp(2rem,5vw,4rem)] text-obra-cream',
+    'max-lg:rounded-[32px]'
+  ),
+  header: cn(
+    'mb-10 flex gap-16',
+    '*:min-w-0 *:flex-1',
+    'max-lg:flex-col max-lg:gap-5'
+  ),
+  eyebrow: cn('ln-eyebrow text-obra-red-live'),
+  title: cn('ln-h mt-4 text-[clamp(2.5rem,4.4vw,4rem)] leading-none'),
+  titleEmphasis: cn('text-obra-red-live not-italic'),
+  body: cn('m-0 text-[1.125rem] leading-[1.55] text-obra-sand'),
+  grid: cn(
+    'grid grid-cols-3 gap-4',
+    'max-lg:grid-cols-2 max-sm:grid-cols-[1fr]'
+  ),
+  card: cn(
+    'flex flex-col gap-3 rounded-[28px] border border-obra-warm-line bg-obra-warm-card p-6',
+    'text-obra-cream no-underline',
+    '[transition:translate_0.5s_var(--ease-obra),box-shadow_0.5s] hover:-translate-y-0.5',
+    'hover:shadow-[0_14px_28px_-14px_rgba(0,0,0,0.6)]',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red-live',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  ),
+  count: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] text-obra-sand uppercase'
+  ),
+  cardTitle: cn('font-obra-serif text-[1.875rem] leading-[1.05] wrap-anywhere'),
+};
+---
+
+<section class={seriesPanelStyles.section}>
+  <div class={seriesPanelStyles.panel}>
+    <div class={seriesPanelStyles.header}>
+      <div>
+        <span class={seriesPanelStyles.eyebrow}>{copy.eyebrow}</span>
+        <h3 class={seriesPanelStyles.title}>{copy.title}<em class={seriesPanelStyles.titleEmphasis}>{copy.emphasis}</em></h3>
+      </div>
+      <p class={seriesPanelStyles.body}>{copy.body}</p>
+    </div>
+    <div class={seriesPanelStyles.grid}>
+      {
+        series.map((serie) => (
+          <a href={`${path}?serie=${serie.slug}#sermones`} class={seriesPanelStyles.card}>
+            <small class={seriesPanelStyles.count}>{serie.count === 1 ? copy.countOne : copy.count.replace('{n}', String(serie.count))}</small>
+            <b class={seriesPanelStyles.cardTitle}>{serie.title}</b>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -65,6 +65,11 @@ function clientFor(options: {
       throw new Error("not used");
     },
     getPost: async () => null,
+    getSermons: async () => {
+      throw new Error("not used");
+    },
+    getSermon: async () => null,
+    getLive: async () => ({ live: false }),
     recordPostView: async () => {},
   };
 }

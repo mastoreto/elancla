@@ -9,6 +9,7 @@ import Layout from 'src/layouts/Layout';
 import { buildVisitFaqs } from 'src/utils/buildVisitFaqs';
 import { buildFaqLd, buildServiceEventLd, mapLink } from 'src/utils/seo';
 import { buildSiteTokens } from 'src/utils/siteTokens';
+import { withoutOutOfService } from 'src/utils/withoutOutOfService';
 import VisitDirections from './components/VisitDirections';
 import { buildDirectionItems } from './utils/buildDirectionItems';
 
@@ -33,6 +34,17 @@ const directionItems = buildDirectionItems(visit.directions, {
 });
 const faqItems = buildVisitFaqs({ site, visit, locale }).map(
   ({ question, answer }) => ({ q: question, a: answer })
+);
+
+// The closing links skip a section that is out of service, like the rest of the site's links.
+const ctaLinks = withoutOutOfService(
+  [
+    { href: '/nosotros', label: copy.cta.about },
+    { href: '/confesion-de-fe', label: copy.cta.confession },
+    { href: '/sermones', label: copy.cta.sermons },
+  ],
+  site.sections,
+  (link) => link.href
 );
 
 const faqLd = buildFaqLd(faqItems);
@@ -206,9 +218,9 @@ const visitPage = {
     <section class={visitPage.cta}>
       <h2 class={visitPage.ctaTitle}>{copy.cta.title}</h2>
       <div class={visitPage.ctaActions}>
-        <Button href={localizePath('/nosotros', locale)} variant="ghost">{copy.cta.about}</Button>
-        <Button href={localizePath('/confesion-de-fe', locale)} variant="ghost">{copy.cta.confession}</Button>
-        <Button href={localizePath('/sermones', locale)} variant="ghost">{copy.cta.sermons}</Button>
+        {ctaLinks.map((link) => (
+          <Button href={localizePath(link.href, locale)} variant="ghost">{link.label}</Button>
+        ))}
       </div>
     </section>
   </div>

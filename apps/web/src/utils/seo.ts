@@ -229,3 +229,37 @@ export function buildArticleLd(params: {
     keywords: params.tags?.join(', '),
   };
 }
+
+export interface VideoLdParams {
+  name: string;
+  description: string;
+  /** Absolute or site-relative URL of the poster. */
+  thumbnailUrl: string;
+  /** ISO 8601 date or datetime the video was published. */
+  uploadDate: string;
+  /** ISO 8601 duration (`PT1H2M3S`); left out when unknown. */
+  duration?: string | null;
+  embedUrl: string;
+  /** Canonical URL of the page that hosts the video. */
+  url: string;
+  language?: string;
+  site?: SiteConfig;
+}
+
+/** schema.org `VideoObject` for a page whose main content is an embedded video. */
+export function buildVideoLd(params: VideoLdParams) {
+  const site = params.site ?? SITE;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: params.name,
+    description: params.description,
+    thumbnailUrl: [absoluteUrl(params.thumbnailUrl, site.url)],
+    uploadDate: params.uploadDate,
+    ...(params.duration && { duration: params.duration }),
+    embedUrl: params.embedUrl,
+    url: absoluteUrl(params.url, site.url),
+    inLanguage: params.language ?? site.lang,
+    publisher: { '@id': `${site.url}#organization` },
+  };
+}

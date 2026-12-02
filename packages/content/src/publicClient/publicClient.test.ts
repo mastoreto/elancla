@@ -362,4 +362,66 @@ describe("createPublicClient", () => {
     expect(error).toBeInstanceOf(PublicApiError);
     expect((error as PublicApiError).status).toBe(429);
   });
+
+  const emptySermonIndex = {
+    locale: "es",
+    sermons: [],
+    featured: null,
+    series: [],
+    preachers: [],
+    books: [],
+  };
+
+  test("getSermons sends the locale and parses the index", async () => {
+    const calls: Call[] = [];
+    const client = pageClient(() => json(emptySermonIndex), calls);
+    expect(await client.getSermons("en")).toEqual(emptySermonIndex);
+    expect(calls[0]?.url).toEndWith("/sermons?locale=en");
+  });
+
+  test("getSermons rejects an index that leaks an id", async () => {
+    const client = pageClient(() =>
+      json({ ...emptySermonIndex, id: "leaked" }),
+    );
+    await expect(client.getSermons("es")).rejects.toBeInstanceOf(
+      PublicApiError,
+    );
+  });
+
+  test("getSermon answers null for a 404 and encodes the slug", async () => {
+    const calls: Call[] = [];
+    const client = pageClient(() => json({}, 404), calls);
+    expect(await client.getSermon("a b", "es")).toBeNull();
+    expect(calls[0]?.url).toEndWith("/sermons/a%20b?locale=es");
+  });
+
+  test("getSermon throws for other statuses and for a body off the contract", async () => {
+    const error = await pageClient(() => json({}, 500))
+      .getSermon("x", "es")
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PublicApiError);
+    expect((error as PublicApiError).status).toBe(500);
+    await expect(
+      pageClient(() => json({ slug: "x" })).getSermon("x", "es"),
+    ).rejects.toBeInstanceOf(PublicApiError);
+  });
+
+  test("getLive asks the live endpoint and parses both shapes", async () => {
+    const calls: Call[] = [];
+    expect(
+      await pageClient(() => json({ live: false }), calls).getLive(),
+    ).toEqual({ live: false });
+    expect(calls[0]?.url).toEndWith("/live");
+    const live = { live: true, videoId: "abc123", title: "Culto" };
+    expect(await pageClient(() => json(live)).getLive()).toEqual(live);
+  });
+
+  test("getLive rejects a live answer without a video and a failing status", async () => {
+    await expect(
+      pageClient(() => json({ live: true })).getLive(),
+    ).rejects.toBeInstanceOf(PublicApiError);
+    await expect(
+      pageClient(() => json({}, 503)).getLive(),
+    ).rejects.toBeInstanceOf(PublicApiError);
+  });
 });

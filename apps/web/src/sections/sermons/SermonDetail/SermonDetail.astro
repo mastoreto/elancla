@@ -1,0 +1,206 @@
+---
+// Page of one sermon: the video (loaded on demand), its facts, notes, outline, PDFs, series
+// neighbours and topics. Rendered from `getSermon`; the route answers 404 when there is none.
+import {
+  getSiteConfig,
+  type PublicSermon,
+  renderRichText,
+} from '@ancla/content';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, interpolate, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { formatDuration } from 'src/utils/formatDuration';
+import { formatPassage } from 'src/utils/formatPassage';
+import { formatPreachedOn } from 'src/utils/formatPreachedOn';
+import SermonAttachments from './components/SermonAttachments';
+import SermonMeta from './components/SermonMeta';
+import SermonPlayer from './components/SermonPlayer';
+import SermonRichText from './components/SermonRichText';
+import SermonSeriesNav from './components/SermonSeriesNav';
+import type { SermonNeighborView } from './types';
+import {
+  buildSermonMeta,
+  getSermonPath,
+  SERMONS_PATH,
+} from './utils/buildSermonMeta';
+import { buildSermonVideoLd } from './utils/buildSermonVideoLd';
+import { getSermonImage } from './utils/getSermonImage';
+
+interface Props {
+  sermon: PublicSermon;
+  locale: Locale;
+}
+
+const { sermon, locale } = Astro.props;
+const site = Astro.locals.site ?? (await getSiteConfig());
+const messages = getMessages(locale);
+const copy = messages.sermonsPage.detail;
+const lang = getHtmlLang(locale);
+
+const { canonical, noindex, languageAlternates } = buildSermonMeta({
+  sermon,
+  locale,
+  siteUrl: site.url,
+});
+const listPath = localizePath(SERMONS_PATH, locale);
+const breadcrumbs = [
+  {
+    name: messages.sermonsPage.breadcrumbs.home,
+    url: localizePath('/', locale),
+  },
+  { name: messages.sermonsPage.breadcrumbs.current, url: listPath },
+  { name: sermon.title, url: canonical },
+];
+
+const image = getSermonImage(sermon);
+const jsonLd = [
+  buildSermonVideoLd({ sermon, canonical, language: lang, site }),
+];
+
+const passages = sermon.passages.map((passage) =>
+  formatPassage(passage, messages.bibleBooks[passage.book] ?? passage.book)
+);
+const facts = [
+  {
+    label: copy.meta.date,
+    values: [formatPreachedOn(sermon.preachedOn, lang)],
+  },
+  {
+    label: copy.meta.duration,
+    values: [formatDuration(sermon.durationSeconds)].filter(
+      (value) => value !== null
+    ),
+  },
+  {
+    label: copy.meta.preacher,
+    values: sermon.preacher ? [sermon.preacher.name] : [],
+  },
+  { label: copy.meta.passages, values: passages },
+];
+
+const notesHtml = renderRichText(sermon.preacherNotes);
+const outlineHtml = renderRichText(sermon.outline);
+
+const toNeighbor = (
+  neighbor: PublicSermon['previous']
+): SermonNeighborView | null =>
+  neighbor
+    ? {
+        title: neighbor.title,
+        dateLabel: formatPreachedOn(neighbor.preachedOn, lang),
+        href: localizePath(getSermonPath(neighbor.slug), locale),
+      }
+    : null;
+
+const sermonDetailStyles = {
+  container: cn(
+    'ln overflow-x-clip bg-obra-paper pt-[clamp(6rem,12vw,9rem)] pb-[clamp(3rem,8vw,6rem)]'
+  ),
+  wrap: cn(
+    'mx-auto flex max-w-275 flex-col gap-[clamp(2rem,5vw,3.5rem)] px-gutter'
+  ),
+  header: cn('flex flex-col items-start gap-5'),
+  breadcrumbs: cn('flex flex-wrap gap-2 text-[0.875rem] text-obra-ink-soft'),
+  breadcrumbLink: cn('text-inherit'),
+  title: cn(
+    'ln-h max-w-[22ch] text-[clamp(2.25rem,6vw,4.25rem)] text-balance wrap-anywhere'
+  ),
+  summary: cn(
+    'm-0 max-w-[62ch] text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-[1.6] text-obra-ink-soft'
+  ),
+  content: cn('flex max-w-180 flex-col gap-[clamp(2rem,5vw,3rem)]'),
+  tags: cn('flex flex-col gap-3'),
+  tagsTitle: cn('ln-eyebrow'),
+  tagList: cn('m-0 flex list-none flex-wrap gap-2 p-0'),
+  tag: cn(
+    'rounded-full bg-obra-mist px-3.5 py-1.5 text-[0.875rem] text-obra-ink-soft'
+  ),
+  back: cn(
+    'self-start font-obra-sans-bold text-[0.9375rem] text-obra-red underline underline-offset-4',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+};
+---
+
+<Layout
+  title={sermon.seoTitle ?? sermon.title}
+  description={sermon.seoDescription ?? sermon.summary ?? undefined}
+  keywords={sermon.tags}
+  breadcrumbs={breadcrumbs}
+  canonical={canonical}
+  languageAlternates={languageAlternates}
+  noindex={noindex}
+  image={image}
+  imageAlt={sermon.title}
+  jsonLd={jsonLd}
+  locale={locale}
+>
+  <article class={sermonDetailStyles.container}>
+    <div class={sermonDetailStyles.wrap}>
+      <header class={sermonDetailStyles.header}>
+        <nav class={sermonDetailStyles.breadcrumbs} aria-label={copy.breadcrumbsLabel}>
+          <a class={sermonDetailStyles.breadcrumbLink} href={breadcrumbs[0].url}>{breadcrumbs[0].name}</a>
+          <span aria-hidden="true">/</span>
+          <a class={sermonDetailStyles.breadcrumbLink} href={listPath}>{breadcrumbs[1].name}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{sermon.title}</span>
+        </nav>
+        <h1 class={sermonDetailStyles.title}>{sermon.title}</h1>
+        {sermon.summary && <p class={sermonDetailStyles.summary}>{sermon.summary}</p>}
+      </header>
+
+      <SermonPlayer
+        videoId={sermon.videoId}
+        posterUrl={image}
+        playLabel={interpolate(copy.player.play, { title: sermon.title })}
+        iframeTitle={interpolate(copy.player.iframeTitle, { title: sermon.title })}
+        watchLabel={copy.player.watchOnYoutube}
+      />
+
+      <SermonMeta items={facts} />
+
+      <div class={sermonDetailStyles.content}>
+        {notesHtml && <SermonRichText title={copy.notes} html={notesHtml} />}
+        {outlineHtml && <SermonRichText title={copy.outline} html={outlineHtml} />}
+        {
+          sermon.attachments.length > 0 && (
+            <SermonAttachments title={copy.attachments.title} downloadLabel={copy.attachments.download} attachments={sermon.attachments} lang={lang} />
+          )
+        }
+      </div>
+
+      {
+        sermon.series && (
+          <SermonSeriesNav
+            title={copy.series.title}
+            positionLabel={interpolate(copy.series.position, { n: String(sermon.series.order) })}
+            seriesTitle={sermon.series.title}
+            seriesHref={`${listPath}?serie=${encodeURIComponent(sermon.series.slug)}#sermones`}
+            viewAllLabel={copy.series.viewAll}
+            previousLabel={copy.series.previous}
+            nextLabel={copy.series.next}
+            previous={toNeighbor(sermon.previous)}
+            next={toNeighbor(sermon.next)}
+          />
+        )
+      }
+
+      {
+        sermon.tags.length > 0 && (
+          <section class={sermonDetailStyles.tags}>
+            <h2 class={sermonDetailStyles.tagsTitle}>{copy.tags}</h2>
+            <ul class={sermonDetailStyles.tagList}>
+              {sermon.tags.map((tag) => (
+                <li class={sermonDetailStyles.tag}>{tag}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <a href={listPath} class={sermonDetailStyles.back}>← {copy.backToList}</a>
+    </div>
+  </article>
+</Layout>

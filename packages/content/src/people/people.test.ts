@@ -38,6 +38,11 @@ function clientReturning(
       throw new Error("not used");
     },
     getPost: async () => null,
+    getSermons: async () => {
+      throw new Error("not used");
+    },
+    getSermon: async () => null,
+    getLive: async () => ({ live: false }),
     recordPostView: async () => {},
     async getPeople(context, locale) {
       const result = results[Math.min(calls.length, results.length - 1)];

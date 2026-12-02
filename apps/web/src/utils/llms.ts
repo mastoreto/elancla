@@ -75,7 +75,7 @@ function sections(entries: SiteIndexEntry[], site: SiteConfig) {
     ...block('Enseñanza', [
       ...available(
         '/sermones',
-        `- [Sermones](${site.url}/sermones): culto en vivo por YouTube y predicaciones por serie`
+        `- [Sermones](${site.url}/sermones): culto en vivo por YouTube y predicaciones por serie, predicador y pasaje`
       ),
       ...available(
         '/blog',

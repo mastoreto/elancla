@@ -8,6 +8,7 @@ import { getMessages } from 'src/i18n/messages';
 import { getLocaleSwitcherLinks, localizePath } from 'src/i18n/utils';
 import { CTA_ARROW, CTA_FILL, LIVE_DOT, ULINK } from 'src/styles/classes';
 import cn from 'src/utils/cn';
+import { isSectionActive } from 'src/utils/isSectionActive';
 import { withoutOutOfService } from 'src/utils/withoutOutOfService';
 
 interface ResourceItem {
@@ -28,6 +29,9 @@ interface Props {
 const { locale, status = 'online', sections, liveLabel } = Astro.props;
 // Fuera de línea (mantenimiento/cerrado) solo dejamos idioma y tema.
 const isOnline = status === 'online';
+// Bar, chip, dialog and poller share the criterion of `/api/live`: no live UI without an active
+// sermons section.
+const showLive = isOnline && isSectionActive(sections, 'sermons');
 const copy = getMessages(locale).nav;
 const localeLinks = getLocaleSwitcherLinks(Astro.url.pathname, locale);
 const currentLocale =
@@ -201,7 +205,7 @@ const nav = {
 
 <!-- NAV -->
 <header class={nav.header} id="siteHeader">
-  {isOnline && (
+  {showLive && (
     <a href={localizePath('/sermones#vivo', locale)} class={nav.liveBar} data-live-bar hidden>
       <span class={nav.livePulse} aria-hidden="true"></span>
       <span>{copy.liveStream.barText}</span>
@@ -261,10 +265,12 @@ const nav = {
             <span class={nav.liveDot}></span>
             {liveLabel}
           </span>
-          <a href={localizePath('/sermones#vivo', locale)} data-live-on hidden class={nav.liveOn}>
-            <span class={nav.liveDot}></span>
-            {copy.liveStream.chip}
-          </a>
+          {showLive && (
+            <a href={localizePath('/sermones#vivo', locale)} data-live-on hidden class={nav.liveOn}>
+              <span class={nav.liveDot}></span>
+              {copy.liveStream.chip}
+            </a>
+          )}
         </span>
         )}
 
@@ -337,7 +343,7 @@ const nav = {
   </div>
 </header>
 
-{isOnline && (
+{showLive && (
   <dialog class={nav.liveDialog} data-live-dialog aria-labelledby="live-dialog-title">
     <a href={localizePath('/sermones#vivo', locale)} class={nav.liveDialogMedia} data-live-dialog-close tabindex="-1" aria-hidden="true">
       <img class={nav.liveDialogThumb} data-live-dialog-thumb alt="" width="640" height="360" />
@@ -366,7 +372,7 @@ const nav = {
 
 {isOnline && <MobileMenu recursos={recursos} locale={locale} localeLinks={localeLinks} liveLabel={liveLabel} />}
 
-{isOnline && (
+{showLive && (
   <script>
     import { initLive } from 'src/scripts/live';
     document.addEventListener('astro:page-load', initLive);

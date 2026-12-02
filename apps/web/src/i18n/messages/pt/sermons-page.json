@@ -11,7 +11,6 @@
   },
   "breadcrumbs": {
     "home": "El Ancla",
-    "resources": "Recursos",
     "current": "Sermões"
   },
   "hero": {
@@ -19,7 +18,6 @@
       "badge": "Ao vivo agora",
       "titleBefore": "Estamos ao ",
       "titleEmphasis": "vivo.",
-      "titleAfter": "",
       "body": "Culto dominical. Você pode nos acompanhar de onde estiver, sem cadastro e sem instalar nada.",
       "primaryCta": "Assistir no YouTube",
       "secondaryCta": "Sermões anteriores"
@@ -36,31 +34,38 @@
   },
   "player": {
     "liveChip": "Ao vivo",
-    "latestChip": "Último sermão",
-    "playingChip": "Reproduzindo",
     "liveMeta": "Transmissão ao vivo",
     "nextService": "Próximo culto ao vivo: domingo {worshipTime}",
     "iframeTitle": "Player do YouTube",
     "emptyTitle": "Em breve os sermões estarão aqui",
-    "emptyBody": "Estamos conectando o canal do YouTube."
+    "emptyBody": "Estamos preparando os sermões.",
+    "featuredChip": "Sermão em destaque",
+    "viewSermon": "Ver sermão"
   },
   "list": {
     "eyebrow": "[ 01 — Sermões ]",
     "title": "Tudo o que foi pregado, ",
     "emphasis": "em um só lugar.",
     "searchLabel": "Buscar sermão",
-    "searchPlaceholder": "Buscar por título",
+    "searchPlaceholder": "Buscar por título, pregador ou passagem",
     "all": "Todos",
     "empty": "Ainda não há sermões para mostrar.",
-    "noResults": "Não encontramos sermões com esse nome. Tente outro título.",
+    "noResults": "Não encontramos sermões com esses filtros. Tente outra busca.",
     "more": "Carregar mais",
-    "watch": "Assistir no YouTube"
+    "view": "Ver sermão",
+    "filters": {
+      "series": "Série",
+      "preacher": "Pregador",
+      "book": "Livro",
+      "allPreachers": "Todos os pregadores",
+      "allBooks": "Todos os livros"
+    }
   },
   "series": {
     "eyebrow": "[ 02 — Séries ]",
     "title": "Um livro, ",
     "emphasis": "do começo ao fim.",
-    "body": "Pregamos a Bíblia em ordem. Cada série é uma playlist do YouTube e se atualiza sozinha quando um novo sermão é publicado.",
+    "body": "Pregamos a Bíblia em ordem. Cada série reúne seus sermões na ordem em que foram pregados.",
     "count": "{n} sermões",
     "countOne": "1 sermão"
   },
@@ -69,5 +74,34 @@
     "title": "Acompanhe-nos ao vivo de casa.",
     "body": "Inscreva-se no YouTube e ative o sininho: avisamos quando o culto começar.",
     "subscribe": "Inscrever-me no YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Caminho de navegação",
+    "player": {
+      "play": "Reproduzir o sermão: {title}",
+      "iframeTitle": "Player do YouTube: {title}",
+      "watchOnYoutube": "Assistir no YouTube"
+    },
+    "meta": {
+      "date": "Data",
+      "duration": "Duração",
+      "preacher": "Pregador",
+      "passages": "Passagens"
+    },
+    "notes": "Comentários do pregador",
+    "outline": "Esboço",
+    "attachments": {
+      "title": "Material para baixar",
+      "download": "Baixar PDF"
+    },
+    "series": {
+      "title": "Parte da série",
+      "position": "Sermão {n}",
+      "viewAll": "Ver toda a série",
+      "previous": "Sermão anterior",
+      "next": "Próximo sermão"
+    },
+    "tags": "Temas",
+    "backToList": "Todos os sermões"
   }
 }
