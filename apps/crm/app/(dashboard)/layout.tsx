@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { DashboardLayoutShell } from "@/components/dashboard";
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
 import { AccessProvider } from "@/lib/authz/AccessProvider";
-import { getAccess } from "@/lib/authz/getAccess";
+import { getAccess, getRolePreview } from "@/lib/authz/getAccess";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth-bypass";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -29,6 +29,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     : null;
   const editorialInbox = inboxResponse?.ok ? await inboxResponse.json() : null;
 
+  const rolePreview = await getRolePreview();
+
   const user = session
     ? {
         name: session.user.name,
@@ -40,7 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <AccessProvider access={access}>
-      <DashboardLayoutShell editorialInbox={editorialInbox} user={user}>
+      <DashboardLayoutShell editorialInbox={editorialInbox} rolePreview={rolePreview} user={user}>
         {children}
       </DashboardLayoutShell>
     </AccessProvider>

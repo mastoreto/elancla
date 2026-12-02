@@ -1,1 +1,1 @@
-export { getAccess } from "./getAccess";
+export { getAccess, getRolePreview, type RolePreview } from "./getAccess";

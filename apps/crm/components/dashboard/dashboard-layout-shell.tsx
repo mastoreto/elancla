@@ -8,7 +8,12 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { EditorialInboxBell } from "@/components/editorial/editorial-inbox-bell";
 import type { SidebarUser } from "@/components/sidebar-user-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { useAccess } from "@/lib/authz/AccessProvider";
+import type { RolePreview } from "@/lib/authz/getAccess";
+import { canOpenPath } from "@/lib/authz/rolePreview";
 import { cn } from "@/lib/utils";
+import { RolePreviewBlocked } from "./RolePreviewBlocked";
+import { RolePreviewSwitcher } from "./RolePreviewSwitcher";
 import { getCurrentRouteMeta } from "./route-meta";
 
 type DashboardLayoutShellProps = {
@@ -16,6 +21,8 @@ type DashboardLayoutShellProps = {
   user: SidebarUser | null;
   /** Pending editorial work for the header bell; `null` when it could not be loaded. */
   editorialInbox: EditorialInboxDto | null;
+  /** Only for admins; `null` hides the role preview switcher. */
+  rolePreview: RolePreview | null;
 };
 
 const iconButtonShared = cn(
@@ -52,9 +59,13 @@ export function DashboardLayoutShell({
   children,
   user,
   editorialInbox,
+  rolePreview,
 }: DashboardLayoutShellProps) {
   const pathname = usePathname();
   const currentRoute = getCurrentRouteMeta(pathname);
+  const access = useAccess();
+  // The proxy lets the admin through, so the preview has to block the page itself.
+  const isBlockedByPreview = Boolean(rolePreview?.active) && !canOpenPath(access, pathname);
 
   return (
     <SidebarProvider
@@ -77,6 +88,7 @@ export function DashboardLayoutShell({
           </div>
 
           <div className={dashboardLayoutShellDashboardPage.actions}>
+            {rolePreview ? <RolePreviewSwitcher preview={rolePreview} /> : null}
             <button
               aria-label="Mensajes"
               className={dashboardLayoutShellDashboardPage.iconButtonHiddenOnMobile}
@@ -96,7 +108,9 @@ export function DashboardLayoutShell({
         </header>
 
         <div className={dashboardLayoutShellDashboardPage.body}>
-          <div className={dashboardLayoutShellDashboardPage.content}>{children}</div>
+          <div className={dashboardLayoutShellDashboardPage.content}>
+            {isBlockedByPreview ? <RolePreviewBlocked /> : children}
+          </div>
         </div>
       </SidebarInset>
     </SidebarProvider>
