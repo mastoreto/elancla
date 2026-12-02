@@ -81,6 +81,8 @@ function clientFor(options: {
       if (result instanceof Error) throw result;
       return result as PublicLiveDto;
     },
+    getPodcasts: async () => ({ locale: "es", shows: [] }),
+    getPodcastShow: async () => null,
     recordPostView: async () => {},
   };
 }

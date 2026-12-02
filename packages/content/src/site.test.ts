@@ -78,6 +78,8 @@ function clientReturning(
     },
     getSermon: async () => null,
     getLive: async () => ({ live: false }),
+    getPodcasts: async () => ({ locale: "es", shows: [] }),
+    getPodcastShow: async () => null,
     recordPostView: async () => {},
     getPeople: async () => [],
     getVisit: async () => {
@@ -207,6 +209,8 @@ describe("createSiteConfigLoader", () => {
       },
       getSermon: async () => null,
       getLive: async () => ({ live: false }),
+      getPodcasts: async () => ({ locale: "es", shows: [] }),
+      getPodcastShow: async () => null,
       recordPostView: async () => {},
       getPeople: async () => [],
       getVisit: async () => {
