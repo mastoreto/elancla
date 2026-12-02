@@ -12,6 +12,8 @@ const apiEnvSchema = z.object({
   // Empty or missing disables the video platform (`getVideoPlatform()` is null): lookup answers
   // 503 and the live check says "not live".
   YOUTUBE_API_KEY: z.string().default(""),
+  // `test` (from .env.test) makes `getVideoPlatform()` serve recorded YouTube responses with no key.
+  APP_ENV: z.string().default("local"),
   SMTP_URL: z.string().min(1),
   MAIL_FROM: z.string().min(1),
   // Secret of the anonymous post-view hash (HMAC of day + ip + user agent).

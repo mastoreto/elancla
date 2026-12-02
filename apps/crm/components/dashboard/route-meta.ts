@@ -123,8 +123,8 @@ const routeMeta: RouteMeta[] = [
     internalRoute: churchToDashboardRouteMap.sermons,
     section: "Contenido",
     title: "Contenidos · Sermones",
-    ctaLabel: "Nuevo sermón",
-    ctaHref: getChurchRoutePath("sermons", "new"),
+    ctaLabel: "Series",
+    ctaHref: getChurchRoutePath("sermons", "series"),
   },
   {
     route: "ministries",

@@ -28,9 +28,9 @@ const person: PersonProfileDto = {
 };
 
 describe("toPersonFormValues", () => {
-  test("a blank profile starts visible, first in order and without roles of other contexts", () => {
+  test("a blank profile starts visible, first in order and without any title", () => {
     const values = toPersonFormValues(null, LOCALES);
-    expect(values).toMatchObject({ name: "", photo: null, userId: null, otherRoles: [] });
+    expect(values).toMatchObject({ name: "", photo: null, userId: null });
     expect(values.team).toEqual({
       visible: true,
       order: "0",
@@ -38,6 +38,7 @@ describe("toPersonFormValues", () => {
       stats: { es: [], en: [], pt: [] },
     });
     expect(values.blogAuthor.titles).toEqual({ es: "", en: "", pt: "" });
+    expect(values.preacher).toEqual(values.team);
   });
 
   test("fills every locale, with empty text where the person has none", () => {
@@ -51,17 +52,22 @@ describe("toPersonFormValues", () => {
     });
   });
 
-  test("keeps the roles of other contexts apart from the team one", () => {
-    expect(toPersonFormValues(person, LOCALES).otherRoles.map((role) => role.context)).toEqual([
-      "preacher",
-    ]);
+  test("the preacher role is edited apart from the team one", () => {
+    const values = toPersonFormValues(person, LOCALES);
+    expect(values.preacher).toEqual({
+      visible: true,
+      order: "1",
+      titles: { es: "Predicadora", en: "", pt: "" },
+      stats: { es: [], en: [], pt: [] },
+    });
+    expect(values.team.titles.es).toBe("Pastora");
   });
 });
 
 describe("toUpsertPersonBody", () => {
-  test("round trips: the unedited form reproduces the profile, other roles included", () => {
+  test("round trips: the unedited form reproduces the profile, preacher role included", () => {
     const body = toUpsertPersonBody(toPersonFormValues(person, LOCALES), LOCALES);
-    expect(body.roles).toEqual([person.roles[1], person.roles[0]]);
+    expect(body.roles).toEqual([person.roles[0], person.roles[1]]);
     expect(body.translations).toEqual({
       es: { bio: "Sirve desde 2010." },
       en: { bio: null },
@@ -93,6 +99,22 @@ describe("toUpsertPersonBody", () => {
     expect(toUpsertPersonBody(values, LOCALES).roles).toEqual([person.roles[1]]);
   });
 
+  test("clearing the preacher titles removes that role; a new title adds it", () => {
+    const values = toPersonFormValues(person, LOCALES);
+    values.preacher.titles = { es: "", en: "", pt: "" };
+    expect(toUpsertPersonBody(values, LOCALES).roles.map((role) => role.context)).toEqual(["team"]);
+    const blank = toPersonFormValues(null, LOCALES);
+    blank.preacher = { ...blank.preacher, visible: false, order: "4", titles: { es: " Orador " } };
+    expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([
+      {
+        context: "preacher",
+        visible: false,
+        order: 4,
+        translations: { es: { title: "Orador", stats: [] } },
+      },
+    ]);
+  });
+
   test("the blog author role is edited apart and keeps stats by language", () => {
     const stats = [{ label: "Años", value: "12" }];
     const withAuthor: PersonProfileDto = {
@@ -110,9 +132,8 @@ describe("toUpsertPersonBody", () => {
     const values = toPersonFormValues(withAuthor, LOCALES);
     expect(values.blogAuthor).toMatchObject({ order: "2", titles: { es: "Autora" } });
     expect(values.blogAuthor.stats.es).toEqual(stats);
-    expect(values.otherRoles.map((role) => role.context)).toEqual(["preacher"]);
     const body = toUpsertPersonBody(values, LOCALES);
-    expect(body.roles).toEqual([withAuthor.roles[1], withAuthor.roles[0], withAuthor.roles[2]]);
+    expect(body.roles).toEqual([withAuthor.roles[0], withAuthor.roles[2], withAuthor.roles[1]]);
   });
 
   test("blank stat rows are dropped, the rest trimmed; a stat-less title sends none", () => {
