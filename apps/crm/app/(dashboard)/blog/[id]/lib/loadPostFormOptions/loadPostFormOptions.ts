@@ -1,35 +1,29 @@
-import type { PersonProfileDto } from "@ancla/contracts";
 import type { ServerApiClient } from "@/lib/api/createInProcessApiClient";
 import type { PostFormOptions } from "../../types";
 
-const BLOG_AUTHOR_CONTEXT = "blog-author";
-
-function isBlogAuthor(person: PersonProfileDto): boolean {
-  return person.roles.some((role) => role.context === BLOG_AUTHOR_CONTEXT);
-}
+const NO_POST_OPTIONS = {
+  authors: [],
+  creatorAuthorId: null,
+  authorLocked: false,
+  relatable: [],
+};
 
 /**
- * What the post's selects offer. A role that can edit posts but cannot read one of the lists
- * (people, taxonomy) gets that select empty rather than a broken page.
+ * What the post's selects offer. A role that cannot read one of the lists gets that select empty
+ * rather than a broken page.
  */
 export async function loadPostFormOptions(
   api: ServerApiClient,
   { postId }: { postId: string },
 ): Promise<PostFormOptions> {
-  const [people, categories, series, posts] = await Promise.all([
-    api.content.people.$get(),
+  const [own, categories, series] = await Promise.all([
+    api.content.posts[":id"].options.$get({ param: { id: postId } }),
     api.content.categories.$get(),
     api.content.series.$get(),
-    api.content.posts.$get(),
   ]);
-  const authors = people.ok ? (await people.json()).data.filter(isBlogAuthor) : [];
-  const postItems = posts.ok ? (await posts.json()).items : [];
   return {
-    authors,
+    ...(own.ok ? await own.json() : NO_POST_OPTIONS),
     categories: categories.ok ? (await categories.json()).items : [],
     series: series.ok ? (await series.json()).items : [],
-    relatable: postItems
-      .filter((post) => post.id !== postId)
-      .map((post) => ({ id: post.id, title: post.title ?? "Sin título" })),
   };
 }

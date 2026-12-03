@@ -786,6 +786,7 @@ const rows: MatrixRow[] = [
     [
       ["GET", "/content/posts", undefined],
       ["POST", "/content/posts", undefined],
+      ["GET", `/content/posts/${UNKNOWN_ID}/options`, undefined],
       ["GET", "/content/categories", undefined],
       ["POST", "/content/categories", {}],
       ["PATCH", `/content/categories/${UNKNOWN_ID}`, {}],

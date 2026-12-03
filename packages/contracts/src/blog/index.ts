@@ -48,6 +48,7 @@ export {
   postListDto,
   postListItemDto,
 } from "./postListItemDto";
+export { type PostOptionsDto, postOptionsDto } from "./postOptionsDto";
 export {
   PUBLIC_SERIES_ITEM_STATES,
   type PublicBlogArchiveEntryDto,

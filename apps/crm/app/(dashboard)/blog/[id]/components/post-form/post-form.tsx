@@ -63,9 +63,14 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
   const access = useAccess();
   const canEdit = can(access, PERMISSIONS.blogPosts.edit);
   // With no draft in progress the next one starts from what is published.
-  const [values, setValues] = useState<PostFormValues>(() =>
-    toPostFormValues((status.working ?? status.live)?.snapshot ?? null, locales),
-  );
+  const [values, setValues] = useState<PostFormValues>(() => {
+    const stored = toPostFormValues((status.working ?? status.live)?.snapshot ?? null, locales);
+    // A creator with a person profile is the author without having to pick it.
+    return {
+      ...stored,
+      authorProfileId: stored.authorProfileId || (options.creatorAuthorId ?? ""),
+    };
+  });
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
   // Which requirements the fields are marked against; none until the first attempt.
   const [errorMode, setErrorMode] = useState<PostValidationMode | null>(null);

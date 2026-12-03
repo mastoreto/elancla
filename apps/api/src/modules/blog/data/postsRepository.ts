@@ -48,3 +48,13 @@ export function findAuthorNames(
     select: { id: true, name: true },
   });
 }
+
+export function findBlogAuthorOptions(
+  organizationId: string,
+): Promise<{ id: string; name: string }[]> {
+  return forOrganization(db, organizationId).personProfile.findMany({
+    where: { roles: { some: { context: "BLOG_AUTHOR" } } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}

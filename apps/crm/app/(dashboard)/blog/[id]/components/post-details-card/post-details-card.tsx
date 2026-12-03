@@ -24,6 +24,13 @@ function nameIn(translations: Record<string, { name: string }>, defaultLocale: s
   return translations[defaultLocale]?.name ?? Object.values(translations)[0]?.name ?? "—";
 }
 
+function authorHint({ authorLocked, authors }: PostFormOptions): string | undefined {
+  if (authorLocked) return "Firmas tus artículos con tu ficha; solo un administrador lo cambia.";
+  return authors.length === 0
+    ? "No hay autores: marca a una persona como «Autor del blog» en Sitio web → Personas."
+    : undefined;
+}
+
 interface PostDetailsCardProps {
   values: PostFormValues;
   options: PostFormOptions;
@@ -70,13 +77,9 @@ export function PostDetailsCard({
         <BoardFormSection>
           <BoardFormRow>
             <BoardSelect
-              disabled={disabled}
+              disabled={disabled || options.authorLocked}
               error={errors.authorProfileId}
-              hint={
-                authorOptions.length === 0
-                  ? "No hay autores: marca a una persona como «Autor del blog» en Sitio web → Personas."
-                  : undefined
-              }
+              hint={authorHint(options)}
               id="post-author"
               label="Autor"
               onValueChange={(authorProfileId) => onChange({ authorProfileId })}

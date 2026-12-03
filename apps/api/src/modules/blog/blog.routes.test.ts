@@ -13,6 +13,7 @@ import {
   grant,
   PERMISSIONS,
   type PostListDto,
+  type PostOptionsDto,
   type SeriesDto,
 } from "@ancla/contracts";
 import { db } from "@ancla/db";
@@ -469,6 +470,64 @@ describe("who sees a post", () => {
     });
     expect(await listedBy(viewer, id)).toBe(true);
     expect(await statusFor(viewer, id)).toBe(200);
+  });
+});
+
+describe("the author of a creator with a person profile", () => {
+  const authorOf = (status: EditorialStatusDto) =>
+    status.working?.snapshot.authorProfileId;
+  const draft = async (user: TestUser, id: string, authorProfileId?: string) =>
+    expectOk(
+      await editorial(user, id, "draft", {
+        snapshot: { translations: { es: { title: "Firma" } }, authorProfileId },
+      }),
+    );
+
+  test("is theirs; only the admin names someone else, and it is not undone", async () => {
+    const profile = await db.personProfile.create({
+      data: { organizationId, name: `Own ${suffix}`, userId: creator.id },
+    });
+    personIds.push(profile.id);
+    const id = await createPost(creator);
+
+    expect(authorOf(await draft(creator, id))).toBe(profile.id);
+    expect(authorOf(await draft(creator, id, authorId))).toBe(profile.id);
+    expect(authorOf(await draft(admin, id, authorId))).toBe(authorId);
+    expect(authorOf(await draft(creator, id))).toBe(authorId);
+
+    const res = await call("GET", `/content/posts/${id}/options`, {
+      cookie: creator.cookie,
+    });
+    expect(await jsonOf<PostOptionsDto>(res)).toMatchObject({
+      creatorAuthorId: profile.id,
+      authorLocked: true,
+    });
+  });
+
+  test("publishes without the blog author role", async () => {
+    const profile = await db.personProfile.create({
+      data: { organizationId, name: `Sin rol ${suffix}`, userId: publisher.id },
+    });
+    personIds.push(profile.id);
+    const id = await createPost(publisher);
+    await expectOk(
+      await saveDraft(publisher, id, {
+        slugs: { es: slugOf("sin-rol") },
+        authorProfileId: profile.id,
+      }),
+    );
+    await expectOk(await editorial(publisher, id, "publish"));
+  });
+
+  test("related options never carry someone else's unpublished post", async () => {
+    const hidden = await createPost();
+    await expectOk(await saveDraft(admin, hidden));
+    const own = await createPost(creator);
+    const res = await call("GET", `/content/posts/${own}/options`, {
+      cookie: creator.cookie,
+    });
+    const { relatable } = await jsonOf<PostOptionsDto>(res);
+    expect(relatable.some((post) => post.id === hidden)).toBe(false);
   });
 });
 
