@@ -13,7 +13,6 @@ import {
   BoardSwitchRow,
 } from "@/components/dashboard/board/board-form";
 import type { PostFormErrors, PostFormOptions, PostFormValues, SiteLocales } from "../../types";
-import { PostCoverField } from "../post-cover-field";
 import { PostRelatedField } from "../post-related-field";
 import { SeriesPositionField } from "../series-position-field";
 
@@ -26,7 +25,8 @@ function nameIn(translations: Record<string, { name: string }>, defaultLocale: s
 }
 
 function authorHint({ authorLocked, authors }: PostFormOptions): string | undefined {
-  if (authorLocked) return "Firmas tus artículos con tu ficha; solo un administrador lo cambia.";
+  if (authorLocked)
+    return "Se asigna con la ficha de quien creó el artículo; solo un admin lo cambia.";
   return authors.length === 0
     ? "No hay autores: marca a una persona como «Autor del blog» en Sitio web → Personas."
     : undefined;
@@ -45,7 +45,7 @@ interface PostDetailsCardProps {
   authorAction?: ReactNode;
 }
 
-/** What does not change with the language: author, taxonomy, cover, dates and related posts. */
+/** What does not change with the language: author, taxonomy, dates and related posts. */
 export function PostDetailsCard({
   values,
   options,
@@ -74,7 +74,7 @@ export function PostDetailsCard({
 
   return (
     <BoardFormCard
-      subtitle="Quién lo escribió, dónde se clasifica, su portada y cuándo se publica."
+      subtitle="Quién lo escribió, dónde se clasifica y cuándo se publica."
       title="Detalles del artículo"
     >
       <BoardFormSections>
@@ -134,15 +134,6 @@ export function PostDetailsCard({
             hint="Aparece en el bloque principal del blog."
             onCheckedChange={(featured) => onChange({ featured })}
             title="Artículo destacado"
-          />
-        </BoardFormSection>
-        <BoardFormDivider />
-        <BoardFormSection>
-          <PostCoverField
-            cover={values.cover}
-            disabled={disabled}
-            error={errors.cover}
-            onChange={(patch) => onChange({ cover: { ...values.cover, ...patch } })}
           />
         </BoardFormSection>
         <BoardFormDivider />

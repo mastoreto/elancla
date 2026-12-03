@@ -3,13 +3,9 @@
 import { type EditorialStatusDto, PERMISSIONS } from "@ancla/contracts";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LocaleTabs } from "@/components/content/locale-tabs";
 import { BoardButton } from "@/components/dashboard/board/board-button";
-import {
-  BoardFormCard,
-  BoardFormFooter,
-  BoardFormSections,
-} from "@/components/dashboard/board/board-form";
+import { BoardFormFooter } from "@/components/dashboard/board/board-form";
+import { BoardTabs } from "@/components/dashboard/board/board-tabs";
 import { EditorialStatusBar } from "@/components/editorial/editorial-status-bar";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
@@ -18,19 +14,24 @@ import { slugify } from "@/lib/slugify";
 import { cn } from "@/lib/utils";
 import { useSavePostDraft } from "../../hooks/useSavePostDraft";
 import type {
+  PostFormErrors,
   PostFormOptions,
   PostFormValues,
   PostTranslationValues,
   SiteLocales,
 } from "../../types";
 import { toPostFormValues, toPostSnapshot } from "../../utils/postFormValues";
+import { findLocaleWithErrors, listTabsWithErrors, type PostTab } from "../../utils/postTabErrors";
 import {
   hasPostFormErrors,
   type PostValidationMode,
   validatePostForm,
 } from "../../utils/validatePostForm";
 import { NewAuthorSheet } from "../new-author-sheet";
+import { PostCoverCard } from "../post-cover-card";
 import { PostDetailsCard } from "../post-details-card";
+import { PostLocaleCard } from "../post-locale-card";
+import { PostSeoFields } from "../post-seo-fields";
 import { PostTranslationFields } from "../post-translation-fields";
 
 function savedSeriesOf(status: EditorialStatusDto) {
@@ -44,7 +45,14 @@ const postFormBlogPage = {
   container: cn("flex flex-col gap-[18px]"),
 };
 
-const NO_ERRORS = { translations: {}, general: {} };
+const NO_ERRORS: PostFormErrors = { translations: {}, general: {} };
+
+const TABS: { value: PostTab; label: string }[] = [
+  { value: "content", label: "Contenido" },
+  { value: "details", label: "Detalles" },
+  { value: "cover", label: "Portada" },
+  { value: "seo", label: "SEO" },
+];
 
 /** The languages the live revision already published: their slugs are part of the URL. */
 function publishedLocalesOf(status: EditorialStatusDto): string[] {
@@ -75,13 +83,15 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
   const [newAuthors, setNewAuthors] = useState<PostFormOptions["authors"]>([]);
   const canAddAuthor = canEdit && !options.authorLocked && can(access, PERMISSIONS.people.create);
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
+  const [tab, setTab] = useState<PostTab>("content");
   // Which requirements the fields are marked against; none until the first attempt.
   const [errorMode, setErrorMode] = useState<PostValidationMode | null>(null);
   const { busy, save } = useSavePostDraft(postId);
   const publishedLocales = publishedLocalesOf(status);
 
   const errors = validatePostForm(values, defaultLocale, errorMode ?? "draft");
-  const showErrors = errorMode !== null;
+  const shownErrors = errorMode === null ? NO_ERRORS : errors;
+  const invalidTabs = listTabsWithErrors(shownErrors);
   const activeValues = values.translations[activeLocale];
   const sentLocales = Object.keys(
     toPostSnapshot(values, defaultLocale).translations as Record<string, unknown>,
@@ -119,8 +129,12 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
     setErrorMode(mode);
     if (!hasPostFormErrors(found)) return true;
     toast.error("Revisa los campos marcados.");
-    const firstWithErrors = locales.find((locale) => found.translations[locale]);
-    if (firstWithErrors) setActiveLocale(firstWithErrors);
+    // Stay on the open tab if it has something to fix; otherwise go to the first that does.
+    const failing = listTabsWithErrors(found);
+    const target = failing.includes(tab) ? tab : (failing[0] ?? tab);
+    setTab(target);
+    const locale = findLocaleWithErrors(found, target, locales);
+    if (locale) setActiveLocale(locale);
     return false;
   }
 
@@ -138,23 +152,26 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
         status={status}
         validateBeforeAction={() => check("complete")}
       />
-      <BoardFormCard
-        subtitle="El título, la dirección, el contenido y el SEO del artículo en cada idioma."
-        title="Contenido del artículo"
-      >
-        <BoardFormSections>
-          <LocaleTabs
-            defaultLocale={defaultLocale}
-            incompleteLocales={incompleteLocales}
-            label="Idioma del artículo"
-            locales={locales}
-            onChange={setActiveLocale}
-            value={activeLocale}
-          />
+      <BoardTabs
+        items={TABS.map((item) => ({ ...item, invalid: invalidTabs.includes(item.value) }))}
+        label="Secciones del artículo"
+        onValueChange={setTab}
+        value={tab}
+      />
+      {/* Panels stay mounted: hiding them keeps the editor and any upload in progress. */}
+      <div hidden={tab !== "content"} role="tabpanel">
+        <PostLocaleCard
+          activeLocale={activeLocale}
+          incompleteLocales={incompleteLocales}
+          onLocaleChange={setActiveLocale}
+          site={site}
+          subtitle="El título, la dirección y el texto del artículo en cada idioma."
+          title="Contenido del artículo"
+        >
           {activeValues ? (
             <PostTranslationFields
               disabled={!canEdit}
-              errors={showErrors ? (errors.translations[activeLocale] ?? {}) : {}}
+              errors={shownErrors.translations[activeLocale] ?? {}}
               key={activeLocale}
               locale={activeLocale}
               onChange={(patch) => updateTranslation(activeLocale, patch)}
@@ -163,28 +180,59 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
               values={activeValues}
             />
           ) : null}
-        </BoardFormSections>
-      </BoardFormCard>
-      <PostDetailsCard
-        authorAction={
-          canAddAuthor ? (
-            <NewAuthorSheet
-              defaultLocale={defaultLocale}
-              onCreated={(author) => {
-                setNewAuthors((previous) => [...previous, author]);
-                updateDetails({ authorProfileId: author.id });
-              }}
+        </PostLocaleCard>
+      </div>
+      <div hidden={tab !== "details"} role="tabpanel">
+        <PostDetailsCard
+          authorAction={
+            canAddAuthor ? (
+              <NewAuthorSheet
+                defaultLocale={defaultLocale}
+                onCreated={(author) => {
+                  setNewAuthors((previous) => [...previous, author]);
+                  updateDetails({ authorProfileId: author.id });
+                }}
+              />
+            ) : null
+          }
+          disabled={!canEdit}
+          errors={shownErrors.general}
+          onChange={updateDetails}
+          options={{ ...options, authors: [...options.authors, ...newAuthors] }}
+          savedSeries={savedSeriesOf(status)}
+          site={site}
+          values={values}
+        />
+      </div>
+      <div hidden={tab !== "cover"} role="tabpanel">
+        <PostCoverCard
+          cover={values.cover}
+          disabled={!canEdit}
+          error={shownErrors.general.cover}
+          onChange={(patch) => updateDetails({ cover: { ...values.cover, ...patch } })}
+        />
+      </div>
+      <div hidden={tab !== "seo"} role="tabpanel">
+        <PostLocaleCard
+          activeLocale={activeLocale}
+          incompleteLocales={incompleteLocales}
+          onLocaleChange={setActiveLocale}
+          site={site}
+          subtitle="Cómo se ve en los buscadores y al compartirlo, en cada idioma."
+          title="SEO"
+        >
+          {activeValues ? (
+            <PostSeoFields
+              disabled={!canEdit}
+              errors={shownErrors.translations[activeLocale] ?? {}}
+              key={activeLocale}
+              locale={activeLocale}
+              onChange={(patch) => updateTranslation(activeLocale, patch)}
+              values={activeValues}
             />
-          ) : null
-        }
-        disabled={!canEdit}
-        errors={showErrors ? errors.general : NO_ERRORS.general}
-        onChange={updateDetails}
-        options={{ ...options, authors: [...options.authors, ...newAuthors] }}
-        savedSeries={savedSeriesOf(status)}
-        site={site}
-        values={values}
-      />
+          ) : null}
+        </PostLocaleCard>
+      </div>
       <BoardFormFooter>
         <BoardButton href={getChurchRoutePath("blog")} variant="ghost">
           Volver
