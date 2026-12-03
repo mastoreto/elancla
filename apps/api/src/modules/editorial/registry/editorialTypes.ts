@@ -1,4 +1,5 @@
 import {
+  blogPostDraftSnapshot,
   blogPostSnapshot,
   type EditorialContentTypeParam,
   eventSnapshot,
@@ -11,8 +12,14 @@ import {
 } from "@ancla/contracts";
 import type { EditorialContentType, Prisma } from "@ancla/db";
 import type { z } from "zod";
-import type { Access } from "../../../core/context";
-import { blogPostBeforeGoLive, blogPostExists } from "./blogPost";
+import type { Access, AuthenticatedContext } from "../../../core/context";
+import {
+  blogPostBeforeGoLive,
+  blogPostExists,
+  blogPostsVisibleTo,
+  blogPostVisibleTo,
+  completeBlogPostDraft,
+} from "./blogPost";
 import {
   eventBeforeGoLive,
   eventExists,
@@ -36,6 +43,16 @@ export interface OrganizationLocales {
   defaultLocale: string;
 }
 
+/** What a type's `completeDraft` hook sees: the parsed draft about to be stored. */
+export interface CompleteDraftContext {
+  tx: Prisma.TransactionClient;
+  ctx: AuthenticatedContext;
+  entityId: string;
+  snapshot: Record<string, unknown>;
+  /** The snapshots the entity already has, the one being edited first. */
+  previous: Record<string, unknown>[];
+}
+
 /** What a type's `beforeGoLive` hook sees: the revision about to become the live one. */
 export interface GoLiveContext {
   tx: Prisma.TransactionClient;
@@ -56,6 +73,11 @@ export interface EditorialTypeDefinition {
   /** The content belongs to a ministry: a ministry-scoped grant only reaches the user's own. */
   ministryScoped: boolean;
   snapshotSchema: z.ZodType<Record<string, unknown>>;
+  /**
+   * Types whose drafts may be incomplete: what saving a draft requires. `snapshotSchema` is then
+   * enforced when the revision leaves the draft state (submit, publish, approve, resume).
+   */
+  draftSchema?: z.ZodType<Record<string, unknown>>;
   /** Where the CRM shows this entity, for the links in emails and in the inbox. */
   crmPath(entityId: string): string;
   /** Types whose entity is a row of its own: an id that matches nothing is a 404. */
@@ -65,14 +87,15 @@ export interface EditorialTypeDefinition {
     entityId: string,
   ): Promise<boolean>;
   /**
-   * Types whose entities are not for every reader (internal events): `false` makes every route on
-   * the entity a 404 for this access. Only `event` implements it.
+   * Types whose entities are not for every reader (internal events, other people's posts): `false` makes every route on
+   * the entity a 404 for this user.
    */
   entityVisibleTo?(
     tx: Prisma.TransactionClient,
     organizationId: string,
     entityId: string,
     access: Access,
+    userId: string,
   ): Promise<boolean>;
   /** `entityVisibleTo` for many entities at once (the inbox): the ids this access may see. */
   entitiesVisibleTo?(
@@ -80,6 +103,7 @@ export interface EditorialTypeDefinition {
     organizationId: string,
     entityIds: readonly string[],
     access: Access,
+    userId: string,
   ): Promise<Set<string>>;
   /** Of these users, the ones who may see the entity (who an email may mention it to). */
   usersWhoCanSee?(
@@ -88,6 +112,10 @@ export interface EditorialTypeDefinition {
     entityId: string,
     userIds: readonly string[],
   ): Promise<Set<string>>;
+  /** Fills what the system decides, not the author, before a draft is stored. */
+  completeDraft?(
+    context: CompleteDraftContext,
+  ): Promise<Record<string, unknown>>;
   /** Runs in the transaction of publish, approve and resume; throws to refuse going live. */
   beforeGoLive?(context: GoLiveContext): Promise<void>;
   /** Rules that depend on the organization; a message means the snapshot is a 400. */
@@ -113,8 +141,12 @@ export const EDITORIAL_TYPES: Record<
     },
     ministryScoped: false,
     snapshotSchema: blogPostSnapshot,
+    draftSchema: blogPostDraftSnapshot,
     crmPath: (entityId) => `/blog/${entityId}`,
     entityExists: blogPostExists,
+    entityVisibleTo: blogPostVisibleTo,
+    entitiesVisibleTo: blogPostsVisibleTo,
+    completeDraft: completeBlogPostDraft,
     beforeGoLive: blogPostBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },

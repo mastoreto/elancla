@@ -31,6 +31,7 @@ async function visibleRevisionIds(
       ctx.organizationId,
       ofType.map((row) => row.entityId),
       ctx.access,
+      ctx.user.id,
     );
     for (const row of ofType) {
       if (!allowed.has(row.entityId)) visible.delete(row.id);

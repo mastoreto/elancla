@@ -3,7 +3,6 @@ import { clientAddressHeaders, E2E_USERS, expect, login, test, WEB_URL } from ".
 
 const BLOG_ROUTE = "/el-ancla/blog";
 const TAXONOMY_ROUTE = `${BLOG_ROUTE}/taxonomy`;
-const PEOPLE_NEW_ROUTE = "/el-ancla/website/people/new";
 const SETTINGS_URL = "/el-ancla/settings?tab=editorial";
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
@@ -28,6 +27,8 @@ interface PostDraft {
   /** `datetime-local` value; empty publishes as soon as it is approved. */
   publishAt?: string;
   withBlocks?: boolean;
+  /** Creates the shared author instead of picking it. */
+  newAuthor?: boolean;
 }
 
 function draftOf(label: string, options: Partial<PostDraft> = {}): PostDraft {
@@ -50,12 +51,16 @@ async function createCategory(page: Page): Promise<void> {
   await expect(page.getByText("Categoría creada")).toBeVisible();
 }
 
+/** Adds the author from the post screen itself; it comes back selected. */
 async function createAuthor(page: Page): Promise<void> {
-  await page.goto(PEOPLE_NEW_ROUTE);
-  await page.locator("#person-name").fill(AUTHOR_NAME);
-  await page.locator("#person-blog-author-title-es").fill("Pastor invitado");
-  await page.getByRole("button", { name: "Guardar", exact: true }).click();
-  await expect(page).toHaveURL(/\/website\/people$/);
+  await page.getByRole("button", { name: "Nuevo autor" }).click();
+  await page.locator("#new-author-name").fill(AUTHOR_NAME);
+  await page.locator("#new-author-title").fill("Pastor invitado");
+  await page.getByRole("button", { name: "Crear autor" }).click();
+  await expect(page.getByText("Autor creado")).toBeVisible();
+  await expect(page.locator("#post-author")).toContainText(AUTHOR_NAME);
+  // The toast sits over the footer button until it leaves.
+  await expect(page.getByText("Autor creado")).toBeHidden();
 }
 
 async function pickOption(page: Page, trigger: string, name: string): Promise<void> {
@@ -109,7 +114,9 @@ async function createPostDraft(page: Page, draft: PostDraft): Promise<string> {
     await insertLinkCard(page);
   }
 
-  await pickOption(page, "#post-author", AUTHOR_NAME);
+  await page.getByRole("tab", { name: "Detalles" }).click();
+  if (draft.newAuthor) await createAuthor(page);
+  else await pickOption(page, "#post-author", AUTHOR_NAME);
   await pickOption(page, "#post-category", CATEGORY_NAME);
   if (draft.publishAt) await page.getByTestId("post-publish-at").fill(draft.publishAt);
 
@@ -176,10 +183,12 @@ test("a published post shows on the web with its nodes and counts one view; sche
 }) => {
   await login(page, E2E_USERS.admin);
   await createCategory(page);
-  await createAuthor(page);
 
   // A post scheduled for the future is published but must not be visible yet.
-  const scheduled = draftOf("programado", { publishAt: daysFromNow(SCHEDULED_DAYS_AHEAD) });
+  const scheduled = draftOf("programado", {
+    publishAt: daysFromNow(SCHEDULED_DAYS_AHEAD),
+    newAuthor: true,
+  });
   await createPostDraft(page, scheduled);
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText("Contenido publicado")).toBeVisible();

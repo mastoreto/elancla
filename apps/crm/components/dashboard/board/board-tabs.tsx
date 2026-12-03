@@ -10,6 +10,8 @@ const boardTabsDashboardPage = {
     "text-[var(--tinta-apagada)] transition-colors hover:text-foreground",
   ),
   tabActive: cn("border-[var(--oro)] font-bold text-foreground"),
+  invalid: cn("size-2 rounded-full bg-primary"),
+  srOnly: cn("sr-only"),
   count: cn(
     "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1.5 text-[11px] font-extrabold text-[var(--tinta-suave)]",
   ),
@@ -19,6 +21,8 @@ export interface BoardTabItem<T extends string> {
   value: T;
   label: string;
   count?: number;
+  /** Marks a tab that holds something to fix. */
+  invalid?: boolean;
 }
 
 interface BoardTabsProps<T extends string> {
@@ -53,6 +57,12 @@ export function BoardTabs<T extends string>({
           type="button"
         >
           {item.label}
+          {item.invalid ? (
+            <>
+              <span aria-hidden="true" className={boardTabsDashboardPage.invalid} />
+              <span className={boardTabsDashboardPage.srOnly}>con errores</span>
+            </>
+          ) : null}
           {item.count === undefined ? null : (
             <span className={boardTabsDashboardPage.count}>{item.count}</span>
           )}

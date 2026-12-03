@@ -10,7 +10,7 @@ export function createPost(
   ctx: AuthenticatedContext,
 ): Promise<CreatePostResponse> {
   return withTransaction(db, async (tx) => {
-    const created = await createPostRow(tx, ctx.organizationId);
+    const created = await createPostRow(tx, ctx.organizationId, ctx.user.id);
     await writeAudit(tx, auditSourceFrom(ctx, ctx.organizationId), {
       action: AUDIT_ACTIONS.post.created,
       entity: { type: "post", id: created.id },

@@ -13,6 +13,7 @@ import {
   grant,
   PERMISSIONS,
   type PostListDto,
+  type PostOptionsDto,
   type SeriesDto,
 } from "@ancla/contracts";
 import { db } from "@ancla/db";
@@ -110,6 +111,7 @@ beforeAll(async () => {
   viewer = await makeUser("blog-viewer", [grant(PERMISSIONS.blogPosts.view)]);
   publisher = await makeUser("blog-publisher", [
     grant(PERMISSIONS.blogPosts.view),
+    grant(PERMISSIONS.blogPosts.create),
     grant(PERMISSIONS.blogPosts.edit),
     grant(PERMISSIONS.blogPosts.publish),
   ]);
@@ -306,7 +308,7 @@ describe("POST /content/posts and GET /content/posts", () => {
       ],
     });
 
-    const res = await call("GET", "/content/posts", { cookie: viewer.cookie });
+    const res = await call("GET", "/content/posts", { cookie: admin.cookie });
     expect(res.status).toBe(200);
     const { items } = await jsonOf<PostListDto>(res);
     const byId = new Map(items.map((item) => [item.id, item]));
@@ -436,6 +438,164 @@ describe("editorial routes on posts", () => {
 });
 
 // ─── references checked when going live ─────────────────────────────────────────
+
+describe("who sees a post", () => {
+  const listedBy = async (user: TestUser, id: string) => {
+    const res = await call("GET", "/content/posts", { cookie: user.cookie });
+    const { items } = await jsonOf<PostListDto>(res);
+    return items.some((item) => item.id === id);
+  };
+  const statusFor = async (user: TestUser, id: string) =>
+    (await call("GET", `/editorial/blog-post/${id}`, { cookie: user.cookie }))
+      .status;
+
+  test("its creator and the admin; nobody else until they review the blog", async () => {
+    const id = await createPost(creator);
+    await expectOk(await saveDraft(creator, id));
+
+    for (const user of [creator, admin]) {
+      expect(await listedBy(user, id)).toBe(true);
+      expect(await statusFor(user, id)).toBe(200);
+    }
+    expect(await listedBy(viewer, id)).toBe(false);
+    expect(await statusFor(viewer, id)).toBe(404);
+    expect((await saveDraft(publisher, id)).status).toBe(404);
+
+    await db.editorialSettings.create({
+      data: {
+        organizationId,
+        contentType: "BLOG_POST",
+        reviewerUserIds: [viewer.id],
+      },
+    });
+    expect(await listedBy(viewer, id)).toBe(true);
+    expect(await statusFor(viewer, id)).toBe(200);
+  });
+});
+
+describe("the author of a creator with a person profile", () => {
+  const authorOf = (status: EditorialStatusDto) =>
+    status.working?.snapshot.authorProfileId;
+  const draft = async (user: TestUser, id: string, authorProfileId?: string) =>
+    expectOk(
+      await editorial(user, id, "draft", {
+        snapshot: { translations: { es: { title: "Firma" } }, authorProfileId },
+      }),
+    );
+
+  test("is theirs; only the admin names someone else, and it is not undone", async () => {
+    const profile = await db.personProfile.create({
+      data: { organizationId, name: `Own ${suffix}`, userId: creator.id },
+    });
+    personIds.push(profile.id);
+    const id = await createPost(creator);
+
+    expect(authorOf(await draft(creator, id))).toBe(profile.id);
+    expect(authorOf(await draft(creator, id, authorId))).toBe(profile.id);
+    expect(authorOf(await draft(admin, id, authorId))).toBe(authorId);
+    expect(authorOf(await draft(creator, id))).toBe(authorId);
+
+    const res = await call("GET", `/content/posts/${id}/options`, {
+      cookie: creator.cookie,
+    });
+    expect(await jsonOf<PostOptionsDto>(res)).toMatchObject({
+      creatorAuthorId: profile.id,
+      authorLocked: true,
+    });
+  });
+
+  test("publishes without the blog author role", async () => {
+    const profile = await db.personProfile.create({
+      data: { organizationId, name: `Sin rol ${suffix}`, userId: publisher.id },
+    });
+    personIds.push(profile.id);
+    const id = await createPost(publisher);
+    await expectOk(
+      await saveDraft(publisher, id, {
+        slugs: { es: slugOf("sin-rol") },
+        authorProfileId: profile.id,
+      }),
+    );
+    await expectOk(await editorial(publisher, id, "publish"));
+  });
+
+  test("related options never carry someone else's unpublished post", async () => {
+    const hidden = await createPost();
+    await expectOk(await saveDraft(admin, hidden));
+    const own = await createPost(creator);
+    const res = await call("GET", `/content/posts/${own}/options`, {
+      cookie: creator.cookie,
+    });
+    const { relatable } = await jsonOf<PostOptionsDto>(res);
+    expect(relatable.some((post) => post.id === hidden)).toBe(false);
+  });
+});
+
+describe("position in a series", () => {
+  const draftIn = async (seriesId: string, seriesOrder?: number) => {
+    const id = await createPost();
+    const body = {
+      snapshot: {
+        translations: { es: { title: "Parte" } },
+        seriesId,
+        seriesOrder,
+      },
+    };
+    const status = await expectOk(await editorial(admin, id, "draft", body));
+    return { id, order: status.working?.snapshot.seriesOrder };
+  };
+
+  test("is assigned in the order posts join, kept on save and changeable on purpose", async () => {
+    const { id: seriesId } = await createSeries({
+      es: ["Serie orden", slugOf("serie-orden")],
+    });
+    const first = await draftIn(seriesId);
+    const second = await draftIn(seriesId);
+    expect([first.order, second.order]).toEqual([1, 2]);
+
+    const again = await expectOk(
+      await editorial(admin, first.id, "draft", {
+        snapshot: { translations: { es: { title: "Parte" } }, seriesId },
+      }),
+    );
+    expect(again.working?.snapshot.seriesOrder).toBe(1);
+
+    expect((await draftIn(seriesId, 7)).order).toBe(7);
+    expect((await draftIn(seriesId)).order).toBe(8);
+  });
+});
+
+describe("drafts with only a title", () => {
+  const titleOnly = {
+    snapshot: { translations: { es: { title: "Solo un titulo" } } },
+  };
+
+  test("the draft is saved and listed", async () => {
+    const id = await createPost();
+    await expectOk(await editorial(admin, id, "draft", titleOnly));
+    const res = await call("GET", "/content/posts", { cookie: admin.cookie });
+    const { items } = await jsonOf<PostListDto>(res);
+    expect(items.find((item) => item.id === id)).toMatchObject({
+      title: "Solo un titulo",
+      category: null,
+      author: null,
+    });
+  });
+
+  test("it cannot be published or sent to review until it is complete", async () => {
+    const id = await createPost();
+    await expectOk(await editorial(admin, id, "draft", titleOnly));
+    for (const action of ["publish", "submit"]) {
+      const res = await editorial(admin, id, action);
+      expect(res.status).toBe(400);
+      const { errors } = await jsonOf<{ errors: { path: string }[] }>(res);
+      expect(errors.map((error) => error.path)).toContain(
+        "snapshot.categoryId",
+      );
+    }
+    expect(await firstLiveAtOf(id)).toBeNull();
+  });
+});
 
 describe("what a post must reference to go live", () => {
   async function refusedPublish(
@@ -649,7 +809,7 @@ describe("mandatory review", () => {
         mandatoryReviewUserIds: [publisher.id],
       },
     });
-    const id = await createPost();
+    const id = await createPost(publisher);
     await expectOk(
       await saveDraft(publisher, id, { slugs: { es: slugOf("revisado") } }),
     );

@@ -50,44 +50,63 @@ export type BlogPostTranslation = z.infer<typeof blogPostTranslation>;
  * category, series, media and slugs exist and are free, is checked by the API against the
  * organization (a schema cannot know it).
  */
-export const blogPostSnapshot = z
-  .strictObject({
+const blogPostFields = z.strictObject({
+  translations: z
+    .record(z.string().regex(LOCALE_PATTERN), blogPostTranslation)
+    .refine((translations) => Object.keys(translations).length > 0, {
+      message: "At least one language is required",
+    }),
+  /** A person profile with the BLOG_AUTHOR role. */
+  authorProfileId: z.uuid(),
+  categoryId: z.uuid(),
+  seriesId: z.uuid().optional(),
+  /** Position inside the series; present exactly when `seriesId` is. */
+  seriesOrder: z
+    .number()
+    .int()
+    .min(1)
+    .max(BLOG_POST_SERIES_ORDER_MAX)
+    .optional(),
+  featured: z.boolean().default(false),
+  relatedPostIds: z
+    .array(z.uuid())
+    .max(BLOG_POST_RELATED_MAX_COUNT)
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Related posts cannot repeat",
+    })
+    .default([]),
+  cover: blogCoverSchema,
+  /** Day the author wrote it (`YYYY-MM-DD`); informative, not the URL date. */
+  writtenAt: z.iso.date(),
+  /** When it becomes visible (ISO datetime with offset); absent means as soon as published. */
+  publishAt: z.iso.datetime({ offset: true }).optional(),
+});
+
+export const blogPostSnapshot = blogPostFields.refine(
+  (post) => (post.seriesId === undefined) === (post.seriesOrder === undefined),
+  { message: "seriesId and seriesOrder go together", path: ["seriesOrder"] },
+);
+export type BlogPostSnapshot = z.infer<typeof blogPostSnapshot>;
+
+/**
+ * What a draft may hold: only the title of each language sent is required. Everything else is
+ * demanded by `blogPostSnapshot` when the post leaves the draft state (submit, publish, approve).
+ */
+export const blogPostDraftSnapshot = blogPostFields
+  .partial({
+    authorProfileId: true,
+    categoryId: true,
+    cover: true,
+    writtenAt: true,
+  })
+  .extend({
     translations: z
-      .record(z.string().regex(LOCALE_PATTERN), blogPostTranslation)
+      .record(
+        z.string().regex(LOCALE_PATTERN),
+        blogPostTranslation.partial({ slug: true, excerpt: true, body: true }),
+      )
       .refine((translations) => Object.keys(translations).length > 0, {
         message: "At least one language is required",
       }),
-    /** A person profile with the BLOG_AUTHOR role. */
-    authorProfileId: z.uuid(),
-    categoryId: z.uuid(),
-    seriesId: z.uuid().optional(),
-    /** Position inside the series; present exactly when `seriesId` is. */
-    seriesOrder: z
-      .number()
-      .int()
-      .min(1)
-      .max(BLOG_POST_SERIES_ORDER_MAX)
-      .optional(),
-    featured: z.boolean().default(false),
-    relatedPostIds: z
-      .array(z.uuid())
-      .max(BLOG_POST_RELATED_MAX_COUNT)
-      .refine((ids) => new Set(ids).size === ids.length, {
-        message: "Related posts cannot repeat",
-      })
-      .default([]),
-    cover: blogCoverSchema,
-    /** Day the author wrote it (`YYYY-MM-DD`); informative, not the URL date. */
-    writtenAt: z.iso.date(),
-    /** When it becomes visible (ISO datetime with offset); absent means as soon as published. */
-    publishAt: z.iso.datetime({ offset: true }).optional(),
-  })
-  .refine(
-    (post) =>
-      (post.seriesId === undefined) === (post.seriesOrder === undefined),
-    {
-      message: "seriesId and seriesOrder go together",
-      path: ["seriesOrder"],
-    },
-  );
-export type BlogPostSnapshot = z.infer<typeof blogPostSnapshot>;
+  });
+export type BlogPostDraftSnapshot = z.infer<typeof blogPostDraftSnapshot>;

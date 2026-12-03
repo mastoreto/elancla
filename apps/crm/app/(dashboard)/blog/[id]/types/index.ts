@@ -3,7 +3,7 @@ import type {
   BlogCoverTint,
   BlogRichTextDoc,
   CategoryDto,
-  PersonProfileDto,
+  PostOptionsDto,
   SeriesDto,
 } from "@ancla/contracts";
 
@@ -79,10 +79,7 @@ export interface SiteLocales {
 }
 
 /** The things a post points at, loaded once by the page for its selects. */
-export interface PostFormOptions {
-  authors: readonly PersonProfileDto[];
+export interface PostFormOptions extends PostOptionsDto {
   categories: readonly CategoryDto[];
   series: readonly SeriesDto[];
-  /** Other posts, for "related": id and title in the default language. */
-  relatable: readonly { id: string; title: string }[];
 }

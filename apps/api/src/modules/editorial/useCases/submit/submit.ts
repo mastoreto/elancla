@@ -5,6 +5,7 @@ import type { Mailer } from "../../../../core/mail";
 import { InvalidTransitionError, nextState } from "../../domain";
 import { notifyEditorial } from "../../notifications";
 import {
+  assertComplete,
   auditTransition,
   buildEditorialStatus,
   type EditorialInput,
@@ -26,6 +27,7 @@ export async function submit(input: SubmitInput): Promise<EditorialStatusDto> {
       if (!working || nextState(working.state, "submit") !== "IN_REVIEW") {
         throw new InvalidTransitionError();
       }
+      assertComplete(definition, working);
       const moved = await moveRevision(tx, {
         organizationId: ctx.organizationId,
         revision: working,

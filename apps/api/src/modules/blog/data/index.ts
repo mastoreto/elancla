@@ -14,6 +14,7 @@ export {
 export {
   createPostRow,
   findAuthorNames,
+  findBlogAuthorOptions,
   findCategoryNames,
   listPostRows,
 } from "./postsRepository";

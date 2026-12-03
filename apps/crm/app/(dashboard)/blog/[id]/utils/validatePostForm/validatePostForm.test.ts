@@ -30,6 +30,16 @@ describe("validatePostForm", () => {
     expect(errors.general.categoryId).toBeDefined();
   });
 
+  test("a draft only asks for the title", () => {
+    const values = toPostFormValues(null, ["es"], "2030-01-05");
+    expect(validatePostForm(values, "es", "draft").translations.es?.title).toBeDefined();
+
+    const es = values.translations.es;
+    if (es) es.title = "Título";
+    expect(hasPostFormErrors(validatePostForm(values, "es", "draft"))).toBe(false);
+    expect(hasPostFormErrors(validatePostForm(values, "es"))).toBe(true);
+  });
+
   test("a bad slug is explained", () => {
     const values = validForm();
     const es = values.translations.es;
@@ -37,9 +47,11 @@ describe("validatePostForm", () => {
     expect(validatePostForm(values, "es").translations.es?.slug).toContain("minúsculas");
   });
 
-  test("a series without a position flags the position", () => {
+  test("the position in a series is optional, but a bad one is flagged", () => {
     const values = validForm();
     values.seriesId = "0190a0b2-4c1d-7000-8000-000000000003";
+    expect(hasPostFormErrors(validatePostForm(values, "es"))).toBe(false);
+    values.seriesOrder = "0";
     expect(validatePostForm(values, "es").general.seriesOrder).toBeDefined();
   });
 

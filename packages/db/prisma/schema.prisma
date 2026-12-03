@@ -205,6 +205,9 @@ model Post {
   createdAt      DateTime          @default(now()) @db.Timestamptz(3)
   /// Date of the post URL: set the first time the post goes live and fixed once it is visible.
   firstLiveAt    DateTime?         @db.Timestamptz(3)
+  /// Who created it: besides reviewers and the admin, the only one who sees it in the CRM.
+  createdById    String?           @db.Uuid
+  createdBy      User?             @relation("PostCreator", fields: [createdById], references: [id], onDelete: SetNull)
   viewsDaily     PostViewDaily[]
   viewVisitors   PostViewVisitor[]
 
@@ -398,6 +401,7 @@ model User {
   authoredRevisions      ContentRevision[]    @relation("RevisionAuthor")
   reviewedRevisions      ContentRevision[]    @relation("RevisionReviewer")
   personProfiles         PersonProfile[]
+  createdPosts           Post[]               @relation("PostCreator")
   publishedCalendarYears CalendarYear[]
   confirmedYearReviews   ActivityYearReview[]
 

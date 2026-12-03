@@ -1,11 +1,20 @@
-import { createPostResponse, PERMISSIONS, postListDto } from "@ancla/contracts";
-import { createRoute } from "@hono/zod-openapi";
+import {
+  createPostResponse,
+  PERMISSIONS,
+  postListDto,
+  postOptionsDto,
+} from "@ancla/contracts";
+import { createRoute, z } from "@hono/zod-openapi";
 import { requireSession } from "../../core/auth";
 import { requirePermission } from "../../core/authz";
 import type { AuthenticatedContext } from "../../core/context";
 import { createRouter } from "../../core/createApp";
-import { guardedResponses, jsonResponse } from "../../core/openapi";
-import { createPost, listPosts } from "./useCases";
+import {
+  guardedResponses,
+  jsonResponse,
+  problemResponse,
+} from "../../core/openapi";
+import { createPost, getPostOptions, listPosts } from "./useCases";
 
 const TAGS = ["blog"];
 
@@ -17,7 +26,7 @@ const listRoute = createRoute({
   path: "/content/posts",
   tags: TAGS,
   summary:
-    "List the posts with their live and working revisions, category, author and views.",
+    "List the posts the user may see, with their live and working revisions, category, author and views.",
   middleware: [requireSession, requirePermission(PERMISSIONS.blogPosts.view)],
   responses: {
     200: jsonResponse("The posts, newest first", postListDto),
@@ -38,9 +47,32 @@ const createRouteDef = createRoute({
   },
 });
 
+const optionsRoute = createRoute({
+  method: "get",
+  path: "/content/posts/{id}/options",
+  tags: TAGS,
+  summary: "The authors and related posts the editor of a post may point at.",
+  middleware: [requireSession, requirePermission(PERMISSIONS.blogPosts.view)],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: jsonResponse("The options", postOptionsDto),
+    404: problemResponse("The post was not found"),
+    ...guardedResponses,
+  },
+});
+
 export const postsRoutes = createRouter()
   .openapi(listRoute, async (c) =>
-    c.json(await listPosts(asAuthenticated(c.get("ctx")).organizationId), 200),
+    c.json(await listPosts(asAuthenticated(c.get("ctx"))), 200),
+  )
+  .openapi(optionsRoute, async (c) =>
+    c.json(
+      await getPostOptions(
+        asAuthenticated(c.get("ctx")),
+        c.req.valid("param").id,
+      ),
+      200,
+    ),
   )
   .openapi(createRouteDef, async (c) =>
     c.json(await createPost(asAuthenticated(c.get("ctx"))), 201),

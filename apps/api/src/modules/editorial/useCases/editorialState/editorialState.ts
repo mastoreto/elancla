@@ -2,6 +2,7 @@ import type { AUDIT_ACTIONS, EditorialStatusDto } from "@ancla/contracts";
 import type { Prisma } from "@ancla/db";
 import { auditSourceFrom, writeAudit } from "../../../../core/audit";
 import type { AuthenticatedContext } from "../../../../core/context";
+import { ValidationError } from "../../../../core/errors";
 import {
   type EntityKey,
   findLiveRevision,
@@ -144,12 +145,30 @@ export function auditTransition(
   });
 }
 
+/** An incomplete draft cannot leave the draft state: one issue per field still missing. */
+export function assertComplete(
+  { draftSchema, snapshotSchema }: EditorialTypeDefinition,
+  revision: RevisionRow,
+): void {
+  if (!draftSchema) return;
+  const parsed = snapshotSchema.safeParse(revision.snapshot);
+  if (parsed.success) return;
+  throw new ValidationError(
+    "The content is incomplete",
+    parsed.error.issues.map(({ path, message }) => ({
+      path: ["snapshot", ...path].join("."),
+      message,
+    })),
+  );
+}
+
 /** Lets the content type veto going live (publish, approve, resume); a no-op for most types. */
 export async function beforeGoLive(
   tx: Prisma.TransactionClient,
   { ctx, definition, entityId }: EditorialInput,
   revision: RevisionRow,
 ): Promise<void> {
+  assertComplete(definition, revision);
   await definition.beforeGoLive?.({
     tx,
     organizationId: ctx.organizationId,

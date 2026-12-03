@@ -1,1 +1,1 @@
-export { hasPostFormErrors, validatePostForm } from "./validatePostForm";
+export { hasPostFormErrors, type PostValidationMode, validatePostForm } from "./validatePostForm";

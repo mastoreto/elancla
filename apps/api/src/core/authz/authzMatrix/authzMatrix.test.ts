@@ -17,7 +17,8 @@ const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 const UNKNOWN_ID = "01900000-0000-7000-8000-000000000000";
 
-// A real post: its editorial routes answer from the entity (a missing one is a 404).
+// A real post: its editorial routes answer from the entity (a missing one is a 404). Nobody in the
+// matrix created it, so a role that is let through but does not review the blog gets a 404 too.
 let blogPostId = UNKNOWN_ID;
 const blogPostPath =
   (suffix = "") =>
@@ -785,6 +786,7 @@ const rows: MatrixRow[] = [
     [
       ["GET", "/content/posts", undefined],
       ["POST", "/content/posts", undefined],
+      ["GET", `/content/posts/${UNKNOWN_ID}/options`, undefined],
       ["GET", "/content/categories", undefined],
       ["POST", "/content/categories", {}],
       ["PATCH", `/content/categories/${UNKNOWN_ID}`, {}],
@@ -1091,14 +1093,14 @@ const rows: MatrixRow[] = [
     caller: [grant(PERMISSIONS.blogPosts.view)],
     method: "GET",
     path: blogPostPath(""),
-    expected: 200,
+    expected: 404,
   },
   {
     who: PERMISSIONS.blogPosts.view,
     caller: [grant(PERMISSIONS.blogPosts.view)],
     method: "GET",
     path: blogPostPath("/history"),
-    expected: 200,
+    expected: 404,
   },
   {
     who: PERMISSIONS.blogPosts.view,
@@ -1120,7 +1122,7 @@ const rows: MatrixRow[] = [
     caller: [grant(PERMISSIONS.blogPosts.edit)],
     method: "POST",
     path: blogPostPath("/submit"),
-    expected: 409,
+    expected: 404,
   },
   {
     who: PERMISSIONS.blogPosts.edit,
@@ -1134,7 +1136,7 @@ const rows: MatrixRow[] = [
     caller: [grant(PERMISSIONS.blogPosts.publish)],
     method: "POST",
     path: blogPostPath("/pause"),
-    expected: 409,
+    expected: 404,
   },
   {
     who: PERMISSIONS.blogPosts.publish,
@@ -1148,7 +1150,7 @@ const rows: MatrixRow[] = [
     caller: [grant(PERMISSIONS.blogPosts.view)],
     method: "POST",
     path: blogPostPath("/approve"),
-    expected: 403,
+    expected: 404,
   },
   {
     who: "admin (a reviewer) with nothing in review",

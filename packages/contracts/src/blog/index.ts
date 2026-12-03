@@ -18,8 +18,10 @@ export {
   BLOG_POST_TAGS_MAX_COUNT,
   BLOG_POST_TITLE_MAX_LENGTH,
   BLOG_SLUG_PATTERN,
+  type BlogPostDraftSnapshot,
   type BlogPostSnapshot,
   type BlogPostTranslation,
+  blogPostDraftSnapshot,
   blogPostSnapshot,
   blogPostTranslation,
   blogSlug,
@@ -46,6 +48,7 @@ export {
   postListDto,
   postListItemDto,
 } from "./postListItemDto";
+export { type PostOptionsDto, postOptionsDto } from "./postOptionsDto";
 export {
   PUBLIC_SERIES_ITEM_STATES,
   type PublicBlogArchiveEntryDto,

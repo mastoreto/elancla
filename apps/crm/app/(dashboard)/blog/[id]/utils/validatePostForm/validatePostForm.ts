@@ -7,6 +7,7 @@ import {
   BLOG_POST_TAGS_MAX_COUNT,
   BLOG_POST_TITLE_MAX_LENGTH,
   BLOG_SLUG_PATTERN,
+  blogPostDraftSnapshot,
   blogPostSnapshot,
 } from "@ancla/contracts";
 import type {
@@ -30,7 +31,7 @@ const TRANSLATION_MESSAGES: Record<PostTranslationField, string> = {
 const GENERAL_MESSAGES: Record<PostGeneralField, string> = {
   authorProfileId: "Elige quién escribió el artículo.",
   categoryId: "Elige una categoría.",
-  seriesOrder: "Indica la posición dentro de la serie (un número desde 1).",
+  seriesOrder: "La posición dentro de la serie es un número desde 1.",
   relatedPostIds: "Elige hasta 3 artículos relacionados, sin repetir.",
   cover: "Completa la portada: sube una foto o elige un diseño.",
   writtenAt: "Indica la fecha en que se escribió.",
@@ -63,8 +64,15 @@ export function describeSlugProblem(slug: string): string | null {
   return null;
 }
 
+/** `draft` asks for what saving needs (the title); `complete` for what publishing needs. */
+export type PostValidationMode = "draft" | "complete";
+
 /** Field errors for what would be sent; empty when the snapshot is valid. */
-export function validatePostForm(values: PostFormValues, defaultLocale: string): PostFormErrors {
+export function validatePostForm(
+  values: PostFormValues,
+  defaultLocale: string,
+  mode: PostValidationMode = "complete",
+): PostFormErrors {
   const snapshot = toPostSnapshot(values, defaultLocale);
   const errors: PostFormErrors = { translations: {}, general: {} };
   const addTranslationError = (locale: string, field: PostTranslationField, message: string) => {
@@ -72,13 +80,17 @@ export function validatePostForm(values: PostFormValues, defaultLocale: string):
     errors.translations[locale] = { ...current, [field]: current[field] ?? message };
   };
 
-  const sent = snapshot.translations as Record<string, { slug: string }>;
-  for (const [locale, translation] of Object.entries(sent)) {
-    const slugProblem = describeSlugProblem(translation.slug);
+  const sent = snapshot.translations as Record<string, { slug?: string }>;
+  for (const [locale, { slug = "" }] of Object.entries(sent)) {
+    const slugProblem = mode === "draft" && slug === "" ? null : describeSlugProblem(slug);
     if (slugProblem) addTranslationError(locale, "slug", slugProblem);
   }
 
-  const result = blogPostSnapshot.safeParse(snapshot);
+  const schema = mode === "draft" ? blogPostDraftSnapshot : blogPostSnapshot;
+  // An empty position is fine: the API assigns it on save (any number stands in for it here).
+  const result = schema.safeParse(
+    values.seriesId && !values.seriesOrder ? { ...snapshot, seriesOrder: 1 } : snapshot,
+  );
   if (result.success) return errors;
   for (const issue of result.error.issues) {
     const [root, locale, field] = issue.path;

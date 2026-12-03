@@ -44,6 +44,8 @@ interface EditorialStatusBarProps {
   getSnapshot?: () => Record<string, unknown>;
   /** The page may have its own, validated "save draft" button. Defaults to showing the bar's. */
   showSaveDraft?: boolean;
+  /** Asked before submit and publish; `false` stops them (the page marks what is missing). */
+  validateBeforeAction?: () => boolean;
   className?: string;
 }
 
@@ -57,6 +59,7 @@ export function EditorialStatusBar({
   status,
   getSnapshot,
   showSaveDraft = true,
+  validateBeforeAction,
   className,
 }: EditorialStatusBarProps) {
   const router = useRouter();
@@ -92,6 +95,8 @@ export function EditorialStatusBar({
     (action === "submit" || action === "publish");
 
   async function run(action: EditorialActionDto, comment?: string) {
+    const leavesDraft = action === "submit" || action === "publish";
+    if (leavesDraft && validateBeforeAction && !validateBeforeAction()) return;
     setBusy(true);
     try {
       if (savesFirst(action) && getSnapshot) {

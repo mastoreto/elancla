@@ -4,9 +4,11 @@ import { forOrganization } from "../../../core/tenancy";
 /** Newest first; the id (a v7 uuid) breaks ties of posts created in the same millisecond. */
 export function listPostRows(
   organizationId: string,
-): Promise<{ id: string; firstLiveAt: Date | null }[]> {
+): Promise<
+  { id: string; firstLiveAt: Date | null; createdById: string | null }[]
+> {
   return forOrganization(db, organizationId).post.findMany({
-    select: { id: true, firstLiveAt: true },
+    select: { id: true, firstLiveAt: true, createdById: true },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 }
@@ -15,8 +17,12 @@ export function listPostRows(
 export function createPostRow(
   tx: Prisma.TransactionClient,
   organizationId: string,
+  createdById: string,
 ): Promise<{ id: string }> {
-  return tx.post.create({ data: { organizationId }, select: { id: true } });
+  return tx.post.create({
+    data: { organizationId, createdById },
+    select: { id: true },
+  });
 }
 
 /** Names the CRM list shows: categories (any language, deleted ones too) by id. */
@@ -40,5 +46,15 @@ export function findAuthorNames(
   return forOrganization(db, organizationId).personProfile.findMany({
     where: { id: { in: [...ids] } },
     select: { id: true, name: true },
+  });
+}
+
+export function findBlogAuthorOptions(
+  organizationId: string,
+): Promise<{ id: string; name: string }[]> {
+  return forOrganization(db, organizationId).personProfile.findMany({
+    where: { roles: { some: { context: "BLOG_AUTHOR" } } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
   });
 }

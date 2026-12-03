@@ -1,0 +1,1 @@
+export { getPostOptions } from "./getPostOptions";

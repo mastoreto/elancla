@@ -1,4 +1,5 @@
 export {
+  assertComplete,
   auditTransition,
   beforeGoLive,
   buildEditorialStatus,

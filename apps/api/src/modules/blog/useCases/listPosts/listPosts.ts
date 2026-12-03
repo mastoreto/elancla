@@ -1,6 +1,11 @@
-import type { BlogPostSnapshot, PostListDto } from "@ancla/contracts";
+import type { BlogPostDraftSnapshot, PostListDto } from "@ancla/contracts";
 import { db } from "@ancla/db";
-import { listCurrentRevisionRows, type RevisionRow } from "../../../editorial";
+import type { AuthenticatedContext } from "../../../../core/context";
+import {
+  listCurrentRevisionRows,
+  type RevisionRow,
+  seesEveryPost,
+} from "../../../editorial";
 import {
   findAuthorNames,
   findCategoryNames,
@@ -13,8 +18,13 @@ import { toPostListItemDto } from "../../mappers";
 
 const LIVE_STATES = ["PUBLISHED", "PAUSED"];
 
-const snapshotOf = (row: RevisionRow): BlogPostSnapshot =>
-  row.snapshot as unknown as BlogPostSnapshot;
+const snapshotOf = (row: RevisionRow): BlogPostDraftSnapshot =>
+  row.snapshot as unknown as BlogPostDraftSnapshot;
+
+/** Drafts may not point at anything yet: the ids present, once each. */
+const presentIds = (ids: readonly (string | undefined)[]): string[] => [
+  ...new Set(ids.filter((id) => id !== undefined)),
+];
 
 function nameInLocale(
   translations: { locale: string; name: string }[],
@@ -27,13 +37,14 @@ function nameInLocale(
 }
 
 /**
- * Every post with its live and working revision, its category and author names and its views,
+ * Every post the user may see, with its live and working revision, its category and author names and its views,
  * in a fixed number of queries whatever the count.
  */
 export async function listPosts(
-  organizationId: string,
+  { organizationId, access, user }: AuthenticatedContext,
   now: Date = new Date(),
 ): Promise<PostListDto> {
+  const seesAll = await seesEveryPost(db, organizationId, access, user.id);
   const config = await findOrganizationBlogConfig(db, organizationId);
   const defaultLocale = config?.defaultLocale ?? "";
   const [posts, revisions] = await Promise.all([
@@ -42,12 +53,14 @@ export async function listPosts(
   ]);
   const snapshots = revisions.map(snapshotOf);
   const [categories, authors, views] = await Promise.all([
-    findCategoryNames(organizationId, [
-      ...new Set(snapshots.map((s) => s.categoryId)),
-    ]),
-    findAuthorNames(organizationId, [
-      ...new Set(snapshots.map((s) => s.authorProfileId)),
-    ]),
+    findCategoryNames(
+      organizationId,
+      presentIds(snapshots.map((s) => s.categoryId)),
+    ),
+    findAuthorNames(
+      organizationId,
+      presentIds(snapshots.map((s) => s.authorProfileId)),
+    ),
     sumPostViews(
       organizationId,
       viewsWindowStart(now, config?.timezone ?? "UTC"),
@@ -69,17 +82,19 @@ export async function listPosts(
     ]);
   }
   return {
-    items: posts.map(({ id }) => {
-      const own = byEntity.get(id) ?? [];
-      return toPostListItemDto({
-        id,
-        defaultLocale,
-        live: own.find((row) => LIVE_STATES.includes(row.state)) ?? null,
-        working: own.find((row) => !LIVE_STATES.includes(row.state)) ?? null,
-        categoryNames,
-        authorNames,
-        views: views.get(id),
-      });
-    }),
+    items: posts
+      .filter((post) => seesAll || post.createdById === user.id)
+      .map(({ id }) => {
+        const own = byEntity.get(id) ?? [];
+        return toPostListItemDto({
+          id,
+          defaultLocale,
+          live: own.find((row) => LIVE_STATES.includes(row.state)) ?? null,
+          working: own.find((row) => !LIVE_STATES.includes(row.state)) ?? null,
+          categoryNames,
+          authorNames,
+          views: views.get(id),
+        });
+      }),
   };
 }
