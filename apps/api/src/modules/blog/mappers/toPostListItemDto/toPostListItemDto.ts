@@ -1,4 +1,4 @@
-import type { BlogPostSnapshot, PostListItemDto } from "@ancla/contracts";
+import type { BlogPostDraftSnapshot, PostListItemDto } from "@ancla/contracts";
 import { type RevisionRow, toRevisionSummaryDto } from "../../../editorial";
 import type { PostViewTotals } from "../../data";
 
@@ -24,20 +24,23 @@ export function toPostListItemDto({
   views,
 }: PostListInput): PostListItemDto {
   const current = working ?? live;
-  const snapshot = current?.snapshot as unknown as BlogPostSnapshot | undefined;
-  const categoryName = snapshot && categoryNames.get(snapshot.categoryId);
-  const authorName = snapshot && authorNames.get(snapshot.authorProfileId);
+  const snapshot = current?.snapshot as unknown as
+    | BlogPostDraftSnapshot
+    | undefined;
+  const { categoryId = "", authorProfileId = "" } = snapshot ?? {};
+  const categoryName = categoryNames.get(categoryId);
+  const authorName = authorNames.get(authorProfileId);
   return {
     id,
     title: snapshot?.translations[defaultLocale]?.title ?? null,
     category:
-      snapshot && categoryName !== undefined
-        ? { id: snapshot.categoryId, name: categoryName }
-        : null,
+      categoryName === undefined
+        ? null
+        : { id: categoryId, name: categoryName },
     author:
-      snapshot && authorName !== undefined
-        ? { id: snapshot.authorProfileId, name: authorName }
-        : null,
+      authorName === undefined
+        ? null
+        : { id: authorProfileId, name: authorName },
     live: live ? toRevisionSummaryDto(live) : null,
     working: working ? toRevisionSummaryDto(working) : null,
     views30d: views?.views30d ?? 0,

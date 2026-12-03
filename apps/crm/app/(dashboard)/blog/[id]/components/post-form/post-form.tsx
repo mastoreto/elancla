@@ -24,7 +24,11 @@ import type {
   SiteLocales,
 } from "../../types";
 import { toPostFormValues, toPostSnapshot } from "../../utils/postFormValues";
-import { hasPostFormErrors, validatePostForm } from "../../utils/validatePostForm";
+import {
+  hasPostFormErrors,
+  type PostValidationMode,
+  validatePostForm,
+} from "../../utils/validatePostForm";
 import { PostDetailsCard } from "../post-details-card";
 import { PostTranslationFields } from "../post-translation-fields";
 
@@ -56,11 +60,13 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
     toPostFormValues((status.working ?? status.live)?.snapshot ?? null, locales),
   );
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
-  const [showErrors, setShowErrors] = useState(false);
+  // Which requirements the fields are marked against; none until the first attempt.
+  const [errorMode, setErrorMode] = useState<PostValidationMode | null>(null);
   const { busy, save } = useSavePostDraft(postId);
   const publishedLocales = publishedLocalesOf(status);
 
-  const errors = validatePostForm(values, defaultLocale);
+  const errors = validatePostForm(values, defaultLocale, errorMode ?? "draft");
+  const showErrors = errorMode !== null;
   const activeValues = values.translations[activeLocale];
   const sentLocales = Object.keys(
     toPostSnapshot(values, defaultLocale).translations as Record<string, unknown>,
@@ -92,15 +98,19 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
       };
     });
 
+  /** Marks what is missing for `mode`; whether there was nothing to mark. */
+  function check(mode: PostValidationMode): boolean {
+    const found = validatePostForm(values, defaultLocale, mode);
+    setErrorMode(mode);
+    if (!hasPostFormErrors(found)) return true;
+    toast.error("Revisa los campos marcados.");
+    const firstWithErrors = locales.find((locale) => found.translations[locale]);
+    if (firstWithErrors) setActiveLocale(firstWithErrors);
+    return false;
+  }
+
   async function submit(): Promise<void> {
-    if (hasPostFormErrors(errors)) {
-      setShowErrors(true);
-      toast.error("Revisa los campos marcados.");
-      const firstWithErrors = locales.find((locale) => errors.translations[locale]);
-      if (firstWithErrors) setActiveLocale(firstWithErrors);
-      return;
-    }
-    await save(toPostSnapshot(values, defaultLocale));
+    if (check("draft")) await save(toPostSnapshot(values, defaultLocale));
   }
 
   return (
@@ -111,6 +121,7 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
         getSnapshot={() => toPostSnapshot(values, defaultLocale)}
         showSaveDraft={false}
         status={status}
+        validateBeforeAction={() => check("complete")}
       />
       <BoardFormCard
         subtitle="El título, la dirección, el contenido y el SEO del artículo en cada idioma."

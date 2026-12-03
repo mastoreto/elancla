@@ -1,4 +1,5 @@
 import {
+  blogPostDraftSnapshot,
   blogPostSnapshot,
   type EditorialContentTypeParam,
   eventSnapshot,
@@ -56,6 +57,11 @@ export interface EditorialTypeDefinition {
   /** The content belongs to a ministry: a ministry-scoped grant only reaches the user's own. */
   ministryScoped: boolean;
   snapshotSchema: z.ZodType<Record<string, unknown>>;
+  /**
+   * Types whose drafts may be incomplete: what saving a draft requires. `snapshotSchema` is then
+   * enforced when the revision leaves the draft state (submit, publish, approve, resume).
+   */
+  draftSchema?: z.ZodType<Record<string, unknown>>;
   /** Where the CRM shows this entity, for the links in emails and in the inbox. */
   crmPath(entityId: string): string;
   /** Types whose entity is a row of its own: an id that matches nothing is a 404. */
@@ -113,6 +119,7 @@ export const EDITORIAL_TYPES: Record<
     },
     ministryScoped: false,
     snapshotSchema: blogPostSnapshot,
+    draftSchema: blogPostDraftSnapshot,
     crmPath: (entityId) => `/blog/${entityId}`,
     entityExists: blogPostExists,
     beforeGoLive: blogPostBeforeGoLive,

@@ -47,7 +47,8 @@ export async function saveDraft(
   input: SaveDraftInput,
 ): Promise<EditorialStatusDto> {
   const { ctx, definition, body } = input;
-  const parsed = definition.snapshotSchema.safeParse(body.snapshot);
+  const schema = definition.draftSchema ?? definition.snapshotSchema;
+  const parsed = schema.safeParse(body.snapshot);
   if (!parsed.success) {
     throw new ValidationError("The content is not valid", [
       { path: "snapshot", message: parsed.error.message },

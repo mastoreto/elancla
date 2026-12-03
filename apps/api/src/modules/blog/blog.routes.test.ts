@@ -437,6 +437,38 @@ describe("editorial routes on posts", () => {
 
 // ─── references checked when going live ─────────────────────────────────────────
 
+describe("drafts with only a title", () => {
+  const titleOnly = {
+    snapshot: { translations: { es: { title: "Solo un titulo" } } },
+  };
+
+  test("the draft is saved and listed", async () => {
+    const id = await createPost();
+    await expectOk(await editorial(admin, id, "draft", titleOnly));
+    const res = await call("GET", "/content/posts", { cookie: admin.cookie });
+    const { items } = await jsonOf<PostListDto>(res);
+    expect(items.find((item) => item.id === id)).toMatchObject({
+      title: "Solo un titulo",
+      category: null,
+      author: null,
+    });
+  });
+
+  test("it cannot be published or sent to review until it is complete", async () => {
+    const id = await createPost();
+    await expectOk(await editorial(admin, id, "draft", titleOnly));
+    for (const action of ["publish", "submit"]) {
+      const res = await editorial(admin, id, action);
+      expect(res.status).toBe(400);
+      const { errors } = await jsonOf<{ errors: { path: string }[] }>(res);
+      expect(errors.map((error) => error.path)).toContain(
+        "snapshot.categoryId",
+      );
+    }
+    expect(await firstLiveAtOf(id)).toBeNull();
+  });
+});
+
 describe("what a post must reference to go live", () => {
   async function refusedPublish(
     options: SnapshotOptions,

@@ -7,6 +7,7 @@ import {
   BLOG_POST_TAGS_MAX_COUNT,
   BLOG_POST_TITLE_MAX_LENGTH,
   BLOG_SLUG_PATTERN,
+  blogPostDraftSnapshot,
   blogPostSnapshot,
 } from "@ancla/contracts";
 import type {
@@ -63,8 +64,15 @@ export function describeSlugProblem(slug: string): string | null {
   return null;
 }
 
+/** `draft` asks for what saving needs (the title); `complete` for what publishing needs. */
+export type PostValidationMode = "draft" | "complete";
+
 /** Field errors for what would be sent; empty when the snapshot is valid. */
-export function validatePostForm(values: PostFormValues, defaultLocale: string): PostFormErrors {
+export function validatePostForm(
+  values: PostFormValues,
+  defaultLocale: string,
+  mode: PostValidationMode = "complete",
+): PostFormErrors {
   const snapshot = toPostSnapshot(values, defaultLocale);
   const errors: PostFormErrors = { translations: {}, general: {} };
   const addTranslationError = (locale: string, field: PostTranslationField, message: string) => {
@@ -72,13 +80,14 @@ export function validatePostForm(values: PostFormValues, defaultLocale: string):
     errors.translations[locale] = { ...current, [field]: current[field] ?? message };
   };
 
-  const sent = snapshot.translations as Record<string, { slug: string }>;
-  for (const [locale, translation] of Object.entries(sent)) {
-    const slugProblem = describeSlugProblem(translation.slug);
+  const sent = snapshot.translations as Record<string, { slug?: string }>;
+  for (const [locale, { slug = "" }] of Object.entries(sent)) {
+    const slugProblem = mode === "draft" && slug === "" ? null : describeSlugProblem(slug);
     if (slugProblem) addTranslationError(locale, "slug", slugProblem);
   }
 
-  const result = blogPostSnapshot.safeParse(snapshot);
+  const schema = mode === "draft" ? blogPostDraftSnapshot : blogPostSnapshot;
+  const result = schema.safeParse(snapshot);
   if (result.success) return errors;
   for (const issue of result.error.issues) {
     const [root, locale, field] = issue.path;

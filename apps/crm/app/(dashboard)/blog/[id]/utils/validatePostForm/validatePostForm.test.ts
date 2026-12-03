@@ -30,6 +30,16 @@ describe("validatePostForm", () => {
     expect(errors.general.categoryId).toBeDefined();
   });
 
+  test("a draft only asks for the title", () => {
+    const values = toPostFormValues(null, ["es"], "2030-01-05");
+    expect(validatePostForm(values, "es", "draft").translations.es?.title).toBeDefined();
+
+    const es = values.translations.es;
+    if (es) es.title = "Título";
+    expect(hasPostFormErrors(validatePostForm(values, "es", "draft"))).toBe(false);
+    expect(hasPostFormErrors(validatePostForm(values, "es"))).toBe(true);
+  });
+
   test("a bad slug is explained", () => {
     const values = validForm();
     const es = values.translations.es;

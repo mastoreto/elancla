@@ -1,4 +1,4 @@
-import type { BlogPostSnapshot, PostListDto } from "@ancla/contracts";
+import type { BlogPostDraftSnapshot, PostListDto } from "@ancla/contracts";
 import { db } from "@ancla/db";
 import { listCurrentRevisionRows, type RevisionRow } from "../../../editorial";
 import {
@@ -13,8 +13,13 @@ import { toPostListItemDto } from "../../mappers";
 
 const LIVE_STATES = ["PUBLISHED", "PAUSED"];
 
-const snapshotOf = (row: RevisionRow): BlogPostSnapshot =>
-  row.snapshot as unknown as BlogPostSnapshot;
+const snapshotOf = (row: RevisionRow): BlogPostDraftSnapshot =>
+  row.snapshot as unknown as BlogPostDraftSnapshot;
+
+/** Drafts may not point at anything yet: the ids present, once each. */
+const presentIds = (ids: readonly (string | undefined)[]): string[] => [
+  ...new Set(ids.filter((id) => id !== undefined)),
+];
 
 function nameInLocale(
   translations: { locale: string; name: string }[],
@@ -42,12 +47,14 @@ export async function listPosts(
   ]);
   const snapshots = revisions.map(snapshotOf);
   const [categories, authors, views] = await Promise.all([
-    findCategoryNames(organizationId, [
-      ...new Set(snapshots.map((s) => s.categoryId)),
-    ]),
-    findAuthorNames(organizationId, [
-      ...new Set(snapshots.map((s) => s.authorProfileId)),
-    ]),
+    findCategoryNames(
+      organizationId,
+      presentIds(snapshots.map((s) => s.categoryId)),
+    ),
+    findAuthorNames(
+      organizationId,
+      presentIds(snapshots.map((s) => s.authorProfileId)),
+    ),
     sumPostViews(
       organizationId,
       viewsWindowStart(now, config?.timezone ?? "UTC"),
