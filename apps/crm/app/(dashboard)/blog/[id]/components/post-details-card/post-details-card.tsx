@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   BoardFormCard,
   BoardFormDivider,
@@ -40,6 +41,8 @@ interface PostDetailsCardProps {
   /** The series and position of the stored revision, which a save may just have assigned. */
   savedSeries: { id: string; position: number } | undefined;
   onChange: (patch: Partial<PostFormValues>) => void;
+  /** What goes under the author select, e.g. creating one. */
+  authorAction?: ReactNode;
 }
 
 /** What does not change with the language: author, taxonomy, cover, dates and related posts. */
@@ -51,6 +54,7 @@ export function PostDetailsCard({
   disabled,
   savedSeries,
   onChange,
+  authorAction,
 }: PostDetailsCardProps) {
   const authorOptions: BoardSelectOption[] = options.authors.map((author) => ({
     value: author.id,
@@ -98,6 +102,7 @@ export function PostDetailsCard({
               value={values.categoryId}
             />
           </BoardFormRow>
+          {authorAction}
           <BoardFormRow>
             <BoardSelect
               disabled={disabled}

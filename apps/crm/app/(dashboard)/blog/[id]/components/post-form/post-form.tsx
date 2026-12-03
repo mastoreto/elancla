@@ -29,6 +29,7 @@ import {
   type PostValidationMode,
   validatePostForm,
 } from "../../utils/validatePostForm";
+import { NewAuthorSheet } from "../new-author-sheet";
 import { PostDetailsCard } from "../post-details-card";
 import { PostTranslationFields } from "../post-translation-fields";
 
@@ -71,6 +72,8 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
       authorProfileId: stored.authorProfileId || (options.creatorAuthorId ?? ""),
     };
   });
+  const [newAuthors, setNewAuthors] = useState<PostFormOptions["authors"]>([]);
+  const canAddAuthor = canEdit && !options.authorLocked && can(access, PERMISSIONS.people.create);
   const [activeLocale, setActiveLocale] = useState(defaultLocale);
   // Which requirements the fields are marked against; none until the first attempt.
   const [errorMode, setErrorMode] = useState<PostValidationMode | null>(null);
@@ -163,10 +166,21 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
         </BoardFormSections>
       </BoardFormCard>
       <PostDetailsCard
+        authorAction={
+          canAddAuthor ? (
+            <NewAuthorSheet
+              defaultLocale={defaultLocale}
+              onCreated={(author) => {
+                setNewAuthors((previous) => [...previous, author]);
+                updateDetails({ authorProfileId: author.id });
+              }}
+            />
+          ) : null
+        }
         disabled={!canEdit}
         errors={showErrors ? errors.general : NO_ERRORS.general}
         onChange={updateDetails}
-        options={options}
+        options={{ ...options, authors: [...options.authors, ...newAuthors] }}
         savedSeries={savedSeriesOf(status)}
         site={site}
         values={values}
