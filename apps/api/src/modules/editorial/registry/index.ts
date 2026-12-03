@@ -1,4 +1,5 @@
 export {
+  type CompleteDraftContext,
   EDITORIAL_CONTENT_TYPE_LIST,
   EDITORIAL_TYPES,
   type EditorialPermissionKind,

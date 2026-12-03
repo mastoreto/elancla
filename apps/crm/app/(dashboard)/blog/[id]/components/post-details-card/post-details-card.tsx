@@ -1,6 +1,5 @@
 "use client";
 
-import { BLOG_POST_SERIES_ORDER_MAX } from "@ancla/contracts";
 import {
   BoardFormCard,
   BoardFormDivider,
@@ -15,6 +14,7 @@ import {
 import type { PostFormErrors, PostFormOptions, PostFormValues, SiteLocales } from "../../types";
 import { PostCoverField } from "../post-cover-field";
 import { PostRelatedField } from "../post-related-field";
+import { SeriesPositionField } from "../series-position-field";
 
 /** A select cannot hold an empty value, so "no series" travels as this one. */
 const NO_SERIES = "none";
@@ -30,6 +30,8 @@ interface PostDetailsCardProps {
   site: SiteLocales;
   errors: PostFormErrors["general"];
   disabled: boolean;
+  /** The series and position of the stored revision, which a save may just have assigned. */
+  savedSeries: { id: string; position: number } | undefined;
   onChange: (patch: Partial<PostFormValues>) => void;
 }
 
@@ -40,6 +42,7 @@ export function PostDetailsCard({
   site,
   errors,
   disabled,
+  savedSeries,
   onChange,
 }: PostDetailsCardProps) {
   const authorOptions: BoardSelectOption[] = options.authors.map((author) => ({
@@ -98,26 +101,21 @@ export function PostDetailsCard({
               id="post-series"
               label="Serie"
               onValueChange={(seriesId) =>
-                onChange({
-                  seriesId: seriesId === NO_SERIES ? "" : seriesId,
-                  seriesOrder: seriesId === NO_SERIES ? "" : values.seriesOrder,
-                })
+                // A position belongs to its series: the new one assigns its own.
+                onChange({ seriesId: seriesId === NO_SERIES ? "" : seriesId, seriesOrder: "" })
               }
               options={seriesOptions}
               value={values.seriesId === "" ? NO_SERIES : values.seriesId}
             />
             {values.seriesId === "" ? null : (
-              <BoardInput
-                data-testid="post-series-order"
+              <SeriesPositionField
                 disabled={disabled}
                 error={errors.seriesOrder}
-                id="post-series-order"
-                inputMode="numeric"
-                label="Posición en la serie"
-                max={BLOG_POST_SERIES_ORDER_MAX}
-                min={1}
-                onChange={(event) => onChange({ seriesOrder: event.target.value })}
-                type="number"
+                key={values.seriesId}
+                onChange={(seriesOrder) => onChange({ seriesOrder })}
+                savedPosition={
+                  savedSeries?.id === values.seriesId ? savedSeries.position : undefined
+                }
                 value={values.seriesOrder}
               />
             )}

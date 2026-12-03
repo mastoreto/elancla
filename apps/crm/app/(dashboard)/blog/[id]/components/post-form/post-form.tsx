@@ -32,6 +32,13 @@ import {
 import { PostDetailsCard } from "../post-details-card";
 import { PostTranslationFields } from "../post-translation-fields";
 
+function savedSeriesOf(status: EditorialStatusDto) {
+  const { seriesId, seriesOrder } = (status.working ?? status.live)?.snapshot ?? {};
+  return typeof seriesId === "string" && typeof seriesOrder === "number"
+    ? { id: seriesId, position: seriesOrder }
+    : undefined;
+}
+
 const postFormBlogPage = {
   container: cn("flex flex-col gap-[18px]"),
 };
@@ -155,6 +162,7 @@ export function PostForm({ postId, status, site, options }: PostFormProps) {
         errors={showErrors ? errors.general : NO_ERRORS.general}
         onChange={updateDetails}
         options={options}
+        savedSeries={savedSeriesOf(status)}
         site={site}
         values={values}
       />

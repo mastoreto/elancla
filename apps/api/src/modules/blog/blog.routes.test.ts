@@ -437,6 +437,40 @@ describe("editorial routes on posts", () => {
 
 // ─── references checked when going live ─────────────────────────────────────────
 
+describe("position in a series", () => {
+  const draftIn = async (seriesId: string, seriesOrder?: number) => {
+    const id = await createPost();
+    const body = {
+      snapshot: {
+        translations: { es: { title: "Parte" } },
+        seriesId,
+        seriesOrder,
+      },
+    };
+    const status = await expectOk(await editorial(admin, id, "draft", body));
+    return { id, order: status.working?.snapshot.seriesOrder };
+  };
+
+  test("is assigned in the order posts join, kept on save and changeable on purpose", async () => {
+    const { id: seriesId } = await createSeries({
+      es: ["Serie orden", slugOf("serie-orden")],
+    });
+    const first = await draftIn(seriesId);
+    const second = await draftIn(seriesId);
+    expect([first.order, second.order]).toEqual([1, 2]);
+
+    const again = await expectOk(
+      await editorial(admin, first.id, "draft", {
+        snapshot: { translations: { es: { title: "Parte" } }, seriesId },
+      }),
+    );
+    expect(again.working?.snapshot.seriesOrder).toBe(1);
+
+    expect((await draftIn(seriesId, 7)).order).toBe(7);
+    expect((await draftIn(seriesId)).order).toBe(8);
+  });
+});
+
 describe("drafts with only a title", () => {
   const titleOnly = {
     snapshot: { translations: { es: { title: "Solo un titulo" } } },

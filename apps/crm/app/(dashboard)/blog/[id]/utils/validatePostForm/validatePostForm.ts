@@ -31,7 +31,7 @@ const TRANSLATION_MESSAGES: Record<PostTranslationField, string> = {
 const GENERAL_MESSAGES: Record<PostGeneralField, string> = {
   authorProfileId: "Elige quién escribió el artículo.",
   categoryId: "Elige una categoría.",
-  seriesOrder: "Indica la posición dentro de la serie (un número desde 1).",
+  seriesOrder: "La posición dentro de la serie es un número desde 1.",
   relatedPostIds: "Elige hasta 3 artículos relacionados, sin repetir.",
   cover: "Completa la portada: sube una foto o elige un diseño.",
   writtenAt: "Indica la fecha en que se escribió.",
@@ -87,7 +87,10 @@ export function validatePostForm(
   }
 
   const schema = mode === "draft" ? blogPostDraftSnapshot : blogPostSnapshot;
-  const result = schema.safeParse(snapshot);
+  // An empty position is fine: the API assigns it on save (any number stands in for it here).
+  const result = schema.safeParse(
+    values.seriesId && !values.seriesOrder ? { ...snapshot, seriesOrder: 1 } : snapshot,
+  );
   if (result.success) return errors;
   for (const issue of result.error.issues) {
     const [root, locale, field] = issue.path;

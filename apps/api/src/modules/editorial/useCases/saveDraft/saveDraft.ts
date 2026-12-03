@@ -59,13 +59,22 @@ export async function saveDraft(
     parsed.data,
     ctx.organizationId,
   );
-  const snapshot = parsed.data as Prisma.InputJsonObject;
 
   return failOnRace(() =>
     withTransaction(db, async (tx) => {
-      const { working } = await loadEditorialState(tx, input);
+      const { working, live } = await loadEditorialState(tx, input);
       if (!nextState(working?.state ?? null, "saveDraft"))
         throw new InvalidTransitionError();
+      const completed = await definition.completeDraft?.({
+        tx,
+        ctx,
+        entityId: input.entityId,
+        snapshot: parsed.data,
+        previous: [working, live].flatMap((revision) =>
+          revision ? [revision.snapshot as Record<string, unknown>] : [],
+        ),
+      });
+      const snapshot = (completed ?? parsed.data) as Prisma.InputJsonObject;
       const key = entityKeyOf(input);
       const saved = working
         ? await moveRevision(tx, {

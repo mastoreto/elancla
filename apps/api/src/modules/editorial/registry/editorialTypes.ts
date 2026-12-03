@@ -12,8 +12,12 @@ import {
 } from "@ancla/contracts";
 import type { EditorialContentType, Prisma } from "@ancla/db";
 import type { z } from "zod";
-import type { Access } from "../../../core/context";
-import { blogPostBeforeGoLive, blogPostExists } from "./blogPost";
+import type { Access, AuthenticatedContext } from "../../../core/context";
+import {
+  blogPostBeforeGoLive,
+  blogPostExists,
+  completeBlogPostDraft,
+} from "./blogPost";
 import {
   eventBeforeGoLive,
   eventExists,
@@ -35,6 +39,16 @@ export type EditorialPermissionKind = "view" | "edit" | "publish";
 export interface OrganizationLocales {
   locales: string[];
   defaultLocale: string;
+}
+
+/** What a type's `completeDraft` hook sees: the parsed draft about to be stored. */
+export interface CompleteDraftContext {
+  tx: Prisma.TransactionClient;
+  ctx: AuthenticatedContext;
+  entityId: string;
+  snapshot: Record<string, unknown>;
+  /** The snapshots the entity already has, the one being edited first. */
+  previous: Record<string, unknown>[];
 }
 
 /** What a type's `beforeGoLive` hook sees: the revision about to become the live one. */
@@ -94,6 +108,10 @@ export interface EditorialTypeDefinition {
     entityId: string,
     userIds: readonly string[],
   ): Promise<Set<string>>;
+  /** Fills what the system decides, not the author, before a draft is stored. */
+  completeDraft?(
+    context: CompleteDraftContext,
+  ): Promise<Record<string, unknown>>;
   /** Runs in the transaction of publish, approve and resume; throws to refuse going live. */
   beforeGoLive?(context: GoLiveContext): Promise<void>;
   /** Rules that depend on the organization; a message means the snapshot is a 400. */
@@ -122,6 +140,7 @@ export const EDITORIAL_TYPES: Record<
     draftSchema: blogPostDraftSnapshot,
     crmPath: (entityId) => `/blog/${entityId}`,
     entityExists: blogPostExists,
+    completeDraft: completeBlogPostDraft,
     beforeGoLive: blogPostBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },
