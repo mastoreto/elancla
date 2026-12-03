@@ -308,7 +308,11 @@ export async function seedBlog(
       ? new Date(now + SCHEDULED_DAYS_AHEAD * MS_PER_DAY)
       : atUrlHour(new Date(now - (seedPost.liveDaysAgo ?? 0) * MS_PER_DAY));
     const post = await client.post.create({
-      data: { organizationId, firstLiveAt: liveAt },
+      data: {
+        organizationId,
+        firstLiveAt: liveAt,
+        createdById: revisionAuthorId,
+      },
     });
     postIds.set(seedPost.key, post.id);
     liveDates.set(seedPost.key, liveAt);

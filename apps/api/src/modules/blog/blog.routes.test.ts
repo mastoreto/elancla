@@ -110,6 +110,7 @@ beforeAll(async () => {
   viewer = await makeUser("blog-viewer", [grant(PERMISSIONS.blogPosts.view)]);
   publisher = await makeUser("blog-publisher", [
     grant(PERMISSIONS.blogPosts.view),
+    grant(PERMISSIONS.blogPosts.create),
     grant(PERMISSIONS.blogPosts.edit),
     grant(PERMISSIONS.blogPosts.publish),
   ]);
@@ -306,7 +307,7 @@ describe("POST /content/posts and GET /content/posts", () => {
       ],
     });
 
-    const res = await call("GET", "/content/posts", { cookie: viewer.cookie });
+    const res = await call("GET", "/content/posts", { cookie: admin.cookie });
     expect(res.status).toBe(200);
     const { items } = await jsonOf<PostListDto>(res);
     const byId = new Map(items.map((item) => [item.id, item]));
@@ -436,6 +437,40 @@ describe("editorial routes on posts", () => {
 });
 
 // ─── references checked when going live ─────────────────────────────────────────
+
+describe("who sees a post", () => {
+  const listedBy = async (user: TestUser, id: string) => {
+    const res = await call("GET", "/content/posts", { cookie: user.cookie });
+    const { items } = await jsonOf<PostListDto>(res);
+    return items.some((item) => item.id === id);
+  };
+  const statusFor = async (user: TestUser, id: string) =>
+    (await call("GET", `/editorial/blog-post/${id}`, { cookie: user.cookie }))
+      .status;
+
+  test("its creator and the admin; nobody else until they review the blog", async () => {
+    const id = await createPost(creator);
+    await expectOk(await saveDraft(creator, id));
+
+    for (const user of [creator, admin]) {
+      expect(await listedBy(user, id)).toBe(true);
+      expect(await statusFor(user, id)).toBe(200);
+    }
+    expect(await listedBy(viewer, id)).toBe(false);
+    expect(await statusFor(viewer, id)).toBe(404);
+    expect((await saveDraft(publisher, id)).status).toBe(404);
+
+    await db.editorialSettings.create({
+      data: {
+        organizationId,
+        contentType: "BLOG_POST",
+        reviewerUserIds: [viewer.id],
+      },
+    });
+    expect(await listedBy(viewer, id)).toBe(true);
+    expect(await statusFor(viewer, id)).toBe(200);
+  });
+});
 
 describe("position in a series", () => {
   const draftIn = async (seriesId: string, seriesOrder?: number) => {
@@ -715,7 +750,7 @@ describe("mandatory review", () => {
         mandatoryReviewUserIds: [publisher.id],
       },
     });
-    const id = await createPost();
+    const id = await createPost(publisher);
     await expectOk(
       await saveDraft(publisher, id, { slugs: { es: slugOf("revisado") } }),
     );

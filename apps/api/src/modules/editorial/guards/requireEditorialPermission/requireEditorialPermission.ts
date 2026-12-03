@@ -43,6 +43,7 @@ export function requireEditorialPermission(
       c.get("ctx").organizationId as string,
       entityId,
       access,
+      c.get("ctx").user?.id as string,
     );
     if (visible === false) throw new NotFoundError("Content not found");
     await next();

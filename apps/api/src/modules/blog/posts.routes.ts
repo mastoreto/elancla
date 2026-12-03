@@ -17,7 +17,7 @@ const listRoute = createRoute({
   path: "/content/posts",
   tags: TAGS,
   summary:
-    "List the posts with their live and working revisions, category, author and views.",
+    "List the posts the user may see, with their live and working revisions, category, author and views.",
   middleware: [requireSession, requirePermission(PERMISSIONS.blogPosts.view)],
   responses: {
     200: jsonResponse("The posts, newest first", postListDto),
@@ -40,7 +40,7 @@ const createRouteDef = createRoute({
 
 export const postsRoutes = createRouter()
   .openapi(listRoute, async (c) =>
-    c.json(await listPosts(asAuthenticated(c.get("ctx")).organizationId), 200),
+    c.json(await listPosts(asAuthenticated(c.get("ctx"))), 200),
   )
   .openapi(createRouteDef, async (c) =>
     c.json(await createPost(asAuthenticated(c.get("ctx"))), 201),

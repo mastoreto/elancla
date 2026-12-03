@@ -16,6 +16,8 @@ import type { Access, AuthenticatedContext } from "../../../core/context";
 import {
   blogPostBeforeGoLive,
   blogPostExists,
+  blogPostsVisibleTo,
+  blogPostVisibleTo,
   completeBlogPostDraft,
 } from "./blogPost";
 import {
@@ -85,14 +87,15 @@ export interface EditorialTypeDefinition {
     entityId: string,
   ): Promise<boolean>;
   /**
-   * Types whose entities are not for every reader (internal events): `false` makes every route on
-   * the entity a 404 for this access. Only `event` implements it.
+   * Types whose entities are not for every reader (internal events, other people's posts): `false` makes every route on
+   * the entity a 404 for this user.
    */
   entityVisibleTo?(
     tx: Prisma.TransactionClient,
     organizationId: string,
     entityId: string,
     access: Access,
+    userId: string,
   ): Promise<boolean>;
   /** `entityVisibleTo` for many entities at once (the inbox): the ids this access may see. */
   entitiesVisibleTo?(
@@ -100,6 +103,7 @@ export interface EditorialTypeDefinition {
     organizationId: string,
     entityIds: readonly string[],
     access: Access,
+    userId: string,
   ): Promise<Set<string>>;
   /** Of these users, the ones who may see the entity (who an email may mention it to). */
   usersWhoCanSee?(
@@ -140,6 +144,8 @@ export const EDITORIAL_TYPES: Record<
     draftSchema: blogPostDraftSnapshot,
     crmPath: (entityId) => `/blog/${entityId}`,
     entityExists: blogPostExists,
+    entityVisibleTo: blogPostVisibleTo,
+    entitiesVisibleTo: blogPostsVisibleTo,
     completeDraft: completeBlogPostDraft,
     beforeGoLive: blogPostBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,

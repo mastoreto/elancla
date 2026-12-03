@@ -14,6 +14,7 @@ export {
 export { editorialRoutes } from "./editorial.routes";
 export { toRevisionSummaryDto } from "./mappers";
 export { EDITORIAL_TYPES } from "./registry";
+export { seesEveryPost } from "./registry/blogPost";
 export { canSeeEvent } from "./registry/event";
 export { assertMediaValid } from "./registry/media";
 export { InvalidPodcastReferenceError } from "./registry/podcastEpisode/errors";
