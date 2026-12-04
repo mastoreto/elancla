@@ -1,5 +1,5 @@
 # Daily encrypted backup of the production database: pg_dump -> age (public key) -> B2.
-# The plain dump never touches disk: everything goes through pipes. The 30-day retention is a
+# The plain dump never touches disk: it goes through a pipe into age, and only the encrypted file is written. The 30-day retention is a
 # lifecycle rule of the bucket (docs/runbooks/provisioning.md), not code.
 name: Backup
 
@@ -65,15 +65,14 @@ jobs:
           AWS_DEFAULT_REGION="$(printf '%s' "$BACKUP_S3_ENDPOINT" | sed -E 's#^https?://s3\.([^.]+)\.backblazeb2\.com.*#\1#')"
           export AWS_DEFAULT_REGION AWS_ENDPOINT_URL="$BACKUP_S3_ENDPOINT"
           day="$(date -u +%F)"
-          incoming="s3://$BACKUP_BUCKET/incoming/$day.dump.age"
-          final="s3://$BACKUP_BUCKET/daily/$day.dump.age"
-          # An upload from a pipe completes even if pg_dump dies halfway, so it lands in
-          # incoming/ first and only moves to daily/ once the whole pipeline succeeded.
+          encrypted="$RUNNER_TEMP/$day.dump.age"
+          # Only the encrypted dump is ever written to disk. It is uploaded after the pipeline
+          # succeeded, so a pg_dump that dies halfway can never leave a truncated daily/ object
+          # (the application key can only write: it cannot move or delete objects afterwards).
           "/usr/lib/postgresql/$POSTGRES_CLIENT_VERSION/bin/pg_dump" \
             --format=custom --schema=public --no-owner "$DATABASE_BACKUP_URL" \
-            | age -r "$AGE_RECIPIENT" \
-            | aws s3 cp - "$incoming"
-          aws s3 mv "$incoming" "$final"
-          size="$(aws s3api head-object --bucket "$BACKUP_BUCKET" --key "daily/$day.dump.age" --query ContentLength --output text)"
-          echo "Uploaded daily/$day.dump.age ($size bytes)"
-          test "$size" -gt 0
+            | age -r "$AGE_RECIPIENT" > "$encrypted"
+          test -s "$encrypted"
+          aws s3 cp "$encrypted" "s3://$BACKUP_BUCKET/daily/$day.dump.age"
+          echo "Uploaded daily/$day.dump.age ($(stat -c %s "$encrypted") bytes)"
+          rm -f "$encrypted"

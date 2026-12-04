@@ -80,10 +80,14 @@ describe("backup.yml", async () => {
     expect(text).toContain("still has the marker");
   });
 
-  test("encrypts before uploading and never writes the plain dump to a file", () => {
-    expect(text).toMatch(/pg_dump[^|]*\\\n\s+\| age -r/);
-    expect(text).toMatch(/\| aws s3 cp - /);
-    expect(text).not.toMatch(/>\s*\S*\.dump/);
+  test("encrypts before anything is written and never stores the plain dump", () => {
+    expect(text).toMatch(/pg_dump"[^|]*\\\n\s+\| age -r "\$AGE_RECIPIENT" > /);
+    expect(text).not.toMatch(/pg_dump"[^|]*>\s*\S/);
+  });
+
+  test("uploads with a write-only key: no read, move or delete calls", () => {
+    expect(text).not.toMatch(/aws s3 (mv|rm|ls|sync)|s3api/);
+    expect(text).toContain("aws s3 cp");
   });
 });
 
