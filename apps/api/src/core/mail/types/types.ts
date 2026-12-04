@@ -3,6 +3,8 @@ export interface MailMessage {
   subject: string;
   html: string;
   text: string;
+  /** Extra message headers (`List-Unsubscribe`...). */
+  headers?: Record<string, string>;
 }
 
 /** Outgoing email port. The SMTP adapter is the only implementation until phase 0.8. */

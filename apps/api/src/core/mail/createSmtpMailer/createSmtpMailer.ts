@@ -10,8 +10,8 @@ interface SmtpMailerOptions {
 export function createSmtpMailer({ smtpUrl, from }: SmtpMailerOptions): Mailer {
   const transport = nodemailer.createTransport(smtpUrl);
   return {
-    async send({ to, subject, html, text }) {
-      await transport.sendMail({ from, to, subject, html, text });
+    async send({ to, subject, html, text, headers }) {
+      await transport.sendMail({ from, to, subject, html, text, headers });
     },
   };
 }
