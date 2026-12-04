@@ -3,6 +3,24 @@
 import { pickAnnouncementToShow, pruneDismissed } from '../utils';
 
 const DISMISSED_KEY = 'ancla:announcements:dismissed';
+// One modal per visit (D-58): once one opened in this tab, the next waits for another visit.
+const SHOWN_THIS_VISIT_KEY = 'ancla:announcements:shown';
+
+function shownThisVisit(): boolean {
+  try {
+    return sessionStorage.getItem(SHOWN_THIS_VISIT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markShownThisVisit(): void {
+  try {
+    sessionStorage.setItem(SHOWN_THIS_VISIT_KEY, '1');
+  } catch {
+    // Storage blocked: the next pending one may show on the next page.
+  }
+}
 const LOADER_POLL_MS = 500;
 const LOADER_MAX_ATTEMPTS = 20; // ~10 s, like the live popup
 
@@ -65,6 +83,7 @@ function openFirstPending(attempt = 0): void {
   );
   const dismissed = pruneDismissed(readDismissed(), currentIds);
   writeDismissed(dismissed);
+  if (shownThisVisit()) return;
   const id = pickAnnouncementToShow(currentIds, dismissed);
   const dialog = dialogs.find((item) => item.dataset.announcementId === id);
   if (!dialog) return;
@@ -81,6 +100,7 @@ function openFirstPending(attempt = 0): void {
   }
   dialog.hidden = false;
   dialog.showModal();
+  markShownThisVisit();
 }
 
 export function initAnnouncements(): void {
