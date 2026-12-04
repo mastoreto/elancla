@@ -1,0 +1,151 @@
+import { createAuthRouter } from "./core/auth";
+import { createApp, createRouter } from "./core/createApp";
+import { openApiConfig } from "./core/openapi";
+import { announcementsRoutes } from "./modules/announcements";
+import { auditRoutes } from "./modules/audit";
+import { blogInternalRoutes, blogRoutes } from "./modules/blog";
+import {
+  activitiesRoutes,
+  calendarInternalRoutes,
+  eventsRoutes,
+  exceptionsRoutes,
+  placesRoutes,
+  remindersRoutes,
+  scheduleSetsRoutes,
+  yearsRoutes,
+} from "./modules/calendar";
+import { editorialRoutes } from "./modules/editorial";
+import { healthRoutes } from "./modules/health";
+import { invitationsRoutes } from "./modules/identity/invitations";
+import { rolesRoutes } from "./modules/identity/roles";
+import { usersRoutes } from "./modules/identity/users";
+import { meRoutes } from "./modules/me";
+import { mediaInternalRoutes, mediaRoutes } from "./modules/media";
+import {
+  ministriesRoutes,
+  ministryCategoriesRoutes,
+  ministryContentRoutes,
+} from "./modules/ministries";
+import {
+  newsletterInternalRoutes,
+  newsletterIssuesRoutes,
+  newsletterSubscribersRoutes,
+} from "./modules/newsletter";
+import { pagesRoutes } from "./modules/pages";
+import { peopleRoutes } from "./modules/people";
+import { podcastEpisodesRoutes, podcastShowsRoutes } from "./modules/podcasts";
+import { publicRoutes } from "./modules/public";
+import {
+  platformsInternalRoutes,
+  platformsRoutes,
+  sermonSeriesRoutes,
+  sermonsRoutes,
+} from "./modules/sermons";
+import { siteRoutes } from "./modules/site";
+import { siteKeysRoutes } from "./modules/siteKeys";
+import { visitRoutes } from "./modules/visit";
+
+/**
+ * Module routes without the `/api` prefix: this is what the typed client mirrors. The public API
+ * is mounted next to them but kept out of `AppType`: it has its own contract (`public-v1.json`),
+ * and the CRM never calls it. With it inside, `hc<AppType>` hits TypeScript's instantiation depth
+ * limit ("excessively deep") once the private routes grew past the ministries.
+ */
+const routes = createRouter()
+  .route("/", healthRoutes)
+  .route("/", meRoutes)
+  .route("/", invitationsRoutes)
+  .route("/", rolesRoutes)
+  .route("/", usersRoutes)
+  .route("/", ministriesRoutes)
+  .route("/", ministryContentRoutes)
+  .route("/", ministryCategoriesRoutes)
+  .route("/", auditRoutes)
+  .route("/", mediaRoutes)
+  .route("/", mediaInternalRoutes)
+  .route("/", blogInternalRoutes)
+  .route("/", siteKeysRoutes)
+  .route("/", siteRoutes)
+  .route("/", peopleRoutes)
+  .route("/", visitRoutes)
+  .route("/", pagesRoutes)
+  .route("/", blogRoutes)
+  .route("/", editorialRoutes);
+
+/**
+ * The calendar routes have their own type for the same reason: chained into `routes` they push
+ * `hc<AppType>` over the instantiation depth limit. The CRM calendar pages use
+ * `hc<CalendarAppType>`.
+ */
+const calendarRoutes = createRouter()
+  .route("/", scheduleSetsRoutes)
+  .route("/", activitiesRoutes)
+  .route("/", exceptionsRoutes)
+  .route("/", placesRoutes)
+  .route("/", eventsRoutes)
+  .route("/", yearsRoutes)
+  .route("/", remindersRoutes)
+  .route("/", calendarInternalRoutes);
+
+/**
+ * The sermon routes have their own type for the same reason as the calendar: chained into
+ * `routes` they push `hc<AppType>` over the instantiation depth limit. The CRM sermon pages use
+ * `hc<SermonsAppType>`.
+ */
+const sermonRoutes = createRouter()
+  .route("/", sermonsRoutes)
+  .route("/", sermonSeriesRoutes)
+  .route("/", platformsRoutes)
+  .route("/", platformsInternalRoutes);
+
+/**
+ * The podcast routes have their own type for the same reason: chained into `routes` they push
+ * `hc<AppType>` over the instantiation depth limit. The CRM podcast pages use
+ * `hc<PodcastsAppType>`.
+ */
+const podcastRoutes = createRouter()
+  .route("/", podcastShowsRoutes)
+  .route("/", podcastEpisodesRoutes);
+
+/**
+ * The newsletter routes have their own type for the same reason: chained into `routes` they push
+ * `hc<AppType>` over the instantiation depth limit. The CRM newsletter pages use
+ * `hc<NewsletterAppType>`. Its public routes live in the public API (`/public/v1`).
+ */
+const newsletterRoutes = createRouter()
+  .route("/", newsletterSubscribersRoutes)
+  .route("/", newsletterIssuesRoutes)
+  .route("/", newsletterInternalRoutes);
+
+/**
+ * The announcement routes have their own type for the same reason: chained into `routes` they
+ * push `hc<AppType>` over the instantiation depth limit. The CRM announcement pages use
+ * `hc<AnnouncementsAppType>`.
+ */
+const announcementRoutes = createRouter().route("/", announcementsRoutes);
+
+// Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
+export const app = createApp()
+  .route("/", routes)
+  .route("/", calendarRoutes)
+  .route("/", sermonRoutes)
+  .route("/", podcastRoutes)
+  .route("/", announcementRoutes)
+  .route("/public/v1", publicRoutes)
+  .route("/", createAuthRouter());
+
+// Mounted apart (not chained): one more chained router makes `handle(app)` in the CRM hit TypeScript's
+// instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
+app.route("/", newsletterRoutes);
+
+// ponytail: the private contract is never published; the endpoint only exists outside production.
+if (process.env.NODE_ENV !== "production") {
+  app.doc31("/openapi.json", openApiConfig);
+}
+
+export type AppType = typeof routes;
+export type CalendarAppType = typeof calendarRoutes;
+export type SermonsAppType = typeof sermonRoutes;
+export type PodcastsAppType = typeof podcastRoutes;
+export type AnnouncementsAppType = typeof announcementRoutes;
+export type NewsletterAppType = typeof newsletterRoutes;

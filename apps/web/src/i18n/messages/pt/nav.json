@@ -1,0 +1,78 @@
+{
+  "brandLabel": "Igreja Batista",
+  "brandName": "El Ancla",
+  "links": [
+    {
+      "label": "Em que cremos",
+      "href": "/#doctrinas",
+      "section": "doctrinas"
+    },
+    {
+      "label": "Quem somos",
+      "href": "/#juntos",
+      "section": "juntos"
+    },
+    {
+      "label": "Seu primeiro domingo",
+      "href": "/#domingo",
+      "section": "domingo"
+    },
+    {
+      "label": "Ministérios",
+      "href": "/#juntos",
+      "section": "ministerios"
+    }
+  ],
+  "resources": {
+    "label": "Recursos",
+    "items": [
+      {
+        "label": "Confissão de fé",
+        "href": "/confesion-de-fe",
+        "description": "IX pilares doutrinários"
+      },
+      {
+        "label": "Sermões",
+        "href": "/sermones",
+        "description": "Pregações em vídeo"
+      },
+      {
+        "label": "Podcasts",
+        "href": "/podcasts",
+        "description": "Conversas sobre a fé"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog",
+        "description": "Reflexões e estudos"
+      },
+      {
+        "label": "Calendário anual",
+        "href": "/calendario-anual",
+        "description": "Atividades e eventos"
+      }
+    ]
+  },
+  "cta": "Visite-nos",
+  "menuOpen": "Abrir menu",
+  "menuClose": "Fechar menu",
+  "language": {
+    "label": "Idioma",
+    "current": "Idioma atual"
+  },
+  "theme": {
+    "label": "Alterar tema",
+    "lightLabel": "Ativar modo claro",
+    "darkLabel": "Ativar modo escuro"
+  },
+  "liveStream": {
+    "chip": "Ao vivo agora",
+    "barText": "Estamos ao vivo: culto dominical",
+    "barCta": "Assistir agora →",
+    "popupTitle": "Estamos ao vivo no YouTube",
+    "popupBody": "O culto está sendo transmitido agora. Assista aqui mesmo ou abra no YouTube.",
+    "popupHere": "Ver aqui",
+    "popupYoutube": "Ir ao YouTube",
+    "popupClose": "Fechar aviso"
+  }
+}

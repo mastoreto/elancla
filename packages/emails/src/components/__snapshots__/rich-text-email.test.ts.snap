@@ -1,0 +1,13 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`RichTextEmail plain text snapshot of a mixed document 1`] = `
+"APARTADO
+
+ 1. Primero
+
+ 2. Segundo
+
+----------------------------------------
+
+Fin"
+`;

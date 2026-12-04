@@ -1,0 +1,100 @@
+---
+// Sermons page: live stream or featured sermon in the hero, then the whole index with its filters.
+// Data comes from the public API through the SDK (an empty index when it is down).
+import { getLive, getSermons, getSiteConfig } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, interpolateDeep, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { formatPreachedOn } from 'src/utils/formatPreachedOn';
+import { buildSiteTokens } from 'src/utils/siteTokens';
+import SeriesPanel from './components/SeriesPanel';
+import SermonsCta from './components/SermonsCta';
+import SermonsHero from './components/SermonsHero';
+import SermonsList from './components/SermonsList';
+import type { FeaturedSermonView } from './types';
+import { buildSermonCard } from './utils/buildSermonCard';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const site = Astro.locals.site ?? (await getSiteConfig());
+const messages = getMessages(locale);
+const copy = interpolateDeep(
+  messages.sermonsPage,
+  buildSiteTokens(site, locale)
+);
+const path = localizePath('/sermones', locale);
+const lang = getHtmlLang(locale);
+
+const [index, live] = await Promise.all([getSermons(locale), getLive()]);
+const cards = index.sermons.map((sermon) =>
+  buildSermonCard(sermon, { lang, bookNames: messages.bibleBooks })
+);
+
+// ?serie=<slug> pre-filters the list; only slugs of series that exist are accepted.
+const requestedSeries = Astro.url.searchParams.get('serie');
+const selectedSeries =
+  index.series.find((serie) => serie.slug === requestedSeries)?.slug ?? null;
+
+const featured: FeaturedSermonView | null = index.featured
+  ? {
+      videoId: index.featured.videoId,
+      title: index.featured.title,
+      dateLabel: formatPreachedOn(index.featured.preachedOn, lang),
+      href: localizePath(`/sermones/${index.featured.slug}`, locale),
+    }
+  : null;
+const liveStream = live.live
+  ? { videoId: live.videoId, title: live.title }
+  : null;
+
+const PAGE_SIZE = 9;
+const channelUrl = site.social.youtube ?? 'https://youtube.com';
+const subscribeUrl = `${channelUrl}?sub_confirmation=1`;
+
+const sermonsPageStyles = {
+  container: cn('ln overflow-x-clip bg-obra-paper', '[&_[hidden]]:hidden!'),
+  bottomSpacer: cn('h-[clamp(4rem,8vw,6rem)]'),
+};
+---
+
+<Layout
+  title={copy.seo.title}
+  description={copy.seo.description}
+  keywords={copy.seo.keywords}
+  breadcrumbs={[
+    { name: copy.breadcrumbs.home, url: localizePath('/', locale) },
+    { name: copy.breadcrumbs.current, url: path },
+  ]}
+  locale={locale}
+>
+  <div class={sermonsPageStyles.container}>
+    <SermonsHero hero={copy.hero} player={copy.player} live={liveStream} featured={featured} channelUrl={channelUrl} subscribeUrl={subscribeUrl} />
+    <SermonsList
+      copy={copy.list}
+      sermons={cards}
+      path={path}
+      locale={locale}
+      series={index.series.map((serie) => ({ value: serie.slug, label: serie.title }))}
+      preachers={index.preachers.map((preacher) => ({ value: preacher.name, label: preacher.name }))}
+      books={index.books.map((book) => ({ value: book.book, label: messages.bibleBooks[book.book] }))}
+      selectedSeries={selectedSeries}
+      pageSize={PAGE_SIZE}
+    />
+    {
+      index.series.length > 0 && (
+        <SeriesPanel copy={copy.series} path={path} series={index.series.map((serie) => ({ slug: serie.slug, title: serie.title, count: serie.count }))} />
+      )
+    }
+    <SermonsCta copy={copy.cta} subscribeUrl={subscribeUrl} />
+    <div class={sermonsPageStyles.bottomSpacer}></div>
+  </div>
+</Layout>
+
+<script>
+  import { initSermons } from 'src/sections/sermons/SermonsPage/scripts/sermons';
+  document.addEventListener('astro:page-load', initSermons);
+</script>

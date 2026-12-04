@@ -1,0 +1,86 @@
+{
+  "seo": {
+    "title": "Christian blog: reflections and Bible studies",
+    "description": "Reflections, Bible studies and guides on Christian faith, God and church life, written by El Ancla Baptist Church in Montevideo.",
+    "keywords": [
+      "Christian blog",
+      "Bible studies",
+      "Christian reflections",
+      "sermons",
+      "El Ancla Baptist Church"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "blog": "Blog"
+  },
+  "hero": {
+    "eyebrow": "Church journal · MMXXVI Edition",
+    "titleBefore": "Words to ",
+    "emphasis": "anchor",
+    "titleAfter": " faith through the week.",
+    "body": "Reflections, Bible studies, and chronicles of church life. What we preach on Sunday, what we talk about at home, and what we learn along the way.",
+    "primaryCta": "Latest articles",
+    "secondaryCta": "Subscribe",
+    "facts": {
+      "frequency": {
+        "label": "Frequency",
+        "value": "Weekly",
+        "description": "Every Tuesday"
+      },
+      "now": {
+        "label": "Now",
+        "value": "Hebrews Series",
+        "description": "5 installments in progress"
+      },
+      "categories": {
+        "label": "Categories",
+        "value": "Seven areas"
+      }
+    }
+  },
+  "featured": {
+    "counter": "[ 01 — Featured read ]",
+    "featured": "Featured",
+    "by": "By",
+    "read": "Read"
+  },
+  "categories": {
+    "counter": "[ 02 — Categories ]",
+    "headlineBefore": "Seven areas where we ",
+    "headlineEmphasis": "think together.",
+    "body": "We organize content by topic so you can find what you are looking for: from the Sunday pulpit to the kitchen table.",
+    "all": "All"
+  },
+  "articles": {
+    "by": "By",
+    "loadMore": "Load more",
+    "minutes": "min"
+  },
+  "series": {
+    "counter": "[ 04 — Ongoing series ]",
+    "eyebrow": "Hebrews · expository study",
+    "headlineBefore": "A ",
+    "headlineEmphasis": "better hope.",
+    "body": "We are walking through Hebrews in five Sunday installments. Each article accompanies the sermon with notes, quotes, and questions for family reflection.",
+    "current": "Now",
+    "published": "Published",
+    "upcoming": "Upcoming"
+  },
+  "article": {
+    "previous": "Previous",
+    "next": "Next",
+    "back": "Back",
+    "allArticles": "All articles",
+    "nextDelivery": "Receive the next installment",
+    "weeklyNewsletter": "Weekly newsletter",
+    "related": "[ Related ]",
+    "backToBlog": "Back to blog",
+    "toc": "In this article",
+    "words": "words",
+    "reading": "Reading",
+    "edition": "Edition",
+    "articlesCount": "articles",
+    "tags": "Tags"
+  }
+}

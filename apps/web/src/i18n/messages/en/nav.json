@@ -1,0 +1,78 @@
+{
+  "brandLabel": "Baptist Church",
+  "brandName": "El Ancla",
+  "links": [
+    {
+      "label": "What we believe",
+      "href": "/#doctrinas",
+      "section": "doctrinas"
+    },
+    {
+      "label": "Who we are",
+      "href": "/#juntos",
+      "section": "juntos"
+    },
+    {
+      "label": "Your first Sunday",
+      "href": "/#domingo",
+      "section": "domingo"
+    },
+    {
+      "label": "Ministries",
+      "href": "/#juntos",
+      "section": "ministerios"
+    }
+  ],
+  "resources": {
+    "label": "Resources",
+    "items": [
+      {
+        "label": "Statement of faith",
+        "href": "/confesion-de-fe",
+        "description": "IX doctrinal pillars"
+      },
+      {
+        "label": "Sermons",
+        "href": "/sermones",
+        "description": "Sermons on video"
+      },
+      {
+        "label": "Podcasts",
+        "href": "/podcasts",
+        "description": "Conversations about faith"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog",
+        "description": "Reflections and studies"
+      },
+      {
+        "label": "Yearly calendar",
+        "href": "/calendario-anual",
+        "description": "Activities and events"
+      }
+    ]
+  },
+  "cta": "Visit us",
+  "menuOpen": "Open menu",
+  "menuClose": "Close menu",
+  "language": {
+    "label": "Language",
+    "current": "Current language"
+  },
+  "theme": {
+    "label": "Change theme",
+    "lightLabel": "Use light mode",
+    "darkLabel": "Use dark mode"
+  },
+  "liveStream": {
+    "chip": "Live now",
+    "barText": "We are live: Sunday service",
+    "barCta": "Watch now →",
+    "popupTitle": "We are live on YouTube",
+    "popupBody": "The service is streaming right now. Watch it here or open it on YouTube.",
+    "popupHere": "Watch here",
+    "popupYoutube": "Go to YouTube",
+    "popupClose": "Close notice"
+  }
+}

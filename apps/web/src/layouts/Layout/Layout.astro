@@ -1,0 +1,414 @@
+---
+import AnnouncementDialog from 'src/components/AnnouncementDialog';
+import Footer from 'src/components/Footer';
+import GoogleTagManager from 'src/components/GoogleTagManager';
+import LoadingOverlay from 'src/components/LoadingOverlay';
+import Nav from 'src/components/Nav';
+import SiteStatusScreen from 'src/components/SiteStatusScreen';
+import '../../styles/global.css';
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import {
+  getAnnouncements,
+  getMinistries,
+  getPages,
+  getSiteConfig,
+} from '@ancla/content';
+import { SEO } from 'astro-seo';
+import type { Locale } from 'src/i18n/config';
+import {
+  getHtmlLang,
+  getLanguageAlternates,
+  getLocaleFromUrl,
+  getLocaleSeo,
+  localizePath,
+  stripLocaleFromPath,
+} from 'src/i18n/utils';
+import cn from 'src/utils/cn';
+import { formatServiceTimeShort } from 'src/utils/formatServiceTimes';
+import {
+  absoluteUrl,
+  buildArticleLd,
+  buildBreadcrumbsLd,
+  buildOrganizationLd,
+  buildWebsiteLd,
+  defaultDescription,
+  type PageType,
+  type SEOArticleMeta,
+  type SEOBreadcrumb,
+} from 'src/utils/seo';
+import { buildSiteTokens } from 'src/utils/siteTokens';
+
+// Estado/config del sitio leídos en vivo por request (SSR). El middleware ya
+// lo dejó en locals; si no, lo pedimos aquí. Cae a SITE_FALLBACK si no hay BD.
+const site = Astro.locals.site ?? (await getSiteConfig());
+const sectionMaintenance = Astro.locals.sectionMaintenance === true;
+
+interface Props {
+  title: string;
+  description?: string;
+  isBlog?: boolean;
+  pageType?: PageType;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  canonical?: string;
+  keywords?: string[];
+  breadcrumbs?: SEOBreadcrumb[];
+  article?: SEOArticleMeta;
+  /** Extra JSON-LD blocks for this page (FAQ, Event, VideoObject...). */
+  jsonLd?: Record<string, unknown>[];
+  locale?: Locale;
+  /** hreflang links when the page has its own path per language (simple pages). */
+  languageAlternates?: { hrefLang: string; href: string }[];
+  /** Render the shared footer; `dark` is the landing variant (it follows the red closing). */
+  footer?: boolean | 'dark';
+  /** Show the announcements modal; off on pages that must stay quiet (404, newsletter links). */
+  announcements?: boolean;
+}
+
+const {
+  title,
+  description = defaultDescription(site),
+  pageType = 'website',
+  image = site.defaultImage,
+  imageAlt = 'Iglesia Bautista El Ancla — Montevideo, Uruguay',
+  noindex: noindexProp = false,
+  canonical,
+  keywords,
+  breadcrumbs,
+  article,
+  jsonLd: pageJsonLd = [],
+  locale: localeProp,
+  languageAlternates: languageAlternatesProp,
+  footer = true,
+  announcements: showAnnouncements = true,
+} = Astro.props;
+
+const locale = localeProp ?? getLocaleFromUrl(Astro.url);
+const worship = site.serviceTimes.find((time) => time.kind === 'worship');
+const liveLabel = worship ? formatServiceTimeShort(worship, locale) : undefined;
+const siteTokens = buildSiteTokens(site, locale);
+// The SDK caches it, so every page does not hit the API; `[]` when it is down.
+const pages = footer ? await getPages(locale) : [];
+const { ministries } = footer
+  ? await getMinistries(locale)
+  : { ministries: [] };
+const announcements =
+  showAnnouncements && site.status === 'online' && !sectionMaintenance
+    ? await getAnnouncements(locale)
+    : [];
+// The maintenance/closed notice must not be indexed in place of the real page.
+const noindex = noindexProp || site.status !== 'online' || sectionMaintenance;
+const localeSeo = getLocaleSeo(locale);
+const canonicalPath = stripLocaleFromPath(Astro.url.pathname);
+const localizedPath = localizePath(canonicalPath, locale);
+const pageUrl = canonical ?? new URL(localizedPath, site.url).toString();
+const alternatesPath = canonical
+  ? new URL(canonical).pathname
+  : Astro.url.pathname;
+const ogImage = absoluteUrl(image, site.url);
+
+// Evitar duplicar la marca si el título ya la incluye.
+const brandRegex = /(El Ancla|Iglesia Bautista)/i;
+const fullTitle =
+  title === site.defaultTitle || brandRegex.test(title)
+    ? title
+    : `${title} | ${site.shortName}`;
+
+const jsonLd: Record<string, unknown>[] = [
+  buildOrganizationLd(site),
+  buildWebsiteLd(site, localeSeo.htmlLang),
+  ...pageJsonLd,
+];
+
+const breadcrumbLd = buildBreadcrumbsLd(breadcrumbs ?? []);
+if (breadcrumbLd) jsonLd.push(breadcrumbLd);
+
+if (pageType === 'article' && article) {
+  jsonLd.push(
+    buildArticleLd({
+      url: pageUrl,
+      title,
+      description,
+      image: ogImage,
+      publishedAt: article.publishedAt,
+      modifiedAt: article.modifiedAt,
+      authorName: article.authorName,
+      section: article.section,
+      tags: article.tags,
+      language: localeSeo.htmlLang,
+      site,
+    })
+  );
+}
+
+// Brand faces (`@font-face` in styles/global.css) that the landing paints above the fold
+// (title, eyebrows, nav); the logo's Barastika sits below it and loads on demand.
+const BRAND_FONT_PRELOADS = [
+  '/assets/fonts/Boston%20Angel%20Bold.woff2',
+  '/assets/fonts/futura-no2-d-ot-medium.woff2',
+  '/assets/fonts/futura-no2-d-bold.woff2',
+];
+
+const layout = {
+  container: cn(
+    'flex flex-col overflow-x-hidden',
+    'selection:bg-primary selection:text-white'
+  ),
+  readprog: cn(
+    'fixed top-0 left-0 z-60 h-0.5 w-0 bg-(--primary)',
+    '[transition:width_0.12s_linear]'
+  ),
+  main: cn(
+    'max-w-full flex flex-col relative overflow-clip',
+    'in-[.has-live-bar]:pt-11'
+  ),
+};
+---
+
+<!doctype html>
+<html lang={getHtmlLang(locale)}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <GoogleTagManager part="head" />
+
+    <!-- Iconos -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/images/anclarojo.png" />
+    <link rel="mask-icon" href="/favicon.svg" color={site.themeColor} />
+
+    <script is:inline>
+      (() => {
+        const storageKey = 'elancla:theme';
+        try {
+          const preference = localStorage.getItem(storageKey) || 'system';
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const resolved = preference === 'dark' || (preference !== 'light' && systemDark) ? 'dark' : 'light';
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themePreference = preference;
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+          document.documentElement.dataset.themePreference = 'system';
+        }
+      })();
+    </script>
+
+    <SEO
+      title={fullTitle}
+      description={description}
+      canonical={pageUrl}
+      noindex={noindex}
+      nofollow={noindex}
+      languageAlternates={languageAlternatesProp ?? getLanguageAlternates(alternatesPath, site.url)}
+      openGraph={{
+        basic: {
+          title: fullTitle,
+          type: pageType,
+          image: ogImage,
+          url: pageUrl,
+        },
+        image: {
+          alt: imageAlt,
+          width: 1200,
+          height: 630,
+          type: ogImage.endsWith('.png') ? 'image/png' : 'image/jpeg',
+        },
+        optional: {
+          siteName: site.name,
+          locale: localeSeo.ogLocale,
+          description,
+        },
+        ...(pageType === 'article' && article
+          ? {
+              article: {
+                publishedTime: article.publishedAt,
+                modifiedTime: article.modifiedAt,
+                authors: article.authorName ? [article.authorName] : undefined,
+                section: article.section,
+                tags: article.tags,
+              },
+            }
+          : {}),
+      }}
+      twitter={{
+        card: 'summary_large_image',
+        site: site.twitter,
+        creator: site.twitter,
+        title: fullTitle,
+        description,
+        image: ogImage,
+        imageAlt,
+      }}
+      extend={{
+        meta: [
+          ...(import.meta.env.PUBLIC_GSC_VERIFICATION
+            ? [{ name: 'google-site-verification', content: import.meta.env.PUBLIC_GSC_VERIFICATION }]
+            : []),
+          ...(import.meta.env.PUBLIC_BING_VERIFICATION
+            ? [{ name: 'msvalidate.01', content: import.meta.env.PUBLIC_BING_VERIFICATION }]
+            : []),
+          ...(keywords?.length
+            ? [{ name: 'keywords', content: keywords.join(', ') }]
+            : []),
+          { name: 'author', content: site.name },
+          { name: 'publisher', content: site.name },
+          { name: 'application-name', content: site.shortName },
+          { name: 'apple-mobile-web-app-title', content: site.shortName },
+          { name: 'apple-mobile-web-app-capable', content: 'yes' },
+          { name: 'mobile-web-app-capable', content: 'yes' },
+          { httpEquiv: 'content-language', content: localeSeo.htmlLang },
+          { name: 'geo.region', content: 'UY-MO' },
+          { name: 'geo.placename', content: 'Montevideo' },
+          {
+            name: 'geo.position',
+            content: `${site.geo.latitude};${site.geo.longitude}`,
+          },
+          {
+            name: 'ICBM',
+            content: `${site.geo.latitude}, ${site.geo.longitude}`,
+          },
+        ],
+        link: [
+          {
+            rel: 'sitemap',
+            type: 'application/xml',
+            href: '/sitemap.xml',
+          },
+        ],
+      }}
+    />
+
+    {
+      jsonLd.map((schema) => (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(schema)}
+        />
+      ))
+    }
+
+    <script is:inline>
+      (() => {
+        const storageKey = 'elancla:loader-seen';
+        try {
+          const hasSeenLoader = sessionStorage.getItem(storageKey) === 'true';
+          document.documentElement.classList.add(
+            hasSeenLoader ? 'site-loader-skip-initial' : 'site-loader-pending'
+          );
+        } catch {
+          document.documentElement.classList.add('site-loader-pending');
+        }
+      })();
+    </script>
+    <ClientRouter fallback="animate" />
+
+    <script is:inline>
+      (() => {
+        const storageKey = 'elancla:theme';
+        const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const getPreference = () => localStorage.getItem(storageKey) || 'system';
+        const resolveTheme = (preference) =>
+          preference === 'dark' || (preference !== 'light' && systemQuery.matches) ? 'dark' : 'light';
+
+        const applyTheme = (preference = getPreference()) => {
+          const resolved = resolveTheme(preference);
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themePreference = preference;
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            const isDark = resolved === 'dark';
+            button.setAttribute('aria-pressed', String(isDark));
+            button.setAttribute(
+              'aria-label',
+              isDark ? button.dataset.labelLight || 'Use light mode' : button.dataset.labelDark || 'Use dark mode'
+            );
+            button.querySelectorAll('[data-theme-icon]').forEach((icon) => {
+              icon.style.display = icon.getAttribute('data-theme-icon') === (isDark ? 'sun' : 'moon') ? '' : 'none';
+            });
+          });
+        };
+
+        const bindThemeControls = () => {
+          document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            if (button.dataset.themeBound === 'true') return;
+            button.dataset.themeBound = 'true';
+            button.addEventListener('click', () => {
+              const nextPreference = resolveTheme(getPreference()) === 'dark' ? 'light' : 'dark';
+              localStorage.setItem(storageKey, nextPreference);
+
+              const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              if (typeof document.startViewTransition !== 'function' || reduceMotion) {
+                applyTheme(nextPreference);
+                return;
+              }
+
+              // Cortina suave: revela el nuevo tema de arriba hacia abajo.
+              const root = document.documentElement;
+              root.dataset.themeTransition = 'curtain';
+              const transition = document.startViewTransition(() => applyTheme(nextPreference));
+              transition.finished.finally(() => {
+                delete root.dataset.themeTransition;
+              });
+            });
+          });
+          applyTheme();
+        };
+
+        systemQuery.addEventListener?.('change', () => {
+          if (getPreference() === 'system') applyTheme('system');
+        });
+        document.addEventListener('DOMContentLoaded', bindThemeControls);
+        document.addEventListener('astro:page-load', bindThemeControls);
+        bindThemeControls();
+      })();
+    </script>
+
+    <!-- Google families are self-hosted by Astro's Fonts API (astro.config.mjs). Only what the
+         first viewport paints is preloaded: Inter (nav, UI) plus the brand faces below. -->
+    <Font cssVariable="--face-inter" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--face-merriweather" />
+    <Font cssVariable="--face-fraunces" />
+    <Font cssVariable="--face-jetbrains-mono" />
+    <Font cssVariable="--face-montserrat" />
+    {BRAND_FONT_PRELOADS.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
+  </head>
+  <body class={layout.container}>
+    <GoogleTagManager part="body" />
+    <LoadingOverlay />
+    <div id="readprog" class={layout.readprog}></div>
+    <Nav locale={locale} status={site.status} sections={site.sections} liveLabel={liveLabel} />
+    {
+      site.status === 'online' && !sectionMaintenance ? (
+        <>
+          <main class={layout.main}>
+            <slot />
+          </main>
+          {footer && <Footer locale={locale} variant={footer === 'dark' ? 'dark' : 'red'} social={site.social} tokens={siteTokens} sections={site.sections} pages={pages} ministries={ministries} />}
+        </>
+      ) : (
+        <SiteStatusScreen
+          status={site.status === 'closed' ? 'closed' : 'maintenance'}
+          variant={sectionMaintenance ? 'section' : 'site'}
+          locale={locale}
+          contactEmail={site.contactEmail}
+          serviceTimes={site.serviceTimes}
+          street={site.address.street}
+        />
+      )
+    }
+    <AnnouncementDialog announcements={announcements} locale={locale} />
+  </body>
+</html>

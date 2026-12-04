@@ -1,0 +1,165 @@
+---
+// Replaces the whole page while the site is in maintenance ("obra" design, palette B) or closed.
+// Maintenance: forged red anchor, link to the service times below, email contact.
+// Closed (offline): grey anchor hanging from a rope, a retry link, frozen photo wall.
+import type { ServiceTime, SiteStatus } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { localizePath } from 'src/i18n/utils';
+import { formatServiceTimes } from 'src/utils/formatServiceTimes';
+import { RISE_IN } from 'src/utils/riseIn';
+import StatusAnchor from './components/StatusAnchor';
+import StatusFact from './components/StatusFact';
+import StatusPhotoWall from './components/StatusPhotoWall';
+
+interface Props {
+  status: Exclude<SiteStatus, 'online'>;
+  locale: Locale;
+  /** `section`: only one section is in maintenance; the rest of the site is up. */
+  variant?: 'site' | 'section';
+  contactEmail?: string;
+  /** `SiteConfig.serviceTimes`. */
+  serviceTimes: ServiceTime[];
+  /** Street line of the church, shown on the offline screen. */
+  street: string;
+}
+
+const {
+  status,
+  locale,
+  variant = 'site',
+  contactEmail,
+  serviceTimes,
+  street,
+} = Astro.props;
+const messages = getMessages(locale).siteStatus;
+const isSection = variant === 'section';
+const isMaintenance = isSection || status === 'maintenance';
+const copy = isSection ? messages.section : messages[status];
+const services = formatServiceTimes(serviceTimes, locale).map((row) => ({
+  label: `${messages.serviceKinds[row.kind]} · ${row.dayLabel}`,
+  value: row.timeLabel,
+}));
+// The title ends with the emphasized word, picked out in red (same trick as the 404 page).
+const titleBefore = copy.title.slice(
+  0,
+  copy.title.lastIndexOf(copy.titleEmphasis)
+);
+
+// Reload for real (no client router): the point of retrying is a fresh server render.
+const retryHref = `${Astro.url.pathname}${Astro.url.search}`;
+
+const SERVICES_ID = 'horarios';
+
+const siteStatusScreen = {
+  container: cn(
+    'ln relative isolate flex min-h-svh flex-col justify-end gap-4 overflow-hidden bg-obra-mist',
+    'px-5 pt-[24rem] pb-7',
+    'md:justify-between md:gap-10 md:px-[5%] md:pt-[clamp(7rem,19svh,10.5rem)] md:pb-14'
+  ),
+  copy: cn(
+    'relative z-7 flex flex-col items-start gap-4 md:w-[min(35rem,38vw)] md:gap-6'
+  ),
+  kicker: cn(
+    'inline-flex items-center gap-2.5 font-obra-sans-bold text-[0.75rem] tracking-[0.16em] uppercase',
+    'md:text-[0.8125rem]',
+    isMaintenance ? 'text-obra-red' : 'text-obra-muted',
+    RISE_IN
+  ),
+  dot: cn(
+    'size-2 flex-none rounded-full',
+    isMaintenance ? 'bg-obra-red' : 'bg-obra-stone'
+  ),
+  title: cn(
+    'ln-h text-[2.625rem] leading-none tracking-[-0.025em] text-obra-ink',
+    'md:text-[clamp(2.6rem,5vw,4.5rem)]',
+    RISE_IN
+  ),
+  titleEmphasis: cn('text-obra-red'),
+  description: cn(
+    'm-0 max-w-[27rem] text-[1rem] leading-normal text-obra-ink-soft',
+    'md:text-[1.1875rem] md:leading-[1.55]',
+    RISE_IN
+  ),
+  actions: cn('flex flex-wrap items-center gap-2.5 md:gap-3', RISE_IN),
+  secondary: cn('bg-obra-paper/70'),
+  facts: cn('relative z-7 flex flex-wrap gap-2.5', RISE_IN),
+  factTarget: cn(
+    'scroll-mt-24 transition-shadow duration-500 target:ring-2 target:ring-obra-red',
+    'motion-reduce:transition-none'
+  ),
+  statusDot: cn('size-2 flex-none rounded-full bg-obra-live'),
+};
+---
+
+<section class={siteStatusScreen.container} data-site-status={status}>
+  <StatusPhotoWall paused={!isMaintenance} />
+  <StatusAnchor variant={isMaintenance ? 'forged' : 'adrift'} tag={copy.tag} />
+
+  <div class={siteStatusScreen.copy}>
+    <span class={siteStatusScreen.kicker} style="--d: 0.1s">
+      <span class={siteStatusScreen.dot} aria-hidden="true"></span>{copy.kicker}
+    </span>
+    <h1 class={siteStatusScreen.title} style="--d: 0.25s">
+      {titleBefore}<span class={siteStatusScreen.titleEmphasis}>{copy.titleEmphasis}.</span>
+    </h1>
+    <p class={siteStatusScreen.description} style="--d: 0.45s">{copy.description}</p>
+    <div class={siteStatusScreen.actions} style="--d: 0.6s">
+      {isMaintenance ? (
+        <>
+          {isSection ? (
+            <Button href={localizePath('/', locale)} arrow data-status-action="home">
+              {messages.section.homeCta}
+            </Button>
+          ) : (
+            <Button href={`#${SERVICES_ID}`} arrow data-status-action="services">
+              {messages.maintenance.servicesCta}
+            </Button>
+          )}
+          {contactEmail && (
+            <Button
+              href={`mailto:${contactEmail}`}
+              variant="ghost"
+              class={siteStatusScreen.secondary}
+              data-status-action="contact"
+            >
+              {messages.maintenance.contactCta}
+            </Button>
+          )}
+        </>
+      ) : (
+        <Button
+          href={retryHref}
+          arrow
+          arrowGlyph="↻"
+          data-astro-reload
+          data-status-action="retry"
+        >
+          {messages.closed.retryCta}
+        </Button>
+      )}
+    </div>
+  </div>
+
+  <div class={siteStatusScreen.facts} style="--d: 1s">
+    {isMaintenance && (
+      <StatusFact label={messages.facts.status}>
+        <span class={siteStatusScreen.statusDot} aria-hidden="true"></span>
+        {isSection ? messages.section.statusValue : messages.maintenance.statusValue}
+      </StatusFact>
+    )}
+    {services.map((service, index) => (
+      <StatusFact
+        id={index === 0 ? SERVICES_ID : undefined}
+        label={service.label}
+        display
+        class={siteStatusScreen.factTarget}
+      >
+        {service.value}
+      </StatusFact>
+    ))}
+    {!isMaintenance && <StatusFact label={messages.facts.where}>{street}</StatusFact>}
+  </div>
+</section>

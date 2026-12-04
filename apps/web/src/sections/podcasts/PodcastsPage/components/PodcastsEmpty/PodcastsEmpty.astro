@@ -1,0 +1,36 @@
+---
+// Warm placeholder for when the API has no shows (or is unreachable): never an error screen.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+
+interface Props {
+  copy: Messages['podcastsPage']['empty'];
+  ctaHref: string;
+}
+
+const { copy, ctaHref } = Astro.props;
+
+const podcastsEmptyStyles = {
+  section: cn('mx-auto w-full max-w-300 px-gutter'),
+  panel: cn(
+    'flex flex-col items-center gap-5 rounded-[48px] bg-obra-mist px-6 py-[clamp(3rem,8vw,5.5rem)] text-center',
+    'max-sm:rounded-[32px]'
+  ),
+  mark: cn('h-auto w-14 text-obra-red opacity-70'),
+  title: cn('ln-h text-[clamp(1.875rem,3.6vw,2.75rem)] text-balance'),
+  body: cn(
+    'm-0 max-w-[44ch] text-[1.0625rem] leading-[1.6] text-obra-ink-soft'
+  ),
+};
+---
+
+<section class={podcastsEmptyStyles.section} role="status">
+  <div class={podcastsEmptyStyles.panel}>
+    <AnchorMark id="podcasts-empty-mark" outline={false} class={podcastsEmptyStyles.mark} />
+    <h2 class={podcastsEmptyStyles.title}>{copy.title}</h2>
+    <p class={podcastsEmptyStyles.body}>{copy.body}</p>
+    <Button href={ctaHref} variant="dark" arrow>{copy.cta}</Button>
+  </div>
+</section>

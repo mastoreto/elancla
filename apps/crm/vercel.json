@@ -1,0 +1,24 @@
+{
+  "crons": [
+    {
+      "path": "/api/internal/calendar/reminders",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/internal/platforms/refresh",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/internal/newsletter/purge",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/internal/media/purge",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/internal/blog/views/purge",
+      "schedule": "30 4 * * *"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+export { isSectionActive } from './isSectionActive';

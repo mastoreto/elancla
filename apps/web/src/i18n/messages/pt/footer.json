@@ -1,0 +1,24 @@
+{
+  "brandLabel": "Igreja Batista",
+  "brandName": "El Ancla",
+  "tagline": "Temos esta esperança como âncora da alma, firme e segura.",
+  "verse": "— Hb. 6:19",
+  "churchLabel": "Igreja",
+  "ministryLabel": "Ministérios",
+  "socialLabel": "Redes",
+  "churchLinks": [
+    "Missão e valores",
+    "História",
+    "O que cremos?",
+    "Confissão de fé",
+    "Visite-nos",
+    "Podcasts"
+  ],
+  "socialLinks": [
+    "YouTube · {youtubeHandle}",
+    "Instagram · {instagramHandle}",
+    "Facebook · {facebookHandle}"
+  ],
+  "address": "{street} — Montevidéu, Uruguai",
+  "copyright": "Igreja Batista El Ancla. Todos os direitos reservados."
+}

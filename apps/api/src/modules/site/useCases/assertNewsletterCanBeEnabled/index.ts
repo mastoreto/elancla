@@ -1,0 +1,1 @@
+export { assertNewsletterCanBeEnabled } from "./assertNewsletterCanBeEnabled";

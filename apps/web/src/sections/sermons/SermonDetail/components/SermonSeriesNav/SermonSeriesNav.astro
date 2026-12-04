@@ -1,0 +1,92 @@
+---
+// The series a sermon belongs to, with its neighbours in series order. The series name links to
+// the list pre-filtered by that series (`?serie=<slug>`).
+import { cn } from '@ancla/utils';
+import type { SermonNeighborView } from '../../types';
+
+interface Props {
+  title: string;
+  /** Already filled with the position (`Sermón 3`). */
+  positionLabel: string;
+  seriesTitle: string;
+  seriesHref: string;
+  viewAllLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  previous: SermonNeighborView | null;
+  next: SermonNeighborView | null;
+}
+
+const {
+  title,
+  positionLabel,
+  seriesTitle,
+  seriesHref,
+  viewAllLabel,
+  previousLabel,
+  nextLabel,
+  previous,
+  next,
+} = Astro.props;
+
+const sermonSeriesNavStyles = {
+  container: cn(
+    'flex flex-col gap-5 rounded-[32px] bg-obra-mist p-6',
+    'sm:p-8'
+  ),
+  header: cn('flex flex-col gap-2'),
+  eyebrow: cn('ln-eyebrow'),
+  seriesName: cn(
+    'm-0 font-obra-serif text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] font-bold text-balance'
+  ),
+  position: cn('text-[0.9375rem] text-obra-muted'),
+  all: cn(
+    'self-start font-obra-sans-bold text-[0.875rem] text-obra-red underline underline-offset-4',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+  neighbors: cn('grid grid-cols-1 gap-3', 'sm:grid-cols-2'),
+  neighbor: cn(
+    'group flex flex-col gap-1.5 rounded-3xl bg-obra-white px-5 py-4 text-inherit no-underline',
+    '[transition:translate_0.5s_var(--ease-obra),box-shadow_0.5s]',
+    'hover:-translate-y-0.5 hover:shadow-obra-lift focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  ),
+  neighborNext: cn('sm:text-right'),
+  direction: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] text-obra-red uppercase'
+  ),
+  neighborTitle: cn(
+    'font-obra-serif text-[1.125rem] leading-[1.2] wrap-anywhere text-obra-ink'
+  ),
+  neighborDate: cn('text-[0.8125rem] text-obra-muted'),
+};
+---
+
+<section class={sermonSeriesNavStyles.container}>
+  <div class={sermonSeriesNavStyles.header}>
+    <span class={sermonSeriesNavStyles.eyebrow}>{title}</span>
+    <h2 class={sermonSeriesNavStyles.seriesName}>{seriesTitle}</h2>
+    <span class={sermonSeriesNavStyles.position}>{positionLabel}</span>
+    <a href={seriesHref} class={sermonSeriesNavStyles.all}>{viewAllLabel} →</a>
+  </div>
+  {
+    (previous || next) && (
+      <nav class={sermonSeriesNavStyles.neighbors} aria-label={seriesTitle}>
+        {previous && (
+          <a href={previous.href} class={sermonSeriesNavStyles.neighbor} rel="prev">
+            <span class={sermonSeriesNavStyles.direction}>← {previousLabel}</span>
+            <span class={sermonSeriesNavStyles.neighborTitle}>{previous.title}</span>
+            <span class={sermonSeriesNavStyles.neighborDate}>{previous.dateLabel}</span>
+          </a>
+        )}
+        {next && (
+          <a href={next.href} class={cn(sermonSeriesNavStyles.neighbor, sermonSeriesNavStyles.neighborNext, !previous && 'sm:col-start-2')} rel="next">
+            <span class={sermonSeriesNavStyles.direction}>{nextLabel} →</span>
+            <span class={sermonSeriesNavStyles.neighborTitle}>{next.title}</span>
+            <span class={sermonSeriesNavStyles.neighborDate}>{next.dateLabel}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+</section>

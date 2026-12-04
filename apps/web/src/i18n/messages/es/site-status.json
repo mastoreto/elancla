@@ -1,0 +1,37 @@
+{
+  "maintenance": {
+    "kicker": "Mantenimiento programado",
+    "title": "Sitio en mantenimiento",
+    "titleEmphasis": "mantenimiento",
+    "description": "El sitio está en mantenimiento para mejorar tu experiencia. Volvemos pronto. Los cultos no se suspenden: los horarios están aquí abajo.",
+    "tag": "En mantenimiento",
+    "statusValue": "En mantenimiento",
+    "servicesCta": "Ver horarios de culto",
+    "contactCta": "Escribir por correo"
+  },
+  "closed": {
+    "kicker": "Sitio no disponible",
+    "title": "Fuera de línea",
+    "titleEmphasis": "línea",
+    "description": "El sitio no se encuentra disponible en este momento. Vuelve a intentarlo en unos minutos. Mientras tanto, aquí tienes lo esencial.",
+    "tag": "Fuera de línea",
+    "retryCta": "Reintentar"
+  },
+  "facts": {
+    "status": "Estado",
+    "where": "Dónde"
+  },
+  "section": {
+    "kicker": "Sección en mantenimiento",
+    "title": "Esta sección está en mantenimiento",
+    "titleEmphasis": "mantenimiento",
+    "description": "Estamos mejorando esta parte del sitio. Vuelve pronto: el resto del sitio sigue disponible.",
+    "tag": "En mantenimiento",
+    "statusValue": "En mantenimiento",
+    "homeCta": "Ir al inicio"
+  },
+  "serviceKinds": {
+    "worship": "Culto",
+    "bibleSchool": "Escuela bíblica"
+  }
+}

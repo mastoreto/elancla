@@ -1,0 +1,8 @@
+---
+import { getLocaleFromUrl } from 'src/i18n/utils';
+import LandingPage from 'src/sections/landing/LandingPage';
+
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+<LandingPage locale={locale} />

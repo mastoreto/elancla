@@ -1,0 +1,86 @@
+{
+  "seo": {
+    "title": "Blog cristiano: reflexiones y estudios bíblicos",
+    "description": "Reflexiones, estudios bíblicos y guías sobre la fe cristiana, Dios y la vida de la iglesia, escritos por Iglesia Bautista El Ancla en Montevideo.",
+    "keywords": [
+      "blog cristiano",
+      "estudios bíblicos",
+      "reflexiones cristianas",
+      "sermones",
+      "Iglesia Bautista El Ancla"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "blog": "Blog"
+  },
+  "hero": {
+    "eyebrow": "Diario de la iglesia · Edición MMXXVI",
+    "titleBefore": "Palabras para ",
+    "emphasis": "anclar",
+    "titleAfter": " la fe en la semana.",
+    "body": "Reflexiones, estudios bíblicos y crónicas de la vida de la iglesia. Lo que predicamos el domingo, lo que conversamos en casa, y lo que aprendemos en el camino.",
+    "primaryCta": "Últimos artículos",
+    "secondaryCta": "Suscribirme",
+    "facts": {
+      "frequency": {
+        "label": "Frecuencia",
+        "value": "Semanal",
+        "description": "Cada martes"
+      },
+      "now": {
+        "label": "Ahora",
+        "value": "Serie Hebreos",
+        "description": "5 entregas en curso"
+      },
+      "categories": {
+        "label": "Categorías",
+        "value": "Siete áreas"
+      }
+    }
+  },
+  "featured": {
+    "counter": "[ 01 — Lectura destacada ]",
+    "featured": "Destacado",
+    "by": "Por",
+    "read": "Leer"
+  },
+  "categories": {
+    "counter": "[ 02 — Categorías ]",
+    "headlineBefore": "Siete áreas en las que ",
+    "headlineEmphasis": "pensamos juntos.",
+    "body": "Organizamos el contenido por temas para que encuentres lo que buscas: desde el púlpito del domingo hasta la mesa de la cocina.",
+    "all": "Todos"
+  },
+  "articles": {
+    "by": "Por",
+    "loadMore": "Cargar más",
+    "minutes": "min"
+  },
+  "series": {
+    "counter": "[ 04 — Serie en curso ]",
+    "eyebrow": "Hebreos · estudio expositivo",
+    "headlineBefore": "Una ",
+    "headlineEmphasis": "esperanza mejor.",
+    "body": "Atravesamos la carta a los Hebreos en cinco entregas dominicales. Cada artículo acompaña al sermón con notas, citas y preguntas para reflexionar en familia.",
+    "current": "Ahora",
+    "published": "Publicado",
+    "upcoming": "Próximo"
+  },
+  "article": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "back": "Volver",
+    "allArticles": "Todos los artículos",
+    "nextDelivery": "Recibir la próxima entrega",
+    "weeklyNewsletter": "Newsletter semanal",
+    "related": "[ Relacionados ]",
+    "backToBlog": "Volver al blog",
+    "toc": "En este artículo",
+    "words": "palabras",
+    "reading": "Lectura",
+    "edition": "Edición",
+    "articlesCount": "artículos",
+    "tags": "Etiquetas"
+  }
+}

@@ -1,0 +1,183 @@
+---
+import type { PublicPost, PublicPostSummary } from '@ancla/content';
+import { getSiteConfig, renderBlogBody } from '@ancla/content';
+import ShareLinks from 'src/components/ShareLinks';
+import Chip from 'src/components/ui/Chip';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { localizePath } from 'src/i18n/utils';
+import BlogArticleBody from 'src/sections/blog/BlogArticleTemplate/components/BlogArticleBody';
+import BlogArticleHero from 'src/sections/blog/BlogArticleTemplate/components/BlogArticleHero';
+import BlogArticleNav from 'src/sections/blog/BlogArticleTemplate/components/BlogArticleNav';
+import BlogRelated from 'src/sections/blog/BlogArticleTemplate/components/BlogRelated';
+import NewsletterCard from 'src/sections/blog/components/NewsletterCard';
+import { formatIssue } from 'src/sections/blog/utils/formatIssue';
+import cn from 'src/utils/cn';
+import { isNewsletterActive } from 'src/utils/isNewsletterActive';
+
+interface Props {
+  article: PublicPost;
+  related: PublicPostSummary[];
+  previous: PublicPostSummary | null;
+  next: PublicPostSummary | null;
+  copy: any;
+  locale: Locale;
+  /** Canonical URL of the article, for the share bar. */
+  shareUrl: string;
+}
+
+const { article, related, previous, next, copy, locale, shareUrl } =
+  Astro.props;
+const shareCopy = getMessages(locale).share;
+const newsletterActive = isNewsletterActive(
+  Astro.locals.site ?? (await getSiteConfig())
+);
+const { toc, author, tags } = article;
+const profile = author.profile;
+const minutes: string = copy.articles.minutes;
+// The widest variant of the author photo, when the profile has one.
+const photo = profile?.photo
+  ? [...profile.photo].sort((a, b) => b.width - a.width)[0]
+  : undefined;
+
+// ponytail: the article design has no block for the series (`article.series`); the data already arrives.
+
+const blogArticleTemplate = {
+  container: cn('ln overflow-x-clip bg-obra-paper'),
+  section: cn(
+    'flex justify-center gap-16 px-gutter pt-[clamp(2.5rem,5vw,4.5rem)]',
+    'max-lg:gap-0'
+  ),
+  aside: cn(
+    'sticky top-28 flex flex-[0_0_260px] flex-col gap-4.5 self-start',
+    'max-lg:hidden'
+  ),
+  toc: cn(
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] uppercase text-obra-muted'
+  ),
+  asideToc: cn('flex flex-col gap-3'),
+  tocLink: cn(
+    'flex gap-3 font-obra-sans-bold text-[0.9375rem] text-obra-muted no-underline',
+    '[transition:color_0.3s] hover:text-obra-red [&.active]:text-obra-red'
+  ),
+  stack: cn('mt-3 flex flex-col gap-2.5 rounded-3xl bg-obra-mist p-5'),
+  initials: cn(
+    'flex size-12 flex-none items-center justify-center rounded-full bg-obra-red',
+    'font-obra-sans-bold text-white'
+  ),
+  photo: cn('size-12 flex-none rounded-full object-cover'),
+  role: cn('text-[0.8125rem] text-obra-muted'),
+  text: cn('m-0 text-[0.875rem] leading-[1.45] text-obra-ink-soft'),
+  stats: cn('m-0 grid grid-cols-2 gap-2.5'),
+  stat: cn('flex flex-col-reverse rounded-2xl bg-obra-white px-3 py-2'),
+  statValue: cn('m-0 font-obra-serif text-[1.25rem] leading-none'),
+  statLabel: cn('m-0 text-[0.75rem] text-obra-muted'),
+  main: cn('flex max-w-180 min-w-0 flex-1 flex-col'),
+  share: cn('mt-10'),
+  footer: cn('mt-8 flex flex-col gap-3.5'),
+  footerLabel: cn(
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] uppercase text-obra-muted'
+  ),
+  tags: cn('flex flex-wrap gap-2'),
+  edition: cn('text-[0.875rem] text-obra-muted'),
+  wrapper: cn('h-[clamp(4rem,8vw,6rem)]'),
+};
+---
+
+<div class={blogArticleTemplate.container} data-blog-view-slug={article.slug}>
+  <BlogArticleHero article={article} copy={copy.article} minutes={minutes} locale={locale} />
+
+  <section class={blogArticleTemplate.section}>
+    <aside class={blogArticleTemplate.aside}>
+      {
+        toc.length > 0 && (
+          <>
+            <span class={blogArticleTemplate.toc}>{copy.article.toc}</span>
+            <nav class={blogArticleTemplate.asideToc} aria-label={copy.article.toc}>
+              {
+                toc.map((item, index) => (
+                  <a
+                    href={`#${item.id}`}
+                    class={blogArticleTemplate.tocLink}
+                    data-toc-link
+                    data-target={item.id}
+                  >
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span>{item.text}</span>
+                  </a>
+                ))
+              }
+            </nav>
+          </>
+        )
+      }
+      {
+        profile && (
+          <div class={blogArticleTemplate.stack}>
+            {
+              photo ? (
+                <img
+                  class={blogArticleTemplate.photo}
+                  src={photo.url}
+                  width={photo.width}
+                  height={photo.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class={blogArticleTemplate.initials} aria-hidden="true">{author.initials}</span>
+              )
+            }
+            <b>{author.name}</b>
+            {profile.title && <span class={blogArticleTemplate.role}>{profile.title}</span>}
+            {profile.bio && <p class={blogArticleTemplate.text}>{profile.bio}</p>}
+            {
+              profile.stats.length > 0 && (
+                <dl class={blogArticleTemplate.stats}>
+                  {
+                    profile.stats.map((stat) => (
+                      <div class={blogArticleTemplate.stat}>
+                        <dt class={blogArticleTemplate.statLabel}>{stat.label}</dt>
+                        <dd class={blogArticleTemplate.statValue}>{stat.value}</dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+              )
+            }
+            <p class={blogArticleTemplate.text}>{profile.articleCount} {copy.article.articlesCount}</p>
+          </div>
+        )
+      }
+    </aside>
+    <div class={blogArticleTemplate.main}>
+      <BlogArticleBody html={renderBlogBody(article.body)} />
+      <ShareLinks url={shareUrl} title={article.title} copy={shareCopy} class={blogArticleTemplate.share} />
+      <footer class={blogArticleTemplate.footer}>
+        {
+          tags.length > 0 && (
+            <>
+              <span class={blogArticleTemplate.footerLabel}>{copy.article.tags}</span>
+              <div class={blogArticleTemplate.tags}>
+                {tags.map((tag) => <Chip href={localizePath('/blog', locale)}>{tag}</Chip>)}
+              </div>
+            </>
+          )
+        }
+        <span class={blogArticleTemplate.edition}>{copy.article.edition} {formatIssue(article.issue)}</span>
+      </footer>
+    </div>
+  </section>
+
+  <BlogArticleNav previous={previous} next={next} copy={copy.article} locale={locale} newsletter={newsletterActive} />
+  <BlogRelated articles={related} copy={copy.article} by={copy.articles.by} minutes={minutes} locale={locale} />
+  {newsletterActive && <NewsletterCard copy={getMessages(locale).newsletter.card} locale={locale} />}
+  <div class={blogArticleTemplate.wrapper}></div>
+</div>
+
+<script>
+  import { trackView } from 'src/sections/blog/BlogArticleTemplate/scripts/trackView';
+
+  document.addEventListener('astro:page-load', trackView);
+</script>

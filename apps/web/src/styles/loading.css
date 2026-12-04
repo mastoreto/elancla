@@ -1,0 +1,10 @@
+/* First-visit intro (design "Loading y scroll, el ancla"). The overlay itself is styled with
+   utilities in LoadingOverlay.astro; this file only holds the page lock that its scripts toggle
+   on <html> before the page paints. */
+
+html.site-loader-lock,
+html.site-loader-lock body,
+html.site-loader-pending,
+html.site-loader-pending body {
+  overflow: hidden;
+}

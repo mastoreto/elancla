@@ -1,0 +1,1 @@
+export { issueRecipientsLabel } from "./issueRecipients";

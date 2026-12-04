@@ -1,0 +1,72 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "tui",
+  "futureFlags": {
+    "affectedUsingTaskInputs": true,
+    "watchUsingTaskInputs": true
+  },
+  "globalDependencies": [
+    "**/.env.production",
+    "**/.env.development",
+    "**/.env.local"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", ".vercel/output/**"]
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "check-types": {
+      "dependsOn": ["^db:generate"],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "clean": {
+      "cache": false
+    },
+    "db:generate": {
+      "inputs": ["prisma/schema.prisma"],
+      "cache": false
+    },
+    "db:migrate:deploy": {
+      "cache": false
+    },
+    "db:seed": {
+      "cache": false
+    },
+    "test": {
+      "dependsOn": ["^db:generate"],
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": ["^db:generate"],
+      "cache": false
+    },
+    "db:migrate": {
+      "inputs": ["prisma/schema.prisma"],
+      "cache": false
+    },
+    "db:reset": {
+      "inputs": ["prisma/schema.prisma"],
+      "cache": false
+    }
+  },
+  "globalEnv": [
+    "DATABASE_URL",
+    "DATABASE_MIGRATION_URL",
+    "APP_ENV",
+    "NODE_ENV",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "NEXT_PUBLIC_BETTER_AUTH_URL",
+    "API_URL",
+    "SITE_API_KEY",
+    "SITE_CHURCH_SLUG"
+  ]
+}

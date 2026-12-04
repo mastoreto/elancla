@@ -1,0 +1,1 @@
+export { buildSermonIndexEntry } from './buildSermonIndexEntry';

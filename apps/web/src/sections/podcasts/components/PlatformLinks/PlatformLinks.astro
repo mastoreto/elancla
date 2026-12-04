@@ -1,0 +1,43 @@
+---
+// "Where to listen" buttons of an episode: YouTube, Spotify, Apple Podcasts. They open the
+// platform in a new tab; an episode that exists on none of them draws nothing.
+import { cn } from '@ancla/utils';
+import type { Messages } from 'src/i18n/messages';
+import type { EpisodeLinkView } from '../../types';
+
+interface Props {
+  links: EpisodeLinkView[];
+  labels: Messages['podcastsPage']['episode']['platforms'];
+  groupLabel: string;
+}
+
+const { links, labels, groupLabel } = Astro.props;
+
+const platformLinksStyles = {
+  list: cn('m-0 flex list-none flex-wrap gap-2.5 p-0'),
+  link: cn(
+    'inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-obra-ink px-5',
+    'font-obra-sans-bold text-[0.9375rem] text-obra-ink no-underline',
+    '[transition:background-color_0.4s,color_0.4s,transform_0.5s_var(--ease-obra)]',
+    'hover:bg-obra-ink hover:text-white focus-visible:bg-obra-ink focus-visible:text-white',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red',
+    'motion-reduce:transition-none'
+  ),
+  arrow: cn('size-3.5 shrink-0'),
+};
+---
+
+{
+  links.length > 0 && (
+    <ul class={platformLinksStyles.list} aria-label={groupLabel}>
+      {links.map((link) => (
+        <li>
+          <a class={platformLinksStyles.link} href={link.url} target="_blank" rel="noopener">
+            {labels[link.platform]}
+            <svg class={platformLinksStyles.arrow} viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

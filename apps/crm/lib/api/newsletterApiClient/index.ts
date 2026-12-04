@@ -1,0 +1,1 @@
+export { newsletterApiClient } from "./newsletterApiClient";

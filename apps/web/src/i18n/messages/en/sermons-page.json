@@ -1,0 +1,107 @@
+{
+  "seo": {
+    "title": "Sermons and live preaching",
+    "description": "Watch the service live on YouTube and listen to every sermon from El Ancla Baptist Church, organized by series and Bible passage.",
+    "keywords": [
+      "sermons",
+      "preaching",
+      "live service",
+      "Baptist church Montevideo"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "current": "Sermons"
+  },
+  "hero": {
+    "live": {
+      "badge": "Live now",
+      "titleBefore": "We are ",
+      "titleEmphasis": "live.",
+      "body": "Sunday service. Join us from wherever you are, no sign-up and nothing to install.",
+      "primaryCta": "Watch on YouTube",
+      "secondaryCta": "Past sermons"
+    },
+    "idle": {
+      "eyebrow": "Sermons · Iglesia Bautista El Ancla",
+      "titleBefore": "The Word, ",
+      "titleEmphasis": "whenever",
+      "titleAfter": " you need it.",
+      "body": "Every Sunday sermon, organized by series. Listen at home, on the road, or when a week calls for hearing the gospel again.",
+      "primaryCta": "Browse sermons",
+      "secondaryCta": "Subscribe on YouTube"
+    }
+  },
+  "player": {
+    "liveChip": "Live",
+    "liveMeta": "Live broadcast",
+    "nextService": "Next live service: Sunday {worshipTime}",
+    "iframeTitle": "YouTube player",
+    "emptyTitle": "Sermons will be here soon",
+    "emptyBody": "We are getting the sermons ready.",
+    "featuredChip": "Featured sermon",
+    "viewSermon": "View sermon"
+  },
+  "list": {
+    "eyebrow": "[ 01 — Sermons ]",
+    "title": "Everything that has been preached, ",
+    "emphasis": "in one place.",
+    "searchLabel": "Search sermons",
+    "searchPlaceholder": "Search by title, preacher or passage",
+    "all": "All",
+    "empty": "There are no sermons to show yet.",
+    "noResults": "No sermons match those filters. Try another search.",
+    "more": "Load more",
+    "view": "View sermon",
+    "filters": {
+      "series": "Series",
+      "preacher": "Preacher",
+      "book": "Book",
+      "allPreachers": "All preachers",
+      "allBooks": "All books"
+    }
+  },
+  "series": {
+    "eyebrow": "[ 02 — Series ]",
+    "title": "One book, ",
+    "emphasis": "start to finish.",
+    "body": "We preach the Bible in order. Each series gathers its sermons in the order they were preached.",
+    "count": "{n} sermons",
+    "countOne": "1 sermon"
+  },
+  "cta": {
+    "eyebrow": "Every Sunday · {worshipTime}",
+    "title": "Join us live from home.",
+    "body": "Subscribe on YouTube and turn on the bell: we will let you know when the service starts.",
+    "subscribe": "Subscribe on YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Breadcrumb",
+    "player": {
+      "play": "Play the sermon: {title}",
+      "iframeTitle": "YouTube player: {title}",
+      "watchOnYoutube": "Watch on YouTube"
+    },
+    "meta": {
+      "date": "Date",
+      "duration": "Length",
+      "preacher": "Preacher",
+      "passages": "Passages"
+    },
+    "notes": "Preacher's notes",
+    "outline": "Outline",
+    "attachments": {
+      "title": "Downloads",
+      "download": "Download PDF"
+    },
+    "series": {
+      "title": "Part of the series",
+      "position": "Sermon {n}",
+      "viewAll": "See the whole series",
+      "previous": "Previous sermon",
+      "next": "Next sermon"
+    },
+    "tags": "Topics",
+    "backToList": "All sermons"
+  }
+}

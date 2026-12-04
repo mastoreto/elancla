@@ -1,0 +1,10 @@
+{
+  "label": "Share",
+  "facebook": "Share on Facebook",
+  "instagram": "Share on Instagram",
+  "whatsapp": "Share on WhatsApp",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "instagramCopied": "Link copied: paste it in your Instagram story or message",
+  "copyFailed": "We could not copy the link"
+}

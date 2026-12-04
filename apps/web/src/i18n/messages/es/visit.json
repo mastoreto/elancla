@@ -1,0 +1,88 @@
+{
+  "seo": {
+    "title": "Visítanos en Montevideo: horarios y cómo llegar",
+    "description": "Planifica tu primera visita a Iglesia Bautista El Ancla: horarios del domingo, cómo llegar, qué esperar y respuestas a las preguntas más comunes.",
+    "keywords": [
+      "iglesia bautista",
+      "visitar iglesia",
+      "horario de culto domingo",
+      "cómo llegar iglesia El Ancla",
+      "primera visita a una iglesia"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "current": "Visítanos"
+  },
+  "hero": {
+    "eyebrow": "Tu primer domingo",
+    "title": "Planifica tu visita.",
+    "body": "Lo que necesitas saber antes de venir: a qué hora empezamos, dónde estamos y qué te vas a encontrar. No hace falta avisar ni inscribirse.",
+    "cta": "Cómo llegar"
+  },
+  "when": {
+    "eyebrow": "Horarios",
+    "title": "Los domingos."
+  },
+  "where": {
+    "eyebrow": "Dónde estamos",
+    "title": "{street}.",
+    "body": "Abre la ruta en Google Maps desde donde estés.",
+    "cta": "Abrir en Google Maps",
+    "mapLabel": "Mapa de la zona de la iglesia"
+  },
+  "expect": {
+    "eyebrow": "Qué esperar",
+    "title": "Un culto sencillo, centrado en la Biblia.",
+    "items": [
+      {
+        "title": "Cantamos",
+        "text": "Alabamos a Dios juntos, con canciones que todos pueden seguir."
+      },
+      {
+        "title": "Oramos",
+        "text": "Damos gracias, pedimos por la iglesia y por quienes lo necesitan."
+      },
+      {
+        "title": "Abrimos la Biblia",
+        "text": "Un mensaje que explica un texto de la Escritura y lo aplica a la vida diaria."
+      },
+      {
+        "title": "Conversamos",
+        "text": "Al terminar puedes quedarte a saludar. Nadie te va a apurar."
+      }
+    ]
+  },
+  "directions": {
+    "eyebrow": "Cómo llegar bien",
+    "title": "Antes de salir.",
+    "parking": "Estacionamiento",
+    "transit": "Transporte público",
+    "accessibility": "Accesibilidad"
+  },
+  "faq": {
+    "eyebrow": "Preguntas frecuentes",
+    "title": "Antes de venir.",
+    "generated": {
+      "when": {
+        "q": "¿A qué hora son los cultos?",
+        "a": "Los domingos a las {worshipTime}.",
+        "bibleSchool": "A las {bibleSchoolTime} hay escuela bíblica para adultos y niños."
+      },
+      "where": {
+        "q": "¿Dónde queda la iglesia?",
+        "a": "En {street}, {city}."
+      }
+    }
+  },
+  "cta": {
+    "title": "¿Quieres conocernos un poco más?",
+    "about": "Nuestra historia",
+    "confession": "Qué creemos",
+    "sermons": "Escuchar una prédica"
+  },
+  "schema": {
+    "eventName": "Culto dominical en Iglesia Bautista El Ancla",
+    "eventDescription": "Culto de celebración con canto, oración y enseñanza de la Biblia. Abierto a todos."
+  }
+}

@@ -1,0 +1,137 @@
+---
+// Page of one show: cover, description, hosts and its episodes by season. Episodes have no page
+// of their own; each one is anchored (`#t1e2`). Rendered from `getPodcastShow`; the route
+// answers 404 when there is none.
+import { getSiteConfig, type PublicPodcastShow } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import ShareLinks from 'src/components/ShareLinks';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { isoDuration } from 'src/utils/isoDuration';
+import { buildPodcastEpisodeLd, buildPodcastSeriesLd } from 'src/utils/seo';
+import EpisodeList from '../components/EpisodeList';
+import ShowHero from '../components/ShowHero';
+import { buildEpisodeView } from '../utils/buildEpisodeView';
+import { buildPodcastMeta, PODCASTS_PATH } from '../utils/buildPodcastMeta';
+import { getCoverSources } from '../utils/getCoverSources';
+import { groupEpisodesBySeason } from '../utils/groupEpisodesBySeason';
+
+interface Props {
+  show: PublicPodcastShow;
+  locale: Locale;
+}
+
+const { show, locale } = Astro.props;
+const site = Astro.locals.site ?? (await getSiteConfig());
+const copy = getMessages(locale).podcastsPage;
+const lang = getHtmlLang(locale);
+
+const { canonical, noindex, languageAlternates } = buildPodcastMeta({
+  show,
+  locale,
+  siteUrl: site.url,
+});
+const listPath = localizePath(PODCASTS_PATH, locale);
+const breadcrumbs = [
+  { name: copy.breadcrumbs.home, url: localizePath('/', locale) },
+  { name: copy.breadcrumbs.current, url: listPath },
+  { name: show.name, url: canonical },
+];
+
+const cover = getCoverSources(show.cover);
+const episodes = show.episodes.map((episode) =>
+  buildEpisodeView(episode, lang)
+);
+const groups = groupEpisodesBySeason(episodes);
+const hosts = show.hosts.map((host) => host.name);
+
+const jsonLd = [
+  buildPodcastSeriesLd({
+    name: show.name,
+    description: show.description,
+    url: canonical,
+    image: cover?.src,
+    hosts,
+    episodes: show.episodes.map((episode, index) => {
+      const view = episodes[index];
+      return buildPodcastEpisodeLd({
+        name: episode.title,
+        description: episode.description,
+        url: view.anchor ? `${canonical}#${view.anchor}` : canonical,
+        publishedOn: episode.publishedOn,
+        season: episode.season,
+        number: episode.number,
+        duration: isoDuration(episode.durationSeconds),
+        image: view.poster?.src,
+        guests: episode.guests,
+        playUrls: view.links.map((link) => link.url),
+        language: lang,
+        site,
+      });
+    }),
+    language: lang,
+    site,
+  }),
+];
+
+const podcastShowPageStyles = {
+  container: cn(
+    'ln overflow-x-clip bg-obra-paper pt-[clamp(6.5rem,12vh,8rem)] pb-[clamp(3rem,8vw,6rem)]'
+  ),
+  stack: cn('flex flex-col gap-[clamp(2.5rem,6vw,4.5rem)]'),
+  wrap: cn(
+    'mx-auto flex w-full max-w-300 flex-col gap-[clamp(1.5rem,3vw,2.5rem)] px-gutter'
+  ),
+  breadcrumbs: cn('flex flex-wrap gap-2 text-[0.875rem] text-obra-ink-soft'),
+  breadcrumbLink: cn(
+    'text-inherit focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+  episodesTitle: cn('ln-h text-[clamp(2rem,4.2vw,3.25rem)]'),
+  back: cn(
+    'self-start font-obra-sans-bold text-[0.9375rem] text-obra-red underline underline-offset-4',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-obra-red'
+  ),
+};
+---
+
+<Layout
+  title={show.name}
+  description={show.description ?? copy.seo.description}
+  keywords={copy.seo.keywords}
+  breadcrumbs={breadcrumbs}
+  canonical={canonical}
+  languageAlternates={languageAlternates}
+  noindex={noindex}
+  image={cover?.src}
+  imageAlt={show.name}
+  jsonLd={jsonLd}
+  locale={locale}
+>
+  <div class={podcastShowPageStyles.container}>
+    <div class={podcastShowPageStyles.stack}>
+      <div class={podcastShowPageStyles.wrap}>
+        <nav class={podcastShowPageStyles.breadcrumbs} aria-label={copy.detail.breadcrumbsLabel}>
+          <a class={podcastShowPageStyles.breadcrumbLink} href={breadcrumbs[0].url}>{breadcrumbs[0].name}</a>
+          <span aria-hidden="true">/</span>
+          <a class={podcastShowPageStyles.breadcrumbLink} href={listPath}>{breadcrumbs[1].name}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{show.name}</span>
+        </nav>
+      </div>
+
+      <ShowHero name={show.name} description={show.description} cover={cover} hosts={hosts} hostsLabel={copy.detail.hosts} />
+
+      <div class={podcastShowPageStyles.wrap}>
+        <ShareLinks url={canonical} title={show.name} copy={getMessages(locale).share} />
+      </div>
+
+      <section class={podcastShowPageStyles.wrap} id="episodios" aria-labelledby="episodios-title">
+        <h2 class={podcastShowPageStyles.episodesTitle} id="episodios-title">{copy.detail.episodes}</h2>
+        <EpisodeList groups={groups} copy={copy} />
+        <a href={listPath} class={podcastShowPageStyles.back}>← {copy.detail.backToList}</a>
+      </section>
+    </div>
+  </div>
+</Layout>

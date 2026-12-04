@@ -1,28 +1,44 @@
 {
-  "name": "elancla",
-  "type": "module",
-  "version": "0.0.1",
+  "name": "ancla-monorepo",
+  "private": true,
+  "version": "0.1.0",
   "scripts": {
-    "dev": "astro dev --host",
-    "start": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/check": "^0.7.0",
-    "@astrojs/partytown": "^2.1.1",
-    "@astrojs/sitemap": "^3.1.5",
-    "@astrojs/tailwind": "^5.1.0",
-    "@iconify-json/fa6-solid": "^1.1.21",
-    "@iconify-json/mdi": "^1.1.66",
-    "astro": "^4.10.2",
-    "astro-icon": "^1.1.0",
-    "astro-seo": "^0.8.4",
-    "tailwindcss": "^3.4.3",
-    "typescript": "^5.2.2"
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "format": "biome format --write .",
+    "check": "biome check --write .",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "db:generate": "turbo run db:generate",
+    "db:migrate:deploy": "turbo run db:migrate:deploy",
+    "db:seed": "turbo run db:seed",
+    "test": "turbo run test",
+    "test:infra": "docker compose --env-file .env.test --profile test up -d --wait db-test mailpit s3 && docker compose --env-file .env.test up s3-init",
+    "test:db": "bun --env-file=.env.test run --filter @ancla/db db:migrate:deploy && bun --env-file=.env.test run --filter @ancla/db db:seed",
+    "test:e2e": "bun run --filter crm test:e2e",
+    "release": "commit-and-tag-version",
+    "release:first": "commit-and-tag-version --release-as 0.1.0",
+    "prepare": "husky",
+    "db:migrate": "turbo run db:migrate",
+    "db:reset": "turbo run db:reset",
+    "ops:restore": "bun scripts/ops/restoreBackup/restoreBackup.ts",
+    "ops:backup-roundtrip": "bun --env-file=.env.test scripts/ops/backupRoundtrip/backupRoundtrip.ts"
   },
   "devDependencies": {
-    "sass": "^1.77.5"
-  }
+    "@biomejs/biome": "2.4.8",
+    "commit-and-tag-version": "13.3.0",
+    "husky": "9.1.7",
+    "turbo": "^2.11.11",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "bun@1.4.3",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "scripts"
+  ]
 }

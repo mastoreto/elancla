@@ -1,0 +1,50 @@
+{
+  "seo": {
+    "title": "Igreja Batista em Montevidéu, Uruguai | El Ancla",
+    "description": "Igreja Batista El Ancla: comunidade cristã centrada no evangelho. Cultos aos domingos às {worshipTime} na {streetShort}, Montevidéu, Uruguai.",
+    "keywords": [
+      "Igreja Batista El Ancla",
+      "Igreja Batista Montevidéu",
+      "igreja evangélica Uruguai",
+      "igreja cristã Montevidéu",
+      "culto dominical Montevidéu",
+      "{streetShort}",
+      "Hebreus 6:19"
+    ]
+  },
+  "hero": {
+    "location": "Montevidéu · Uruguai",
+    "founded": "Fundada · MCMXCVII",
+    "titleLines": ["Uma igreja", "com âncora no", "evangelho."],
+    "emphasis": "âncora",
+    "body": "Somos uma comunidade cristã batista no coração de Montevidéu. Cremos na graça, na Palavra e na família da fé.",
+    "primaryCta": "Conhecer mais",
+    "secondaryCta": "Últimos sermões",
+    "scroll": "Descubra",
+    "schedule": [
+      {
+        "label": "01 · Domingos",
+        "time": "{worshipTime}",
+        "description": "Culto de celebração"
+      },
+      {
+        "label": "02 · Domingos",
+        "time": "{bibleSchoolTime}",
+        "description": "Escola bíblica"
+      },
+      {
+        "label": "03 · Quartas",
+        "time": "19:00",
+        "description": "Reunião de oração"
+      },
+      {
+        "label": "Ao vivo",
+        "time": "YouTube",
+        "description": "Transmissão dominical"
+      }
+    ]
+  },
+  "marquee": {
+    "words": ["Graça", "Palavra", "Comunidade", "Missão", "Oração", "Família"]
+  }
+}

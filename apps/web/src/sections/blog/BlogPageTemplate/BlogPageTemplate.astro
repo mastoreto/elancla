@@ -1,0 +1,62 @@
+---
+import { getSiteConfig, type PublicBlogIndex } from '@ancla/content';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import BlogArticleGrid from 'src/sections/blog/BlogPageTemplate/components/BlogArticleGrid';
+import BlogCategories from 'src/sections/blog/BlogPageTemplate/components/BlogCategories';
+import BlogFeatured from 'src/sections/blog/BlogPageTemplate/components/BlogFeatured';
+import BlogHero from 'src/sections/blog/BlogPageTemplate/components/BlogHero';
+import BlogMarquee from 'src/sections/blog/BlogPageTemplate/components/BlogMarquee';
+import BlogSeries from 'src/sections/blog/BlogPageTemplate/components/BlogSeries';
+import NewsletterCard from 'src/sections/blog/components/NewsletterCard';
+import cn from 'src/utils/cn';
+import { isNewsletterActive } from 'src/utils/isNewsletterActive';
+
+interface Props {
+  index: PublicBlogIndex;
+  copy: any;
+  locale: Locale;
+}
+
+const { index, copy, locale } = Astro.props;
+const newsletterActive = isNewsletterActive(
+  Astro.locals.site ?? (await getSiteConfig())
+);
+const { posts, categories, featured, series } = index;
+const marqueeItems = categories.map((category) => category.name);
+const minutes = copy.articles.minutes;
+
+// ponytail: `index.popular` (most read), `index.archive` and `index.tags` already arrive but the
+// design has no block for them; they are not built in this phase.
+// ponytail: the design has one series panel, so only the first series is shown.
+
+const blogPageTemplate = {
+  container: cn('ln overflow-x-clip bg-obra-paper'),
+  wrapper: cn('h-[clamp(4rem,8vw,6rem)]'),
+};
+---
+
+<div class={blogPageTemplate.container}>
+  <BlogHero copy={copy.hero} newsletter={newsletterActive} />
+  {marqueeItems.length > 0 && <BlogMarquee items={marqueeItems} />}
+  <BlogFeatured article={featured} copy={copy.featured} minutes={minutes} locale={locale} />
+  {
+    posts.length > 0 && (
+      <>
+        <BlogCategories categories={categories} copy={copy.categories} />
+        <BlogArticleGrid articles={posts} copy={copy.articles} locale={locale} />
+      </>
+    )
+  }
+  <BlogSeries series={series[0] ?? null} copy={copy.series} minutes={minutes} locale={locale} />
+  {
+    newsletterActive && (
+      <NewsletterCard
+        id="newsletter"
+        copy={getMessages(locale).newsletter.card}
+        locale={locale}
+      />
+    )
+  }
+  <div class={blogPageTemplate.wrapper}></div>
+</div>

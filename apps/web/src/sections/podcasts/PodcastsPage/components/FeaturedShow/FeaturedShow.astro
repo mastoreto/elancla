@@ -1,0 +1,45 @@
+---
+// The only show of the church, presented on /podcasts itself: its hero and the latest episodes
+// with a way into the full list. The show's name is the h1 of the page.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+import EpisodeList from '../../../components/EpisodeList';
+import ShowHero from '../../../components/ShowHero';
+import type { CoverSources, SeasonGroup } from '../../../types';
+
+interface Props {
+  name: string;
+  description: string | null;
+  cover: CoverSources | null;
+  hosts: string[];
+  /** The latest episodes, newest first; none draws no list. */
+  recent: SeasonGroup[];
+  showHref: string;
+  copy: Messages['podcastsPage'];
+}
+
+const { name, description, cover, hosts, recent, showHref, copy } = Astro.props;
+
+const featuredShowStyles = {
+  stack: cn('flex flex-col gap-[clamp(2.5rem,6vw,4.5rem)]'),
+  recent: cn('mx-auto flex w-full max-w-300 flex-col gap-6 px-gutter'),
+  title: cn('ln-h text-[clamp(2rem,4.2vw,3.25rem)]'),
+  more: cn('flex'),
+};
+---
+
+<div class={featuredShowStyles.stack}>
+  <ShowHero name={name} description={description} cover={cover} hosts={hosts} hostsLabel={copy.detail.hosts} />
+  {
+    recent.length > 0 && (
+      <section class={featuredShowStyles.recent} aria-labelledby="recent-title">
+        <h2 class={featuredShowStyles.title} id="recent-title">{copy.featured.recentTitle}</h2>
+        <EpisodeList groups={recent} copy={copy} />
+        <div class={featuredShowStyles.more}>
+          <Button href={showHref} variant="ghost" arrow>{copy.featured.viewAll}</Button>
+        </div>
+      </section>
+    )
+  }
+</div>

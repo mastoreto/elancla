@@ -1,0 +1,50 @@
+{
+  "seo": {
+    "title": "Iglesia Bautista en Montevideo, Uruguay | El Ancla",
+    "description": "Iglesia Bautista El Ancla: comunidad cristiana centrada en el evangelio. Cultos los domingos a las {worshipTime} en {streetShort}, Montevideo, Uruguay.",
+    "keywords": [
+      "Iglesia Bautista El Ancla",
+      "Iglesia Bautista Montevideo",
+      "iglesia evangélica Uruguay",
+      "iglesia cristiana Montevideo",
+      "culto dominical Montevideo",
+      "{streetShort}",
+      "Hebreos 6:19"
+    ]
+  },
+  "hero": {
+    "location": "Montevideo · Uruguay",
+    "founded": "Fundada · MCMXCVII",
+    "titleLines": ["Una iglesia", "con ancla en", "el evangelio."],
+    "emphasis": "ancla",
+    "body": "Somos una comunidad cristiana bautista en el corazón de Montevideo. Creemos en la gracia, la Palabra y la familia de la fe.",
+    "primaryCta": "Conocer más",
+    "secondaryCta": "Últimos sermones",
+    "scroll": "Descubre",
+    "schedule": [
+      {
+        "label": "01 · Domingos",
+        "time": "{worshipTime}",
+        "description": "Culto de celebración"
+      },
+      {
+        "label": "02 · Domingos",
+        "time": "{bibleSchoolTime}",
+        "description": "Escuela bíblica"
+      },
+      {
+        "label": "03 · Miércoles",
+        "time": "19:00",
+        "description": "Reunión de oración"
+      },
+      {
+        "label": "En vivo",
+        "time": "YouTube",
+        "description": "Transmisión dominical"
+      }
+    ]
+  },
+  "marquee": {
+    "words": ["Gracia", "Palabra", "Comunidad", "Misión", "Oración", "Familia"]
+  }
+}

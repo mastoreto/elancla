@@ -1,0 +1,48 @@
+---
+// Episodes grouped by season. When none has a season the list is flat and the titles take the
+// heading level the seasons would have used.
+import { cn } from '@ancla/utils';
+import type { Messages } from 'src/i18n/messages';
+import { interpolate } from 'src/i18n/utils';
+import type { SeasonGroup } from '../../types';
+import EpisodeCard from '../EpisodeCard';
+
+interface Props {
+  groups: SeasonGroup[];
+  copy: Messages['podcastsPage'];
+}
+
+const { groups, copy } = Astro.props;
+
+const isFlat = groups.length === 1 && groups[0].season === null;
+const groupTitle = (season: number | null): string =>
+  season === null
+    ? copy.detail.otherEpisodes
+    : interpolate(copy.detail.season, { n: String(season) });
+
+const episodeListStyles = {
+  container: cn('flex flex-col gap-[clamp(2rem,5vw,3.5rem)]'),
+  group: cn('flex flex-col gap-5'),
+  groupTitle: cn(
+    'm-0 font-obra-serif text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.1] font-bold text-obra-ink-soft'
+  ),
+  list: cn('m-0 flex list-none flex-col gap-5 p-0'),
+};
+---
+
+<div class={episodeListStyles.container}>
+  {
+    groups.map((group) => (
+      <section class={episodeListStyles.group} aria-label={isFlat ? copy.detail.episodes : undefined} aria-labelledby={isFlat ? undefined : `season-${group.season ?? 'none'}`}>
+        {!isFlat && <h3 class={episodeListStyles.groupTitle} id={`season-${group.season ?? 'none'}`}>{groupTitle(group.season)}</h3>}
+        <ul class={episodeListStyles.list}>
+          {group.episodes.map((episode) => (
+            <li>
+              <EpisodeCard episode={episode} copy={copy.episode} headingTag={isFlat ? 'h3' : 'h4'} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

@@ -1,0 +1,24 @@
+{
+  "brandLabel": "Baptist Church",
+  "brandName": "El Ancla",
+  "tagline": "We have this hope as an anchor for the soul, firm and secure.",
+  "verse": "— Heb. 6:19",
+  "churchLabel": "Church",
+  "ministryLabel": "Ministries",
+  "socialLabel": "Social",
+  "churchLinks": [
+    "Mission and values",
+    "History",
+    "What do we believe?",
+    "Statement of faith",
+    "Visit us",
+    "Podcasts"
+  ],
+  "socialLinks": [
+    "YouTube · {youtubeHandle}",
+    "Instagram · {instagramHandle}",
+    "Facebook · {facebookHandle}"
+  ],
+  "address": "{street} — Montevideo, Uruguay",
+  "copyright": "El Ancla Baptist Church. All rights reserved."
+}

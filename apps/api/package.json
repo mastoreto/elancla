@@ -1,0 +1,44 @@
+{
+  "name": "@ancla/api",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts"
+    }
+  },
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "check-types": "tsc --noEmit -p tsconfig.json",
+    "openapi": "bun run src/scripts/generateOpenApi/generateOpenApi.ts",
+    "clean": "rm -rf .turbo node_modules",
+    "invite": "bun run src/scripts/invite/invite.ts",
+    "site-key:create": "bun run src/scripts/createSiteKey/createSiteKey.ts",
+    "seed:e2e": "bun run src/scripts/seedE2eUsers/seedE2eUsers.ts",
+    "import:sermons": "bun run src/scripts/importYoutubeSermons/importYoutubeSermons.ts",
+    "media:purge": "bun run src/scripts/purgeMedia/purgeMedia.ts",
+    "blog:purge-views": "bun run src/scripts/purgeViewVisitors/purgeViewVisitors.ts",
+    "newsletter:purge": "bun run src/scripts/purgePendingSubscribers/purgePendingSubscribers.ts"
+  },
+  "dependencies": {
+    "@ancla/contracts": "*",
+    "@ancla/db": "*",
+    "@ancla/emails": "*",
+    "@hono/zod-openapi": "1.6.3",
+    "aws4fetch": "1.0.20",
+    "better-auth": "1.7.25",
+    "hono": "4.13.19",
+    "nodemailer": "10.6.0",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/nodemailer": "8.0.2",
+    "dotenv": "^16.6.1",
+    "typescript": "5.7.3"
+  }
+}

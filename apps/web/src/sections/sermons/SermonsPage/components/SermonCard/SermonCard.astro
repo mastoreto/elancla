@@ -1,0 +1,92 @@
+---
+// One sermon of the list. The whole card links to the detail page; the data attributes let
+// ../../scripts/filters.ts show and hide it without another request.
+import { cn } from '@ancla/utils';
+import { PHOTO } from 'src/styles/classes';
+import { buildPhotoSrcSet } from 'src/utils/buildPhotoSrcSet';
+import type { SermonCardView } from '../../types';
+
+interface Props {
+  sermon: SermonCardView;
+  href: string;
+  viewLabel: string;
+  hidden?: boolean;
+}
+
+const { sermon, href, viewLabel, hidden = false } = Astro.props;
+
+const THUMB_SIZES = '(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw';
+const { cover } = sermon;
+const photo = cover?.kind === 'image' ? buildPhotoSrcSet(cover.images) : null;
+const thumbnailUrl = cover?.kind === 'thumbnail' ? cover.url : null;
+const details = [sermon.preacher, ...sermon.passages].filter(Boolean);
+
+const sermonCardStyles = {
+  container: cn(
+    'group flex flex-col gap-4 rounded-[32px] bg-obra-mist px-4 pt-4 pb-6 text-inherit',
+    'no-underline',
+    '[transition:translate_0.5s_var(--ease-obra),box-shadow_0.5s,background-color_0.4s]',
+    'hover:-translate-y-1 hover:bg-obra-white hover:shadow-obra-lift focus-visible:outline-2',
+    'focus-visible:outline-offset-3 focus-visible:outline-obra-red',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  ),
+  thumb: cn(
+    'relative aspect-video overflow-hidden rounded-[22px] bg-obra-linen'
+  ),
+  image: cn(PHOTO),
+  play: cn(
+    'absolute top-1/2 left-1/2 flex size-14 -translate-1/2 items-center justify-center',
+    'rounded-full bg-obra-white text-obra-red shadow-[0_12px_28px_-12px_rgba(21,21,21,0.6)]',
+    '[transition:scale_0.5s_var(--ease-obra)] group-hover:scale-108',
+    'motion-reduce:transition-none motion-reduce:group-hover:scale-100'
+  ),
+  duration: cn(
+    'absolute bottom-3.5 left-3.5 rounded-full bg-obra-ink/82 px-2.75 py-1.25',
+    'font-obra-sans-bold text-[0.75rem] text-white'
+  ),
+  body: cn('flex flex-col gap-2.5 px-2'),
+  date: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] text-obra-muted uppercase'
+  ),
+  title: cn(
+    'm-0 font-obra-serif text-[1.5625rem] leading-[1.1] font-bold wrap-anywhere',
+    'max-sm:text-[1.375rem]'
+  ),
+  series: cn('font-obra-sans-bold text-[0.8125rem] text-obra-ink-soft'),
+  details: cn('m-0 text-[0.875rem] leading-[1.45] text-obra-ink-soft'),
+  view: cn('font-obra-sans-bold text-[0.8125rem] text-obra-red'),
+};
+---
+
+<a
+  href={href}
+  class={sermonCardStyles.container}
+  hidden={hidden}
+  data-sermon-card
+  data-series={sermon.seriesSlug ?? ''}
+  data-preacher={sermon.preacher ?? ''}
+  data-books={sermon.bookCodes.join(' ')}
+  data-search={sermon.searchText}
+>
+  <div class={sermonCardStyles.thumb}>
+    {
+      photo && (
+        <img class={sermonCardStyles.image} src={photo.src} srcset={photo.srcset} sizes={THUMB_SIZES} alt="" loading="lazy" decoding="async" width="320" height="180" />
+      )
+    }
+    {
+      thumbnailUrl && (
+        <img class={sermonCardStyles.image} src={thumbnailUrl} alt="" loading="lazy" decoding="async" width="320" height="180" />
+      )
+    }
+    <span class={sermonCardStyles.play} aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg></span>
+    {sermon.durationLabel && <span class={sermonCardStyles.duration}>{sermon.durationLabel}</span>}
+  </div>
+  <div class={sermonCardStyles.body}>
+    <span class={sermonCardStyles.date}>{sermon.dateLabel}</span>
+    <h3 class={sermonCardStyles.title}>{sermon.title}</h3>
+    {sermon.seriesTitle && <span class={sermonCardStyles.series}>{sermon.seriesTitle}</span>}
+    {details.length > 0 && <p class={sermonCardStyles.details}>{details.join(' · ')}</p>}
+    <span class={sermonCardStyles.view}>{viewLabel} →</span>
+  </div>
+</a>

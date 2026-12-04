@@ -1,0 +1,86 @@
+{
+  "seo": {
+    "title": "Blog cristão: reflexões e estudos bíblicos",
+    "description": "Reflexões, estudos bíblicos e guias sobre a fé cristã, Deus e a vida da igreja, escritos pela Igreja Batista El Ancla em Montevidéu.",
+    "keywords": [
+      "blog cristão",
+      "estudos bíblicos",
+      "reflexões cristãs",
+      "sermões",
+      "Igreja Batista El Ancla"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "Início",
+    "blog": "Blog"
+  },
+  "hero": {
+    "eyebrow": "Diário da igreja · Edição MMXXVI",
+    "titleBefore": "Palavras para ",
+    "emphasis": "ancorar",
+    "titleAfter": " a fé na semana.",
+    "body": "Reflexões, estudos bíblicos e crônicas da vida da igreja. O que pregamos no domingo, o que conversamos em casa e o que aprendemos no caminho.",
+    "primaryCta": "Últimos artigos",
+    "secondaryCta": "Assinar",
+    "facts": {
+      "frequency": {
+        "label": "Frequência",
+        "value": "Semanal",
+        "description": "Toda terça"
+      },
+      "now": {
+        "label": "Agora",
+        "value": "Série Hebreus",
+        "description": "5 entregas em curso"
+      },
+      "categories": {
+        "label": "Categorias",
+        "value": "Sete áreas"
+      }
+    }
+  },
+  "featured": {
+    "counter": "[ 01 — Leitura destacada ]",
+    "featured": "Destaque",
+    "by": "Por",
+    "read": "Ler"
+  },
+  "categories": {
+    "counter": "[ 02 — Categorias ]",
+    "headlineBefore": "Sete áreas em que ",
+    "headlineEmphasis": "pensamos juntos.",
+    "body": "Organizamos o conteúdo por temas para que você encontre o que procura: do púlpito de domingo à mesa da cozinha.",
+    "all": "Todos"
+  },
+  "articles": {
+    "by": "Por",
+    "loadMore": "Carregar mais",
+    "minutes": "min"
+  },
+  "series": {
+    "counter": "[ 04 — Série em curso ]",
+    "eyebrow": "Hebreus · estudo expositivo",
+    "headlineBefore": "Uma ",
+    "headlineEmphasis": "esperança melhor.",
+    "body": "Percorremos a carta aos Hebreus em cinco entregas dominicais. Cada artigo acompanha o sermão com notas, citações e perguntas para refletir em família.",
+    "current": "Agora",
+    "published": "Publicado",
+    "upcoming": "Próximo"
+  },
+  "article": {
+    "previous": "Anterior",
+    "next": "Próximo",
+    "back": "Voltar",
+    "allArticles": "Todos os artigos",
+    "nextDelivery": "Receber a próxima entrega",
+    "weeklyNewsletter": "Newsletter semanal",
+    "related": "[ Relacionados ]",
+    "backToBlog": "Voltar ao blog",
+    "toc": "Neste artigo",
+    "words": "palavras",
+    "reading": "Leitura",
+    "edition": "Edição",
+    "articlesCount": "artigos",
+    "tags": "Etiquetas"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "seo": {
+    "title": "Calendário anual {year}: atividades da igreja",
+    "description": "Todas as atividades da Igreja Batista El Ancla: o que se repete toda semana e os eventos de cada mês. Adicione-os ao seu calendário ou peça o calendário impresso.",
+    "keywords": [
+      "calendário igreja",
+      "atividades igreja Montevidéu",
+      "eventos El Ancla"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "resources": "Recursos",
+    "current": "Calendário anual"
+  },
+  "hero": {
+    "eyebrow": "Calendário anual {year}",
+    "titleBefore": "O ano todo, para ",
+    "titleEmphasis": "caminharmos juntos.",
+    "body": "Primeiro o que se repete toda semana, depois os eventos de cada mês. Adicione-os ao seu calendário ou leve o calendário da igreja impresso.",
+    "orderCta": "Pedir calendário impresso",
+    "downloadCta": "Baixar",
+    "nextLabel": "Próxima atividade"
+  },
+  "weekly": {
+    "eyebrow": "Toda semana",
+    "title": "Atividades ",
+    "emphasis": "recorrentes.",
+    "body": "Repetem-se toda semana, o ano todo.",
+    "empty": "Sem atividades fixas",
+    "exceptionsTitle": "Mudanças de horário",
+    "noMeeting": "Sem reunião"
+  },
+  "months": {
+    "eyebrow": "Datas pontuais",
+    "title": "Eventos ",
+    "emphasis": "mês a mês.",
+    "monthFilterLabel": "Filtrar por mês",
+    "ministryFilterLabel": "Filtrar por ministério",
+    "allYear": "O ano todo",
+    "allMinistries": "Todos",
+    "countOne": "1 atividade",
+    "countMany": "{n} atividades",
+    "add": "Adicionar ao meu calendário",
+    "tbc": "A confirmar",
+    "timeSuffix": "h",
+    "empty": "Ainda não há eventos publicados para {year}.",
+    "cancelled": "Cancelado",
+    "allDay": "O dia todo",
+    "church": "Igreja em geral"
+  },
+  "take": {
+    "title": "Leve com você, ",
+    "emphasis": "no papel ou no digital.",
+    "print": {
+      "eyebrow": "No papel",
+      "title": "Peça seu calendário impresso.",
+      "body": "Deixe seus dados e escrevemos pelo WhatsApp quando estiver pronto para retirar.",
+      "name": "Nome",
+      "namePlaceholder": "Seu nome",
+      "whatsapp": "WhatsApp",
+      "whatsappPlaceholder": "+598 ...",
+      "quantity": "Quantidade",
+      "submit": "Solicitar calendário"
+    },
+    "download": {
+      "eyebrow": "Baixe",
+      "title": "Imprima você mesmo ou compartilhe.",
+      "pdf": {
+        "title": "Para imprimir",
+        "body": "A3: o ano todo em uma só folha. A4: uma página por mês.",
+        "ctaA3": "Baixar PDF · A3",
+        "ctaA4": "Baixar PDF · A4"
+      },
+      "digital": {
+        "title": "Digital",
+        "body": "Apresentação simples em tela 16:9, para projetar ou compartilhar.",
+        "cta": "Baixar PDF · 16:9",
+        "cover": "Calendário"
+      }
+    }
+  },
+  "subscribe": {
+    "eyebrow": "Sempre em dia",
+    "title": "Assine e as datas chegam ao seu celular.",
+    "google": "Google Calendar",
+    "ics": "Apple / Outlook (.ics)"
+  }
+}

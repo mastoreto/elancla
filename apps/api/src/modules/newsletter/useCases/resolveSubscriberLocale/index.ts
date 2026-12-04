@@ -1,0 +1,1 @@
+export { resolveSubscriberLocale } from "./resolveSubscriberLocale";

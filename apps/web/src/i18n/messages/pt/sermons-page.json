@@ -1,0 +1,107 @@
+{
+  "seo": {
+    "title": "Sermões e pregações ao vivo",
+    "description": "Assista ao culto ao vivo pelo YouTube e ouça todas as pregações da Igreja Batista El Ancla, organizadas por série e por passagem bíblica.",
+    "keywords": [
+      "sermões",
+      "pregações",
+      "culto ao vivo",
+      "igreja batista Montevidéu"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "current": "Sermões"
+  },
+  "hero": {
+    "live": {
+      "badge": "Ao vivo agora",
+      "titleBefore": "Estamos ao ",
+      "titleEmphasis": "vivo.",
+      "body": "Culto dominical. Você pode nos acompanhar de onde estiver, sem cadastro e sem instalar nada.",
+      "primaryCta": "Assistir no YouTube",
+      "secondaryCta": "Sermões anteriores"
+    },
+    "idle": {
+      "eyebrow": "Sermões · Igreja Batista El Ancla",
+      "titleBefore": "A Palavra, ",
+      "titleEmphasis": "quando",
+      "titleAfter": " você precisar.",
+      "body": "Todas as pregações de domingo, organizadas por série. Ouça em casa, no caminho ou quando a semana pedir para ouvir o evangelho de novo.",
+      "primaryCta": "Ver sermões",
+      "secondaryCta": "Inscrever-me no YouTube"
+    }
+  },
+  "player": {
+    "liveChip": "Ao vivo",
+    "liveMeta": "Transmissão ao vivo",
+    "nextService": "Próximo culto ao vivo: domingo {worshipTime}",
+    "iframeTitle": "Player do YouTube",
+    "emptyTitle": "Em breve os sermões estarão aqui",
+    "emptyBody": "Estamos preparando os sermões.",
+    "featuredChip": "Sermão em destaque",
+    "viewSermon": "Ver sermão"
+  },
+  "list": {
+    "eyebrow": "[ 01 — Sermões ]",
+    "title": "Tudo o que foi pregado, ",
+    "emphasis": "em um só lugar.",
+    "searchLabel": "Buscar sermão",
+    "searchPlaceholder": "Buscar por título, pregador ou passagem",
+    "all": "Todos",
+    "empty": "Ainda não há sermões para mostrar.",
+    "noResults": "Não encontramos sermões com esses filtros. Tente outra busca.",
+    "more": "Carregar mais",
+    "view": "Ver sermão",
+    "filters": {
+      "series": "Série",
+      "preacher": "Pregador",
+      "book": "Livro",
+      "allPreachers": "Todos os pregadores",
+      "allBooks": "Todos os livros"
+    }
+  },
+  "series": {
+    "eyebrow": "[ 02 — Séries ]",
+    "title": "Um livro, ",
+    "emphasis": "do começo ao fim.",
+    "body": "Pregamos a Bíblia em ordem. Cada série reúne seus sermões na ordem em que foram pregados.",
+    "count": "{n} sermões",
+    "countOne": "1 sermão"
+  },
+  "cta": {
+    "eyebrow": "Todo domingo · {worshipTime}",
+    "title": "Acompanhe-nos ao vivo de casa.",
+    "body": "Inscreva-se no YouTube e ative o sininho: avisamos quando o culto começar.",
+    "subscribe": "Inscrever-me no YouTube"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Caminho de navegação",
+    "player": {
+      "play": "Reproduzir o sermão: {title}",
+      "iframeTitle": "Player do YouTube: {title}",
+      "watchOnYoutube": "Assistir no YouTube"
+    },
+    "meta": {
+      "date": "Data",
+      "duration": "Duração",
+      "preacher": "Pregador",
+      "passages": "Passagens"
+    },
+    "notes": "Comentários do pregador",
+    "outline": "Esboço",
+    "attachments": {
+      "title": "Material para baixar",
+      "download": "Baixar PDF"
+    },
+    "series": {
+      "title": "Parte da série",
+      "position": "Sermão {n}",
+      "viewAll": "Ver toda a série",
+      "previous": "Sermão anterior",
+      "next": "Próximo sermão"
+    },
+    "tags": "Temas",
+    "backToList": "Todos os sermões"
+  }
+}

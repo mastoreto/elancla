@@ -1,0 +1,1 @@
+export { initAnnouncements } from './announcements';

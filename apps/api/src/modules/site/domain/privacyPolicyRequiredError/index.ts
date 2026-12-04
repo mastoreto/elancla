@@ -1,0 +1,1 @@
+export { PrivacyPolicyRequiredError } from "./privacyPolicyRequiredError";

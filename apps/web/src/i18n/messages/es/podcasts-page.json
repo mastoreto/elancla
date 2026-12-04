@@ -1,0 +1,58 @@
+{
+  "seo": {
+    "title": "Podcasts de la iglesia",
+    "description": "Programas de Iglesia Bautista El Ancla para escuchar y mirar donde quieras: conversaciones sobre la fe, la Biblia y la vida cotidiana, en YouTube, Spotify y Apple Podcasts.",
+    "keywords": [
+      "podcast cristiano",
+      "podcasts",
+      "conversaciones sobre la fe",
+      "iglesia bautista Montevideo"
+    ]
+  },
+  "breadcrumbs": {
+    "home": "El Ancla",
+    "current": "Podcasts"
+  },
+  "hero": {
+    "titleBefore": "La fe, ",
+    "titleEmphasis": "conversada.",
+    "body": "Programas para escuchar en casa, en el camino o cuando la semana te dé un respiro. Cada episodio está en video y en tu plataforma favorita.",
+    "cta": "Ver programas"
+  },
+  "list": {
+    "title": "Nuestros programas",
+    "view": "Ver programa",
+    "episodeCount": "{n} episodios",
+    "episodeCountOne": "1 episodio"
+  },
+  "featured": {
+    "recentTitle": "Últimos episodios",
+    "viewAll": "Ver todos los episodios"
+  },
+  "empty": {
+    "title": "Pronto habrá programas",
+    "body": "Estamos preparando nuestros podcasts. Mientras tanto, puedes escuchar las predicaciones del domingo.",
+    "cta": "Ir a sermones"
+  },
+  "detail": {
+    "breadcrumbsLabel": "Ruta de navegación",
+    "hosts": "Conducen",
+    "episodes": "Episodios",
+    "season": "Temporada {n}",
+    "otherEpisodes": "Otros episodios",
+    "backToList": "Todos los podcasts"
+  },
+  "episode": {
+    "number": "Episodio {n}",
+    "guests": "Invitados",
+    "permalink": "Enlace a este episodio",
+    "play": "Reproducir el episodio: {title}",
+    "iframeTitle": "Reproductor de YouTube: {title}",
+    "listenGroup": "Dónde escuchar",
+    "platforms": {
+      "youtube": "Ver en YouTube",
+      "spotify": "Spotify",
+      "apple_podcasts": "Apple Podcasts"
+    }
+  }
+}
