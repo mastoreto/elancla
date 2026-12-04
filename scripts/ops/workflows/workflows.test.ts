@@ -31,6 +31,7 @@ describe("migrate.yml", async () => {
 
   test("applies migrate deploy with the migration URL of the environment", () => {
     expect(text).toContain(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, not a template.
       "DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}",
     );
     for (const job of Object.values(workflow.jobs)) {
