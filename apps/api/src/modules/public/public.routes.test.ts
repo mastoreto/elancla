@@ -17,6 +17,7 @@ const SECTION_KEYS = [
   "podcasts",
   "ministries",
   "visit",
+  "newsletter",
 ];
 const FORBIDDEN_KEYS = [
   "id",
@@ -197,7 +198,7 @@ describe("GET /api/public/v1/:churchSlug/settings response", () => {
     expect(Array.isArray(body.serviceTimes)).toBe(true);
   });
 
-  test("sections always carry the five keys, completed and without unknown ones", async () => {
+  test("sections always carry every key, completed and without unknown ones", async () => {
     const res = await getSettings(slug, `Bearer ${validKey}`);
     const { sections } = (await res.json()) as {
       sections: Record<string, string>;
@@ -205,6 +206,8 @@ describe("GET /api/public/v1/:churchSlug/settings response", () => {
     expect(Object.keys(sections).sort()).toEqual([...SECTION_KEYS].sort());
     expect(sections.blog).toBe("maintenance");
     expect(sections.visit).toBe("active");
+    // Never configured: it starts off until the church enables it.
+    expect(sections.newsletter).toBe("outOfService");
   });
 
   test("a locale without translation serves the default language and says so", async () => {
@@ -246,6 +249,9 @@ describe("GET /api/public/v1/openapi.json", () => {
       "/{churchSlug}/podcasts/{slug}",
       "/{churchSlug}/live",
       "/{churchSlug}/posts/{slug}/views",
+      "/{churchSlug}/newsletter/subscribe",
+      "/{churchSlug}/newsletter/confirm",
+      "/{churchSlug}/newsletter/unsubscribe",
     ]);
   });
 });

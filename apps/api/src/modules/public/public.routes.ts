@@ -34,6 +34,7 @@ import {
   problemResponse,
   publicOpenApiConfig,
 } from "../../core/openapi";
+import { newsletterPublicRoutes } from "../newsletter";
 import { requireSiteKey } from "./guards";
 import {
   getPublicBlogIndex,
@@ -549,7 +550,8 @@ export const publicRoutes = createRouter()
       visitor: c.req.valid("json"),
     });
     return c.body(null, 204);
-  });
+  })
+  .route("/", newsletterPublicRoutes);
 
 // The document describes only these routes (this router's registry), never the private ones.
 publicRoutes.get("/openapi.json", allowPublic, (c) => {

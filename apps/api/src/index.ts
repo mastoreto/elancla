@@ -2,6 +2,7 @@ export {
   type AppType,
   app,
   type CalendarAppType,
+  type NewsletterAppType,
   type PodcastsAppType,
   type SermonsAppType,
 } from "./app";

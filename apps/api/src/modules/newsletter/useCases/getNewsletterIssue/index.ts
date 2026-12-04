@@ -1,0 +1,1 @@
+export { getNewsletterIssue } from "./getNewsletterIssue";

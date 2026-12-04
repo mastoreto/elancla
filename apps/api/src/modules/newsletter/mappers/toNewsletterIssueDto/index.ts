@@ -1,0 +1,1 @@
+export { toNewsletterIssueDto } from "./toNewsletterIssueDto";

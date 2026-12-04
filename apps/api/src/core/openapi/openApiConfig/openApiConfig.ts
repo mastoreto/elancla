@@ -10,6 +10,6 @@ export const publicOpenApiConfig = {
     title: "El Ancla public API",
     version: "1.0.0",
     description:
-      "Read-only content for church sites. Every request carries `Authorization: Bearer sk_<keyId>_<secret>` (a site key) and the church slug in the path.",
+      "Content for church sites, plus the anonymous actions a visitor takes there (a post view, the newsletter sign-up, confirmation and unsubscribe). Every request carries `Authorization: Bearer sk_<keyId>_<secret>` (a site key) and the church slug in the path.",
   },
 } as const;
