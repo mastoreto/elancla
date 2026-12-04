@@ -135,13 +135,15 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
 
 | Cabecera | CRM | Web |
 |---|---|---|
-| `Strict-Transport-Security` | sí | sí |
+| `Strict-Transport-Security` | sí (`max-age=63072000; includeSubDomains; preload`, desde `proxy.ts`) | sí (mismo valor, en `apps/web/vercel.json`) |
 | `Content-Security-Policy` | estricta con nonce (generado en `proxy.ts`), `frame-ancestors 'none'`; `connect-src` suma el origen de subida (`S3_PRESIGN_ENDPOINT`) e `img-src` el de `MEDIA_PUBLIC_BASE_URL`, ambos desde env; `img-src` suma también `https://i.ytimg.com` (1.7b: miniaturas de YouTube en la vista previa, las sugerencias y la tarjeta de plataforma del sermón) | estricta; orígenes de YouTube/Spotify/media explícitos. **Requisito para la web de 1.7c** (la API ya sirve `videoId` y miniaturas): `frame-src https://www.youtube-nocookie.com` (reproductor del sermón) e `img-src https://i.ytimg.com` (miniaturas de YouTube cuando el sermón no tiene portada propia), sin abrir `youtube.com` ni `*.ytimg.com`. La web de podcasts (1.7d) usa las mismas dos fuentes (reproductor del episodio bajo demanda y miniatura de YouTube cuando no hay portada propia) y no suma otras: los botones de Spotify y Apple son enlaces salientes, no recursos incrustados. **Estado:** aplicada en `apps/web/vercel.json` (cabecera de Vercel; el server Node local no la manda): `default-src 'self'`, `frame-src https://www.youtube-nocookie.com https://www.google.com` (Maps), `font-src`/`style-src` con Google Fonts, `connect-src 'self'`, `object-src 'none'`, `base-uri`/`form-action 'self'`, `frame-ancestors 'self'`. Techos conocidos: `script-src` lleva `'unsafe-inline'` porque `<ClientRouter />` no es compatible con la CSP por hashes de Astro (subir a hashes/nonce si se deja de usar), y `img-src` admite `https:` porque el origen de medios (`MEDIA_PUBLIC_BASE_URL` de la API) no se conoce en el build de la web |
 | `X-Content-Type-Options: nosniff` | sí | sí |
 | `Referrer-Policy: strict-origin-when-cross-origin` | sí | sí |
 | `Permissions-Policy` | todo deshabilitado salvo geolocalización en `/informe` | ya existe en `vercel.json` |
-| `Cross-Origin-Opener-Policy: same-origin` | sí | sí |
+| `Cross-Origin-Opener-Policy: same-origin` | sí | sí (en `apps/web/vercel.json`) |
 | `X-Robots-Tag: noindex` | sí (todo el CRM) | no |
+
+El test estático `scripts/ops/securityHeaders/securityHeaders.test.ts` (dentro de `bun run test`) compara esta tabla con `apps/web/vercel.json` y con lo que arma `buildSecurityHeaders` en `proxy.ts` (es estático porque el server Node local no manda las cabeceras de `vercel.json`). Tras el lanzamiento, `docs/runbooks/provisioning.md` (sección 9) suma un `curl -I` contra producción.
 
 ## 5. Secretos y conexiones
 
@@ -153,7 +155,7 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
   0 filas en silencio) por el pooler; las migraciones usan `app_migrator` por conexión directa, solo en el pipeline de deploy.
 - RLS activado en todas las tablas sin políticas para roles de la Data API (D-21).
 - Storage: una key de aplicación **por bucket** con permisos mínimos (B2 restringe una key a un bucket; el puerto `FileStorage` es por bucket por eso). La API valida su esquema `S3_*` y `CRON_SECRET` (≥ 32) de forma perezosa en `core/storage`.
-- Rotación documentada de: `BETTER_AUTH_SECRET`, credenciales de Postgres, keys de B2, site keys.
+- Rotación documentada en `docs/runbooks/secrets-rotation.md`: `BETTER_AUTH_SECRET`, credenciales de Postgres, keys de B2, `CRON_SECRET`, `NEWSLETTER_TOKEN_SECRET`, site keys y la clave `age` de los backups.
 
 ## 6. Logs
 
