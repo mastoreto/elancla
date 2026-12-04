@@ -22,7 +22,8 @@
     "prepare": "husky",
     "db:migrate": "turbo run db:migrate",
     "db:reset": "turbo run db:reset",
-    "ops:restore": "bun scripts/ops/restoreBackup/restoreBackup.ts"
+    "ops:restore": "bun scripts/ops/restoreBackup/restoreBackup.ts",
+    "ops:backup-roundtrip": "bun --env-file=.env.test scripts/ops/backupRoundtrip/backupRoundtrip.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.8",
