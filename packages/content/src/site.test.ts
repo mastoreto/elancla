@@ -36,6 +36,7 @@ const SETTINGS: PublicSiteSettingsDto = {
     podcasts: "active",
     ministries: "active",
     visit: "outOfService",
+    newsletter: "active",
   },
   seoDescription: "Descripcion de prueba",
   social: {

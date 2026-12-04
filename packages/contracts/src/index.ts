@@ -9,6 +9,7 @@ export * from "./invitations";
 export * from "./me";
 export * from "./media";
 export * from "./ministries";
+export * from "./newsletter";
 export * from "./pages";
 export * from "./people";
 export * from "./platforms";

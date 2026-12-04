@@ -102,6 +102,8 @@ export const SITE_FALLBACK: SiteConfig = {
     podcasts: "active",
     ministries: "active",
     visit: "active",
+    // Without the API there is nothing to subscribe to: the newsletter stays hidden.
+    newsletter: "outOfService",
   },
   seoDescription: null,
   status: "online",

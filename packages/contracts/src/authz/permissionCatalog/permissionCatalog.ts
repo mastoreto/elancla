@@ -109,6 +109,13 @@ export const PERMISSION_CATALOG = {
     actions: CRUD_AND_PUBLISH,
     scopes: ALL_ONLY,
   },
+  // Newsletter: `publish` means send. Subscribers are managed with the same resource: `edit`
+  // unsubscribes one and `delete` erases the record (Ley 18.331).
+  newsletter: {
+    resource: "content.newsletter",
+    actions: CRUD_AND_PUBLISH,
+    scopes: ALL_ONLY,
+  },
   // Internal events are visible only to the roles of their audience, and only with this permission.
   calendarInternal: {
     resource: "calendar.internal",

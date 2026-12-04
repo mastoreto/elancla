@@ -161,6 +161,10 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
       ...everyAction(PERMISSIONS.events, "all"),
       ...everyAction(PERMISSIONS.sermons, "all"),
       ...everyAction(PERMISSIONS.podcasts, "all"),
+      // Sending (`publish`) and erasing subscribers (`delete`) stay with the admin.
+      grant(PERMISSIONS.newsletter.view, "all"),
+      grant(PERMISSIONS.newsletter.create, "all"),
+      grant(PERMISSIONS.newsletter.edit, "all"),
       grant(PERMISSIONS.calendarInternal.view, "all"),
       grant(PERMISSIONS.calendarYear.publish, "all"),
       grant(PERMISSIONS.ministryProfile.view, "all"),

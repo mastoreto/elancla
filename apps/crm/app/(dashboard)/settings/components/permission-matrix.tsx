@@ -68,6 +68,7 @@ const RESOURCE_ICONS: Record<PermissionResource, LucideIcon> = {
   "content.events": CalendarDays,
   "content.sermons": Mic,
   "content.podcasts": Podcast,
+  "content.newsletter": Mail,
   "calendar.internal": CalendarRange,
   "calendar.year": CalendarCheck,
   "ministries.profile": HeartHandshake,
