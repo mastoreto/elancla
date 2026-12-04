@@ -44,7 +44,10 @@ const NOT_INDEXABLE = 'noindex, nofollow';
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await routeRequest(context, next);
   const siteUrl = context.locals.site?.url;
-  if (!siteUrl || !isProductionRequest({ requestUrl: context.url, siteUrl })) {
+  const indexable =
+    siteUrl && isProductionRequest({ requestUrl: context.url, siteUrl });
+  // A page that already set its own (maintenance, closed: `noindex`) keeps it.
+  if (!indexable && !response.headers.has('X-Robots-Tag')) {
     response.headers.set('X-Robots-Tag', NOT_INDEXABLE);
   }
   return response;
