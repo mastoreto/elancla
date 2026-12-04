@@ -36,35 +36,37 @@ model Organization {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  siteSettings        SiteSettings?
-  documentSequences   DocumentSequence[]
-  invitations         Invitation[]
-  roles               Role[]
-  ministries          Ministry[]
-  auditLogs           AuditLog[]
-  mediaFiles          MediaFile[]
-  siteApiKeys         SiteApiKey[]
-  contentRevisions    ContentRevision[]
-  editorialSettings   EditorialSettings[]
-  personProfiles      PersonProfile[]
-  visitFaqs           VisitFaq[]
-  simplePages         SimplePage[]
-  posts               Post[]
-  categories          Category[]
-  ministryCategories  MinistryCategory[]
-  series              Series[]
-  scheduleSets        ScheduleSet[]
-  recurringActivities RecurringActivity[]
-  scheduleExceptions  ScheduleException[]
-  places              Place[]
-  calendarYears       CalendarYear[]
-  events              Event[]
-  calendarReminders   CalendarReminderSettings[]
-  sermons             Sermon[]
-  sermonSeries        SermonSeries[]
-  platformLinks       PlatformLink[]
-  podcastShows        PodcastShow[]
-  podcastEpisodes     PodcastEpisode[]
+  siteSettings          SiteSettings?
+  documentSequences     DocumentSequence[]
+  invitations           Invitation[]
+  roles                 Role[]
+  ministries            Ministry[]
+  auditLogs             AuditLog[]
+  mediaFiles            MediaFile[]
+  siteApiKeys           SiteApiKey[]
+  contentRevisions      ContentRevision[]
+  editorialSettings     EditorialSettings[]
+  personProfiles        PersonProfile[]
+  visitFaqs             VisitFaq[]
+  simplePages           SimplePage[]
+  posts                 Post[]
+  categories            Category[]
+  ministryCategories    MinistryCategory[]
+  series                Series[]
+  scheduleSets          ScheduleSet[]
+  recurringActivities   RecurringActivity[]
+  scheduleExceptions    ScheduleException[]
+  places                Place[]
+  calendarYears         CalendarYear[]
+  events                Event[]
+  calendarReminders     CalendarReminderSettings[]
+  sermons               Sermon[]
+  sermonSeries          SermonSeries[]
+  platformLinks         PlatformLink[]
+  podcastShows          PodcastShow[]
+  podcastEpisodes       PodcastEpisode[]
+  newsletterSubscribers NewsletterSubscriber[]
+  newsletterIssues      NewsletterIssue[]
 
   @@map("organizations")
 }
@@ -125,6 +127,9 @@ model SiteSettings {
 
   /// YouTube channel id (`UC…`) the sermon suggestions and the live status read from.
   youtubeChannelId String?
+
+  /// Origin of the public web (`https://elancla.org`): the base of the links in the newsletter emails.
+  publicSiteUrl String?
 
   version      Int                       @default(0)
   translations SiteSettingsTranslation[]
@@ -379,31 +384,33 @@ model PersonRoleTranslation {
 // Authorization lives in the RBAC models below (roles, permissions, ministries).
 
 model User {
-  id                     String               @id @default(uuid(7)) @db.Uuid
-  name                   String
-  email                  String               @unique
-  emailVerified          Boolean              @default(false)
-  image                  String?
+  id                      String               @id @default(uuid(7)) @db.Uuid
+  name                    String
+  email                   String               @unique
+  emailVerified           Boolean              @default(false)
+  image                   String?
   /// Better Auth two-factor plugin flag.
-  twoFactorEnabled       Boolean              @default(false)
+  twoFactorEnabled        Boolean              @default(false)
   /// How the person arranged the CRM summary (`summaryLayoutDto`); null is the default.
-  summaryLayout          Json?
-  createdAt              DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt              DateTime             @updatedAt @db.Timestamptz(3)
-  sessions               Session[]
-  accounts               Account[]
-  twoFactors             TwoFactor[]
-  invitationsSent        Invitation[]
-  siteApiKeysCreated     SiteApiKey[]
-  userRoles              UserRole[]
-  userMinistries         UserMinistry[]
-  mediaFiles             MediaFile[]
-  authoredRevisions      ContentRevision[]    @relation("RevisionAuthor")
-  reviewedRevisions      ContentRevision[]    @relation("RevisionReviewer")
-  personProfiles         PersonProfile[]
-  createdPosts           Post[]               @relation("PostCreator")
-  publishedCalendarYears CalendarYear[]
-  confirmedYearReviews   ActivityYearReview[]
+  summaryLayout           Json?
+  createdAt               DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime             @updatedAt @db.Timestamptz(3)
+  sessions                Session[]
+  accounts                Account[]
+  twoFactors              TwoFactor[]
+  invitationsSent         Invitation[]
+  siteApiKeysCreated      SiteApiKey[]
+  userRoles               UserRole[]
+  userMinistries          UserMinistry[]
+  mediaFiles              MediaFile[]
+  authoredRevisions       ContentRevision[]    @relation("RevisionAuthor")
+  reviewedRevisions       ContentRevision[]    @relation("RevisionReviewer")
+  personProfiles          PersonProfile[]
+  createdPosts            Post[]               @relation("PostCreator")
+  createdNewsletterIssues NewsletterIssue[]    @relation("NewsletterIssueCreator")
+  sentNewsletterIssues    NewsletterIssue[]    @relation("NewsletterIssueSender")
+  publishedCalendarYears  CalendarYear[]
+  confirmedYearReviews    ActivityYearReview[]
 
   @@map("users")
 }
@@ -1237,4 +1244,105 @@ model PodcastEpisode {
   @@index([organizationId])
   @@index([showId])
   @@map("podcast_episodes")
+}
+
+// ─── Newsletter (phase 1.9) ──────────────────────────────────────────────────
+
+enum NewsletterSubscriberStatus {
+  PENDING
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+enum NewsletterIssueStatus {
+  DRAFT
+  SENDING
+  SENT
+}
+
+/// Someone who asked for the newsletter from the public site. Double opt-in: only `CONFIRMED` ones
+/// receive issues. The confirmation token is stored hashed; the unsubscribe token is an HMAC of the
+/// id and is not stored. The IP is never kept (data minimization, Ley 18.331).
+model NewsletterSubscriber {
+  id                    String                     @id @default(uuid(7)) @db.Uuid
+  organizationId        String                     @db.Uuid
+  organization          Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Normalized: trimmed and lowercase.
+  email                 String
+  /// Max 80 chars (validated by the contracts).
+  name                  String?
+  locale                String
+  status                NewsletterSubscriberStatus @default(PENDING)
+  confirmTokenHash      String?
+  confirmTokenExpiresAt DateTime?                  @db.Timestamptz(3)
+  confirmSentAt         DateTime?                  @db.Timestamptz(3)
+  /// Version of the consent text the person accepted (`NEWSLETTER_CONSENT_VERSION`).
+  consentVersion        String
+  /// Route of the page where the form was filled in.
+  consentSource         String
+  consentAt             DateTime                   @db.Timestamptz(3)
+  /// The real opt-in: when the person confirmed from their inbox.
+  confirmedAt           DateTime?                  @db.Timestamptz(3)
+  unsubscribedAt        DateTime?                  @db.Timestamptz(3)
+  deliveries            NewsletterDelivery[]
+  createdAt             DateTime                   @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime                   @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, email])
+  @@index([organizationId, status])
+  @@map("newsletter_subscribers")
+}
+
+/// One mailing: a rich text per language plus the blog posts it highlights. Only `DRAFT` ones are
+/// edited. It is sent by the CRM in the request, to the confirmed subscribers.
+model NewsletterIssue {
+  id             String                       @id @default(uuid(7)) @db.Uuid
+  organizationId String                       @db.Uuid
+  organization   Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         NewsletterIssueStatus        @default(DRAFT)
+  /// Up to 6 blog post ids, in the order they appear in the email.
+  postIds        String[]                     @db.Uuid
+  createdById    String?                      @db.Uuid
+  createdBy      User?                        @relation("NewsletterIssueCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  sentById       String?                      @db.Uuid
+  sentBy         User?                        @relation("NewsletterIssueSender", fields: [sentById], references: [id], onDelete: SetNull)
+  sentAt         DateTime?                    @db.Timestamptz(3)
+  /// Optimistic lock (409 stale_version).
+  version        Int                          @default(1)
+  /// Logical delete (only drafts can be deleted).
+  deletedAt      DateTime?                    @db.Timestamptz(3)
+  translations   NewsletterIssueTranslation[]
+  deliveries     NewsletterDelivery[]
+  createdAt      DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                     @updatedAt @db.Timestamptz(3)
+
+  @@index([organizationId, status])
+  @@map("newsletter_issues")
+}
+
+model NewsletterIssueTranslation {
+  id      String          @id @default(uuid(7)) @db.Uuid
+  issueId String          @db.Uuid
+  issue   NewsletterIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  locale  String
+  /// Max 140 chars (validated by the contracts).
+  subject String
+  /// `RichTextDoc` (validated by the contracts).
+  body    Json
+
+  @@unique([issueId, locale])
+  @@map("newsletter_issue_translations")
+}
+
+/// Who already got an issue: makes the send idempotent (a retry only mails who is missing).
+model NewsletterDelivery {
+  issueId      String               @db.Uuid
+  issue        NewsletterIssue      @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  subscriberId String               @db.Uuid
+  subscriber   NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  sentAt       DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@id([issueId, subscriberId])
+  @@index([subscriberId])
+  @@map("newsletter_deliveries")
 }
