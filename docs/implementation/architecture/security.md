@@ -92,6 +92,17 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
    (secreto de cron) borra los hashes de días anteriores, y cada visita limpia los del mismo artículo.
    Rate limit de 30/min por IP reenviada (`x-forwarded-for`), 429 al excederlo.
 3. Newsletter: doble opt-in, rate limit por IP, respuesta idéntica exista o no el email.
+   *Como quedó (1.9):* la web reenvía a `POST /public/v1/:churchSlug/newsletter/{subscribe,confirm,unsubscribe}`
+   con la site key. `subscribe` responde siempre 202 con el mismo cuerpo, exista o no el email, y tiene rate limit
+   de 5 cada 10 minutos por IP reenviada (429); la IP **no se guarda** y la auditoría pública no lleva IP ni user
+   agent. La confirmación usa 32 bytes aleatorios de los que solo se guarda el sha256 (vence a los 7 días); el token
+   de baja no se guarda: es `<id>.<HMAC-SHA256(NEWSLETTER_TOKEN_SECRET, "unsubscribe:" + id)>`, se compara con
+   `timingSafeEqual` y funciona sin sesión. `confirm` y `unsubscribe` responden 200 sin datos o 410 `invalid_token`,
+   y nunca devuelven el email. La web no actúa con un GET (los escáneres de correo abren los enlaces): las páginas
+   `/newsletter/{confirmar,baja}` muestran un botón dentro de un `<form method="post">` y llevan `noindex`. Los
+   envíos llevan `List-Unsubscribe` y `List-Unsubscribe-Post` (RFC 8058). El CRM no da altas (el consentimiento tiene
+   que venir del suscriptor), no exporta la lista y permite borrar a un suscriptor con sus entregas; la auditoría
+   de ese borrado guarda solo el id. Un honeypot (`website`) frena a los bots simples; sin Turnstile por ahora.
 
 **Subida de archivos** (D-06):
 

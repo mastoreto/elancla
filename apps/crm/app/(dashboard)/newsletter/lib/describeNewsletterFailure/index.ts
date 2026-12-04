@@ -1,0 +1,1 @@
+export { describeNewsletterFailure } from "./describeNewsletterFailure";

@@ -65,6 +65,11 @@ describe("matchRouteRule", () => {
     ]);
   });
 
+  test("the newsletter and its issues need the view permission", () => {
+    expect(matchRouteRule("/newsletter")?.requires).toEqual([PERMISSIONS.newsletter.view]);
+    expect(matchRouteRule("/newsletter/0190-id")?.requires).toEqual([PERMISSIONS.newsletter.view]);
+  });
+
   test("an undeclared route has no rule (the proxy denies it)", () => {
     expect(matchRouteRule("/nope")).toBeUndefined();
     expect(matchRouteRule("/")).toBeUndefined();

@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   LayoutGrid,
+  Mail,
   MapPin,
   Mic,
   MonitorPlay,
@@ -272,6 +273,12 @@ export const navigationSections: NavigationSection[] = [
             url: getChurchRoutePath("ministries"),
             icon: HeartHandshake,
             requires: ROUTE_PERMISSIONS.ministries,
+          },
+          {
+            title: "Newsletter",
+            url: getChurchRoutePath("newsletter"),
+            icon: Mail,
+            requires: ROUTE_PERMISSIONS.newsletter,
           },
           {
             title: "Galería",

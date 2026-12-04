@@ -572,6 +572,8 @@ de servicio** (no se enruta y sale de la navegación). Convive con el estado gen
 consentimiento (Ley 18.331). Envío **manual** desde el CRM (se arma eligiendo artículos); no hay envío automático al publicar. Detalle en
 [`phases/1-content/1.9-newsletter.md`](./phases/1-content/1.9-newsletter.md).
 
+*Implementación (1.9):* el cuerpo de cada envío es texto enriquecido libre (`RichTextDoc`) más hasta 6 artículos en vivo, con una traducción por idioma y el fallback al idioma por defecto. El envío es directo y en el mismo request (lista de menos de 100): `NewsletterDelivery` lo hace idempotente y un fallo deja el envío en `SENDING` hasta **Reanudar**. `SITE_SECTION_KEYS` suma `newsletter`, que **arranca apagada** y solo se activa con la página `privacidad` publicada (409 `privacy_policy_required`) y con `SiteSettings.publicSiteUrl` cargada. Las páginas de confirmación y baja (`/newsletter/*`) no las bloquea el estado de la sección, y `newsletter` pasa a ser un slug raíz reservado. La auditoría de las acciones públicas no guarda IP ni user agent. `publish` en `content.newsletter` significa **enviar**.
+
 ## D-35 — Sermones
 
 **Aceptada.** Detalle en [`phases/1-content/1.7-sermons-podcasts.md`](./phases/1-content/1.7-sermons-podcasts.md).

@@ -1,4 +1,11 @@
-import { InvitationEmail, NoticeEmail, noticeVariants, PasswordResetEmail } from "@ancla/emails";
+import {
+  InvitationEmail,
+  NewsletterConfirmEmail,
+  NewsletterIssueEmail,
+  NoticeEmail,
+  noticeVariants,
+  PasswordResetEmail,
+} from "@ancla/emails";
 import { render } from "@react-email/render";
 
 export const EMAIL_TEMPLATES = {
@@ -22,6 +29,14 @@ export const EMAIL_TEMPLATES = {
   approved: {
     label: "Aprobada",
     render: () => render(<NoticeEmail {...noticeVariants.approved} />),
+  },
+  newsletterConfirm: {
+    label: "Newsletter: confirmación",
+    render: () => render(<NewsletterConfirmEmail {...NewsletterConfirmEmail.PreviewProps} />),
+  },
+  newsletterIssue: {
+    label: "Newsletter: envío",
+    render: () => render(<NewsletterIssueEmail {...NewsletterIssueEmail.PreviewProps} />),
   },
 } as const;
 

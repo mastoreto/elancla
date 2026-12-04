@@ -1,5 +1,5 @@
 export { DASHBOARD_URL, login, submitLogin } from "./login";
-export { clearMailTo, findLink, latestMailTo } from "./mailpit";
+export { clearMailTo, findLink, latestMailHeaders, latestMailTo } from "./mailpit";
 export { getPublic } from "./publicApi";
 export { clientAddressHeaders, expect, test } from "./test";
 export { totp } from "./totp";

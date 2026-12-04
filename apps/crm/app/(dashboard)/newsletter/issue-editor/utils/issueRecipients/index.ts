@@ -1,0 +1,1 @@
+export { describeIssueRecipients } from "./issueRecipients";
