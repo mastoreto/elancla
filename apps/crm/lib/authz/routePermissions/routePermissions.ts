@@ -66,6 +66,7 @@ export const ROUTE_PERMISSIONS = {
   website: [PERMISSIONS.site.view],
   blog: [PERMISSIONS.blogPosts.view],
   podcasts: [PERMISSIONS.podcasts.view],
+  newsletter: [PERMISSIONS.newsletter.view],
   sermons: [PERMISSIONS.sermons.view],
   ministries: [PERMISSIONS.ministryProfile.view],
   calendar: [PERMISSIONS.events.view],
