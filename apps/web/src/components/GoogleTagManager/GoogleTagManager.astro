@@ -1,9 +1,10 @@
 ---
-// Google Tag Manager, only on the production deployment (staging, previews and local runs send
-// nothing). `head` goes as high as possible in <head>; `body` right after <body> for visitors
-// without JS. Page views on client-side navigation come from GA4's "browser history" events
+// Google Tag Manager, only on the real site: the production deployment on the canonical domain
+// (staging, a test project, previews and local runs send nothing; see isProductionRequest).
+// `head` goes as high as possible in <head>; `body` right after <body> for visitors without JS. Page views on client-side navigation come from GA4's "browser history" events
 // (the router uses pushState), configured in the GTM container, not here.
-import { isProductionDeployment } from 'src/utils/isProductionDeployment';
+import { getSiteConfig } from '@ancla/content';
+import { isProductionRequest } from 'src/utils/isProductionRequest';
 
 interface Props {
   part: 'head' | 'body';
@@ -13,7 +14,11 @@ interface Props {
 const GTM_CONTAINER_ID = 'GTM-MLQJV3RN';
 
 const { part } = Astro.props;
-const enabled = isProductionDeployment();
+const site = Astro.locals.site ?? (await getSiteConfig());
+const enabled = isProductionRequest({
+  requestUrl: Astro.url,
+  siteUrl: site.url,
+});
 const noscriptSrc = `https://www.googletagmanager.com/ns.html?id=${GTM_CONTAINER_ID}`;
 ---
 
