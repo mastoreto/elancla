@@ -245,45 +245,52 @@ const mobileMenu = {
 
 
 <script>
-  const menuToggle = document.getElementById('menuToggle');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const menuClose = document.getElementById('mobileMenuClose');
-  const resourcesToggle = document.getElementById('resourcesToggle');
-  const resourcesList = document.getElementById('resourcesList') as HTMLElement | null;
-  const resourcesChevron = document.getElementById('resourcesChevron');
+  // The router swaps the menu on every page: bind the new elements on each `astro:page-load`.
+  function initMobileMenu(): void {
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (!mobileMenu || mobileMenu.dataset.bound) return;
+    mobileMenu.dataset.bound = 'true';
+    const menuClose = document.getElementById('mobileMenuClose');
+    const resourcesToggle = document.getElementById('resourcesToggle');
+    const resourcesList = document.getElementById('resourcesList') as HTMLElement | null;
+    const resourcesChevron = document.getElementById('resourcesChevron');
 
-  function openMenu() {
-    mobileMenu?.classList.add('is-open');
-    mobileMenu?.setAttribute('aria-hidden', 'false');
-    menuToggle?.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMenu() {
-    mobileMenu?.classList.remove('is-open');
-    mobileMenu?.setAttribute('aria-hidden', 'true');
-    menuToggle?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  menuToggle?.addEventListener('click', openMenu);
-  menuClose?.addEventListener('click', closeMenu);
-
-  mobileMenu?.querySelectorAll('.menu-close-trigger').forEach((el) => {
-    el.addEventListener('click', closeMenu);
-  });
-
-  resourcesToggle?.addEventListener('click', () => {
-    const isExpanded = resourcesToggle.getAttribute('aria-expanded') === 'true';
-
-    if (isExpanded) {
-      resourcesToggle.setAttribute('aria-expanded', 'false');
-      if (resourcesList) resourcesList.style.maxHeight = '0';
-      resourcesChevron?.classList.remove('rotate-180');
-    } else {
-      resourcesToggle.setAttribute('aria-expanded', 'true');
-      if (resourcesList) resourcesList.style.maxHeight = `${resourcesList.scrollHeight}px`;
-      resourcesChevron?.classList.add('rotate-180');
+    function openMenu(): void {
+      mobileMenu?.classList.add('is-open');
+      mobileMenu?.setAttribute('aria-hidden', 'false');
+      menuToggle?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
     }
-  });
+
+    function closeMenu(): void {
+      mobileMenu?.classList.remove('is-open');
+      mobileMenu?.setAttribute('aria-hidden', 'true');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    menuToggle?.addEventListener('click', openMenu);
+    menuClose?.addEventListener('click', closeMenu);
+
+    mobileMenu.querySelectorAll('.menu-close-trigger').forEach((el) => {
+      el.addEventListener('click', closeMenu);
+    });
+
+    resourcesToggle?.addEventListener('click', () => {
+      const isExpanded = resourcesToggle.getAttribute('aria-expanded') === 'true';
+
+      if (isExpanded) {
+        resourcesToggle.setAttribute('aria-expanded', 'false');
+        if (resourcesList) resourcesList.style.maxHeight = '0';
+        resourcesChevron?.classList.remove('rotate-180');
+      } else {
+        resourcesToggle.setAttribute('aria-expanded', 'true');
+        if (resourcesList) resourcesList.style.maxHeight = `${resourcesList.scrollHeight}px`;
+        resourcesChevron?.classList.add('rotate-180');
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initMobileMenu);
 </script>
