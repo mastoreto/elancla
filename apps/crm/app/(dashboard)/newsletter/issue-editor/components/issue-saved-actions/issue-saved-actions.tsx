@@ -78,7 +78,7 @@ export function IssueSavedActions({
           onConfirm={() => void actions.send(issue.version)}
           recipients={issue.recipients.pending}
           trigger={
-            <BoardButton data-testid="issue-send" disabled={off(plan.send)} variant="dark">
+            <BoardButton data-testid="issue-send" disabled={off(plan.send)} variant="soft">
               <Send aria-hidden="true" className={issueSavedActionsNewsletterPage.icon} />
               Enviar
             </BoardButton>
@@ -90,7 +90,7 @@ export function IssueSavedActions({
           data-testid="issue-resume"
           disabled={off(plan.resume)}
           onClick={() => void actions.send(issue.version)}
-          variant="dark"
+          variant="soft"
         >
           <RotateCw aria-hidden="true" className={issueSavedActionsNewsletterPage.icon} />
           Reanudar

@@ -21,7 +21,9 @@ const subscriberRowNewsletterPage = {
   name: cn("font-normal text-[var(--tinta-suave)]"),
   meta: cn("truncate text-[12.5px] text-[var(--tinta-apagada)]"),
   locale: cn("w-8 text-[12px] font-bold text-[var(--tinta-apagada)] uppercase"),
-  actions: cn("flex items-center gap-2"),
+  status: cn("sm:w-28"),
+  // Same width with or without the "Dar de baja" button, so the columns line up row after row.
+  actions: cn("flex items-center gap-2", "sm:w-44 sm:justify-end"),
   icon: cn("size-4"),
 };
 
@@ -60,9 +62,11 @@ export function SubscriberRow({ subscriber, canUnsubscribe, canDelete }: Subscri
         <span className={subscriberRowNewsletterPage.meta}>{describeConsent(subscriber)}</span>
       </div>
       <span className={subscriberRowNewsletterPage.locale}>{subscriber.locale}</span>
-      <StatusPill tone={subscriberStatusTone(subscriber.status)}>
-        {subscriberStatusLabel(subscriber.status)}
-      </StatusPill>
+      <span className={subscriberRowNewsletterPage.status}>
+        <StatusPill tone={subscriberStatusTone(subscriber.status)}>
+          {subscriberStatusLabel(subscriber.status)}
+        </StatusPill>
+      </span>
       <div className={subscriberRowNewsletterPage.actions}>
         {showUnsubscribe ? (
           <BoardButton
