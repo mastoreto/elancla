@@ -365,6 +365,69 @@ describe("createPublicClient", () => {
     expect((error as PublicApiError).status).toBe(429);
   });
 
+  const subscribeBody = {
+    email: "ana@example.org",
+    name: "Ana",
+    locale: "es",
+    consentVersion: "2026-12",
+    source: "/blog",
+    ip: "203.0.113.7",
+    userAgent: "Mozilla/5.0",
+  };
+
+  test("subscribeNewsletter posts the body and forwards the visitor address", async () => {
+    const calls: Call[] = [];
+    const client = pageClient(() => json({ accepted: true }, 202), calls);
+    await client.subscribeNewsletter(subscribeBody);
+    expect(calls).toEqual([
+      {
+        url: "https://crm.example.org/api/public/v1/el-ancla/newsletter/subscribe",
+        authorization: "Bearer k",
+        method: "POST",
+        forwardedFor: "203.0.113.7",
+        body: subscribeBody,
+      },
+    ]);
+  });
+
+  test("subscribeNewsletter throws with the status the API answered", async () => {
+    for (const status of [409, 429]) {
+      const error = await pageClient(() => json({}, status))
+        .subscribeNewsletter(subscribeBody)
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(PublicApiError);
+      expect((error as PublicApiError).status).toBe(status);
+    }
+  });
+
+  test("confirmNewsletter and unsubscribeNewsletter post the token, with no forwarded address", async () => {
+    const calls: Call[] = [];
+    const client = pageClient(() => json({}), calls);
+    await client.confirmNewsletter("tok en");
+    await client.unsubscribeNewsletter("abc.def");
+    expect(
+      calls.map(({ url, body, forwardedFor }) => [url, body, forwardedFor]),
+    ).toEqual([
+      [
+        "https://crm.example.org/api/public/v1/el-ancla/newsletter/confirm",
+        { token: "tok en" },
+        null,
+      ],
+      [
+        "https://crm.example.org/api/public/v1/el-ancla/newsletter/unsubscribe",
+        { token: "abc.def" },
+        null,
+      ],
+    ]);
+  });
+
+  test("confirmNewsletter throws 410 for a token that is not valid", async () => {
+    const error = await pageClient(() => json({}, 410))
+      .confirmNewsletter("x")
+      .catch((e: unknown) => e);
+    expect((error as PublicApiError).status).toBe(410);
+  });
+
   const emptySermonIndex = {
     locale: "es",
     sermons: [],

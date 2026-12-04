@@ -44,6 +44,9 @@ function clientReturning(
     getPodcasts: async () => ({ locale: "es", shows: [] }),
     getPodcastShow: async () => null,
     recordPostView: async () => {},
+    subscribeNewsletter: async () => {},
+    confirmNewsletter: async () => {},
+    unsubscribeNewsletter: async () => {},
     getPeople: async () => [],
     async getVisit(locale) {
       const result = results[Math.min(locales.length, results.length - 1)];

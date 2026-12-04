@@ -1,8 +1,13 @@
 // @ancla/content — dominio de contenido compartido (el CMS custom como librería).
 // Cliente de la API pública + renderers. el ancla (web) lee; iEkklesia (admin) escribe.
 
-// Re-exported so the web can check its own routes against it without depending on contracts.
-export { RESERVED_ROOT_SLUGS } from "@ancla/contracts";
+// Re-exported so the web can use these contract constants (reserved routes, the newsletter consent
+// version, the privacy page slug) without depending on contracts.
+export {
+  NEWSLETTER_CONSENT_VERSION,
+  PRIVACY_PAGE_SLUG,
+  RESERVED_ROOT_SLUGS,
+} from "@ancla/contracts";
 export {
   type BlogIndexLoader,
   type BlogLoaderOptions,
@@ -43,6 +48,16 @@ export {
   type PublicMinistryLeader,
   type PublicMinistrySummary,
 } from "./ministries";
+export {
+  confirmNewsletter,
+  createNewsletterActions,
+  type NewsletterActions,
+  type SubscribeNewsletterBody,
+  type SubscribeOutcome,
+  subscribeNewsletter,
+  type TokenOutcome,
+  unsubscribeNewsletter,
+} from "./newsletter";
 export {
   createPageLoader,
   createPagesLoader,

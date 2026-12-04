@@ -57,6 +57,9 @@ function clientFor(options: {
     getLive: async () => ({ live: false }),
     getPodcasts: async () => ({ locale: "es", shows: [] }),
     getPodcastShow: async () => null,
+    subscribeNewsletter: async () => {},
+    confirmNewsletter: async () => {},
+    unsubscribeNewsletter: async () => {},
     getVisit: async () => {
       throw new Error("not used");
     },
