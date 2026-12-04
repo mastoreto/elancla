@@ -2,6 +2,7 @@ import type { Permission } from "@ancla/contracts";
 import { PERMISSIONS } from "@ancla/contracts";
 import { churchToDashboardRouteMap } from "@/lib/church";
 import {
+  ANNOUNCEMENT_NEW_ROUTE_PERMISSIONS,
   CALENDAR_EDIT_ROUTE_PERMISSIONS,
   MINISTRY_CONFIG_ROUTE_PERMISSIONS,
   PAGES_ROUTE_PERMISSIONS,
@@ -46,6 +47,8 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { path: "/sermons/series", requires: SERMON_SERIES_ROUTE_PERMISSIONS },
   // The show editor needs the edit permission; the podcast list and the episode editor only the view one.
   { path: "/podcasts/shows", requires: PODCAST_SHOWS_ROUTE_PERMISSIONS },
+  // Creating an announcement needs the create permission; the list and the editor only the view one.
+  { path: "/announcements/new", requires: ANNOUNCEMENT_NEW_ROUTE_PERMISSIONS },
   // The copy wizard and the reminder recipients need the edit permission (the API checks it too).
   { path: "/calendar/copy", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
   { path: "/calendar/reminders", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
