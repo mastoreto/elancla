@@ -14,6 +14,7 @@ import enNewsletter from './messages/en/newsletter.json';
 import enNotFound from './messages/en/not-found.json';
 import enPodcastsPage from './messages/en/podcasts-page.json';
 import enSermonsPage from './messages/en/sermons-page.json';
+import enShare from './messages/en/share.json';
 import enSimplePage from './messages/en/simple-page.json';
 import enSiteStatus from './messages/en/site-status.json';
 import enVisit from './messages/en/visit.json';
@@ -32,6 +33,7 @@ import esNewsletter from './messages/es/newsletter.json';
 import esNotFound from './messages/es/not-found.json';
 import esPodcastsPage from './messages/es/podcasts-page.json';
 import esSermonsPage from './messages/es/sermons-page.json';
+import esShare from './messages/es/share.json';
 import esSimplePage from './messages/es/simple-page.json';
 import esSiteStatus from './messages/es/site-status.json';
 import esVisit from './messages/es/visit.json';
@@ -50,6 +52,7 @@ import ptNewsletter from './messages/pt/newsletter.json';
 import ptNotFound from './messages/pt/not-found.json';
 import ptPodcastsPage from './messages/pt/podcasts-page.json';
 import ptSermonsPage from './messages/pt/sermons-page.json';
+import ptShare from './messages/pt/share.json';
 import ptSimplePage from './messages/pt/simple-page.json';
 import ptSiteStatus from './messages/pt/site-status.json';
 import ptVisit from './messages/pt/visit.json';
@@ -71,6 +74,7 @@ export const messages = {
     notFound: esNotFound,
     podcastsPage: esPodcastsPage,
     sermonsPage: esSermonsPage,
+    share: esShare,
     simplePage: esSimplePage,
     visit: esVisit,
     siteStatus: esSiteStatus,
@@ -91,6 +95,7 @@ export const messages = {
     notFound: ptNotFound,
     podcastsPage: ptPodcastsPage,
     sermonsPage: ptSermonsPage,
+    share: ptShare,
     simplePage: ptSimplePage,
     visit: ptVisit,
     siteStatus: ptSiteStatus,
@@ -111,6 +116,7 @@ export const messages = {
     notFound: enNotFound,
     podcastsPage: enPodcastsPage,
     sermonsPage: enSermonsPage,
+    share: enShare,
     simplePage: enSimplePage,
     visit: enVisit,
     siteStatus: enSiteStatus,

@@ -7,6 +7,7 @@ import {
   renderRichText,
 } from '@ancla/content';
 import { cn } from '@ancla/utils';
+import ShareLinks from 'src/components/ShareLinks';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, interpolate, localizePath } from 'src/i18n/utils';
@@ -160,6 +161,8 @@ const sermonDetailStyles = {
       />
 
       <SermonMeta items={facts} />
+
+      <ShareLinks url={canonical} title={sermon.title} copy={messages.share} />
 
       <div class={sermonDetailStyles.content}>
         {notesHtml && <SermonRichText title={copy.notes} html={notesHtml} />}
