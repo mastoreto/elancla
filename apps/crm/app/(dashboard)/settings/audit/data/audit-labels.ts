@@ -89,6 +89,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.podcastEpisode.created]: "Episodio de podcast creado",
   [AUDIT_ACTIONS.podcastEpisode.deleted]: "Episodio de podcast eliminado",
   [AUDIT_ACTIONS.podcastEpisode.linksUpdated]: "Enlaces del episodio editados",
+  [AUDIT_ACTIONS.announcement.created]: "Aviso creado",
+  [AUDIT_ACTIONS.announcement.deleted]: "Aviso eliminado",
   [AUDIT_ACTIONS.newsletterSubscriber.subscribed]: "Alta en el newsletter solicitada",
   [AUDIT_ACTIONS.newsletterSubscriber.confirmed]: "Alta en el newsletter confirmada",
   [AUDIT_ACTIONS.newsletterSubscriber.unsubscribed]: "Baja del newsletter",

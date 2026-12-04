@@ -61,6 +61,21 @@ describe("sermons and podcasts presets", () => {
   });
 });
 
+describe("announcements preset", () => {
+  test("only the content editor manages announcements, and publishes them", () => {
+    const holders = SYSTEM_ROLE_PRESETS.filter((preset) =>
+      preset.grants.some((g) => g.resource === "content.announcements"),
+    ).map((preset) => preset.key);
+    expect(holders).toEqual(["content-editor"]);
+    const editor = SYSTEM_ROLE_PRESETS.find((p) => p.key === "content-editor");
+    expect(
+      editor?.grants.some(
+        (g) => g.resource === "content.announcements" && g.action === "publish",
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("institutional site presets", () => {
   test("the content editor manages settings, people, visit and pages", () => {
     const editor = SYSTEM_ROLE_PRESETS.find((p) => p.key === "content-editor");
