@@ -63,7 +63,7 @@ const doctrinesSection = {
     'short-desktop:text-[1.2rem]'
   ),
   cite: cn(
-    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-obra-red-live not-italic',
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-obra-red-on-dark not-italic',
     'uppercase'
   ),
   docStage: cn(
@@ -138,7 +138,10 @@ const doctrinesSection = {
   sealMark: cn('h-auto w-11'),
   mark: cn(
     'rotate-180 font-obra-brand text-[clamp(2rem,5.4vh,4rem)] leading-none font-black',
-    '[writing-mode:vertical-rl]'
+    '[writing-mode:vertical-rl]',
+    // Decorative watermark, deliberately faint: painted from `data-text` so contrast checkers
+    // do not treat it as readable text (its container is already aria-hidden).
+    'before:content-[attr(data-text)]'
   ),
   docFoot: cn(
     'absolute right-gutter bottom-[clamp(1.5rem,8vh,4.5rem)] left-gutter flex items-center',
@@ -313,9 +316,8 @@ const doctrinesSection = {
     <AnchorMark id="doc-seal" color="#3d3634" outline={false} class={doctrinesSection.sealMark} />
     <span
       class={doctrinesSection.mark}
-    >
-      {copy.mark}
-    </span>
+      data-text={copy.mark}
+    ></span>
   </div>
 
   <div

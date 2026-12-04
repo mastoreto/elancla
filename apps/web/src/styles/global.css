@@ -61,13 +61,13 @@
   --color-accent-soft: #ffeff0;
   --color-highlight: #a18a6e;
 
-  --font-display: "Fraunces", serif;
-  --font-sans: "Libre Franklin", sans-serif;
-  --font-ui: "Inter", sans-serif;
-  --font-body: "Merriweather", serif;
-  --font-montserrat: "Montserrat", sans-serif;
-  --font-fraunces: "Fraunces", serif;
-  --font-libre-franklin: "Libre Franklin", sans-serif;
+  /* `--face-*` are emitted by Astro's Fonts API (astro.config.mjs) with metric-matched fallbacks. */
+  --font-display: var(--face-fraunces);
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--face-inter);
+  --font-body: var(--face-merriweather);
+  --font-montserrat: var(--face-montserrat);
+  --font-fraunces: var(--face-fraunces);
   --font-barastika: "Barastika", sans-serif;
   --font-futura-bold: "FuturaNo2D", "Futura No2 D OT Bold", sans-serif;
   --font-futura: "Futura No2 D OT Medium", sans-serif;
@@ -168,6 +168,8 @@
   --color-obra-white: #ffffff; /* stays white in dark mode, unlike `white` (see the .dark overrides) */
   --color-obra-red: #a8141b;
   --color-obra-red-live: #ff2e34;
+  /* Same red lifted just enough for 4.5:1 on the dark obra-warm ground (small text). */
+  --color-obra-red-on-dark: #ff3b3f;
   /* Blog design covers: the four tones of the editorial seeds (`BLOG_COVER_TINTS` keys). */
   --color-cover-paper: #efebe3;
   --color-cover-cream: #f0e9dd;
@@ -183,7 +185,7 @@
     "FuturaNo2D", "Futura No2 D OT Medium", system-ui, sans-serif;
   --font-obra-brand: "Barastika", "Boston Angel Bold", serif;
   /* Older editorial template (ContentPage) */
-  --font-label-mono: "JetBrains Mono", monospace;
+  --font-label-mono: var(--face-jetbrains-mono);
   --color-charcoal: #141414;
   --color-sandstone: #f1ede4;
 

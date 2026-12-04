@@ -6,6 +6,7 @@ import LoadingOverlay from 'src/components/LoadingOverlay';
 import Nav from 'src/components/Nav';
 import SiteStatusScreen from 'src/components/SiteStatusScreen';
 import '../../styles/global.css';
+import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import {
   getAnnouncements,
@@ -141,6 +142,14 @@ if (pageType === 'article' && article) {
     })
   );
 }
+
+// Brand faces (`@font-face` in styles/global.css) that the landing paints above the fold
+// (title, eyebrows, nav); the logo's Barastika sits below it and loads on demand.
+const BRAND_FONT_PRELOADS = [
+  '/assets/fonts/Boston%20Angel%20Bold.woff2',
+  '/assets/fonts/futura-no2-d-ot-medium.woff2',
+  '/assets/fonts/futura-no2-d-bold.woff2',
+];
 
 const layout = {
   container: cn(
@@ -365,14 +374,16 @@ const layout = {
       })();
     </script>
 
-    <!-- Fuentes consolidadas en una sola petición con display=swap -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Libre+Franklin:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-    />
+    <!-- Google families are self-hosted by Astro's Fonts API (astro.config.mjs). Only what the
+         first viewport paints is preloaded: Inter (nav, UI) plus the brand faces below. -->
+    <Font cssVariable="--face-inter" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--face-merriweather" />
+    <Font cssVariable="--face-fraunces" />
+    <Font cssVariable="--face-jetbrains-mono" />
+    <Font cssVariable="--face-montserrat" />
+    {BRAND_FONT_PRELOADS.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
   </head>
   <body class={layout.container}>
     <GoogleTagManager part="body" />

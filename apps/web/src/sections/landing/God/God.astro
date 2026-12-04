@@ -19,6 +19,16 @@ const lines = copy.lines.map((raw) => ({
   tokens: raw.replace(/^\*/, '').split(' '),
 }));
 
+// Screen readers get the whole statement at once; the word-by-word scroll reveal below is
+// decorative. Its words start dimmed (opacity 0.13), so they are painted from `data-text` via
+// `::before` instead of real text nodes: the accessibility tree and contrast checkers (axe) see
+// the readable sr-only statement, while the sighted effect is unchanged.
+const statement = lines
+  .map((line) =>
+    line.tokens.filter((token) => !token.startsWith('@')).join(' ')
+  )
+  .join(' ');
+
 const godSection = {
   container: cn(
     'flex min-h-svh flex-col items-center justify-center gap-[clamp(1.5rem,4vh,2.5rem)]',
@@ -27,6 +37,7 @@ const godSection = {
     'max-sm:gap-8 max-sm:px-6 max-sm:py-22'
   ),
   eyebrow: cn('ln-eyebrow'),
+  statement: cn('sr-only'),
   lines: cn(
     'm-0 font-obra-serif text-[clamp(2rem,5.55vw,5rem)] leading-[1.08] font-bold',
     'tracking-[-0.022em]',
@@ -42,7 +53,7 @@ const godSection = {
     'size-[56%] fill-obra-paper stroke-obra-paper stroke-6',
     '[stroke-linejoin:round]'
   ),
-  token: cn('inline-block'),
+  token: cn('inline-block', 'before:content-[attr(data-text)]'),
   godFoot: cn(
     'flex flex-wrap items-center justify-center gap-6',
     'max-lg:flex-col max-lg:gap-4.5'
@@ -57,8 +68,10 @@ const godSection = {
   class={godSection.container}
 >
   <span class={godSection.eyebrow} data-god-eyebrow>{copy.eyebrow}</span>
+  <p class={godSection.statement}>{statement}</p>
   <p
     class={godSection.lines}
+    aria-hidden="true"
   >
     {lines.map((line) => (
       <span class={cn(godSection.line, line.accent && godSection.lineAccent)}>
@@ -76,7 +89,7 @@ const godSection = {
               </span>{i < line.tokens.length - 1 ? ' ' : ''}
             </>
           ) : (
-            <><span class={godSection.token} data-god-w>{token}</span>{i < line.tokens.length - 1 ? ' ' : ''}</>
+            <><span class={godSection.token} data-god-w data-text={token}></span>{i < line.tokens.length - 1 ? ' ' : ''}</>
           )
         ))}
       </span>

@@ -1,5 +1,5 @@
 /** biome-ignore-all assist/source/organizeImports: <false positive> */
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -45,6 +45,58 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  // Google fonts are downloaded at build time and served from our own origin (no render-blocking
+  // request to googleapis, no third-party font hosts). Each `cssVariable` is consumed by the
+  // `--font-*` tokens in styles/global.css; only the weights the site renders are included.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Inter',
+      cssVariable: '--face-inter',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Merriweather',
+      cssVariable: '--face-merriweather',
+      weights: ['300 700'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Fraunces',
+      cssVariable: '--face-fraunces',
+      weights: ['300 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['serif'],
+      // Optical size axis, as before: large headings switch to the high-contrast cut.
+      options: { experimental: { variableAxis: { opsz: [[9, 144]] } } },
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'JetBrains Mono',
+      cssVariable: '--face-jetbrains-mono',
+      weights: ['400 600'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['monospace'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Montserrat',
+      cssVariable: '--face-montserrat',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+  ],
   vite: {
     resolve: {
       alias: {

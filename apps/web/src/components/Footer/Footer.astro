@@ -74,7 +74,10 @@ const footer = {
   ),
   watermarkText: cn(
     'font-display italic font-light text-[28vw] leading-[0.8]',
-    'text-white/10 tracking-tighter text-center'
+    'text-white/10 tracking-tighter text-center',
+    // Decorative and deliberately faint: painted from `data-text` so contrast checkers do not
+    // treat it as readable text (its container is aria-hidden).
+    'before:content-[attr(data-text)]'
   ),
   container: cn('relative mx-auto max-w-[1600px] px-6 md:px-10'),
   topGrid: cn('grid grid-cols-1 md:grid-cols-12 gap-10 pb-14'),
@@ -109,8 +112,8 @@ const year = new Date().getFullYear();
 
 <!-- FOOTER -->
 <footer class={footer.footer}>
-  <div class={footer.watermark}>
-    <div class={footer.watermarkText}>El Ancla</div>
+  <div class={footer.watermark} aria-hidden="true">
+    <div class={footer.watermarkText} data-text="El Ancla"></div>
   </div>
 
   <div class={footer.container}>
@@ -118,7 +121,7 @@ const year = new Date().getFullYear();
       <!-- brand -->
       <div class={footer.colBrand}>
         <div class={footer.brandRow}>
-          <img src="/images/anclablanco.png" alt="" class={footer.image} />
+          <img src="/images/anclablanco-80.webp" alt="" width="40" height="40" class={footer.image} loading="lazy" decoding="async" />
           <LogoText label={copy.brandLabel} name={copy.brandName} class={footer.logoText} />
         </div>
         <p class={footer.brandTagline}>

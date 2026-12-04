@@ -1,7 +1,12 @@
 ---
 import AnchorMark from 'src/components/AnchorMark';
 import Button from 'src/components/ui/Button';
-import { HERO_PHOTO_COLUMNS } from 'src/data/heroPhotoColumns';
+import {
+  HERO_ABOVE_THE_FOLD_TILES,
+  HERO_PHOTO_COLUMNS,
+  HERO_PHOTO_WIDTHS,
+  HERO_TILE_SIZES,
+} from 'src/data/heroPhotoColumns';
 import type { Locale } from 'src/i18n/config';
 import type { Messages } from 'src/i18n/messages';
 import { localizePath } from 'src/i18n/utils';
@@ -18,6 +23,10 @@ interface Props {
 }
 const { copy, locale, street, worshipTime } = Astro.props;
 const [line1, ...rest] = street.split(', ');
+
+/** Only the first copy's leading tiles are on screen at load; the rest drifts in later. */
+const isAboveTheFold = (copyIndex: number, tileIndex: number): boolean =>
+  copyIndex === 0 && tileIndex < HERO_ABOVE_THE_FOLD_TILES;
 
 const DRIFT_ANIMATION = {
   up: 'animate-drift-up',
@@ -164,17 +173,19 @@ const heroSection = {
           >
             {[0, 1].map((copyIndex) => (
               <div>
-                {col.tiles.map((tile) => (
+                {col.tiles.map((tile, tileIndex) => (
                   <div
                     class={heroSection.tile}
                     style={`--h: ${tile.h}px`}
                   >
                     <img
                       src={`/images/hero/hero${tile.n}-md.webp`}
+                      srcset={`/images/hero/hero${tile.n}-sm.webp ${HERO_PHOTO_WIDTHS[tile.n].sm}w, /images/hero/hero${tile.n}-md.webp ${HERO_PHOTO_WIDTHS[tile.n].md}w`}
+                      sizes={HERO_TILE_SIZES}
                       alt=""
                       class={heroSection.tileImage}
                       style={`object-position: ${tile.pos}`}
-                      loading={copyIndex === 0 ? 'eager' : 'lazy'}
+                      loading={isAboveTheFold(copyIndex, tileIndex) ? 'eager' : 'lazy'}
                       decoding="async"
                       draggable="false"
                     />
