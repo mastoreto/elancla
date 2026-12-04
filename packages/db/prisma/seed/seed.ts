@@ -10,13 +10,23 @@ import { seedBlog } from "./seedBlog";
 import { seedCalendar } from "./seedCalendar";
 import { seedCalendarEvents } from "./seedCalendarEvents";
 import { seedMinistries } from "./seedMinistries";
-import { seedNewsletter } from "./seedNewsletter";
+import { seedNewsletter, seedPublicSiteUrl } from "./seedNewsletter";
 import { seedPeople } from "./seedPeople";
 import { seedPodcasts } from "./seedPodcasts";
 import { seedRoles } from "./seedRoles";
 import { seedSermons } from "./seedSermons";
 import { seedSimplePages } from "./seedSimplePages";
 import { seedVisit } from "./seedVisit";
+
+/**
+ * `SEED_PROFILE=production` seeds only the church's real base: organization, site settings, roles,
+ * the worship schedule and yearly calendar, and the privacy policy draft. Everything else (team,
+ * ministries, FAQ, posts, sermons, podcasts, notices, newsletter) is example content for
+ * development and is entered from the CRM in production. The calendar events and the privacy draft
+ * need an author: they are skipped until the first admin exists, so seed again after the invite.
+ */
+const SEED_PROFILE =
+  process.env.SEED_PROFILE === "production" ? "production" : "development";
 
 async function seed(): Promise<void> {
   const organization = await db.organization.upsert({
@@ -51,13 +61,22 @@ async function seed(): Promise<void> {
   }
 
   await seedRoles(db, organization.id);
+  await seedPublicSiteUrl(db, organization.id);
+  await seedCalendar(db, organization.id);
+  await seedCalendarEvents(db, organization.id);
+  await seedSimplePages(db, organization.id);
+
+  if (SEED_PROFILE === "production") {
+    console.info(
+      `Seeded organization "${organization.slug}" (production: no example content).`,
+    );
+    return;
+  }
+
   await seedPeople(db, organization.id);
   await seedMinistries(db, organization.id);
   await seedVisit(db, organization.id);
-  await seedSimplePages(db, organization.id);
   await seedBlog(db, organization.id);
-  await seedCalendar(db, organization.id);
-  await seedCalendarEvents(db, organization.id);
   await seedSermons(db, organization.id);
   await seedPodcasts(db, organization.id);
   await seedAnnouncements(db, organization.id);
