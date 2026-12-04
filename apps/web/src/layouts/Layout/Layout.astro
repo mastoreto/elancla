@@ -1,6 +1,7 @@
 ---
 import AnnouncementDialog from 'src/components/AnnouncementDialog';
 import Footer from 'src/components/Footer';
+import GoogleTagManager from 'src/components/GoogleTagManager';
 import LoadingOverlay from 'src/components/LoadingOverlay';
 import Nav from 'src/components/Nav';
 import SiteStatusScreen from 'src/components/SiteStatusScreen';
@@ -167,6 +168,8 @@ const layout = {
     <meta name="theme-color" content={site.themeColor} />
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
+
+    <GoogleTagManager part="head" />
 
     <!-- Iconos -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -372,6 +375,7 @@ const layout = {
     />
   </head>
   <body class={layout.container}>
+    <GoogleTagManager part="body" />
     <LoadingOverlay />
     <div id="readprog" class={layout.readprog}></div>
     <Nav locale={locale} status={site.status} sections={site.sections} liveLabel={liveLabel} />

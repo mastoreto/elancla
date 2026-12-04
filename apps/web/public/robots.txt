@@ -1,8 +1,0 @@
-# Everything is open: search engines, AI search and AI training crawlers (GPTBot, ClaudeBot,
-# Google-Extended, Applebot-Extended, CCBot...). The church wants to be known and quoted.
-User-agent: *
-Allow: /
-Disallow: /404
-Disallow: /api/
-
-Sitemap: https://elancla.uy/sitemap.xml

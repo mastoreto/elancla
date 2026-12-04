@@ -1,6 +1,8 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSiteConfig } from '@ancla/content';
+import type { APIContext, MiddlewareNext } from 'astro';
 import { getLocaleFromUrl, localizePath } from 'src/i18n/utils';
+import { isProductionDeployment } from 'src/utils/isProductionDeployment';
 import { markSiteOffline } from 'src/utils/markSiteOffline';
 import { sectionForPath } from 'src/utils/sectionForPath';
 
@@ -10,7 +12,10 @@ import { sectionForPath } from 'src/utils/sectionForPath';
 // Si el sitio no está online, las páginas salen como 503 + Retry-After + noindex.
 // Lo mismo por sección (D-33): en mantenimiento el Layout muestra la pantalla de
 // sección (503); fuera de servicio se reescribe a la 404.
-export const onRequest = defineMiddleware(async (context, next) => {
+async function routeRequest(
+  context: APIContext,
+  next: MiddlewareNext
+): Promise<Response> {
   const locale = getLocaleFromUrl(context.url);
   try {
     context.locals.site = await getSiteConfig(locale);
@@ -31,4 +36,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return markSiteOffline(await next());
   }
   return next();
+}
+
+// Staging, previews and local runs are never indexed, whatever each page says (see robots.txt).
+const NOT_INDEXABLE = 'noindex, nofollow';
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const response = await routeRequest(context, next);
+  if (!isProductionDeployment())
+    response.headers.set('X-Robots-Tag', NOT_INDEXABLE);
+  return response;
 });
