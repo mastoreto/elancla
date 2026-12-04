@@ -277,7 +277,8 @@ const nav = {
         )}
 
         <details class={nav.localeSwitcher}>
-          <summary class={nav.languageSummary} aria-label={copy.language.label}>
+          <summary class={nav.languageSummary}>
+            <span class="sr-only">{copy.language.label}</span>
             <span aria-hidden="true">{currentLocale.flag}</span>
             <span>{currentLocale.label}</span>
           </summary>

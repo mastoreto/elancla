@@ -116,6 +116,7 @@ const mobileMenu = {
   role="dialog"
   aria-label={copy.menuOpen}
   aria-hidden="true"
+  inert
 >
   <div class={mobileMenu.panel}>
     <!-- Top bar con logo repetido + botón cerrar -->
@@ -259,6 +260,7 @@ const mobileMenu = {
     function openMenu(): void {
       mobileMenu?.classList.add('is-open');
       mobileMenu?.setAttribute('aria-hidden', 'false');
+      if (mobileMenu) mobileMenu.inert = false;
       menuToggle?.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
     }
@@ -266,6 +268,8 @@ const mobileMenu = {
     function closeMenu(): void {
       mobileMenu?.classList.remove('is-open');
       mobileMenu?.setAttribute('aria-hidden', 'true');
+      // Closed, its links must not be focusable (they are hidden from assistive tech).
+      if (mobileMenu) mobileMenu.inert = true;
       menuToggle?.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
     }
