@@ -7,6 +7,10 @@
     {
       "path": "/api/internal/platforms/refresh",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/internal/newsletter/purge",
+      "schedule": "0 6 * * *"
     }
   ]
 }
