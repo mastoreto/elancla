@@ -11772,6 +11772,9 @@
                     "defaultLocale": {
                       "type": "string"
                     },
+                    "timezone": {
+                      "type": "string"
+                    },
                     "version": {
                       "type": "integer"
                     }
@@ -11805,6 +11808,7 @@
                     "translations",
                     "locales",
                     "defaultLocale",
+                    "timezone",
                     "version"
                   ],
                   "additionalProperties": false
@@ -12508,6 +12512,9 @@
                     "defaultLocale": {
                       "type": "string"
                     },
+                    "timezone": {
+                      "type": "string"
+                    },
                     "version": {
                       "type": "integer"
                     }
@@ -12541,6 +12548,7 @@
                     "translations",
                     "locales",
                     "defaultLocale",
+                    "timezone",
                     "version"
                   ],
                   "additionalProperties": false
