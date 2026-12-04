@@ -168,6 +168,8 @@
   --color-obra-white: #ffffff; /* stays white in dark mode, unlike `white` (see the .dark overrides) */
   --color-obra-red: #a8141b;
   --color-obra-red-live: #ff2e34;
+  /* Same red lifted just enough for 4.5:1 on the dark obra-warm ground (small text). */
+  --color-obra-red-on-dark: #ff3b3f;
   /* Blog design covers: the four tones of the editorial seeds (`BLOG_COVER_TINTS` keys). */
   --color-cover-paper: #efebe3;
   --color-cover-cream: #f0e9dd;

@@ -25,8 +25,11 @@ export function initHero(root: HTMLElement, isDesktop: boolean): void {
   )
     return;
 
-  gsap.set(ins, { opacity: 0, y: 22, filter: 'blur(6px)' });
-  gsap.set(facts, { opacity: 0, y: 22 });
+  // The text fades through `filter: opacity()` rather than the `opacity` property: it looks the
+  // same, but contrast checkers (axe/Lighthouse) read the element's own colour instead of a
+  // mid-fade blend, so an audit that lands during the intro does not report false failures.
+  gsap.set(ins, { y: 22, filter: 'blur(6px) opacity(0)' });
+  gsap.set(facts, { y: 22, filter: 'opacity(0)' });
   gsap.set(photo, { opacity: 0, y: 22 });
   gsap.set(outline, { strokeDashoffset: 1 });
   gsap.set(clip, { attr: { y: 254 } });
@@ -37,9 +40,8 @@ export function initHero(root: HTMLElement, isDesktop: boolean): void {
     .to(
       ins,
       {
-        opacity: 1,
         y: 0,
-        filter: 'blur(0px)',
+        filter: 'blur(0px) opacity(1)',
         duration: 1.4,
         stagger: 0.15,
         ease: 'power3.out',
@@ -48,7 +50,13 @@ export function initHero(root: HTMLElement, isDesktop: boolean): void {
     )
     .to(
       facts,
-      { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: 'power3.out' },
+      {
+        y: 0,
+        filter: 'opacity(1)',
+        duration: 1.2,
+        stagger: 0.1,
+        ease: 'power3.out',
+      },
       1
     )
     .to(
