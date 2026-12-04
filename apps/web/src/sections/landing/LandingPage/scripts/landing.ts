@@ -1,4 +1,10 @@
-import { getLenis, gsap, ScrollTrigger, startLenis } from 'src/scripts/lenis';
+import {
+  gsap,
+  ScrollTrigger,
+  startLenis,
+  whenUnlocked,
+} from 'src/scripts/lenis';
+import { arriveAtPendingSection } from 'src/scripts/sectionLinks';
 import { initClosing } from 'src/sections/landing/Closing/scripts/closing';
 import { initDoctrines } from 'src/sections/landing/Doctrines/scripts/doctrines';
 import { initGod } from 'src/sections/landing/God/scripts/god';
@@ -14,6 +20,9 @@ type LandingWindow = typeof window & {
   __lnCleanup?: () => void;
   __lnBound?: boolean;
 };
+/** A beat on the home before gliding, so the visitor knows where they landed. */
+const ARRIVAL_PAUSE_MS = 350;
+
 const SECTION_IDS = [
   'inicio',
   'dios',
@@ -63,6 +72,7 @@ function mount(): void {
       r.setAttribute('y', '0');
     });
     w.__lnCleanup = undefined;
+    arriveAtPendingSection();
     return;
   }
 
@@ -84,29 +94,17 @@ function mount(): void {
     }
   );
 
-  // In-page links (nav, CTAs) glide through Lenis so pinned sections stay in sync.
-  const onClick = (e: MouseEvent) => {
-    const a = (e.target as Element | null)?.closest<HTMLAnchorElement>(
-      'a[href*="#"]'
-    );
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-    const url = new URL(a.href, window.location.href);
-    if (
-      url.pathname.replace(/\/$/, '') !==
-        window.location.pathname.replace(/\/$/, '') ||
-      !url.hash
-    )
-      return;
-    const target = document.querySelector<HTMLElement>(url.hash);
-    const lenis = getLenis();
-    if (!target || !lenis) return;
-    e.preventDefault();
-    lenis.scrollTo(target, { offset: 0, duration: 1.4 });
-  };
-  document.addEventListener('click', onClick);
+  // A section asked from the nav (or a shared `/#domingo` link): once the intro has released the
+  // page and the pins are measured, glide there so the visitor sees the way down.
+  let arrival = 0;
+  const stopWaiting = whenUnlocked(() => {
+    ScrollTrigger.refresh();
+    arrival = window.setTimeout(arriveAtPendingSection, ARRIVAL_PAUSE_MS);
+  });
 
   w.__lnCleanup = () => {
-    document.removeEventListener('click', onClick);
+    stopWaiting();
+    window.clearTimeout(arrival);
     mm.revert();
     for (const t of ScrollTrigger.getAll()) t.kill();
     stopLenis();
