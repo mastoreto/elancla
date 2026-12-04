@@ -1,6 +1,7 @@
 import { createAuthRouter } from "./core/auth";
 import { createApp, createRouter } from "./core/createApp";
 import { openApiConfig } from "./core/openapi";
+import { announcementsRoutes } from "./modules/announcements";
 import { auditRoutes } from "./modules/audit";
 import { blogInternalRoutes, blogRoutes } from "./modules/blog";
 import {
@@ -116,12 +117,20 @@ const newsletterRoutes = createRouter()
   .route("/", newsletterIssuesRoutes)
   .route("/", newsletterInternalRoutes);
 
+/**
+ * The announcement routes have their own type for the same reason: chained into `routes` they
+ * push `hc<AppType>` over the instantiation depth limit. The CRM announcement pages use
+ * `hc<AnnouncementsAppType>`.
+ */
+const announcementRoutes = createRouter().route("/", announcementsRoutes);
+
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
   .route("/", routes)
   .route("/", calendarRoutes)
   .route("/", sermonRoutes)
   .route("/", podcastRoutes)
+  .route("/", announcementRoutes)
   .route("/public/v1", publicRoutes)
   .route("/", createAuthRouter());
 
@@ -138,4 +147,5 @@ export type AppType = typeof routes;
 export type CalendarAppType = typeof calendarRoutes;
 export type SermonsAppType = typeof sermonRoutes;
 export type PodcastsAppType = typeof podcastRoutes;
+export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;

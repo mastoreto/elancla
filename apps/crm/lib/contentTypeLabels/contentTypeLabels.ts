@@ -7,4 +7,5 @@ export const CONTENT_TYPE_LABELS: Record<InboxItemDto["contentType"], string> = 
   event: "Evento del calendario",
   sermon: "Sermón",
   "podcast-episode": "Episodio de podcast",
+  announcement: "Aviso del sitio",
 };

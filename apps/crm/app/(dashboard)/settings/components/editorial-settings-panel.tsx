@@ -26,6 +26,7 @@ const CONTENT_TYPE_LABELS: Record<EditorialContentTypeParam, string> = {
   event: "Eventos",
   sermon: "Sermones",
   "podcast-episode": "Podcasts",
+  announcement: "Avisos",
 };
 
 const editorialSettingsPanelSettingsPage = {

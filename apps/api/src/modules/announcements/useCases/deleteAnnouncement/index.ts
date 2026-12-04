@@ -1,0 +1,1 @@
+export { deleteAnnouncement } from "./deleteAnnouncement";
