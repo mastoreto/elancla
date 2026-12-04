@@ -1,4 +1,6 @@
 import {
+  publicAnnouncementsDto,
+  publicAnnouncementsQuery,
   publicBlogIndexDto,
   publicBlogQuery,
   publicCalendarDto,
@@ -37,6 +39,7 @@ import {
 import { newsletterPublicRoutes } from "../newsletter";
 import { requireSiteKey } from "./guards";
 import {
+  getPublicAnnouncements,
   getPublicBlogIndex,
   getPublicCalendar,
   getPublicLive,
@@ -366,6 +369,24 @@ const liveRoute = createRoute({
   },
 });
 
+const announcementsRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/announcements",
+  tags: ["announcements"],
+  summary:
+    "The announcements to show in a modal now: published and within their period, by priority (at most five), in the requested language. Cached like the live status: one that ended stops showing within about 90 seconds.",
+  middleware: [requireSiteKey],
+  request: { params: churchParams, query: publicAnnouncementsQuery },
+  responses: {
+    200: jsonResponse("The current announcements", publicAnnouncementsDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid or not for this church",
+    ),
+    404: problemResponse("The church was not found"),
+  },
+});
+
 /** One bucket per forwarded visitor address; the web forwards the visitor's, not its own. */
 const POST_VIEWS_RATE_LIMIT = {
   name: "post-views",
@@ -541,6 +562,15 @@ export const publicRoutes = createRouter()
       degraded ? PUBLIC_LIVE_DEGRADED_CACHE_CONTROL : PUBLIC_LIVE_CACHE_CONTROL,
     );
     return c.json(live, 200);
+  })
+  .openapi(announcementsRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const announcements = await getPublicAnnouncements({
+      organizationId: organizationId as string,
+      requestedLocale: c.req.valid("query").locale,
+    });
+    c.header("Cache-Control", PUBLIC_LIVE_CACHE_CONTROL);
+    return c.json(announcements, 200);
   })
   .openapi(postViewRoute, async (c) => {
     const { organizationId } = c.get("ctx");

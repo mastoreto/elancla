@@ -1,4 +1,5 @@
 export {
+  type AnnouncementsAppType,
   type AppType,
   app,
   type CalendarAppType,

@@ -10,6 +10,10 @@ export {
   type SermonEntry,
   type SermonPlatformData,
 } from "./buildSermonEntries";
+export {
+  type PickedAnnouncementTranslation,
+  pickAnnouncementTranslation,
+} from "./pickAnnouncementTranslation";
 export { pickLocalizedValue, type ServedLocales } from "./pickLocalizedValue";
 export {
   type PickedMinistryTranslation,

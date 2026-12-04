@@ -1,4 +1,5 @@
 import {
+  announcementSnapshot,
   blogPostDraftSnapshot,
   blogPostSnapshot,
   type EditorialContentTypeParam,
@@ -13,6 +14,7 @@ import {
 import type { EditorialContentType, Prisma } from "@ancla/db";
 import type { z } from "zod";
 import type { Access, AuthenticatedContext } from "../../../core/context";
+import { announcementBeforeGoLive, announcementExists } from "./announcement";
 import {
   blogPostBeforeGoLive,
   blogPostExists,
@@ -231,6 +233,22 @@ export const EDITORIAL_TYPES: Record<
     crmPath: (entityId) => `/podcasts/episodes/${entityId}`,
     entityExists: podcastEpisodeExists,
     beforeGoLive: podcastEpisodeBeforeGoLive,
+    validateSnapshot: validateSnapshotLocales,
+  },
+  announcement: {
+    contentType: "ANNOUNCEMENT",
+    param: "announcement",
+    label: "un aviso del sitio",
+    permissions: {
+      view: PERMISSIONS.announcements.view,
+      edit: PERMISSIONS.announcements.edit,
+      publish: PERMISSIONS.announcements.publish,
+    },
+    ministryScoped: false,
+    snapshotSchema: announcementSnapshot,
+    crmPath: (entityId) => `/announcements/${entityId}`,
+    entityExists: announcementExists,
+    beforeGoLive: announcementBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },
 };

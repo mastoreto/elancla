@@ -1938,6 +1938,143 @@ const rows: MatrixRow[] = [
     },
   ]),
 
+  // announcements: view lists, create makes one with its first draft, delete removes one that is not
+  // live. The content goes through the editorial workflow.
+  ...(
+    [
+      ["GET", "/content/announcements", undefined],
+      ["POST", "/content/announcements", {}],
+      ["DELETE", `/content/announcements/${UNKNOWN_ID}`, undefined],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+    {
+      who: PERMISSIONS.ministryFinance.view,
+      caller: [grant(PERMISSIONS.ministryFinance.view, "all")],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+    // Podcast permissions open nothing here.
+    {
+      who: PERMISSIONS.podcasts.publish,
+      caller: [grant(PERMISSIONS.podcasts.publish)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+  {
+    who: PERMISSIONS.announcements.view,
+    caller: [grant(PERMISSIONS.announcements.view)],
+    method: "GET",
+    path: "/content/announcements",
+    expected: 200,
+  },
+  ...(
+    [
+      [
+        "POST",
+        "/content/announcements",
+        {},
+        PERMISSIONS.announcements.create,
+        400,
+      ],
+      [
+        "DELETE",
+        `/content/announcements/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.announcements.delete,
+        404,
+      ],
+    ] as const
+  ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
+    {
+      // An empty body never reaches the use case; a delete reaches it and finds nothing.
+      who: permission,
+      caller: [grant(permission)],
+      method,
+      path,
+      body,
+      expected: allowed,
+    },
+    {
+      who: PERMISSIONS.announcements.view,
+      caller: [grant(PERMISSIONS.announcements.view)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+  // The editorial routes of the type answer to its own resource: view reads, edit saves, publish
+  // publishes. Nobody else reaches them.
+  ...(
+    [
+      ["GET", `/editorial/announcement/${UNKNOWN_ID}`, undefined],
+      ["PUT", `/editorial/announcement/${UNKNOWN_ID}/draft`, {}],
+      ["POST", `/editorial/announcement/${UNKNOWN_ID}/publish`, undefined],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+    {
+      who: PERMISSIONS.podcasts.publish,
+      caller: [grant(PERMISSIONS.podcasts.publish)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+
+  {
+    who: PERMISSIONS.announcements.view,
+    caller: [grant(PERMISSIONS.announcements.view)],
+    method: "GET",
+    path: `/editorial/announcement/${UNKNOWN_ID}`,
+    expected: 404,
+  },
+  {
+    who: PERMISSIONS.announcements.view,
+    caller: [grant(PERMISSIONS.announcements.view)],
+    method: "PUT",
+    path: `/editorial/announcement/${UNKNOWN_ID}/draft`,
+    body: { snapshot: {} },
+    expected: 403,
+  },
+  {
+    who: PERMISSIONS.announcements.view,
+    caller: [grant(PERMISSIONS.announcements.view)],
+    method: "POST",
+    path: `/editorial/announcement/${UNKNOWN_ID}/publish`,
+    expected: 403,
+  },
+  {
+    who: PERMISSIONS.announcements.publish,
+    caller: [grant(PERMISSIONS.announcements.publish)],
+    method: "POST",
+    path: `/editorial/announcement/${UNKNOWN_ID}/publish`,
+    expected: 404,
+  },
+
   // newsletter: `view` reads the subscribers and the issues, `create` makes an issue, `edit` replaces
   // a draft, unsubscribes someone and previews or tests an issue, `delete` erases a subscriber or
   // deletes a draft and `publish` sends. Nothing else opens any of it.

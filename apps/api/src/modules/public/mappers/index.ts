@@ -1,3 +1,4 @@
+export { toPublicAnnouncementDto } from "./toPublicAnnouncementDto";
 export { toPublicBlogBody } from "./toPublicBlogBody";
 export { toPublicBlogImage, webpVariantsOf } from "./toPublicBlogImages";
 export { byNewest, toPublicBlogIndexDto } from "./toPublicBlogIndexDto";

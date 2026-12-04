@@ -109,6 +109,12 @@ export const PERMISSION_CATALOG = {
     actions: CRUD_AND_PUBLISH,
     scopes: ALL_ONLY,
   },
+  // Announcements (modal on the web) go through the editorial workflow; the row is created and deleted directly.
+  announcements: {
+    resource: "content.announcements",
+    actions: CRUD_AND_PUBLISH,
+    scopes: ALL_ONLY,
+  },
   // Newsletter: `publish` means send. Subscribers are managed with the same resource: `edit`
   // unsubscribes one and `delete` erases the record (Ley 18.331).
   newsletter: {

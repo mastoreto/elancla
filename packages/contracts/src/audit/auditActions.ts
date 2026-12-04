@@ -132,6 +132,10 @@ export const AUDIT_ACTIONS = {
     deleted: "podcastEpisode.deleted",
     linksUpdated: "podcastEpisode.linksUpdated",
   },
+  announcement: {
+    created: "announcement.created",
+    deleted: "announcement.deleted",
+  },
   newsletterSubscriber: {
     subscribed: "newsletterSubscriber.subscribed",
     confirmed: "newsletterSubscriber.confirmed",
