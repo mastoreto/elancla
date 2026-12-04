@@ -86,7 +86,17 @@ const sundaySection = {
       class={sundaySection.photo}
       data-sun-photo
     >
-      <img src="/images/salon.jpg" alt={copy.photoAlt} class={sundaySection.photoImage} loading="lazy" decoding="async" />
+      <img
+        src="/images/salon-960.webp"
+        srcset="/images/salon-640.webp 640w, /images/salon-960.webp 960w, /images/salon-1400.webp 1400w"
+        sizes="(min-width: 1024px) 920px, 100vw"
+        width="1400"
+        height="1126"
+        alt={copy.photoAlt}
+        class={sundaySection.photoImage}
+        loading="lazy"
+        decoding="async"
+      />
       <span
         class={sundaySection.photoCaption}
       >
