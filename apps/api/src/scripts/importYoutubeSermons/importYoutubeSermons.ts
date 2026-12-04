@@ -1,4 +1,4 @@
-// One-off import of the church's YouTube sermons (run in production at launch, phase 1.10):
+// One-off import of the church's YouTube sermons (run in production at launch, phase 1.11):
 //   bun run --filter @ancla/api import:sermons -- --org <slug> --playlist <id> [--dry-run]
 // It is idempotent: what is already linked to a video is skipped. With --dry-run it prints what
 // it would import and writes nothing. Needs YOUTUBE_API_KEY; the channel comes from the

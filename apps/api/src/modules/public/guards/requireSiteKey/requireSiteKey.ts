@@ -20,7 +20,7 @@ function bearerTokenOf(header: string | undefined): string {
  * It is the access declaration of the public routes: they have no session on purpose.
  */
 // ponytail: no rate limit here. `rateLimit` is keyed by IP and the caller is the web server, so it
-// would throttle the whole site; phase 1.10 puts a per-route firewall rule, or a limit per key id.
+// would throttle the whole site; phase 1.11 puts a per-route firewall rule, or a limit per key id.
 export const requireSiteKey: MiddlewareHandler<AppEnv> = declareAccess(
   async (c, next) => {
     const parsed = parseSiteKey(bearerTokenOf(c.req.header("authorization")));

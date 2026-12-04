@@ -63,6 +63,9 @@ el resumen con el enlace.
 | D-53 | Gobierno: bases de padrón, acreditación y votaciones (implementación posterior) | aceptada (bases) |
 | D-54 | Acta de asamblea: redacción en vivo con guardado automático y offline, o carga de archivo | aceptada |
 | D-55 | Versionado: SemVer único del monorepo con commit-and-tag-version | aceptada |
+| D-56 | Resumen del CRM por rol | aceptada |
+| D-57 | Cada persona ordena su Resumen | aceptada |
+| D-58 | Avisos programados en modal para los visitantes de la web | aceptada |
 
 ---
 
@@ -605,7 +608,7 @@ propio tipo de app (`SermonsAppType`) para no pasar el límite de instanciación
 inicial `importYoutubeSermons` (`bun run --filter @ancla/api import:sermons -- --org <slug> --playlist <id>
 [--dry-run]`): idempotente, crea los sermones publicados con la primitiva de go-live del motor (autor de la revisión y
 actor del go-live: el admin más antiguo de la organización; `sermon.imported` con el actor de sistema `import:sermons`) y
-vincula las series desde las playlists del canal; se corre en la 1.10.
+vincula las series desde las playlists del canal; se corre en la 1.11.
 
 ## D-36 — Podcasts
 
@@ -800,7 +803,7 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 - Mientras sea `0.x`: `feat` → minor, `fix` y demás → patch, breaking → minor (`preMajor`).
 - **`v0.1.0` = base técnica** (cierre de la fase 0.7).
 - Cada `develop → main` con features sube el minor (0.2.0…), con solo fixes sube el patch (0.2.1).
-- **`1.0.0`** recién con producción (1.10) y tesorería (fase 2) en uso real.
+- **`1.0.0`** recién con producción (1.11) y tesorería (fase 2) en uso real.
 - Flujo: en `develop`, con todo mergeado, `bun run release` (bump + changelog + commit + tag) →
   `git push --follow-tags` → PR `develop → main`. El job `version` del CI falla si el `package.json`
   del PR no supera el último tag de `main`.
@@ -832,3 +835,18 @@ generados de los Conventional Commits con `commit-and-tag-version`.
 - Se mueve arrastrando o con botones (accesible con teclado y táctil).
 - Se guarda por usuario en `User.summaryLayout` (`GET`/`PUT /me/summary-layout`); no aplica en
   «Ver como». El orden guardado nunca da acceso a una tarjeta; las nuevas van al final.
+
+## D-58 — Avisos en la web
+
+**Aceptada.** La iglesia programa **avisos** (culto de Navidad, de Pascua, horario de verano…) que
+la web muestra en un modal a los visitantes durante un período. Es la subfase 1.10; el lanzamiento
+pasa a ser la 1.11.
+
+- Cada aviso tiene un período (`startsAt`–`endsAt`), un título y un texto corto traducibles (D-26),
+  una imagen opcional y un botón opcional con enlace (interno o externo, https).
+- Sale en **cualquier página** de la web, en la primera que visite la persona.
+- Se ve **una vez hasta cerrarlo**: al cerrarlo no vuelve a salir en ese navegador mientras dure el
+  aviso. Se recuerda en el navegador (`localStorage`), sin cookies ni datos personales.
+- Con varios avisos vigentes a la vez sale **uno solo, por prioridad** (orden manual); el siguiente
+  aparece en la próxima visita, una vez cerrado el primero.
+
