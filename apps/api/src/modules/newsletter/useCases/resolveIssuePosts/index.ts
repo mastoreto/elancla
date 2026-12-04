@@ -1,0 +1,1 @@
+export { resolveIssuePosts } from "./resolveIssuePosts";

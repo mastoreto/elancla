@@ -16,6 +16,7 @@ import {
 } from "../../data";
 import { resolveSectionStatuses, StaleVersionError } from "../../domain";
 import { toSiteSettingsDto } from "../../mappers";
+import { assertNewsletterCanBeEnabled } from "../assertNewsletterCanBeEnabled";
 
 const STATUSES = {
   online: "ONLINE",
@@ -49,7 +50,7 @@ function toColumns(
   return {
     ...plain,
     status: status === undefined ? undefined : STATUSES[status],
-    // The map is replaced as a whole; a key left out goes back to `active`.
+    // The map is replaced as a whole; a key left out goes back to its initial status.
     sectionStatuses:
       sections === undefined ? undefined : resolveSectionStatuses(sections),
   };
@@ -69,6 +70,13 @@ export async function updateSiteSettings(
       throw new NotFoundError("The site settings were not found");
     }
     assertLocalesAreEnabled(body.translations, organization.locales);
+    if (body.sections !== undefined) {
+      await assertNewsletterCanBeEnabled({
+        organizationId: ctx.organizationId,
+        before: resolveSectionStatuses(current.sectionStatuses).newsletter,
+        after: resolveSectionStatuses(body.sections).newsletter,
+      });
+    }
 
     const applied = await updateSiteSettingsIfVersion(
       tx,

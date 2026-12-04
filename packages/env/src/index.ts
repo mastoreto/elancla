@@ -15,6 +15,8 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.string().url().optional(),
     // Secreto del hash anónimo de visitas del blog (API).
     VIEW_HASH_SECRET: z.string().min(32).optional(),
+    // Clave del token de baja del newsletter (API).
+    NEWSLETTER_TOKEN_SECRET: z.string().min(32).optional(),
   },
   client: {
     // URL base del admin para el authClient (Better Auth en el browser).
@@ -26,6 +28,7 @@ export const env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     VIEW_HASH_SECRET: process.env.VIEW_HASH_SECRET,
+    NEWSLETTER_TOKEN_SECRET: process.env.NEWSLETTER_TOKEN_SECRET,
     NEXT_PUBLIC_BETTER_AUTH_URL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
   },
   emptyStringAsUndefined: true,

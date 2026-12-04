@@ -8,6 +8,7 @@ export const SITE_SECTION_KEYS = [
   "podcasts",
   "ministries",
   "visit",
+  "newsletter",
 ] as const;
 export type SiteSectionKey = (typeof SITE_SECTION_KEYS)[number];
 
@@ -51,6 +52,18 @@ const optionalText = (max: number = SHORT_TEXT_MAX_LENGTH) =>
   z.string().trim().max(max).nullable();
 // A social link ends up in an href: only web schemes.
 const httpUrl = z.url({ protocol: /^https?$/ }).max(URL_MAX_LENGTH);
+function isBareOrigin(value: string): boolean {
+  try {
+    return new URL(value).origin === value;
+  } catch {
+    return false;
+  }
+}
+
+/** An origin with no path, query or fragment (`https://elancla.org`): links are built on top of it. */
+const httpOrigin = httpUrl.refine(isBareOrigin, {
+  message: "Must be an origin without a path (https://example.org)",
+});
 /** `UC` followed by 22 URL-safe characters: what the YouTube API calls a channel id. */
 export const YOUTUBE_CHANNEL_ID_PATTERN = /^UC[\w-]{22}$/;
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -85,7 +98,9 @@ export const siteSettingsDto = z.strictObject({
   linkedin: z.string().nullable(),
   /** YouTube channel the sermon suggestions and the live status read from (`UC…`). */
   youtubeChannelId: z.string().nullable(),
-  /** Complete map: keys never configured come back as `active`. */
+  /** Origin of the public web: the base of the links in the newsletter emails. */
+  publicSiteUrl: z.string().nullable(),
+  /** Complete map: keys never configured come back as `active` (the newsletter, as `outOfService`). */
   sections: siteSectionsDto,
   translations: z.record(z.string(), seoTranslationDto),
   locales: z.array(z.string()),
@@ -122,7 +137,8 @@ const editableFields = z.strictObject({
   spotify: httpUrl.nullable(),
   linkedin: httpUrl.nullable(),
   youtubeChannelId: z.string().regex(YOUTUBE_CHANNEL_ID_PATTERN).nullable(),
-  /** Replaces the whole map; a key left out falls back to `active`. */
+  publicSiteUrl: httpOrigin.nullable(),
+  /** Replaces the whole map; a key left out goes back to its initial status. */
   sections: siteSectionsDto.partial(),
   /** Replaces only the locales sent; locales the organization does not use are rejected (400). */
   translations: z.record(z.string(), seoTranslationDto),

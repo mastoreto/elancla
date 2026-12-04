@@ -8,6 +8,7 @@ const SECTION_ROOTS: Record<SiteSectionKey, string> = {
   podcasts: '/podcasts',
   ministries: '/ministerios',
   visit: '/visitanos',
+  newsletter: '/newsletter',
 };
 
 // The calendar also serves its feed at `/calendario-anual.ics`.

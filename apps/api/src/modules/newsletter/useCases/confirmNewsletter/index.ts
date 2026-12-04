@@ -1,0 +1,1 @@
+export { confirmNewsletter } from "./confirmNewsletter";

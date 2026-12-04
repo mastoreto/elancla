@@ -25,6 +25,8 @@ const TABLES_WITHOUT_TENANT = new Set([
   "series_translations",
   "sermon_series_translations",
   "podcast_show_translations",
+  "newsletter_issue_translations",
+  "newsletter_deliveries",
   "schedule_set_translations",
   "recurring_activity_translations",
   "recurring_activity_ministries",
@@ -56,6 +58,7 @@ const COMPOSITE_PK_TABLES = new Set([
   "recurring_activity_ministries",
   "event_audience_roles",
   "podcast_show_hosts",
+  "newsletter_deliveries",
 ]);
 
 async function applicationTables(): Promise<string[]> {

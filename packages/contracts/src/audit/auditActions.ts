@@ -132,6 +132,20 @@ export const AUDIT_ACTIONS = {
     deleted: "podcastEpisode.deleted",
     linksUpdated: "podcastEpisode.linksUpdated",
   },
+  newsletterSubscriber: {
+    subscribed: "newsletterSubscriber.subscribed",
+    confirmed: "newsletterSubscriber.confirmed",
+    unsubscribed: "newsletterSubscriber.unsubscribed",
+    deleted: "newsletterSubscriber.deleted",
+  },
+  newsletterIssue: {
+    created: "newsletterIssue.created",
+    updated: "newsletterIssue.updated",
+    deleted: "newsletterIssue.deleted",
+    testSent: "newsletterIssue.testSent",
+    sendStarted: "newsletterIssue.sendStarted",
+    sent: "newsletterIssue.sent",
+  },
   series: {
     created: "series.created",
     updated: "series.updated",

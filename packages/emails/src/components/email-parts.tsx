@@ -129,10 +129,17 @@ export function EmailBar({
   );
 }
 
-export function EmailFallbackLink({ url }: { url: string }) {
+export function EmailFallbackLink({
+  url,
+  label = "¿El botón no funciona? Copia este enlace en tu navegador:",
+}: {
+  url: string;
+  /** The sentence before the link, in the language of the email. */
+  label?: string;
+}) {
   return (
     <>
-      ¿El botón no funciona? Copia este enlace en tu navegador:
+      {label}
       <br />
       <Link
         href={url}

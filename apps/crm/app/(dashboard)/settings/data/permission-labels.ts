@@ -42,6 +42,10 @@ export const PERMISSION_RESOURCE_INFO: Record<PermissionResource, { label: strin
       label: "Podcasts",
       hint: "Cargar, editar y publicar programas y episodios",
     },
+    "content.newsletter": {
+      label: "Newsletter",
+      hint: "Ver suscriptores, armar envíos y enviarlos",
+    },
     "calendar.internal": {
       label: "Calendario: eventos internos",
       hint: "Ver los eventos internos de su audiencia",

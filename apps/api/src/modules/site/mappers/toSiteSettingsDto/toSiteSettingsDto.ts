@@ -42,6 +42,7 @@ export function toSiteSettingsDto(
     spotify: settings.spotify,
     linkedin: settings.linkedin,
     youtubeChannelId: settings.youtubeChannelId,
+    publicSiteUrl: settings.publicSiteUrl,
     sections: resolveSectionStatuses(settings.sectionStatuses),
     translations: Object.fromEntries(
       settings.translations.map((translation) => [

@@ -9,6 +9,7 @@ import { seedBlog } from "./seedBlog";
 import { seedCalendar } from "./seedCalendar";
 import { seedCalendarEvents } from "./seedCalendarEvents";
 import { seedMinistries } from "./seedMinistries";
+import { seedNewsletter } from "./seedNewsletter";
 import { seedPeople } from "./seedPeople";
 import { seedPodcasts } from "./seedPodcasts";
 import { seedRoles } from "./seedRoles";
@@ -58,6 +59,7 @@ async function seed(): Promise<void> {
   await seedCalendarEvents(db, organization.id);
   await seedSermons(db, organization.id);
   await seedPodcasts(db, organization.id);
+  await seedNewsletter(db, organization.id);
 
   console.info(`Seeded organization "${organization.slug}".`);
 }

@@ -1044,6 +1044,21 @@ const rows: MatrixRow[] = [
     expected: 401,
   },
 
+  {
+    who: "anonymous",
+    caller: "anonymous",
+    method: "GET",
+    path: "/internal/newsletter/purge",
+    expected: 401,
+  },
+  {
+    who: "admin (a session is not the cron secret)",
+    caller: ["admin"],
+    method: "GET",
+    path: "/internal/newsletter/purge",
+    expected: 401,
+  },
+
   // editorial: each route is guarded by the permission of the content type (blog posts here).
   ...(
     [
@@ -1921,6 +1936,155 @@ const rows: MatrixRow[] = [
       body,
       expected: 403,
     },
+  ]),
+
+  // newsletter: `view` reads the subscribers and the issues, `create` makes an issue, `edit` replaces
+  // a draft, unsubscribes someone and previews or tests an issue, `delete` erases a subscriber or
+  // deletes a draft and `publish` sends. Nothing else opens any of it.
+  ...(
+    [
+      ["GET", "/content/newsletter/subscribers", undefined],
+      [
+        "POST",
+        `/content/newsletter/subscribers/${UNKNOWN_ID}/unsubscribe`,
+        undefined,
+      ],
+      ["DELETE", `/content/newsletter/subscribers/${UNKNOWN_ID}`, undefined],
+      ["GET", "/content/newsletter/issues", undefined],
+      ["GET", `/content/newsletter/issues/${UNKNOWN_ID}`, undefined],
+      ["POST", "/content/newsletter/issues", {}],
+      ["PATCH", `/content/newsletter/issues/${UNKNOWN_ID}`, {}],
+      ["DELETE", `/content/newsletter/issues/${UNKNOWN_ID}`, undefined],
+      ["GET", `/content/newsletter/issues/${UNKNOWN_ID}/preview`, undefined],
+      ["POST", `/content/newsletter/issues/${UNKNOWN_ID}/test`, {}],
+      ["POST", `/content/newsletter/issues/${UNKNOWN_ID}/send`, {}],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+    {
+      who: PERMISSIONS.ministryFinance.view,
+      caller: [grant(PERMISSIONS.ministryFinance.view, "all")],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+    // Podcast permissions open nothing here.
+    {
+      who: PERMISSIONS.podcasts.publish,
+      caller: [grant(PERMISSIONS.podcasts.publish)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+  ...["/content/newsletter/subscribers", "/content/newsletter/issues"].map(
+    (path): MatrixRow => ({
+      who: PERMISSIONS.newsletter.view,
+      caller: [grant(PERMISSIONS.newsletter.view)],
+      method: "GET",
+      path,
+      expected: 200,
+    }),
+  ),
+  ...(
+    [
+      [
+        "GET",
+        `/content/newsletter/issues/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.newsletter.view,
+        404,
+      ],
+      [
+        "POST",
+        "/content/newsletter/issues",
+        {},
+        PERMISSIONS.newsletter.create,
+        400,
+      ],
+      [
+        "PATCH",
+        `/content/newsletter/issues/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.newsletter.edit,
+        400,
+      ],
+      [
+        "DELETE",
+        `/content/newsletter/issues/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.newsletter.delete,
+        404,
+      ],
+      [
+        "POST",
+        `/content/newsletter/subscribers/${UNKNOWN_ID}/unsubscribe`,
+        undefined,
+        PERMISSIONS.newsletter.edit,
+        404,
+      ],
+      [
+        "DELETE",
+        `/content/newsletter/subscribers/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.newsletter.delete,
+        404,
+      ],
+      [
+        "GET",
+        `/content/newsletter/issues/${UNKNOWN_ID}/preview`,
+        undefined,
+        PERMISSIONS.newsletter.edit,
+        400,
+      ],
+      [
+        "POST",
+        `/content/newsletter/issues/${UNKNOWN_ID}/test`,
+        {},
+        PERMISSIONS.newsletter.edit,
+        400,
+      ],
+      [
+        "POST",
+        `/content/newsletter/issues/${UNKNOWN_ID}/send`,
+        {},
+        PERMISSIONS.newsletter.publish,
+        400,
+      ],
+    ] as const
+  ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
+    {
+      // An empty body never reaches the use case; a missing issue is a 404.
+      who: permission,
+      caller: [grant(permission)],
+      method,
+      path,
+      body,
+      expected: allowed,
+    },
+    // `view` alone, when the route needs more, is refused.
+    ...(permission === PERMISSIONS.newsletter.view
+      ? []
+      : [
+          {
+            who: PERMISSIONS.newsletter.view,
+            caller: [grant(PERMISSIONS.newsletter.view)],
+            method,
+            path,
+            body,
+            expected: 403,
+          } satisfies MatrixRow,
+        ]),
   ]),
 
   // The seeded admin holds everything, resources added later included.

@@ -1,0 +1,22 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`renderNewsletterConfirmEmail plain text snapshot 1`] = `
+"Iglesia El Ancla
+
+✉
+
+Confirma tu suscripción
+
+Pediste recibir las novedades de Iglesia El Ancla por correo. Para empezar, confirma que este es tu email.
+
+Confirmar mi suscripción https://elancla.example/newsletter/confirmar?token=abc
+
+Este enlace vence en 7 días. Si no fuiste tú, puedes ignorar este correo: no te vamos a escribir.
+
+----------------------------------------
+
+¿El botón no funciona? Copia este enlace en tu navegador:
+https://elancla.example/newsletter/confirmar?token=abc
+
+Recibiste este correo porque alguien pidió suscribirse. ana@example.test"
+`;
