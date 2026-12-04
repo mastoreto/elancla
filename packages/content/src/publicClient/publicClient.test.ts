@@ -471,6 +471,22 @@ describe("createPublicClient", () => {
     ).rejects.toBeInstanceOf(PublicApiError);
   });
 
+  test("getAnnouncements sends the locale and parses the list", async () => {
+    const calls: Call[] = [];
+    const body = { announcements: [] };
+    const client = pageClient(() => json(body), calls);
+    expect(await client.getAnnouncements("pt")).toEqual(body);
+    expect(calls[0]?.url).toEndWith("/announcements?locale=pt");
+  });
+
+  test("getAnnouncements rejects a body off the contract", async () => {
+    await expect(
+      pageClient(() => json({ announcements: [{ id: "x" }] })).getAnnouncements(
+        "es",
+      ),
+    ).rejects.toBeInstanceOf(PublicApiError);
+  });
+
   test("getPodcasts sends the locale and parses the index", async () => {
     const calls: Call[] = [];
     const index = { locale: "es", shows: [] };

@@ -57,6 +57,7 @@ function clientFor(options: {
     getSermons: unused,
     getSermon: unused,
     getLive: unused,
+    getAnnouncements: unused,
     recordPostView: unused,
     async getPodcasts(locale) {
       const result = index[Math.min(log.index.length, index.length - 1)];

@@ -1,5 +1,6 @@
 import {
   type PersonContext,
+  type PublicAnnouncementsDto,
   type PublicBlogIndexDto,
   type PublicCalendarDto,
   type PublicLiveDto,
@@ -15,6 +16,7 @@ import {
   type PublicSermonIndexDto,
   type PublicSiteSettingsDto,
   type PublicVisitDto,
+  publicAnnouncementsDto,
   publicBlogIndexDto,
   publicCalendarDto,
   publicLiveDto,
@@ -81,6 +83,8 @@ export interface PublicClient {
     slug: string,
     locale: string,
   ): Promise<PublicPodcastShowDto | null>;
+  /** The announcements live and current right now, most important first, in `locale`. */
+  getAnnouncements(locale: string): Promise<PublicAnnouncementsDto>;
   /**
    * Counts an anonymous view. `visitor.ip` is also sent as `x-forwarded-for`: the API rate limits
    * per forwarded address, so without it every visitor of the site would share one bucket.
@@ -385,6 +389,18 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       if (!parsed.success) {
         throw new PublicApiError(
           "Public API podcast show does not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getAnnouncements(locale) {
+      const parsed = publicAnnouncementsDto.safeParse(
+        await getJson(`/announcements?locale=${encodeURIComponent(locale)}`),
+      );
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API announcements do not match the contract",
           null,
         );
       }
