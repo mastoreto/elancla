@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.0](https://github.com/mastoreto/elancla/compare/v0.1.0...v0.2.0) (2026-12-04)
+
+### Features
+
+* **api:** add a maintenance preview key traded for a revocable token ([143497c](https://github.com/mastoreto/elancla/commit/143497c66ee2a208400adf2d2f567124f463c85f))
+* **content:** grant and check the maintenance preview from the web ([850ba3f](https://github.com/mastoreto/elancla/commit/850ba3f313b4ac09bc76119710d785558e4b4883))
+* **crm:** set or remove the maintenance preview key on the site status card ([c76c5d9](https://github.com/mastoreto/elancla/commit/c76c5d9ba22ee189f1a7ce7fcdbeeb73ab83c93b))
+* **web:** let preview key holders see the live site during maintenance ([4f32b09](https://github.com/mastoreto/elancla/commit/4f32b0951ae483ae2b76177d9d8dbc5fbbf4e21d))
+
+### Bug Fixes
+
+* **build:** pass the CRM runtime variables through Turborepo's strict env mode ([0849484](https://github.com/mastoreto/elancla/commit/08494846292b6c7e6469d40eb16a9a3c50f39f0f))
+* **web:** keep a page's own X-Robots-Tag outside production ([654557a](https://github.com/mastoreto/elancla/commit/654557ae836bf05fd5c232bfbe334b662875b24d))
+
 ## 0.1.0 (2026-12-04)
 
 First release: the new public website of Iglesia Bautista El Ancla and the CRM to run its content.
