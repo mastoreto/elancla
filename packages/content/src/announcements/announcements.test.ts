@@ -26,6 +26,8 @@ function clientFor(
     subscribeNewsletter: unused,
     confirmNewsletter: unused,
     unsubscribeNewsletter: unused,
+    grantPreviewAccess: unused,
+    checkPreviewAccess: unused,
     getVisit: unused,
     getPages: unused,
     getPage: unused,
