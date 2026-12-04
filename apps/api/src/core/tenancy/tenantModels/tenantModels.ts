@@ -35,6 +35,7 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "PlatformLink",
   "PodcastShow",
   "PodcastEpisode",
+  "Announcement",
   "NewsletterSubscriber",
   "NewsletterIssue",
 ]);

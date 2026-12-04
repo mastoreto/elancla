@@ -65,6 +65,7 @@ model Organization {
   platformLinks         PlatformLink[]
   podcastShows          PodcastShow[]
   podcastEpisodes       PodcastEpisode[]
+  announcements         Announcement[]
   newsletterSubscribers NewsletterSubscriber[]
   newsletterIssues      NewsletterIssue[]
 
@@ -766,6 +767,7 @@ enum EditorialContentType {
   EVENT
   SERMON
   PODCAST_EPISODE
+  ANNOUNCEMENT
 }
 
 /// SUPERSEDED is internal: the live revision that a newer one replaced. History is never deleted.
@@ -1244,6 +1246,23 @@ model PodcastEpisode {
   @@index([organizationId])
   @@index([showId])
   @@map("podcast_episodes")
+}
+
+// ─── Announcements (phase 1.10) ──────────────────────────────────────────────
+
+/// A web announcement (a modal for visitors during a period). Only the identity and what the
+/// workflow cannot own live here: period, priority, image, link and the texts are in the snapshot
+/// of its ContentRevision (`ANNOUNCEMENT`).
+model Announcement {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Set the first time the announcement goes live.
+  firstLiveAt    DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+  @@map("announcements")
 }
 
 // ─── Newsletter (phase 1.9) ──────────────────────────────────────────────────

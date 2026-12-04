@@ -5,6 +5,7 @@ import {
   EL_ANCLA_SEO_DESCRIPTIONS,
   EL_ANCLA_SITE_SETTINGS,
 } from "./elAncla";
+import { seedAnnouncements } from "./seedAnnouncements";
 import { seedBlog } from "./seedBlog";
 import { seedCalendar } from "./seedCalendar";
 import { seedCalendarEvents } from "./seedCalendarEvents";
@@ -59,6 +60,7 @@ async function seed(): Promise<void> {
   await seedCalendarEvents(db, organization.id);
   await seedSermons(db, organization.id);
   await seedPodcasts(db, organization.id);
+  await seedAnnouncements(db, organization.id);
   await seedNewsletter(db, organization.id);
 
   console.info(`Seeded organization "${organization.slug}".`);
