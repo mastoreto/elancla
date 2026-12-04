@@ -1,0 +1,25 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`renderNewsletterIssueEmail plain text snapshot 1`] = `
+"Iglesia El Ancla
+
+Hola, María
+
+Estas son las novedades.
+
+Para leer
+
+https://elancla.example/blog/2026/12/01/esperanza
+
+Reflexión
+
+Una esperanza que ancla https://elancla.example/blog/2026/12/01/esperanza
+
+Una reflexión para empezar el año.
+
+Leer el artículo → https://elancla.example/blog/2026/12/01/esperanza
+
+Recibes este correo porque te suscribiste a las novedades de Iglesia El Ancla.
+
+Darme de baja https://elancla.example/newsletter/baja?token=u1"
+`;
