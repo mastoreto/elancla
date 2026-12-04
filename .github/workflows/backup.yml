@@ -1,0 +1,79 @@
+# Daily encrypted backup of the production database: pg_dump -> age (public key) -> B2.
+# The plain dump never touches disk: everything goes through pipes. The 30-day retention is a
+# lifecycle rule of the bucket (docs/runbooks/provisioning.md), not code.
+name: Backup
+
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  RECIPIENT_FILE: ops/backup/age-recipient.txt
+  POSTGRES_CLIENT_VERSION: "17"
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      DATABASE_BACKUP_URL: ${{ secrets.DATABASE_BACKUP_URL }}
+      BACKUP_BUCKET: ${{ secrets.BACKUP_BUCKET }}
+      BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
+      # B2 rejects the default CRC checksums that recent AWS CLI versions add.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The age recipient and the secrets are configured
+        run: |
+          recipient="$(grep -E '^age1[0-9a-z]+$' "$RECIPIENT_FILE" | head -n 1 || true)"
+          if [ -z "$recipient" ]; then
+            echo "::error file=$RECIPIENT_FILE::No age public key in $RECIPIENT_FILE (it still has the marker). Generate the key pair and commit the public key first: docs/runbooks/provisioning.md, section 'Clave age'."
+            exit 1
+          fi
+          for name in DATABASE_BACKUP_URL BACKUP_BUCKET BACKUP_S3_ENDPOINT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The production environment has no value for $name."
+              exit 1
+            fi
+          done
+          echo "AGE_RECIPIENT=$recipient" >> "$GITHUB_ENV"
+
+      - name: Install age and the PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y "postgresql-client-$POSTGRES_CLIENT_VERSION"
+
+      - name: Dump, encrypt and upload
+        run: |
+          set -euo pipefail
+          # B2 endpoints look like https://s3.<region>.backblazeb2.com; SigV4 needs the region.
+          AWS_DEFAULT_REGION="$(printf '%s' "$BACKUP_S3_ENDPOINT" | sed -E 's#^https?://s3\.([^.]+)\.backblazeb2\.com.*#\1#')"
+          export AWS_DEFAULT_REGION AWS_ENDPOINT_URL="$BACKUP_S3_ENDPOINT"
+          day="$(date -u +%F)"
+          incoming="s3://$BACKUP_BUCKET/incoming/$day.dump.age"
+          final="s3://$BACKUP_BUCKET/daily/$day.dump.age"
+          # An upload from a pipe completes even if pg_dump dies halfway, so it lands in
+          # incoming/ first and only moves to daily/ once the whole pipeline succeeded.
+          "/usr/lib/postgresql/$POSTGRES_CLIENT_VERSION/bin/pg_dump" \
+            --format=custom --schema=public --no-owner "$DATABASE_BACKUP_URL" \
+            | age -r "$AGE_RECIPIENT" \
+            | aws s3 cp - "$incoming"
+          aws s3 mv "$incoming" "$final"
+          size="$(aws s3api head-object --bucket "$BACKUP_BUCKET" --key "daily/$day.dump.age" --query ContentLength --output text)"
+          echo "Uploaded daily/$day.dump.age ($size bytes)"
+          test "$size" -gt 0
