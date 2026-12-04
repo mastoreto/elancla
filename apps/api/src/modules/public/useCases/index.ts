@@ -14,4 +14,8 @@ export { getPublicSermon } from "./getPublicSermon";
 export { getPublicSermonIndex } from "./getPublicSermonIndex";
 export { getPublicSiteSettings } from "./getPublicSiteSettings";
 export { getPublicVisit } from "./getPublicVisit";
+export {
+  checkMaintenancePreview,
+  grantMaintenancePreview,
+} from "./maintenancePreviewAccess";
 export { recordPublicPostView } from "./recordPublicPostView";
