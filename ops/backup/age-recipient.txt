@@ -1,0 +1,5 @@
+# Public age recipient of the production backups (.github/workflows/backup.yml).
+# The private key never enters the repo: it stays offline with the system administrator.
+# Replace the marker line below with the output of `age-keygen -y ancla-backup.key`
+# (docs/runbooks/provisioning.md, "Clave age"). Until then the backup workflow refuses to run.
+REPLACE_WITH_AGE_PUBLIC_KEY

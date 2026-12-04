@@ -11,6 +11,14 @@
     {
       "path": "/api/internal/newsletter/purge",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/internal/media/purge",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/internal/blog/views/purge",
+      "schedule": "30 4 * * *"
     }
   ]
 }

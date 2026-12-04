@@ -1,0 +1,64 @@
+# Applies the Prisma migrations with the direct connection (app_migrator) after every push to
+# develop (staging) and main (production). Never on pull requests and never in the Vercel build,
+# so previews cannot touch any database. Edit this file together with its test
+# (scripts/ops/workflows/workflows.test.ts).
+name: Migrate
+
+on:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    # One migration at a time per environment, and never cancel one that is already running.
+    concurrency:
+      group: migrate-staging
+      cancel-in-progress: false
+    env:
+      DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: DATABASE_MIGRATION_URL is configured
+        run: |
+          if [ -z "$DATABASE_MIGRATION_URL" ]; then
+            echo "::error::The secret DATABASE_MIGRATION_URL is empty in the staging environment."
+            exit 1
+          fi
+      - name: Apply the pending migrations
+        run: bun run --filter @ancla/db db:migrate:deploy
+
+  production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: migrate-production
+      cancel-in-progress: false
+    env:
+      DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: DATABASE_MIGRATION_URL is configured
+        run: |
+          if [ -z "$DATABASE_MIGRATION_URL" ]; then
+            echo "::error::The secret DATABASE_MIGRATION_URL is empty in the production environment."
+            exit 1
+          fi
+      - name: Apply the pending migrations
+        run: bun run --filter @ancla/db db:migrate:deploy

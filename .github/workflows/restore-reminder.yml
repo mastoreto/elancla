@@ -1,0 +1,37 @@
+# Opens an issue on the 1st of every month: a backup that was never restored is not a backup.
+name: Restore reminder
+
+on:
+  schedule:
+    - cron: "0 12 1 * *"
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE_TITLE: Probar restauración del backup
+    steps:
+      - name: Open the issue unless one is already open
+        run: |
+          open="$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq 'length')"
+          if [ "$open" != "0" ]; then
+            echo "An issue for the restore test is already open."
+            exit 0
+          fi
+          gh issue create --title "$ISSUE_TITLE" --body-file - <<'BODY'
+          Prueba mensual de restauración (runbook: `docs/runbooks/provisioning.md`, sección "Restauración mensual").
+
+          - [ ] Bajar el último `daily/*.dump.age` del bucket de backups.
+          - [ ] Tener a mano la clave privada `age` (la guarda el administrador del sistema, offline).
+          - [ ] Crear una base vacía y correr `bun run ops:restore -- --file <ruta o s3://…> --identity <clave> --target <DATABASE_URL vacía>`.
+          - [ ] `prisma migrate status` sale "al día" y los conteos de organizations, users y content_revisions tienen sentido.
+          - [ ] Borrar la base temporal y la copia local del backup.
+          - [ ] Cerrar este issue anotando la fecha y el backup probado.
+          BODY
