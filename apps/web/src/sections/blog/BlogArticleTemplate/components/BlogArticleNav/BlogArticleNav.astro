@@ -10,10 +10,12 @@ interface Props {
   next: PublicPostSummary | null;
   copy: any;
   locale: Locale;
+  /** The newsletter card exists only when the section is active. */
+  newsletter: boolean;
 }
 
-const { previous, next, copy, locale } = Astro.props;
-// With no neighbour the card falls back to the blog index / the newsletter.
+const { previous, next, copy, locale, newsletter } = Astro.props;
+// With no neighbour the card falls back to the blog index / the newsletter (when it is active).
 const prev = previous
   ? {
       href: getBlogArticlePath(previous),
@@ -27,11 +29,17 @@ const nxt = next
       label: `${copy.next} →`,
       title: next.title,
     }
-  : {
-      href: '/blog#newsletter',
-      label: `${copy.next} →`,
-      title: copy.nextDelivery,
-    };
+  : newsletter
+    ? {
+        href: '/blog#newsletter',
+        label: `${copy.next} →`,
+        title: copy.nextDelivery,
+      }
+    : {
+        href: '/blog',
+        label: `${copy.backToBlog} →`,
+        title: copy.allArticles,
+      };
 const CARD =
   'flex flex-col gap-2.5 rounded-[32px] bg-obra-mist p-7 text-inherit no-underline [transition:translate_0.5s_var(--ease-obra),box-shadow_0.5s,background-color_0.4s] hover:-translate-y-1 hover:bg-obra-white hover:shadow-obra-lift max-sm:rounded-[28px] max-sm:p-5.5';
 const LABEL =

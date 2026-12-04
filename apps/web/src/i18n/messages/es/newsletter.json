@@ -1,0 +1,78 @@
+{
+  "card": {
+    "eyebrow": "Cada martes · 7 min",
+    "title": "Carta semanal al correo, sin ruido.",
+    "description": "Una selección breve de lecturas, preguntas y recursos para acompañar la semana con el evangelio en el centro.",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre (opcional)",
+    "email": "Correo",
+    "emailPlaceholder": "tu@correo.com",
+    "submit": "Suscribirme",
+    "sending": "Enviando…",
+    "consentBefore": "Quiero recibir la carta por correo y acepto la ",
+    "consentLink": "política de privacidad",
+    "consentAfter": ". Puedo darme de baja cuando quiera.",
+    "status": {
+      "ok": "Revisá tu correo: te enviamos un enlace para confirmar. Hasta que lo confirmes, no te escribimos.",
+      "invalid": "Revisá que el correo esté bien escrito y que hayas aceptado la política de privacidad.",
+      "limit": "Hiciste muchos intentos seguidos. Esperá unos minutos y volvé a probar.",
+      "error": "No pudimos registrar tu suscripción. Probá de nuevo en unos minutos."
+    }
+  },
+  "confirm": {
+    "seo": {
+      "title": "Confirmar suscripción",
+      "description": "Confirmá tu suscripción a la carta de Iglesia Bautista El Ancla."
+    },
+    "title": "Confirmá tu suscripción",
+    "titleEmphasis": "suscripción",
+    "description": "Un último paso: confirmá que querés recibir la carta de El Ancla en tu correo.",
+    "button": "Confirmar suscripción",
+    "ok": {
+      "title": "Listo, ya estás suscripto",
+      "titleEmphasis": "suscripto",
+      "description": "Desde ahora vas a recibir la carta en tu correo. En cada envío vas a encontrar el enlace para darte de baja."
+    },
+    "invalid": {
+      "title": "Este enlace ya no sirve",
+      "titleEmphasis": "ya no sirve",
+      "description": "Venció o no es correcto. Podés pedir uno nuevo desde el formulario de suscripción del blog."
+    },
+    "error": {
+      "title": "No pudimos completarlo",
+      "titleEmphasis": "completarlo",
+      "description": "Hubo un problema de nuestro lado. Probá de nuevo en unos minutos.",
+      "button": "Intentar de nuevo"
+    },
+    "home": "Volver al inicio",
+    "blog": "Ir al blog"
+  },
+  "unsubscribe": {
+    "seo": {
+      "title": "Darme de baja",
+      "description": "Date de baja de la carta de Iglesia Bautista El Ancla."
+    },
+    "title": "¿Querés dejar de recibir la carta?",
+    "titleEmphasis": "dejar de recibir",
+    "description": "Confirmá y no te escribimos más. Si cambiás de idea, podés volver a suscribirte cuando quieras.",
+    "button": "Darme de baja",
+    "ok": {
+      "title": "Te diste de baja",
+      "titleEmphasis": "de baja",
+      "description": "No vas a recibir más cartas en este correo. Gracias por habernos leído."
+    },
+    "invalid": {
+      "title": "Este enlace no es válido",
+      "titleEmphasis": "no es válido",
+      "description": "Puede que ya te hayas dado de baja o que el enlace esté incompleto. Si seguís recibiendo correos, escribinos y lo resolvemos."
+    },
+    "error": {
+      "title": "No pudimos completarlo",
+      "titleEmphasis": "completarlo",
+      "description": "Hubo un problema de nuestro lado. Probá de nuevo en unos minutos.",
+      "button": "Intentar de nuevo"
+    },
+    "home": "Volver al inicio",
+    "blog": "Ir al blog"
+  }
+}

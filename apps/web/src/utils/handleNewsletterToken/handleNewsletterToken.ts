@@ -37,7 +37,7 @@ function pageUrl(
   locale: string | null,
   params: Record<string, string>
 ): string {
-  const target = isLocale(locale ?? undefined) ? locale : defaultLocale;
+  const target = locale && isLocale(locale) ? locale : defaultLocale;
   const query = new URLSearchParams(params).toString();
   return `${localizePath(PAGE_PATHS[kind], target)}${query ? `?${query}` : ''}`;
 }

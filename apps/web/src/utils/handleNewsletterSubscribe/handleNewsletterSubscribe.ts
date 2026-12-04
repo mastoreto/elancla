@@ -27,7 +27,7 @@ const HTTP_TOO_MANY_REQUESTS = 429;
 const HTTP_BAD_GATEWAY = 502;
 
 /** Checkbox value: `on` from a plain form, `true` from the script. */
-const CONSENT_VALUES = ['on', 'true', true];
+const CONSENT_VALUES: readonly unknown[] = ['on', 'true', true];
 
 const subscribeFields = z.object({
   email: z.string().trim().max(EMAIL_MAX_LENGTH).pipe(z.email()),

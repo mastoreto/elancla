@@ -67,18 +67,6 @@
     "published": "Publicado",
     "upcoming": "Próximo"
   },
-  "newsletter": {
-    "eyebrow": "Toda terça · 7 min",
-    "title": "Carta semanal no e-mail, sem ruído.",
-    "description": "Uma seleção breve de leituras, perguntas e recursos para acompanhar a semana com o evangelho no centro.",
-    "namePlaceholder": "Seu nome",
-    "emailPlaceholder": "voce@email.com",
-    "readers": "+300 leitores da comunidade",
-    "submit": "Assinar",
-    "thanks": "Obrigado",
-    "name": "Nome",
-    "email": "E-mail"
-  },
   "article": {
     "previous": "Anterior",
     "next": "Próximo",

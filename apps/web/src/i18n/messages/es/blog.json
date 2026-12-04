@@ -67,18 +67,6 @@
     "published": "Publicado",
     "upcoming": "Próximo"
   },
-  "newsletter": {
-    "eyebrow": "Cada martes · 7 min",
-    "title": "Carta semanal al correo, sin ruido.",
-    "description": "Una selección breve de lecturas, preguntas y recursos para acompañar la semana con el evangelio en el centro.",
-    "namePlaceholder": "Tu nombre",
-    "emailPlaceholder": "tu@correo.com",
-    "readers": "+300 lectores de la comunidad",
-    "submit": "Suscribirme",
-    "thanks": "Gracias",
-    "name": "Nombre",
-    "email": "Correo"
-  },
   "article": {
     "previous": "Anterior",
     "next": "Siguiente",
