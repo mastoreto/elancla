@@ -25,10 +25,13 @@ const SUBSCRIBER_EMAIL = `lector-${RUN_ID}@example.test`;
 const SUBJECT = `Carta e2e ${RUN_ID}`;
 const BODY = `Cuerpo de la carta ${RUN_ID}`;
 
-/** Publishes the privacy page the newsletter needs; a church that already has it live is left alone. */
-async function ensurePrivacyPageLive(page: Page): Promise<void> {
+/**
+ * Publishes the privacy page the newsletter needs; a church that already has it live is left alone.
+ * Resolves to the editor URL of the page it published, or `null` when it was already live.
+ */
+async function ensurePrivacyPageLive(page: Page): Promise<string | null> {
   const status = (await page.request.get(`${WEB_URL}/${PRIVACY_SLUG}`)).status();
-  if (status === HTTP_OK) return;
+  if (status === HTTP_OK) return null;
 
   await page.goto(PAGES_ROUTE);
   await page.getByTestId("new-page-button").click();
@@ -40,6 +43,20 @@ async function ensurePrivacyPageLive(page: Page): Promise<void> {
   await expect(page.getByText("Borrador guardado")).toBeVisible();
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText("Contenido publicado")).toBeVisible();
+  return page.url();
+}
+
+/**
+ * Leaves the shared test database as the API suites expect it: the section off and no live privacy
+ * page (they assert that turning the newsletter on without it is refused).
+ */
+async function restoreNewsletterOff(page: Page, publishedPrivacyUrl: string | null): Promise<void> {
+  await setNewsletterSection(page, "Fuera de servicio");
+  if (!publishedPrivacyUrl) return;
+  await page.goto(publishedPrivacyUrl);
+  await page.getByRole("button", { name: "Pausar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Pausar" }).click();
+  await expect(page.getByText("Contenido pausado")).toBeVisible();
 }
 
 /** Sets the public address of the site (the links of the emails use it) with the real field. */
@@ -53,16 +70,19 @@ async function setPublicSiteUrl(page: Page): Promise<void> {
   await expect(page.getByText("Datos generales actualizados")).toBeVisible();
 }
 
-/** Turns the newsletter section on; the API refuses it while the privacy page is not live. */
-async function activateNewsletterSection(page: Page): Promise<void> {
+/** Picks the status of the newsletter section; the API refuses "Activa" while the privacy page is not live. */
+async function setNewsletterSection(
+  page: Page,
+  label: "Activa" | "Fuera de servicio",
+): Promise<void> {
   await page.goto(WEBSITE_ROUTE);
   const card = page.locator("section", {
     has: page.getByRole("heading", { name: "Secciones del sitio" }),
   });
   const select = card.getByRole("combobox", { name: "Newsletter" });
-  if (!(await select.innerText()).includes("Activa")) {
+  if (!(await select.innerText()).includes(label)) {
     await select.click();
-    await page.getByRole("option", { name: "Activa" }).click();
+    await page.getByRole("option", { name: label }).click();
     await card.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(page.getByText("Secciones actualizadas")).toBeVisible();
   }
@@ -121,15 +141,9 @@ async function expectSubscriberStatus(page: Page, status: string): Promise<void>
   ).toContainText(status);
 }
 
-test("a subscriber signs up on the web, confirms, gets the issue and unsubscribes", async ({
-  page,
-}) => {
-  test.setTimeout(TEST_TIMEOUT_MS);
-  await login(page, E2E_USERS.admin);
-
-  await ensurePrivacyPageLive(page);
+async function runFlow(page: Page): Promise<void> {
   await setPublicSiteUrl(page);
-  await activateNewsletterSection(page);
+  await setNewsletterSection(page, "Activa");
 
   await subscribeFromTheWeb(page);
   await expectSubscriberStatus(page, "Pendiente");
@@ -151,4 +165,18 @@ test("a subscriber signs up on the web, confirms, gets the issue and unsubscribe
   await expect(page.getByText("Te diste de baja")).toBeVisible();
 
   await expectSubscriberStatus(page, "Dado de baja");
+}
+
+test("a subscriber signs up on the web, confirms, gets the issue and unsubscribes", async ({
+  page,
+}) => {
+  test.setTimeout(TEST_TIMEOUT_MS);
+  await login(page, E2E_USERS.admin);
+
+  const publishedPrivacyUrl = await ensurePrivacyPageLive(page);
+  try {
+    await runFlow(page);
+  } finally {
+    await restoreNewsletterOff(page, publishedPrivacyUrl);
+  }
 });
