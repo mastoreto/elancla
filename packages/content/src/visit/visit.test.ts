@@ -43,6 +43,7 @@ function clientReturning(
     getLive: async () => ({ live: false }),
     getPodcasts: async () => ({ locale: "es", shows: [] }),
     getPodcastShow: async () => null,
+    getAnnouncements: async () => ({ announcements: [] }),
     recordPostView: async () => {},
     subscribeNewsletter: async () => {},
     confirmNewsletter: async () => {},

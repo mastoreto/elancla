@@ -1,11 +1,17 @@
 ---
+import AnnouncementDialog from 'src/components/AnnouncementDialog';
 import Footer from 'src/components/Footer';
 import LoadingOverlay from 'src/components/LoadingOverlay';
 import Nav from 'src/components/Nav';
 import SiteStatusScreen from 'src/components/SiteStatusScreen';
 import '../../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import { getMinistries, getPages, getSiteConfig } from '@ancla/content';
+import {
+  getAnnouncements,
+  getMinistries,
+  getPages,
+  getSiteConfig,
+} from '@ancla/content';
 import { SEO } from 'astro-seo';
 import type { Locale } from 'src/i18n/config';
 import {
@@ -55,6 +61,8 @@ interface Props {
   languageAlternates?: { hrefLang: string; href: string }[];
   /** Render the shared footer; `dark` is the landing variant (it follows the red closing). */
   footer?: boolean | 'dark';
+  /** Show the announcements modal; off on pages that must stay quiet (404, newsletter links). */
+  announcements?: boolean;
 }
 
 const {
@@ -72,6 +80,7 @@ const {
   locale: localeProp,
   languageAlternates: languageAlternatesProp,
   footer = true,
+  announcements: showAnnouncements = true,
 } = Astro.props;
 
 const locale = localeProp ?? getLocaleFromUrl(Astro.url);
@@ -83,6 +92,10 @@ const pages = footer ? await getPages(locale) : [];
 const { ministries } = footer
   ? await getMinistries(locale)
   : { ministries: [] };
+const announcements =
+  showAnnouncements && site.status === 'online' && !sectionMaintenance
+    ? await getAnnouncements(locale)
+    : [];
 // The maintenance/closed notice must not be indexed in place of the real page.
 const noindex = noindexProp || site.status !== 'online' || sectionMaintenance;
 const localeSeo = getLocaleSeo(locale);
@@ -381,5 +394,6 @@ const layout = {
         />
       )
     }
+    <AnnouncementDialog announcements={announcements} locale={locale} />
   </body>
 </html>

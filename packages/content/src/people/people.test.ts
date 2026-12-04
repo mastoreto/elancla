@@ -45,6 +45,7 @@ function clientReturning(
     getLive: async () => ({ live: false }),
     getPodcasts: async () => ({ locale: "es", shows: [] }),
     getPodcastShow: async () => null,
+    getAnnouncements: async () => ({ announcements: [] }),
     recordPostView: async () => {},
     async getPeople(context, locale) {
       const result = results[Math.min(calls.length, results.length - 1)];

@@ -75,6 +75,7 @@ function clientFor(options: {
     getLive: async () => ({ live: false }),
     getPodcasts: async () => ({ locale: "es", shows: [] }),
     getPodcastShow: async () => null,
+    getAnnouncements: async () => ({ announcements: [] }),
     recordPostView: async () => {},
   };
 }
