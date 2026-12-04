@@ -18,6 +18,9 @@ const apiEnvSchema = z.object({
   MAIL_FROM: z.string().min(1),
   // Secret of the anonymous post-view hash (HMAC of day + ip + user agent).
   VIEW_HASH_SECRET: z.string().min(32),
+  // Key of the newsletter unsubscribe token (HMAC of the subscriber id): changing it invalidates
+  // every unsubscribe link already sent.
+  NEWSLETTER_TOKEN_SECRET: z.string().min(32),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
