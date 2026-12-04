@@ -302,3 +302,52 @@ describe("newsletter section and public address", () => {
     ).toBeNull();
   });
 });
+
+describe("maintenance preview key", () => {
+  const KEY = "vista-previa-test";
+
+  async function previewAccess(path: string, body: unknown): Promise<Response> {
+    const slug = (
+      await db.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { slug: true },
+      })
+    ).slug;
+    const { key: siteKey } = await fixtures.createSiteKey(organizationId);
+    return call("POST", `/public/v1/${slug}/preview-access${path}`, {
+      body,
+      headers: { Authorization: `Bearer ${siteKey}` },
+    });
+  }
+
+  test("is stored as a hash, traded for a token and revoked by a new key", async () => {
+    const { version } = await currentSettings();
+    const set = await patch({ version, maintenancePreviewKey: KEY });
+    expect(set.status).toBe(200);
+    const after = (await set.json()) as SiteSettingsDto;
+    expect(after.hasMaintenancePreviewKey).toBe(true);
+    expect(JSON.stringify(after)).not.toContain(KEY);
+
+    expect((await previewAccess("", { key: "wrong-key" })).status).toBe(403);
+    const granted = await previewAccess("", { key: KEY });
+    expect(granted.status).toBe(200);
+    const { token } = (await granted.json()) as { token: string };
+    expect((await previewAccess("/check", { token })).status).toBe(204);
+
+    const cleared = await patch({
+      version: after.version,
+      maintenancePreviewKey: null,
+    });
+    expect(
+      ((await cleared.json()) as SiteSettingsDto).hasMaintenancePreviewKey,
+    ).toBe(false);
+    expect((await previewAccess("/check", { token })).status).toBe(403);
+  });
+
+  test("a short key is rejected", async () => {
+    const { version } = await currentSettings();
+    expect(
+      (await patch({ version, maintenancePreviewKey: "corta" })).status,
+    ).toBe(400);
+  });
+});

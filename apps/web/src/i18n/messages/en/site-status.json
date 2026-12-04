@@ -33,5 +33,15 @@
   "serviceKinds": {
     "worship": "Service",
     "bibleSchool": "Bible school"
+  },
+  "preview": {
+    "toggle": "Have the preview key?",
+    "label": "Key",
+    "submit": "See the site",
+    "errors": {
+      "clave-incorrecta": "That key is not right.",
+      "limite": "Too many tries. Try again in a few minutes.",
+      "error": "We could not check the key. Try again."
+    }
   }
 }

@@ -57,6 +57,8 @@ function clientFor(options: {
     subscribeNewsletter: async () => {},
     confirmNewsletter: async () => {},
     unsubscribeNewsletter: async () => {},
+    grantPreviewAccess: async () => "",
+    checkPreviewAccess: async () => {},
     getVisit: async () => {
       throw new Error("not used");
     },

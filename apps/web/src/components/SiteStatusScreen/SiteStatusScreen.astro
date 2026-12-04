@@ -9,7 +9,12 @@ import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { localizePath } from 'src/i18n/utils';
 import { formatServiceTimes } from 'src/utils/formatServiceTimes';
+import {
+  PREVIEW_STATE_PARAM,
+  type PreviewState,
+} from 'src/utils/maintenancePreview';
 import { RISE_IN } from 'src/utils/riseIn';
+import PreviewKeyForm from './components/PreviewKeyForm';
 import StatusAnchor from './components/StatusAnchor';
 import StatusFact from './components/StatusFact';
 import StatusPhotoWall from './components/StatusPhotoWall';
@@ -50,6 +55,15 @@ const titleBefore = copy.title.slice(
 
 // Reload for real (no client router): the point of retrying is a fresh server render.
 const retryHref = `${Astro.url.pathname}${Astro.url.search}`;
+
+const PREVIEW_STATES: readonly PreviewState[] = [
+  'clave-incorrecta',
+  'limite',
+  'error',
+];
+const requestedState = Astro.url.searchParams.get(PREVIEW_STATE_PARAM);
+const previewState =
+  PREVIEW_STATES.find((state) => state === requestedState) ?? null;
 
 const SERVICES_ID = 'horarios';
 
@@ -141,6 +155,13 @@ const siteStatusScreen = {
         </Button>
       )}
     </div>
+    {isMaintenance && (
+      <PreviewKeyForm
+        copy={messages.preview}
+        returnPath={Astro.url.pathname}
+        state={previewState}
+      />
+    )}
   </div>
 
   <div class={siteStatusScreen.facts} style="--d: 1s">

@@ -44,6 +44,7 @@ export function toSiteSettingsDto(
     linkedin: settings.linkedin,
     youtubeChannelId: settings.youtubeChannelId,
     publicSiteUrl: settings.publicSiteUrl,
+    hasMaintenancePreviewKey: settings.maintenancePreviewKeyHash !== null,
     sections: resolveSectionStatuses(settings.sectionStatuses),
     translations: Object.fromEntries(
       settings.translations.map((translation) => [

@@ -132,6 +132,9 @@ model SiteSettings {
   /// Origin of the public web (`https://elancla.org`): the base of the links in the newsletter emails.
   publicSiteUrl String?
 
+  /// scrypt hash (`salt:hash`, hex) of the key that lets someone see the site while it is in maintenance.
+  maintenancePreviewKeyHash String?
+
   version      Int                       @default(0)
   translations SiteSettingsTranslation[]
   createdAt    DateTime                  @default(now()) @db.Timestamptz(3)

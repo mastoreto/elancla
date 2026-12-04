@@ -428,6 +428,26 @@ describe("createPublicClient", () => {
     expect((error as PublicApiError).status).toBe(410);
   });
 
+  test("grantPreviewAccess forwards the visitor and parses the token; a bad body is rejected", async () => {
+    const calls: Call[] = [];
+    const token = "f".repeat(64);
+    const client = pageClient(() => json({ token }), calls);
+    expect(await client.grantPreviewAccess("clave", "203.0.113.7")).toBe(token);
+    expect(
+      calls.map(({ url, body, forwardedFor }) => [url, body, forwardedFor]),
+    ).toEqual([
+      [
+        "https://crm.example.org/api/public/v1/el-ancla/preview-access",
+        { key: "clave" },
+        "203.0.113.7",
+      ],
+    ]);
+    const error = await pageClient(() => json({ token: "nope" }))
+      .grantPreviewAccess("clave", "203.0.113.7")
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PublicApiError);
+  });
+
   const emptySermonIndex = {
     locale: "es",
     sermons: [],

@@ -39,6 +39,7 @@ export function WebsiteSettingsPageContent({ settings }: WebsiteSettingsPageCont
         </BoardButton>
       </div>
       <SiteStatusCard
+        hasMaintenancePreviewKey={settings.hasMaintenancePreviewKey}
         initialStatus={settings.status}
         key={`status:${settings.status}`}
         version={version}
