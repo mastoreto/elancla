@@ -15,9 +15,10 @@ import {
   loadBlogCorpus,
 } from "../../../public/useCases/loadBlogCorpus";
 import {
+  claimDelivery,
   listRecipientsMissingIssue,
   markIssueSent,
-  recordDelivery,
+  releaseDelivery,
   type SubscriberRow,
   startSendingIfVersion,
 } from "../../data";
@@ -131,15 +132,17 @@ export async function sendNewsletterIssue(input: {
       },
     });
     await mailer.send({ to: subscriber.email, ...email });
-    await recordDelivery(id, subscriber.id);
   };
   for (const [index, subscriber] of recipients.entries()) {
     if (index > 0) await pause(sendPauseMs);
+    // Another request already has this one (a concurrent "Resume"): it is theirs to send.
+    if (!(await claimDelivery(id, subscriber.id))) continue;
     try {
       await deliverTo(subscriber);
       delivered += 1;
     } catch (error) {
       failed += 1;
+      await releaseDelivery(id, subscriber.id);
       console.error(
         JSON.stringify({
           level: "error",

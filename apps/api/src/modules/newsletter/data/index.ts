@@ -1,4 +1,4 @@
-export { recordDelivery } from "./deliveriesRepository";
+export { claimDelivery, releaseDelivery } from "./deliveriesRepository";
 export {
   createIssueRow,
   findExistingPostIds,

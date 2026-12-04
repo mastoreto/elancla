@@ -493,6 +493,27 @@ describe("send", () => {
     expect(mailsTo(lucky.email)).toHaveLength(1);
   });
 
+  test("two resumes at once mail each missing subscriber only once", async () => {
+    const blocker = await createSubscriber("CONFIRMED");
+    const missing = await createSubscriber("CONFIRMED");
+    const issue = await createIssue({ subject: `Race ${RUN}` });
+    failingAddresses.add(blocker.email);
+    failingAddresses.add(missing.email);
+    const first = await json<SendNewsletterIssueResponse>(await send(issue));
+    expect(first.issue.status).toBe("SENDING");
+    failingAddresses.delete(blocker.email);
+    failingAddresses.delete(missing.email);
+
+    const [left, right] = await Promise.all([
+      send(first.issue),
+      send(first.issue),
+    ]);
+    expect(left.status).toBe(200);
+    expect(right.status).toBe(200);
+    expect(mailsTo(blocker.email)).toHaveLength(1);
+    expect(mailsTo(missing.email)).toHaveLength(1);
+  });
+
   test("a highlighted post that is no longer live blocks it with a 422 and sends nothing", async () => {
     const dead = await createPost("PAUSED");
     const recipient = await createSubscriber("CONFIRMED");
