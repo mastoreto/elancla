@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   grant,
   PERMISSIONS,
+  PRIVACY_PAGE_SLUG,
   type SiteSettingsDto,
   siteSettingsDto,
 } from "@ancla/contracts";
@@ -94,6 +95,7 @@ describe("GET /site/settings", () => {
       "blog",
       "calendar",
       "ministries",
+      "newsletter",
       "podcasts",
       "sermons",
       "visit",
@@ -144,6 +146,8 @@ describe("PATCH /site/settings", () => {
     // The map is replaced as a whole: keys that were left out are active again.
     expect(after.sections.blog).toBe("maintenance");
     expect(after.sections.visit).toBe("active");
+    // Left out of the map: it goes back to its initial status, which is off.
+    expect(after.sections.newsletter).toBe("outOfService");
     expect(after.translations.en?.seoDescription).toBe(SEO_EN);
 
     const rows = await auditRowsOf({
@@ -190,5 +194,107 @@ describe("PATCH /site/settings", () => {
       ],
     });
     expect(res.status).toBe(400);
+  });
+});
+
+describe("newsletter section and public address", () => {
+  const setSections = async (sections: Record<string, string>) => {
+    const { version } = await currentSettings();
+    return patch({ version, sections });
+  };
+
+  async function publishPrivacyPage(): Promise<string> {
+    const author = await db.user.findFirstOrThrow({
+      where: { userRoles: { some: { role: { organizationId } } } },
+    });
+    const page = await db.simplePage.create({ data: { organizationId } });
+    await db.contentRevision.create({
+      data: {
+        organizationId,
+        contentType: "SIMPLE_PAGE",
+        entityId: page.id,
+        number: 1,
+        state: "PUBLISHED",
+        snapshot: {
+          translations: {
+            es: {
+              title: "Privacidad",
+              slug: PRIVACY_PAGE_SLUG,
+              body: { type: "doc", content: [] },
+            },
+          },
+        },
+        authorId: author.id,
+        publishedAt: new Date(),
+      },
+    });
+    return page.id;
+  }
+
+  test("turning it on without the privacy page live is a 409 privacy_policy_required and changes nothing", async () => {
+    expect((await setSections({ newsletter: "outOfService" })).status).toBe(
+      200,
+    );
+    const before = await currentSettings();
+    const res = await setSections({ newsletter: "active" });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe(
+      "privacy_policy_required",
+    );
+    expect(await currentSettings()).toEqual(before);
+    // Leaving it off, or putting it in maintenance, never asks.
+    expect((await setSections({ blog: "maintenance" })).status).toBe(200);
+  });
+
+  test("with the privacy page live it turns on, and a save that does not change it never asks again", async () => {
+    const pageId = await publishPrivacyPage();
+    try {
+      expect((await setSections({ newsletter: "active" })).status).toBe(200);
+      expect((await currentSettings()).sections.newsletter).toBe("active");
+    } finally {
+      await db.contentRevision.updateMany({
+        where: { entityId: pageId },
+        data: { state: "PAUSED" },
+      });
+    }
+    // The page is paused now, but the section was already on: this save is not a turn on.
+    expect((await setSections({ newsletter: "active" })).status).toBe(200);
+    expect((await setSections({ newsletter: "outOfService" })).status).toBe(
+      200,
+    );
+    // Back to off, with the page paused: turning it on is refused again.
+    expect((await setSections({ newsletter: "active" })).status).toBe(409);
+    await db.contentRevision
+      .deleteMany({ where: { entityId: pageId } })
+      .catch(() => undefined);
+    await db.simplePage
+      .deleteMany({ where: { id: pageId } })
+      .catch(() => undefined);
+  });
+
+  test("the public address accepts an origin and refuses a path or another scheme", async () => {
+    const { version } = await currentSettings();
+    const ok = await patch({
+      version,
+      publicSiteUrl: "https://elancla.example",
+    });
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as SiteSettingsDto).publicSiteUrl).toBe(
+      "https://elancla.example",
+    );
+    const next = (await currentSettings()).version;
+    for (const bad of [
+      "https://elancla.example/blog",
+      "ftp://elancla.example",
+      "not a url",
+    ]) {
+      expect((await patch({ version: next, publicSiteUrl: bad })).status).toBe(
+        400,
+      );
+    }
+    const cleared = await patch({ version: next, publicSiteUrl: null });
+    expect(
+      ((await cleared.json()) as SiteSettingsDto).publicSiteUrl,
+    ).toBeNull();
   });
 });
