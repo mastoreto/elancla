@@ -1,14 +1,16 @@
 import type { SiteSectionKey } from '@ancla/content';
 import { stripLocaleFromPath } from 'src/i18n/utils';
 
-const SECTION_ROOTS: Record<SiteSectionKey, string> = {
+// `newsletter` is not here on purpose: its pages (`/newsletter/confirmar`, `/newsletter/baja`) are the
+// links of emails already sent, so they keep working when the section is off or paused. The section
+// only decides whether the sign-up card is shown.
+const SECTION_ROOTS: Record<Exclude<SiteSectionKey, 'newsletter'>, string> = {
   blog: '/blog',
   calendar: '/calendario-anual',
   sermons: '/sermones',
   podcasts: '/podcasts',
   ministries: '/ministerios',
   visit: '/visitanos',
-  newsletter: '/newsletter',
 };
 
 // The calendar also serves its feed at `/calendario-anual.ics`.
