@@ -29,6 +29,15 @@ export default defineConfig({
   // everywhere else (Docker, local) we keep the standalone Node server.
   adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
   trailingSlash: 'never',
+  // Only these hosts may shape Astro.url from the request's Host header; any other host falls
+  // back to the server's own. Analytics and indexing check that the request is on the canonical
+  // domain (isProductionRequest), so the real domains must be listed here.
+  security: {
+    allowedDomains: [
+      { protocol: 'https', hostname: 'elancla.uy' },
+      { protocol: 'https', hostname: 'www.elancla.uy' },
+    ],
+  },
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'pt', 'en'],
