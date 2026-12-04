@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { getSiteConfig } from '@ancla/content';
 import type { APIContext, MiddlewareNext } from 'astro';
 import { getLocaleFromUrl, localizePath } from 'src/i18n/utils';
-import { isProductionDeployment } from 'src/utils/isProductionDeployment';
+import { isProductionRequest } from 'src/utils/isProductionRequest';
 import { markSiteOffline } from 'src/utils/markSiteOffline';
 import { sectionForPath } from 'src/utils/sectionForPath';
 
@@ -43,7 +43,9 @@ const NOT_INDEXABLE = 'noindex, nofollow';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await routeRequest(context, next);
-  if (!isProductionDeployment())
+  const siteUrl = context.locals.site?.url;
+  if (!siteUrl || !isProductionRequest({ requestUrl: context.url, siteUrl })) {
     response.headers.set('X-Robots-Tag', NOT_INDEXABLE);
+  }
   return response;
 });
