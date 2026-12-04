@@ -5,13 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/apiClient";
-import { describeApiFailure } from "@/lib/api/describeApiFailure";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
+import { describeSiteSettingsFailure } from "../../lib/describeSiteSettingsFailure";
 
 export type SiteSettingsPart = Omit<UpdateSiteSettingsBody, "version">;
 
-const STALE_VERSION_MESSAGE = "Alguien cambió la configuración, recargá la página.";
 const FALLBACK_MESSAGE = "No se pudo guardar. Recarga la página.";
 
 interface UseSaveSiteSettings {
@@ -38,7 +37,7 @@ export function useSaveSiteSettings(loadedVersion: number): UseSaveSiteSettings 
     try {
       const response = await apiClient.site.settings.$patch({ json: { ...part, version } });
       if (!response.ok) {
-        toast.error(describeApiFailure(response.status, STALE_VERSION_MESSAGE));
+        toast.error(await describeSiteSettingsFailure(response));
         return false;
       }
       setSavedVersion((await response.json()).version);

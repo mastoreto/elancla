@@ -6,6 +6,7 @@ import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-c
 import { BoardInput } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import { useSaveSiteSettings } from "../../hooks/useSaveSiteSettings";
+import { publicSiteUrlError } from "../../utils/publicSiteUrlError";
 import { toNullableText } from "../../utils/toNullableText";
 import { CardSaveFooter } from "../card-save-footer";
 
@@ -18,7 +19,15 @@ const FOUNDED_PATTERN = /^\d{4}$/;
 
 type GeneralInfoSettings = Pick<
   SiteSettingsDto,
-  "name" | "shortName" | "subtitle" | "url" | "contactEmail" | "founded" | "themeColor" | "version"
+  | "name"
+  | "shortName"
+  | "subtitle"
+  | "url"
+  | "publicSiteUrl"
+  | "contactEmail"
+  | "founded"
+  | "themeColor"
+  | "version"
 >;
 
 interface GeneralInfoCardProps {
@@ -30,6 +39,7 @@ export function GeneralInfoCard({ settings }: GeneralInfoCardProps) {
   const [shortName, setShortName] = useState(settings.shortName ?? "");
   const [subtitle, setSubtitle] = useState(settings.subtitle ?? "");
   const [url, setUrl] = useState(settings.url);
+  const [publicSiteUrl, setPublicSiteUrl] = useState(settings.publicSiteUrl ?? "");
   const [contactEmail, setContactEmail] = useState(settings.contactEmail ?? "");
   const [founded, setFounded] = useState(settings.founded ?? "");
   const [themeColor, setThemeColor] = useState(settings.themeColor ?? "");
@@ -43,7 +53,13 @@ export function GeneralInfoCard({ settings }: GeneralInfoCardProps) {
     themeColor.trim() !== "" && !HEX_COLOR_PATTERN.test(themeColor.trim())
       ? "Usa el formato #RRGGBB."
       : undefined;
-  const invalid = name.trim() === "" || url.trim() === "" || !!foundedError || !!colorError;
+  const publicSiteUrlMessage = publicSiteUrlError(publicSiteUrl);
+  const invalid =
+    name.trim() === "" ||
+    url.trim() === "" ||
+    !!foundedError ||
+    !!colorError ||
+    !!publicSiteUrlMessage;
 
   const submit = () =>
     save(
@@ -52,6 +68,7 @@ export function GeneralInfoCard({ settings }: GeneralInfoCardProps) {
         shortName: toNullableText(shortName),
         subtitle: toNullableText(subtitle),
         url: url.trim(),
+        publicSiteUrl: toNullableText(publicSiteUrl),
         contactEmail: toNullableText(contactEmail),
         founded: toNullableText(founded),
         themeColor: toNullableText(themeColor),
@@ -98,6 +115,17 @@ export function GeneralInfoCard({ settings }: GeneralInfoCardProps) {
           placeholder="https://miiglesia.org"
           type="url"
           value={url}
+        />
+        <BoardInput
+          disabled={!canEdit}
+          error={publicSiteUrlMessage}
+          hint="Dirección pública del sitio (con https). Se usa en los enlaces de los correos del newsletter."
+          id="site-public-url"
+          label="Dirección pública"
+          onChange={(event) => setPublicSiteUrl(event.target.value)}
+          placeholder="https://miiglesia.org"
+          type="url"
+          value={publicSiteUrl}
         />
         <BoardInput
           disabled={!canEdit}

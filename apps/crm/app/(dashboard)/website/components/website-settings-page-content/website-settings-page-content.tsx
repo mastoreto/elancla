@@ -45,7 +45,7 @@ export function WebsiteSettingsPageContent({ settings }: WebsiteSettingsPageCont
       />
       <div className={websiteSettingsPage.columns}>
         <GeneralInfoCard
-          key={`general:${JSON.stringify([settings.name, settings.shortName, settings.subtitle, settings.url, settings.contactEmail, settings.founded, settings.themeColor])}`}
+          key={`general:${JSON.stringify([settings.name, settings.shortName, settings.subtitle, settings.url, settings.publicSiteUrl, settings.contactEmail, settings.founded, settings.themeColor])}`}
           settings={settings}
         />
         <AddressCard
