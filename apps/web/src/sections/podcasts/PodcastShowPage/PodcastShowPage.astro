@@ -4,6 +4,7 @@
 // answers 404 when there is none.
 import { getSiteConfig, type PublicPodcastShow } from '@ancla/content';
 import { cn } from '@ancla/utils';
+import ShareLinks from 'src/components/ShareLinks';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, localizePath } from 'src/i18n/utils';
@@ -121,6 +122,10 @@ const podcastShowPageStyles = {
       </div>
 
       <ShowHero name={show.name} description={show.description} cover={cover} hosts={hosts} hostsLabel={copy.detail.hosts} />
+
+      <div class={podcastShowPageStyles.wrap}>
+        <ShareLinks url={canonical} title={show.name} copy={getMessages(locale).share} />
+      </div>
 
       <section class={podcastShowPageStyles.wrap} id="episodios" aria-labelledby="episodios-title">
         <h2 class={podcastShowPageStyles.episodesTitle} id="episodios-title">{copy.detail.episodes}</h2>

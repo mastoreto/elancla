@@ -1,0 +1,10 @@
+{
+  "label": "Compartir",
+  "facebook": "Compartir en Facebook",
+  "instagram": "Compartir en Instagram",
+  "whatsapp": "Compartir por WhatsApp",
+  "copy": "Copiar enlace",
+  "copied": "Enlace copiado",
+  "instagramCopied": "Enlace copiado: pégalo en tu historia o mensaje de Instagram",
+  "copyFailed": "No pudimos copiar el enlace"
+}
