@@ -1,4 +1,5 @@
 import { defaultLocale, type Locale } from './config';
+import enAnnouncements from './messages/en/announcements.json';
 import enBibleBooks from './messages/en/bible-books.json';
 import enBlog from './messages/en/blog.json';
 import enCalendar from './messages/en/calendar.json';
@@ -16,6 +17,7 @@ import enSermonsPage from './messages/en/sermons-page.json';
 import enSimplePage from './messages/en/simple-page.json';
 import enSiteStatus from './messages/en/site-status.json';
 import enVisit from './messages/en/visit.json';
+import esAnnouncements from './messages/es/announcements.json';
 import esBibleBooks from './messages/es/bible-books.json';
 import esBlog from './messages/es/blog.json';
 import esCalendar from './messages/es/calendar.json';
@@ -33,6 +35,7 @@ import esSermonsPage from './messages/es/sermons-page.json';
 import esSimplePage from './messages/es/simple-page.json';
 import esSiteStatus from './messages/es/site-status.json';
 import esVisit from './messages/es/visit.json';
+import ptAnnouncements from './messages/pt/announcements.json';
 import ptBibleBooks from './messages/pt/bible-books.json';
 import ptBlog from './messages/pt/blog.json';
 import ptCalendar from './messages/pt/calendar.json';
@@ -53,6 +56,7 @@ import ptVisit from './messages/pt/visit.json';
 
 export const messages = {
   es: {
+    announcements: esAnnouncements,
     bibleBooks: esBibleBooks,
     blog: esBlog,
     calendar: esCalendar,
@@ -72,6 +76,7 @@ export const messages = {
     siteStatus: esSiteStatus,
   },
   pt: {
+    announcements: ptAnnouncements,
     bibleBooks: ptBibleBooks,
     blog: ptBlog,
     calendar: ptCalendar,
@@ -91,6 +96,7 @@ export const messages = {
     siteStatus: ptSiteStatus,
   },
   en: {
+    announcements: enAnnouncements,
     bibleBooks: enBibleBooks,
     blog: enBlog,
     calendar: enCalendar,
