@@ -24,6 +24,7 @@ export const RESERVED_ROOT_SLUGS: readonly string[] = [
   "es",
   "images",
   "ministerios",
+  "newsletter",
   "nosotros",
   "podcasts",
   "pt",
