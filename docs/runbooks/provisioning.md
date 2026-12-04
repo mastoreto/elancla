@@ -67,15 +67,31 @@ openssl rand -base64 32   # NEWSLETTER_TOKEN_SECRET
    Debe decir que hay migraciones pendientes (la base está vacía). Las migraciones las aplica el
    workflow `migrate.yml` al hacer merge a `main`; para la primera vez se puede correr a mano con
    `DATABASE_MIGRATION_URL='<url>' bun run --filter @ancla/db db:migrate:deploy`.
-6. Datos iniciales (una sola vez, después de migrar): organización y ajustes por defecto.
+6. Datos iniciales (después de migrar): organización, ajustes, roles, horario de culto, calendario anual
+   y el borrador de la política de privacidad. **Siempre con `SEED_PROFILE=production`**: sin esa
+   variable el seed carga contenido de ejemplo (equipo, ministerios, posts, sermones, podcasts, avisos y
+   suscriptores de prueba). El cliente del seed usa `DATABASE_URL`: apuntala a la URL de **migración**
+   (dueña de las tablas), nunca dejes que tome la del `.env` local.
 
    ```bash
-   DATABASE_MIGRATION_URL='<url>' PUBLIC_SITE_URL=https://elancla.uy \
-     YOUTUBE_CHANNEL_ID=<UC…> bun run --filter @ancla/db db:seed
+   DATABASE_URL='<url-migración>' DATABASE_MIGRATION_URL='<url-migración>' SEED_PROFILE=production \
+     PUBLIC_SITE_URL=https://elancla.uy YOUTUBE_CHANNEL_ID=<UC…> bun run --filter @ancla/db db:seed
    ```
 
-   El primer administrador se crea por invitación, nunca con contraseña de seed:
-   `DATABASE_URL='<url-runtime>' bun run --filter @ancla/api invite <email> --role admin`.
+   El primer administrador se crea por invitación, nunca con contraseña de seed. Se hace **después
+   de la sección 4 (Vercel)**: el script valida toda la configuración de la API y arma el enlace con
+   `CRM_ORIGIN`, así que corre con las variables de producción del proyecto `crm`, bajadas a un
+   archivo temporal que no se commitea:
+
+   ```bash
+   vercel env pull /tmp/ancla-crm-production.env --environment=production --cwd apps/crm
+   bun --env-file=/tmp/ancla-crm-production.env run --filter @ancla/api invite <email> --role admin
+   rm /tmp/ancla-crm-production.env
+   ```
+
+   Imprime el enlace de invitación (válido 7 días, `https://crm.elancla.uy/…`). Cuando esa persona aceptó la invitación, **volvé a correr el mismo seed**: los eventos del calendario
+   y el borrador de privacidad necesitan un autor y se saltean mientras no hay usuarios (el seed es
+   idempotente, el resto no cambia).
 
 ## 2. Backblaze B2 (archivos y backups)
 

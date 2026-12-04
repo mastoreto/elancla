@@ -43,8 +43,8 @@ const SEED_ISSUE_BODY = {
   ],
 };
 
-/** Dev data: the public web address, one subscriber per state and one draft issue. Idempotent. */
-export async function seedNewsletter(
+/** The public web address the newsletter links to (`PUBLIC_SITE_URL`); kept once it is set. */
+export async function seedPublicSiteUrl(
   client: PrismaClient,
   organizationId: string,
 ): Promise<void> {
@@ -52,7 +52,13 @@ export async function seedNewsletter(
     where: { organizationId, publicSiteUrl: null },
     data: { publicSiteUrl: publicSiteUrlFromEnv() },
   });
+}
 
+/** Dev data: one subscriber per state and one draft issue. Idempotent. */
+export async function seedNewsletter(
+  client: PrismaClient,
+  organizationId: string,
+): Promise<void> {
   const now = new Date();
   for (const { email, name, status } of SEED_SUBSCRIBERS) {
     await client.newsletterSubscriber.upsert({
