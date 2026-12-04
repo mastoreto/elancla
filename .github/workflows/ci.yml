@@ -55,6 +55,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # The Prisma client is generated, not committed: the seed and the tests import it.
+      - name: Generate the Prisma client
+        run: bun run db:generate
       - name: Start the test database
         run: docker compose --env-file .env.test --profile test up -d --wait db-test
       - name: Apply every migration and seed on an empty database
@@ -76,6 +79,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # The Prisma client is generated, not committed: the seed and the tests import it.
+      - name: Generate the Prisma client
+        run: bun run db:generate
       - run: bun run test:infra
       - run: bun run test:db
       - name: Unit and integration tests (api, db, contracts, content, crm, scripts)
@@ -96,6 +102,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # The Prisma client is generated, not committed: the seed and the tests import it.
+      - name: Generate the Prisma client
+        run: bun run db:generate
       - run: bun run test:infra
       - run: bun run test:db
       - name: Install Chromium
