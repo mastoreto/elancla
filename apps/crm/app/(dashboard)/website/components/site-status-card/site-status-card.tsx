@@ -7,6 +7,7 @@ import { IconBubble, type IconBubbleTone } from "@/components/dashboard/board/ic
 import { StatusPill, type StatusPillTone } from "@/components/dashboard/board/status-pill";
 import { cn } from "@/lib/utils";
 import { useSaveSiteSettings } from "../../hooks/useSaveSiteSettings";
+import { MaintenancePreviewKey } from "./components/maintenance-preview-key";
 
 type SiteStatus = "online" | "maintenance" | "closed";
 
@@ -63,10 +64,15 @@ const STATUS_OPTIONS: {
 
 interface SiteStatusCardProps {
   initialStatus: SiteStatus;
+  hasMaintenancePreviewKey: boolean;
   version: number;
 }
 
-export function SiteStatusCard({ initialStatus, version }: SiteStatusCardProps) {
+export function SiteStatusCard({
+  initialStatus,
+  hasMaintenancePreviewKey,
+  version,
+}: SiteStatusCardProps) {
   const [status, setStatus] = useState<SiteStatus>(initialStatus);
   const { canEdit, saving, save } = useSaveSiteSettings(version);
   const current = STATUS_OPTIONS.find((option) => option.value === status) ?? STATUS_OPTIONS[0];
@@ -108,6 +114,9 @@ export function SiteStatusCard({ initialStatus, version }: SiteStatusCardProps) 
           );
         })}
       </div>
+      {status === "maintenance" ? (
+        <MaintenancePreviewKey hasKey={hasMaintenancePreviewKey} version={version} />
+      ) : null}
     </BoardCard>
   );
 }

@@ -48,6 +48,8 @@ function clientReturning(
     subscribeNewsletter: async () => {},
     confirmNewsletter: async () => {},
     unsubscribeNewsletter: async () => {},
+    grantPreviewAccess: async () => "",
+    checkPreviewAccess: async () => {},
     getPeople: async () => [],
     async getVisit(locale) {
       const result = results[Math.min(locales.length, results.length - 1)];

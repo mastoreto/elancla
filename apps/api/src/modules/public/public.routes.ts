@@ -1,4 +1,7 @@
 import {
+  previewAccessBody,
+  previewAccessDto,
+  previewTokenBody,
   publicAnnouncementsDto,
   publicAnnouncementsQuery,
   publicBlogIndexDto,
@@ -30,6 +33,7 @@ import {
 import { createRoute, z } from "@hono/zod-openapi";
 import { allowPublic } from "../../core/authz";
 import { createRouter } from "../../core/createApp";
+import { ForbiddenError } from "../../core/errors";
 import { rateLimit } from "../../core/http";
 import {
   jsonResponse,
@@ -39,6 +43,7 @@ import {
 import { newsletterPublicRoutes } from "../newsletter";
 import { requireSiteKey } from "./guards";
 import {
+  checkMaintenancePreview,
   getPublicAnnouncements,
   getPublicBlogIndex,
   getPublicCalendar,
@@ -55,6 +60,7 @@ import {
   getPublicSermonIndex,
   getPublicSiteSettings,
   getPublicVisit,
+  grantMaintenancePreview,
   recordPublicPostView,
 } from "./useCases";
 
@@ -418,6 +424,61 @@ const postViewRoute = createRoute({
   },
 });
 
+/** Few tries per forwarded visitor address: the key is guessable only one slow attempt at a time. */
+const PREVIEW_ACCESS_RATE_LIMIT = {
+  name: "preview-access",
+  max: 10,
+  windowSeconds: 300,
+};
+
+const previewAccessRoute = createRoute({
+  method: "post",
+  path: "/{churchSlug}/preview-access",
+  tags: ["site"],
+  summary:
+    "Trades the maintenance preview key for a token that lets the site be seen during maintenance.",
+  middleware: [requireSiteKey, rateLimit(PREVIEW_ACCESS_RATE_LIMIT)],
+  request: {
+    params: churchParams,
+    body: {
+      required: true,
+      content: { "application/json": { schema: previewAccessBody } },
+    },
+  },
+  responses: {
+    200: jsonResponse("The key is right", previewAccessDto),
+    400: problemResponse("The body is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid or not for this church",
+    ),
+    403: problemResponse("The key is wrong, or no key is set"),
+    429: problemResponse("Too many tries from that address"),
+  },
+});
+
+const previewTokenRoute = createRoute({
+  method: "post",
+  path: "/{churchSlug}/preview-access/check",
+  tags: ["site"],
+  summary: "Says whether a maintenance preview token still holds.",
+  middleware: [requireSiteKey],
+  request: {
+    params: churchParams,
+    body: {
+      required: true,
+      content: { "application/json": { schema: previewTokenBody } },
+    },
+  },
+  responses: {
+    204: { description: "The token holds" },
+    400: problemResponse("The body is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid or not for this church",
+    ),
+    403: problemResponse("The token does not hold (the key changed)"),
+  },
+});
+
 export const publicRoutes = createRouter()
   .openapi(settingsRoute, async (c) => {
     const { organizationId } = c.get("ctx");
@@ -579,6 +640,25 @@ export const publicRoutes = createRouter()
       slug: c.req.valid("param").slug,
       visitor: c.req.valid("json"),
     });
+    return c.body(null, 204);
+  })
+  .openapi(previewAccessRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const token = await grantMaintenancePreview(
+      organizationId as string,
+      c.req.valid("json").key,
+    );
+    if (!token) throw new ForbiddenError("The preview key is not valid");
+    c.header("Cache-Control", "no-store");
+    return c.json({ token }, 200);
+  })
+  .openapi(previewTokenRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const holds = await checkMaintenancePreview(
+      organizationId as string,
+      c.req.valid("json").token,
+    );
+    if (!holds) throw new ForbiddenError("The preview token is not valid");
     return c.body(null, 204);
   })
   .route("/", newsletterPublicRoutes);

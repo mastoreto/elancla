@@ -854,3 +854,19 @@ pasa a ser la 1.11.
   aviso con revisión viva no se borra (409), se pausa; las fechas se editan en la zona horaria de la
   organización y se guardan como instantes con offset.
 
+
+## D-59 — Clave de vista previa en mantenimiento
+
+**Aceptada.** Con el sitio (o una sección) en mantenimiento, quien tenga una **clave de vista
+previa** ve el sitio real con la información en vivo, para revisarlo antes de volver a ponerlo en
+línea.
+
+- La clave se define en el CRM (`/website`, Estado del sitio → Mantenimiento) y se guarda solo como
+  hash scrypt (`SiteSettings.maintenancePreviewKeyHash`); el CRM solo sabe si hay una.
+- Se escribe en un formulario discreto de la pantalla de mantenimiento (sin JS). La web la canjea en
+  la API pública (`POST /preview-access`, con límite de intentos por visitante) por un token que
+  guarda en una cookie HttpOnly de 7 días. Cada página en mantenimiento comprueba el token en la API
+  (`POST /preview-access/check`).
+- El token se deriva del hash: **cambiar o quitar la clave revoca todos los accesos** al instante.
+- Abre el mantenimiento del sitio y de las secciones; un sitio **cerrado** y las secciones **fuera de
+  servicio** siguen igual. Las páginas vistas así salen `private, no-store` y `noindex`.

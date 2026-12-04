@@ -1,0 +1,65 @@
+---
+// Discreet way in for whoever has the maintenance preview key: a native <details> (no JS) that
+// posts the key to `/api/preview`; a wrong key comes back with the reason in `?vista-previa=`.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import type { PreviewState } from 'src/utils/maintenancePreview';
+
+interface Props {
+  copy: {
+    toggle: string;
+    label: string;
+    submit: string;
+    errors: Record<PreviewState, string>;
+  };
+  /** The page to come back to: the same one, now with the real content. */
+  returnPath: string;
+  state: PreviewState | null;
+}
+
+const { copy, returnPath, state } = Astro.props;
+const KEY_INPUT_ID = 'preview-key';
+const ERROR_ID = 'preview-key-error';
+
+const previewKeyForm = {
+  container: cn('relative z-7 text-[0.875rem] text-obra-muted'),
+  toggle: cn(
+    'cursor-pointer underline decoration-obra-stone underline-offset-4',
+    'hover:text-obra-ink focus-visible:text-obra-ink'
+  ),
+  form: cn('mt-3 flex flex-wrap items-end gap-2.5'),
+  field: cn('flex flex-col gap-1.5'),
+  label: cn('font-obra-sans-bold text-[0.75rem] tracking-[0.12em] uppercase'),
+  input: cn(
+    'min-h-13 w-[min(16rem,70vw)] rounded-full border border-obra-stone bg-obra-paper/80 px-5',
+    'text-[1rem] text-obra-ink',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obra-red'
+  ),
+  error: cn('mt-2 basis-full text-obra-red'),
+};
+---
+
+<details class={previewKeyForm.container} open={state !== null}>
+  <summary class={previewKeyForm.toggle}>{copy.toggle}</summary>
+  <form class={previewKeyForm.form} method="post" action="/api/preview">
+    <input type="hidden" name="return" value={returnPath} />
+    <div class={previewKeyForm.field}>
+      <label class={previewKeyForm.label} for={KEY_INPUT_ID}>{copy.label}</label>
+      <input
+        class={previewKeyForm.input}
+        id={KEY_INPUT_ID}
+        name="key"
+        type="password"
+        autocomplete="current-password"
+        maxlength={100}
+        required
+        aria-invalid={state ? 'true' : undefined}
+        aria-describedby={state ? ERROR_ID : undefined}
+      />
+    </div>
+    <Button type="submit" variant="dark" arrow>{copy.submit}</Button>
+    {state && (
+      <p class={previewKeyForm.error} id={ERROR_ID} role="alert">{copy.errors[state]}</p>
+    )}
+  </form>
+</details>

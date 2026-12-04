@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  MAINTENANCE_PREVIEW_KEY_MAX_LENGTH,
+  MAINTENANCE_PREVIEW_KEY_MIN_LENGTH,
+} from "../public/publicPreviewAccessDto";
 
 /** Sections of the public site an admin can put in maintenance or take out of service (D-33). */
 export const SITE_SECTION_KEYS = [
@@ -100,6 +104,8 @@ export const siteSettingsDto = z.strictObject({
   youtubeChannelId: z.string().nullable(),
   /** Origin of the public web: the base of the links in the newsletter emails. */
   publicSiteUrl: z.string().nullable(),
+  /** A maintenance preview key is set (the key itself never leaves the API). */
+  hasMaintenancePreviewKey: z.boolean(),
   /** Complete map: keys never configured come back as `active` (the newsletter, as `outOfService`). */
   sections: siteSectionsDto,
   translations: z.record(z.string(), seoTranslationDto),
@@ -140,6 +146,12 @@ const editableFields = z.strictObject({
   linkedin: httpUrl.nullable(),
   youtubeChannelId: z.string().regex(YOUTUBE_CHANNEL_ID_PATTERN).nullable(),
   publicSiteUrl: httpOrigin.nullable(),
+  /** Sets the key that shows the real site during maintenance; `null` removes it. */
+  maintenancePreviewKey: z
+    .string()
+    .min(MAINTENANCE_PREVIEW_KEY_MIN_LENGTH)
+    .max(MAINTENANCE_PREVIEW_KEY_MAX_LENGTH)
+    .nullable(),
   /** Replaces the whole map; a key left out goes back to its initial status. */
   sections: siteSectionsDto.partial(),
   /** Replaces only the locales sent; locales the organization does not use are rejected (400). */

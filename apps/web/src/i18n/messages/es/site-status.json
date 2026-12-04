@@ -33,5 +33,15 @@
   "serviceKinds": {
     "worship": "Culto",
     "bibleSchool": "Escuela bíblica"
+  },
+  "preview": {
+    "toggle": "¿Tienes la clave de vista previa?",
+    "label": "Clave",
+    "submit": "Ver el sitio",
+    "errors": {
+      "clave-incorrecta": "La clave no es correcta.",
+      "limite": "Demasiados intentos. Prueba de nuevo en unos minutos.",
+      "error": "No pudimos comprobar la clave. Prueba de nuevo."
+    }
   }
 }

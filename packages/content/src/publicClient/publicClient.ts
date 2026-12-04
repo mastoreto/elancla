@@ -16,6 +16,7 @@ import {
   type PublicSermonIndexDto,
   type PublicSiteSettingsDto,
   type PublicVisitDto,
+  previewAccessDto,
   publicAnnouncementsDto,
   publicBlogIndexDto,
   publicCalendarDto,
@@ -101,6 +102,13 @@ export interface PublicClient {
   confirmNewsletter(token: string): Promise<void>;
   /** Unsubscribes with the token of any email (idempotent); rejects with status 410 when it is not valid. */
   unsubscribeNewsletter(token: string): Promise<void>;
+  /**
+   * Trades the maintenance preview key for a token; rejects with status 403 when the key is wrong
+   * and 429 after too many tries from `visitorIp` (forwarded like in `recordPostView`).
+   */
+  grantPreviewAccess(key: string, visitorIp: string): Promise<string>;
+  /** Resolves when the preview token still holds; rejects with status 403 when it does not. */
+  checkPreviewAccess(token: string): Promise<void>;
 }
 
 // What `fetch` accepts as a header value, and what an address looks like: anything else is not
@@ -162,7 +170,7 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
     path: string,
     body: unknown,
     visitorIp?: string,
-  ): Promise<void> {
+  ): Promise<Response> {
     const response = await fetchImplementation(
       `${baseUrl}/api/public/v1/${encodeURIComponent(churchSlug)}${path}`,
       {
@@ -184,10 +192,14 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
         response.status,
       );
     }
+    return response;
   }
 
-  function postView(slug: string, visitor: RecordPostViewBody): Promise<void> {
-    return postJson(
+  async function postView(
+    slug: string,
+    visitor: RecordPostViewBody,
+  ): Promise<void> {
+    await postJson(
       `/posts/${encodeURIComponent(slug)}/views`,
       { ip: visitor.ip, userAgent: visitor.userAgent },
       visitor.ip,
@@ -407,10 +419,28 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       return parsed.data;
     },
     recordPostView: postView,
-    subscribeNewsletter: (body) =>
-      postJson("/newsletter/subscribe", body, body.ip),
-    confirmNewsletter: (token) => postJson("/newsletter/confirm", { token }),
-    unsubscribeNewsletter: (token) =>
-      postJson("/newsletter/unsubscribe", { token }),
+    async subscribeNewsletter(body) {
+      await postJson("/newsletter/subscribe", body, body.ip);
+    },
+    async confirmNewsletter(token) {
+      await postJson("/newsletter/confirm", { token });
+    },
+    async unsubscribeNewsletter(token) {
+      await postJson("/newsletter/unsubscribe", { token });
+    },
+    async grantPreviewAccess(key, visitorIp) {
+      const response = await postJson("/preview-access", { key }, visitorIp);
+      const parsed = previewAccessDto.safeParse(await response.json());
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API preview access does not match the contract",
+          null,
+        );
+      }
+      return parsed.data.token;
+    },
+    async checkPreviewAccess(token) {
+      await postJson("/preview-access/check", { token });
+    },
   };
 }

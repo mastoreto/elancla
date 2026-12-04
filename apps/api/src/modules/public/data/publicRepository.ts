@@ -190,3 +190,16 @@ export function findPublicMinistryLeaders(
 export type PublicMinistryLeaderRow = Awaited<
   ReturnType<typeof findPublicMinistryLeaders>
 >[number];
+
+/** The hash of the maintenance preview key, `null` when none is set. */
+export async function findMaintenancePreviewKeyHash(
+  organizationId: string,
+): Promise<string | null> {
+  const settings = await forOrganization(
+    db,
+    organizationId,
+  ).siteSettings.findFirst({
+    select: { maintenancePreviewKeyHash: true },
+  });
+  return settings?.maintenancePreviewKeyHash ?? null;
+}

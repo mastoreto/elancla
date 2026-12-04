@@ -14,7 +14,11 @@ import {
   updateSiteSettingsIfVersion,
   upsertSeoDescription,
 } from "../../data";
-import { resolveSectionStatuses, StaleVersionError } from "../../domain";
+import {
+  hashMaintenancePreviewKey,
+  resolveSectionStatuses,
+  StaleVersionError,
+} from "../../domain";
 import { toSiteSettingsDto } from "../../mappers";
 import { assertNewsletterCanBeEnabled } from "../assertNewsletterCanBeEnabled";
 
@@ -46,9 +50,13 @@ function toColumns(
   body: UpdateSiteSettingsBody,
 ): Prisma.SiteSettingsUncheckedUpdateManyInput {
   const { version: _version, translations: _translations, ...fields } = body;
-  const { status, sections, ...plain } = fields;
+  const { status, sections, maintenancePreviewKey, ...plain } = fields;
   return {
     ...plain,
+    maintenancePreviewKeyHash:
+      maintenancePreviewKey === undefined || maintenancePreviewKey === null
+        ? maintenancePreviewKey
+        : hashMaintenancePreviewKey(maintenancePreviewKey),
     status: status === undefined ? undefined : STATUSES[status],
     // The map is replaced as a whole; a key left out goes back to its initial status.
     sectionStatuses:
