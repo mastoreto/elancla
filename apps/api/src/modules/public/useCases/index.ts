@@ -1,3 +1,4 @@
+export { getPublicAnnouncements } from "./getPublicAnnouncements";
 export { getPublicBlogIndex } from "./getPublicBlogIndex";
 export { getPublicCalendar } from "./getPublicCalendar";
 export { clearPublicLiveCache, getPublicLive } from "./getPublicLive";
