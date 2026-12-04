@@ -849,4 +849,8 @@ pasa a ser la 1.11.
   aviso. Se recuerda en el navegador (`localStorage`), sin cookies ni datos personales.
 - Con varios avisos vigentes a la vez sale **uno solo, por prioridad** (orden manual); el siguiente
   aparece en la próxima visita, una vez cerrado el primero.
+- Ajustes de implementación (1.10): la web muestra **un aviso por visita** (flag de sesión) aunque
+  queden otros sin cerrar; el alta en el CRM pide solo el título y el resto se edita después; un
+  aviso con revisión viva no se borra (409), se pausa; las fechas se editan en la zona horaria de la
+  organización y se guardan como instantes con offset.
 
