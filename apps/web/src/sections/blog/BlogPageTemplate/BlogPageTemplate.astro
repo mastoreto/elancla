@@ -1,6 +1,7 @@
 ---
-import type { PublicBlogIndex } from '@ancla/content';
+import { getSiteConfig, type PublicBlogIndex } from '@ancla/content';
 import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
 import BlogArticleGrid from 'src/sections/blog/BlogPageTemplate/components/BlogArticleGrid';
 import BlogCategories from 'src/sections/blog/BlogPageTemplate/components/BlogCategories';
 import BlogFeatured from 'src/sections/blog/BlogPageTemplate/components/BlogFeatured';
@@ -9,6 +10,7 @@ import BlogMarquee from 'src/sections/blog/BlogPageTemplate/components/BlogMarqu
 import BlogSeries from 'src/sections/blog/BlogPageTemplate/components/BlogSeries';
 import NewsletterCard from 'src/sections/blog/components/NewsletterCard';
 import cn from 'src/utils/cn';
+import { isNewsletterActive } from 'src/utils/isNewsletterActive';
 
 interface Props {
   index: PublicBlogIndex;
@@ -17,6 +19,9 @@ interface Props {
 }
 
 const { index, copy, locale } = Astro.props;
+const newsletterActive = isNewsletterActive(
+  Astro.locals.site ?? (await getSiteConfig())
+);
 const { posts, categories, featured, series } = index;
 const marqueeItems = categories.map((category) => category.name);
 const minutes = copy.articles.minutes;
@@ -32,7 +37,7 @@ const blogPageTemplate = {
 ---
 
 <div class={blogPageTemplate.container}>
-  <BlogHero copy={copy.hero} />
+  <BlogHero copy={copy.hero} newsletter={newsletterActive} />
   {marqueeItems.length > 0 && <BlogMarquee items={marqueeItems} />}
   <BlogFeatured article={featured} copy={copy.featured} minutes={minutes} locale={locale} />
   {
@@ -44,6 +49,14 @@ const blogPageTemplate = {
     )
   }
   <BlogSeries series={series[0] ?? null} copy={copy.series} minutes={minutes} locale={locale} />
-  <NewsletterCard id="newsletter" copy={copy.newsletter} />
+  {
+    newsletterActive && (
+      <NewsletterCard
+        id="newsletter"
+        copy={getMessages(locale).newsletter.card}
+        locale={locale}
+      />
+    )
+  }
   <div class={blogPageTemplate.wrapper}></div>
 </div>

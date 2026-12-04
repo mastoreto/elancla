@@ -1,0 +1,11 @@
+---
+import { defaultLocale, isLocale } from 'src/i18n/config';
+import NewsletterTokenPage from 'src/sections/newsletter/NewsletterTokenPage';
+
+const { locale } = Astro.params;
+if (!isLocale(locale) || locale === defaultLocale) {
+  return Astro.rewrite('/404');
+}
+---
+
+<NewsletterTokenPage mode="confirm" locale={locale} />

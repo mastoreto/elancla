@@ -6,9 +6,11 @@ import { RISE_IN } from 'src/utils/riseIn';
 
 interface Props {
   copy: any;
+  /** Show the link to the newsletter card (it is only on the page when the section is active). */
+  newsletter: boolean;
 }
 
-const { copy } = Astro.props;
+const { copy, newsletter } = Astro.props;
 const { frequency, now, categories } = copy.facts;
 const FACT_LABEL =
   'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] uppercase';
@@ -69,7 +71,7 @@ const blogHero = {
     <p class={blogHero.text} style="--d: .3s">{copy.body}</p>
     <div class={blogHero.actions} style="--d: .45s">
       <Button href="#articulos" arrow>{copy.primaryCta}</Button>
-      <Button href="#newsletter" variant="ghost">{copy.secondaryCta}</Button>
+      {newsletter && <Button href="#newsletter" variant="ghost">{copy.secondaryCta}</Button>}
     </div>
   </div>
 

@@ -1,0 +1,129 @@
+---
+// One template for the two pages of the email links: confirm the subscription and unsubscribe.
+// Opening the link never acts (mail scanners open links): the button posts a plain form to
+// `/api/newsletter/{confirm,unsubscribe}`, which redirects back here with `?estado=`.
+import { cn } from '@ancla/utils';
+import AnchorMark from 'src/components/AnchorMark';
+import Button from 'src/components/ui/Button';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { RISE_IN } from 'src/utils/riseIn';
+import { resolveTokenPageState } from './utils/resolveTokenPageState';
+import { splitEmphasis } from './utils/splitEmphasis';
+
+interface Props {
+  mode: 'confirm' | 'unsubscribe';
+  locale: Locale;
+}
+
+const { mode, locale } = Astro.props;
+const copy = getMessages(locale).newsletter[mode];
+const token = Astro.url.searchParams.get('token');
+const state = resolveTokenPageState({
+  token,
+  estado: Astro.url.searchParams.get('estado'),
+});
+
+// The link carries a secret and the answer is personal: neither is cached nor indexed.
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const outcomeView = ({
+  title,
+  titleEmphasis,
+  description,
+}: {
+  title: string;
+  titleEmphasis: string;
+  description: string;
+}) => ({ title, emphasis: titleEmphasis, description });
+const view = {
+  pending: {
+    title: copy.title,
+    emphasis: copy.titleEmphasis,
+    description: copy.description,
+    button: copy.button,
+  },
+  ok: { ...outcomeView(copy.ok), button: null },
+  invalid: { ...outcomeView(copy.invalid), button: null },
+  error: { ...outcomeView(copy.error), button: copy.error.button },
+}[state];
+const heading = splitEmphasis(view.title, view.emphasis);
+const endpoint = `/api/newsletter/${mode}`;
+
+const newsletterTokenPageStyles = {
+  container: cn(
+    'ln flex min-h-svh items-center bg-obra-paper px-gutter',
+    'pt-[clamp(7rem,11vw,9.5rem)] pb-[clamp(3rem,8vw,6rem)]'
+  ),
+  grid: cn(
+    'mx-auto grid w-full max-w-275 grid-cols-[1.15fr_1fr] items-center gap-[clamp(2rem,6vw,5rem)]',
+    'max-md:grid-cols-1'
+  ),
+  copy: cn('flex min-w-0 flex-col items-start gap-6'),
+  title: cn(
+    'ln-h text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98] tracking-[-0.03em] text-balance',
+    RISE_IN
+  ),
+  emphasis: cn('text-obra-red not-italic'),
+  description: cn(
+    'm-0 max-w-[48ch] text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-obra-ink-soft',
+    RISE_IN
+  ),
+  form: cn('m-0', RISE_IN),
+  links: cn('flex flex-wrap items-center gap-x-5 gap-y-3', RISE_IN),
+  link: cn(
+    'font-obra-sans-bold text-obra-ink underline underline-offset-4 hover:no-underline',
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-obra-ink'
+  ),
+  panel: cn(
+    'relative grid aspect-square w-full max-w-110 place-items-center justify-self-end',
+    'overflow-hidden rounded-[48px] bg-obra-red text-white',
+    'max-md:aspect-[5/3] max-md:max-w-none max-md:justify-self-stretch max-md:rounded-[32px]'
+  ),
+  anchor: cn(
+    'h-auto w-[38%] text-white opacity-90 drop-shadow-[0_22px_36px_rgba(21,21,21,0.25)]',
+    'max-md:w-[16%]'
+  ),
+};
+---
+
+<Layout
+  title={copy.seo.title}
+  description={copy.seo.description}
+  noindex={true}
+  locale={locale}
+>
+  <main class={newsletterTokenPageStyles.container}>
+    <div class={newsletterTokenPageStyles.grid}>
+      <div class={newsletterTokenPageStyles.copy} aria-live="polite">
+        <h1 class={newsletterTokenPageStyles.title}>
+          {heading.before}<em class={newsletterTokenPageStyles.emphasis}>{heading.emphasis}</em>{heading.after}
+        </h1>
+        <p class={newsletterTokenPageStyles.description} style="--d: .12s">{view.description}</p>
+        {
+          view.button && token && (
+            <form
+              class={newsletterTokenPageStyles.form}
+              method="post"
+              action={endpoint}
+              style="--d: .24s"
+            >
+              <input type="hidden" name="token" value={token} />
+              <input type="hidden" name="locale" value={locale} />
+              <Button type="submit" arrow>{view.button}</Button>
+            </form>
+          )
+        }
+        <div class={newsletterTokenPageStyles.links} style="--d: .3s">
+          <a class={newsletterTokenPageStyles.link} href={localizePath('/', locale)}>{copy.home}</a>
+          <a class={newsletterTokenPageStyles.link} href={localizePath('/blog', locale)}>{copy.blog}</a>
+        </div>
+      </div>
+      <div class={newsletterTokenPageStyles.panel} aria-hidden="true">
+        <AnchorMark id="newsletter-token-anchor" outline={false} class={newsletterTokenPageStyles.anchor} />
+      </div>
+    </div>
+  </main>
+</Layout>

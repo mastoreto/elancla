@@ -1,0 +1,78 @@
+{
+  "card": {
+    "eyebrow": "Every Tuesday · 7 min",
+    "title": "A weekly letter to your inbox, no noise.",
+    "description": "A short selection of readings, questions and resources to accompany the week with the gospel at the center.",
+    "name": "Name",
+    "namePlaceholder": "Your name (optional)",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "submit": "Subscribe",
+    "sending": "Sending…",
+    "consentBefore": "I want to receive the letter by email and I accept the ",
+    "consentLink": "privacy policy",
+    "consentAfter": ". I can unsubscribe at any time.",
+    "status": {
+      "ok": "Check your inbox: we sent you a link to confirm. Until you confirm it, we will not write to you.",
+      "invalid": "Check that the email is spelled correctly and that you accepted the privacy policy.",
+      "limit": "Too many attempts in a row. Wait a few minutes and try again.",
+      "error": "We could not register your subscription. Please try again in a few minutes."
+    }
+  },
+  "confirm": {
+    "seo": {
+      "title": "Confirm subscription",
+      "description": "Confirm your subscription to the letter of Iglesia Bautista El Ancla."
+    },
+    "title": "Confirm your subscription",
+    "titleEmphasis": "subscription",
+    "description": "One last step: confirm that you want to receive the El Ancla letter in your inbox.",
+    "button": "Confirm subscription",
+    "ok": {
+      "title": "Done, you are subscribed",
+      "titleEmphasis": "subscribed",
+      "description": "From now on you will receive the letter in your inbox. Every issue carries a link to unsubscribe."
+    },
+    "invalid": {
+      "title": "This link no longer works",
+      "titleEmphasis": "no longer works",
+      "description": "It has expired or is not correct. You can ask for a new one from the subscription form on the blog."
+    },
+    "error": {
+      "title": "We could not complete it",
+      "titleEmphasis": "complete it",
+      "description": "Something went wrong on our side. Please try again in a few minutes.",
+      "button": "Try again"
+    },
+    "home": "Back to home",
+    "blog": "Go to the blog"
+  },
+  "unsubscribe": {
+    "seo": {
+      "title": "Unsubscribe",
+      "description": "Unsubscribe from the letter of Iglesia Bautista El Ancla."
+    },
+    "title": "Do you want to stop receiving the letter?",
+    "titleEmphasis": "stop receiving",
+    "description": "Confirm and we will not write to you again. If you change your mind, you can subscribe again whenever you like.",
+    "button": "Unsubscribe",
+    "ok": {
+      "title": "You have been unsubscribed",
+      "titleEmphasis": "unsubscribed",
+      "description": "You will not receive any more letters at this address. Thank you for reading us."
+    },
+    "invalid": {
+      "title": "This link is not valid",
+      "titleEmphasis": "not valid",
+      "description": "You may already be unsubscribed, or the link may be incomplete. If you keep receiving emails, write to us and we will sort it out."
+    },
+    "error": {
+      "title": "We could not complete it",
+      "titleEmphasis": "complete it",
+      "description": "Something went wrong on our side. Please try again in a few minutes.",
+      "button": "Try again"
+    },
+    "home": "Back to home",
+    "blog": "Go to the blog"
+  }
+}

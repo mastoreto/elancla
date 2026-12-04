@@ -1,0 +1,78 @@
+{
+  "card": {
+    "eyebrow": "Toda terça · 7 min",
+    "title": "Carta semanal no e-mail, sem ruído.",
+    "description": "Uma seleção breve de leituras, perguntas e recursos para acompanhar a semana com o evangelho no centro.",
+    "name": "Nome",
+    "namePlaceholder": "Seu nome (opcional)",
+    "email": "E-mail",
+    "emailPlaceholder": "voce@email.com",
+    "submit": "Assinar",
+    "sending": "Enviando…",
+    "consentBefore": "Quero receber a carta por e-mail e aceito a ",
+    "consentLink": "política de privacidade",
+    "consentAfter": ". Posso cancelar a assinatura quando quiser.",
+    "status": {
+      "ok": "Confira seu e-mail: enviamos um link para confirmar. Até você confirmar, não escreveremos para você.",
+      "invalid": "Verifique se o e-mail está correto e se você aceitou a política de privacidade.",
+      "limit": "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
+      "error": "Não conseguimos registrar sua assinatura. Tente de novo em alguns minutos."
+    }
+  },
+  "confirm": {
+    "seo": {
+      "title": "Confirmar assinatura",
+      "description": "Confirme sua assinatura da carta da Iglesia Bautista El Ancla."
+    },
+    "title": "Confirme sua assinatura",
+    "titleEmphasis": "assinatura",
+    "description": "Falta só um passo: confirme que você quer receber a carta do El Ancla no seu e-mail.",
+    "button": "Confirmar assinatura",
+    "ok": {
+      "title": "Pronto, você está inscrito",
+      "titleEmphasis": "inscrito",
+      "description": "A partir de agora você receberá a carta no seu e-mail. Cada envio traz o link para cancelar a assinatura."
+    },
+    "invalid": {
+      "title": "Este link não funciona mais",
+      "titleEmphasis": "não funciona mais",
+      "description": "Ele expirou ou não está correto. Você pode pedir um novo pelo formulário de assinatura do blog."
+    },
+    "error": {
+      "title": "Não conseguimos concluir",
+      "titleEmphasis": "concluir",
+      "description": "Houve um problema do nosso lado. Tente de novo em alguns minutos.",
+      "button": "Tentar de novo"
+    },
+    "home": "Voltar ao início",
+    "blog": "Ir ao blog"
+  },
+  "unsubscribe": {
+    "seo": {
+      "title": "Cancelar assinatura",
+      "description": "Cancele a assinatura da carta da Iglesia Bautista El Ancla."
+    },
+    "title": "Quer deixar de receber a carta?",
+    "titleEmphasis": "deixar de receber",
+    "description": "Confirme e não escreveremos mais. Se mudar de ideia, você pode assinar de novo quando quiser.",
+    "button": "Cancelar assinatura",
+    "ok": {
+      "title": "Assinatura cancelada",
+      "titleEmphasis": "cancelada",
+      "description": "Você não receberá mais cartas neste e-mail. Obrigado por nos ler."
+    },
+    "invalid": {
+      "title": "Este link não é válido",
+      "titleEmphasis": "não é válido",
+      "description": "Talvez você já tenha cancelado ou o link esteja incompleto. Se continuar recebendo e-mails, escreva para nós e resolveremos."
+    },
+    "error": {
+      "title": "Não conseguimos concluir",
+      "titleEmphasis": "concluir",
+      "description": "Houve um problema do nosso lado. Tente de novo em alguns minutos.",
+      "button": "Tentar de novo"
+    },
+    "home": "Voltar ao início",
+    "blog": "Ir ao blog"
+  }
+}

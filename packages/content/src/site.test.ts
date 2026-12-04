@@ -83,6 +83,9 @@ function clientReturning(
     getPodcastShow: async () => null,
     recordPostView: async () => {},
     getPeople: async () => [],
+    subscribeNewsletter: async () => {},
+    confirmNewsletter: async () => {},
+    unsubscribeNewsletter: async () => {},
     getVisit: async () => {
       throw new Error("not used");
     },
@@ -214,6 +217,9 @@ describe("createSiteConfigLoader", () => {
       getPodcastShow: async () => null,
       recordPostView: async () => {},
       getPeople: async () => [],
+      subscribeNewsletter: async () => {},
+      confirmNewsletter: async () => {},
+      unsubscribeNewsletter: async () => {},
       getVisit: async () => {
         throw new Error("not used");
       },

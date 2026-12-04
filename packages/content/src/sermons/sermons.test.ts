@@ -54,6 +54,9 @@ function clientFor(options: {
       throw new Error("not used");
     },
     getPeople: async () => [],
+    subscribeNewsletter: async () => {},
+    confirmNewsletter: async () => {},
+    unsubscribeNewsletter: async () => {},
     getVisit: async () => {
       throw new Error("not used");
     },

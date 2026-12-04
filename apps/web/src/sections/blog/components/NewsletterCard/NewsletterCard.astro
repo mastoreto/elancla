@@ -1,8 +1,14 @@
 ---
-// Red subscribe card with the faint anchor. The form is handled by initBlog (`[data-newsletter-form]`).
+// Red subscribe card with the faint anchor. Works as a plain form (it posts to `/api/newsletter`
+// and the answer comes back as `?suscripcion=`); `initNewsletterForms` upgrades it to a fetch.
+// The consent text of the i18n copy is the one `NEWSLETTER_CONSENT_VERSION` names: when the text
+// changes, bump the version in the contracts.
+import { NEWSLETTER_CONSENT_VERSION, PRIVACY_PAGE_SLUG } from '@ancla/content';
+import { cn } from '@ancla/utils';
 import AnchorMark from 'src/components/AnchorMark';
 import Button from 'src/components/ui/Button';
-import cn from 'src/utils/cn';
+import type { Locale } from 'src/i18n/config';
+import { localizePath } from 'src/i18n/utils';
 
 interface Props {
   copy: {
@@ -13,84 +19,152 @@ interface Props {
     email: string;
     namePlaceholder: string;
     emailPlaceholder: string;
-    readers: string;
     submit: string;
-    thanks: string;
+    sending: string;
+    consentBefore: string;
+    consentLink: string;
+    consentAfter: string;
+    status: { ok: string; invalid: string; limit: string; error: string };
   };
+  locale: Locale;
   id?: string;
 }
 
-const { copy, id } = Astro.props;
-const FIELD =
-  'min-h-13 w-full rounded-full border-0 bg-obra-white px-5.5 py-0 text-[0.9375rem] leading-[inherit] text-obra-ink placeholder:text-obra-placeholder focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obra-ink';
+const { copy, locale, id } = Astro.props;
 
-const newsletterCard = {
+// The server answer of a form post without JavaScript.
+const STATUS_BY_PARAM = {
+  ok: copy.status.ok,
+  invalido: copy.status.invalid,
+  limite: copy.status.limit,
+  error: copy.status.error,
+} as const;
+const statusParam = Astro.url.searchParams.get('suscripcion') ?? '';
+const initialStatus =
+  statusParam in STATUS_BY_PARAM
+    ? {
+        state: statusParam === 'ok' ? 'ok' : 'error',
+        text: STATUS_BY_PARAM[statusParam as keyof typeof STATUS_BY_PARAM],
+      }
+    : null;
+
+const newsletterCardStyles = {
   container: cn('px-gutter pt-[clamp(3.5rem,7vw,5rem)]'),
   row: cn(
     'relative flex items-center gap-14 overflow-hidden rounded-[48px] bg-obra-red',
     'p-[clamp(2rem,5vw,4rem)] text-white',
     'max-lg:flex-col max-lg:items-stretch max-lg:gap-7 max-lg:rounded-[32px]'
   ),
-  newsAnchor: cn(
+  anchor: cn(
     'pointer-events-none absolute -right-7.5 -bottom-10 h-auto w-65 text-white opacity-10'
   ),
   stack: cn('relative flex flex-1 flex-col gap-3.5'),
   eyebrow: cn('ln-eyebrow text-obra-blush'),
   title: cn('ln-h text-[clamp(2.25rem,3.9vw,3.5rem)] leading-none'),
   description: cn('m-0 max-w-120 text-[1.125rem] leading-normal'),
-  newsletterForm: cn(
+  form: cn(
     'relative flex flex-[0_0_min(460px,100%)] flex-col gap-3',
     'max-lg:flex-none'
   ),
-  name: cn('sr-only'),
-  input: cn(FIELD),
-  email: cn('sr-only'),
-  newsletterFormInput: cn(FIELD),
-  button: cn('justify-center'),
-  readers: cn('text-[0.8125rem] text-obra-blush'),
+  label: cn('sr-only'),
+  field: cn(
+    'min-h-13 w-full rounded-full border-0 bg-obra-white px-5.5 py-0',
+    'text-[0.9375rem] leading-[inherit] text-obra-ink placeholder:text-obra-placeholder',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obra-ink'
+  ),
+  trap: cn('sr-only'),
+  consent: cn(
+    'flex cursor-pointer items-start gap-3 px-1 text-[0.875rem] leading-[1.45]'
+  ),
+  checkbox: cn(
+    'mt-0.5 size-5 shrink-0 cursor-pointer rounded-md border-obra-white text-obra-ink',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  ),
+  consentLink: cn('underline underline-offset-3 hover:no-underline'),
+  button: cn('justify-center disabled:cursor-wait disabled:opacity-70'),
+  status: cn(
+    'm-0 rounded-3xl bg-obra-white px-5 py-3.5 text-[0.9375rem] leading-[1.45] text-obra-ink',
+    'data-[state=ok]:bg-obra-ink data-[state=ok]:text-white'
+  ),
 };
 ---
 
-<section id={id} class={newsletterCard.container}>
-  <div class={newsletterCard.row}>
+<section id={id} class={newsletterCardStyles.container}>
+  <div class={newsletterCardStyles.row}>
     <AnchorMark
       id="news-anchor"
       outline={false}
-      class={newsletterCard.newsAnchor}
+      class={newsletterCardStyles.anchor}
     />
-    <div class={newsletterCard.stack}>
-      <span class={newsletterCard.eyebrow}>{copy.eyebrow}</span>
-      <h2 class={newsletterCard.title}>{copy.title}</h2>
-      <p class={newsletterCard.description}>{copy.description}</p>
+    <div class={newsletterCardStyles.stack}>
+      <span class={newsletterCardStyles.eyebrow}>{copy.eyebrow}</span>
+      <h2 class={newsletterCardStyles.title}>{copy.title}</h2>
+      <p class={newsletterCardStyles.description}>{copy.description}</p>
     </div>
     <form
-      class={newsletterCard.newsletterForm}
+      class={newsletterCardStyles.form}
+      action="/api/newsletter"
+      method="post"
       data-newsletter-form
-      data-thanks={copy.thanks}
+      data-sending={copy.sending}
+      data-status-ok={copy.status.ok}
+      data-status-invalid={copy.status.invalid}
+      data-status-limit={copy.status.limit}
+      data-status-error={copy.status.error}
     >
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="source" value={Astro.url.pathname} />
+      <input type="hidden" name="consentVersion" value={NEWSLETTER_CONSENT_VERSION} />
       <label>
-        <span class={newsletterCard.name}>{copy.name}</span>
+        <span class={newsletterCardStyles.label}>{copy.name}</span>
         <input
-          class={newsletterCard.input}
+          class={newsletterCardStyles.field}
           type="text"
           name="name"
+          maxlength="80"
           autocomplete="name"
           placeholder={copy.namePlaceholder}
         />
       </label>
       <label>
-        <span class={newsletterCard.email}>{copy.email}</span>
+        <span class={newsletterCardStyles.label}>{copy.email}</span>
         <input
-          class={newsletterCard.newsletterFormInput}
+          class={newsletterCardStyles.field}
           type="email"
           name="email"
+          maxlength="254"
           autocomplete="email"
           required
           placeholder={copy.emailPlaceholder}
         />
       </label>
-      <Button type="submit" variant="dark" class={newsletterCard.button}><span data-newsletter-label>{copy.submit}</span></Button>
-      <small class={newsletterCard.readers}>{copy.readers}</small>
+      {/* Honeypot: people never see it nor reach it with the keyboard; a bot fills it. */}
+      <div class={newsletterCardStyles.trap} aria-hidden="true">
+        <label>
+          Website
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+      <label class={newsletterCardStyles.consent}>
+        <input class={newsletterCardStyles.checkbox} type="checkbox" name="consent" required />
+        <span>
+          {copy.consentBefore}<a
+            class={newsletterCardStyles.consentLink}
+            href={localizePath(`/${PRIVACY_PAGE_SLUG}`, locale)}
+            target="_blank"
+            rel="noopener">{copy.consentLink}</a
+          >{copy.consentAfter}
+        </span>
+      </label>
+      <Button type="submit" variant="dark" class={newsletterCardStyles.button}><span data-newsletter-label>{copy.submit}</span></Button>
+      <p
+        class={newsletterCardStyles.status}
+        role="status"
+        aria-live="polite"
+        data-newsletter-status
+        data-state={initialStatus?.state}
+        hidden={!initialStatus}
+      >{initialStatus?.text}</p>
     </form>
   </div>
 </section>

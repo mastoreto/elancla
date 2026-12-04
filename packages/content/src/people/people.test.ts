@@ -52,6 +52,9 @@ function clientReturning(
       if (result instanceof Error) throw result;
       return result as PublicPerson[];
     },
+    subscribeNewsletter: async () => {},
+    confirmNewsletter: async () => {},
+    unsubscribeNewsletter: async () => {},
     getVisit: async () => {
       throw new Error("not used");
     },

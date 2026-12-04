@@ -131,24 +131,71 @@ function initFilters(signal: AbortSignal): void {
   apply();
 }
 
+type NewsletterState = 'ok' | 'invalid' | 'limit' | 'error';
+
+const NEWSLETTER_STATUS_BY_HTTP: Record<number, NewsletterState> = {
+  202: 'ok',
+  400: 'invalid',
+  429: 'limit',
+};
+
+/** The card posts as JSON and shows the answer in its live region; without JS it is a plain form. */
+async function submitNewsletter(
+  form: HTMLFormElement
+): Promise<NewsletterState> {
+  const data = new FormData(form);
+  const body = {
+    ...Object.fromEntries(data.entries()),
+    consent: data.has('consent'),
+  };
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return NEWSLETTER_STATUS_BY_HTTP[response.status] ?? 'error';
+  } catch {
+    return 'error';
+  }
+}
+
 function initNewsletterForms(signal: AbortSignal): void {
   document
     .querySelectorAll<HTMLFormElement>('[data-newsletter-form]')
     .forEach((form) => {
+      const label = form.querySelector<HTMLElement>('[data-newsletter-label]');
+      const status = form.querySelector<HTMLElement>(
+        '[data-newsletter-status]'
+      );
+      const button = form.querySelector<HTMLButtonElement>(
+        'button[type="submit"]'
+      );
+      if (!label || !status || !button) return;
+      const original = label.textContent ?? '';
+
       form.addEventListener(
         'submit',
-        (event) => {
+        async (event) => {
           event.preventDefault();
-          const label = form.querySelector<HTMLElement>(
-            '[data-newsletter-label]'
-          );
-          if (!label) return;
+          if (button.disabled) return;
+          button.disabled = true;
+          label.textContent = form.dataset.sending ?? original;
 
-          const original = label.textContent ?? 'Suscribirme';
-          label.textContent = form.dataset.thanks ?? 'OK';
-          window.setTimeout(() => {
-            label.textContent = original;
-          }, 2400);
+          const state = await submitNewsletter(form);
+
+          button.disabled = false;
+          label.textContent = original;
+          const messages: Record<NewsletterState, string | undefined> = {
+            ok: form.dataset.statusOk,
+            invalid: form.dataset.statusInvalid,
+            limit: form.dataset.statusLimit,
+            error: form.dataset.statusError,
+          };
+          status.textContent = messages[state] ?? '';
+          status.dataset.state = state === 'ok' ? 'ok' : 'error';
+          status.hidden = false;
+          if (state === 'ok') form.reset();
         },
         { signal }
       );

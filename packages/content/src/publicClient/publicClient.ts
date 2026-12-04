@@ -31,6 +31,7 @@ import {
   publicSiteSettingsDto,
   publicVisitDto,
   type RecordPostViewBody,
+  type SubscribeNewsletterBody,
 } from "@ancla/contracts";
 
 const DEFAULT_TIMEOUT_MS = 2000;
@@ -85,6 +86,17 @@ export interface PublicClient {
    * per forwarded address, so without it every visitor of the site would share one bucket.
    */
   recordPostView(slug: string, visitor: RecordPostViewBody): Promise<void>;
+  /**
+   * Asks to join the newsletter. The API answers 202 whether or not the email was known, so a
+   * resolved promise says nothing about the address. Rejects with `PublicApiError` (409: the
+   * section is off, 429: too many requests from `body.ip`). `body.ip` is forwarded like in
+   * `recordPostView`.
+   */
+  subscribeNewsletter(body: SubscribeNewsletterBody): Promise<void>;
+  /** Confirms the subscription with the token of the email; rejects with status 410 when it is not valid. */
+  confirmNewsletter(token: string): Promise<void>;
+  /** Unsubscribes with the token of any email (idempotent); rejects with status 410 when it is not valid. */
+  unsubscribeNewsletter(token: string): Promise<void>;
 }
 
 // What `fetch` accepts as a header value, and what an address looks like: anything else is not
@@ -141,22 +153,24 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
     return response.json();
   }
 
-  async function postView(
-    slug: string,
-    visitor: RecordPostViewBody,
+  /** POST of a JSON body; `visitorIp` (when it looks like an address) goes out as `X-Forwarded-For`. */
+  async function postJson(
+    path: string,
+    body: unknown,
+    visitorIp?: string,
   ): Promise<void> {
     const response = await fetchImplementation(
-      `${baseUrl}/api/public/v1/${encodeURIComponent(churchSlug)}/posts/${encodeURIComponent(slug)}/views`,
+      `${baseUrl}/api/public/v1/${encodeURIComponent(churchSlug)}${path}`,
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          ...(FORWARDABLE_ADDRESS.test(visitor.ip)
-            ? { "X-Forwarded-For": visitor.ip }
+          ...(visitorIp && FORWARDABLE_ADDRESS.test(visitorIp)
+            ? { "X-Forwarded-For": visitorIp }
             : {}),
         },
-        body: JSON.stringify({ ip: visitor.ip, userAgent: visitor.userAgent }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
       },
     );
@@ -166,6 +180,14 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
         response.status,
       );
     }
+  }
+
+  function postView(slug: string, visitor: RecordPostViewBody): Promise<void> {
+    return postJson(
+      `/posts/${encodeURIComponent(slug)}/views`,
+      { ip: visitor.ip, userAgent: visitor.userAgent },
+      visitor.ip,
+    );
   }
 
   return {
@@ -369,5 +391,10 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       return parsed.data;
     },
     recordPostView: postView,
+    subscribeNewsletter: (body) =>
+      postJson("/newsletter/subscribe", body, body.ip),
+    confirmNewsletter: (token) => postJson("/newsletter/confirm", { token }),
+    unsubscribeNewsletter: (token) =>
+      postJson("/newsletter/unsubscribe", { token }),
   };
 }

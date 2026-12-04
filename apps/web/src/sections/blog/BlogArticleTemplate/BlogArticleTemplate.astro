@@ -1,8 +1,9 @@
 ---
 import type { PublicPost, PublicPostSummary } from '@ancla/content';
-import { renderBlogBody } from '@ancla/content';
+import { getSiteConfig, renderBlogBody } from '@ancla/content';
 import Chip from 'src/components/ui/Chip';
 import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
 import { localizePath } from 'src/i18n/utils';
 import BlogArticleBody from 'src/sections/blog/BlogArticleTemplate/components/BlogArticleBody';
 import BlogArticleHero from 'src/sections/blog/BlogArticleTemplate/components/BlogArticleHero';
@@ -11,6 +12,7 @@ import BlogRelated from 'src/sections/blog/BlogArticleTemplate/components/BlogRe
 import NewsletterCard from 'src/sections/blog/components/NewsletterCard';
 import { formatIssue } from 'src/sections/blog/utils/formatIssue';
 import cn from 'src/utils/cn';
+import { isNewsletterActive } from 'src/utils/isNewsletterActive';
 
 interface Props {
   article: PublicPost;
@@ -22,6 +24,9 @@ interface Props {
 }
 
 const { article, related, previous, next, copy, locale } = Astro.props;
+const newsletterActive = isNewsletterActive(
+  Astro.locals.site ?? (await getSiteConfig())
+);
 const { toc, author, tags } = article;
 const profile = author.profile;
 const minutes: string = copy.articles.minutes;
@@ -158,9 +163,9 @@ const blogArticleTemplate = {
     </div>
   </section>
 
-  <BlogArticleNav previous={previous} next={next} copy={copy.article} locale={locale} />
+  <BlogArticleNav previous={previous} next={next} copy={copy.article} locale={locale} newsletter={newsletterActive} />
   <BlogRelated articles={related} copy={copy.article} by={copy.articles.by} minutes={minutes} locale={locale} />
-  <NewsletterCard copy={copy.newsletter} />
+  {newsletterActive && <NewsletterCard copy={getMessages(locale).newsletter.card} locale={locale} />}
   <div class={blogArticleTemplate.wrapper}></div>
 </div>
 

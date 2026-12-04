@@ -9,6 +9,7 @@ import enHome from './messages/en/home.json';
 import enLanding from './messages/en/landing.json';
 import enMinistries from './messages/en/ministries.json';
 import enNav from './messages/en/nav.json';
+import enNewsletter from './messages/en/newsletter.json';
 import enNotFound from './messages/en/not-found.json';
 import enPodcastsPage from './messages/en/podcasts-page.json';
 import enSermonsPage from './messages/en/sermons-page.json';
@@ -25,6 +26,7 @@ import esHome from './messages/es/home.json';
 import esLanding from './messages/es/landing.json';
 import esMinistries from './messages/es/ministries.json';
 import esNav from './messages/es/nav.json';
+import esNewsletter from './messages/es/newsletter.json';
 import esNotFound from './messages/es/not-found.json';
 import esPodcastsPage from './messages/es/podcasts-page.json';
 import esSermonsPage from './messages/es/sermons-page.json';
@@ -41,6 +43,7 @@ import ptHome from './messages/pt/home.json';
 import ptLanding from './messages/pt/landing.json';
 import ptMinistries from './messages/pt/ministries.json';
 import ptNav from './messages/pt/nav.json';
+import ptNewsletter from './messages/pt/newsletter.json';
 import ptNotFound from './messages/pt/not-found.json';
 import ptPodcastsPage from './messages/pt/podcasts-page.json';
 import ptSermonsPage from './messages/pt/sermons-page.json';
@@ -60,6 +63,7 @@ export const messages = {
     landing: esLanding,
     ministries: esMinistries,
     nav: esNav,
+    newsletter: esNewsletter,
     notFound: esNotFound,
     podcastsPage: esPodcastsPage,
     sermonsPage: esSermonsPage,
@@ -78,6 +82,7 @@ export const messages = {
     landing: ptLanding,
     ministries: ptMinistries,
     nav: ptNav,
+    newsletter: ptNewsletter,
     notFound: ptNotFound,
     podcastsPage: ptPodcastsPage,
     sermonsPage: ptSermonsPage,
@@ -96,6 +101,7 @@ export const messages = {
     landing: enLanding,
     ministries: enMinistries,
     nav: enNav,
+    newsletter: enNewsletter,
     notFound: enNotFound,
     podcastsPage: enPodcastsPage,
     sermonsPage: enSermonsPage,

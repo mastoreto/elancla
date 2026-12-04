@@ -67,18 +67,6 @@
     "published": "Published",
     "upcoming": "Upcoming"
   },
-  "newsletter": {
-    "eyebrow": "Every Tuesday · 7 min",
-    "title": "A weekly letter to your inbox, no noise.",
-    "description": "A short selection of readings, questions and resources to accompany the week with the gospel at the center.",
-    "namePlaceholder": "Your name",
-    "emailPlaceholder": "you@email.com",
-    "readers": "+300 readers in the community",
-    "submit": "Subscribe",
-    "thanks": "Thank you",
-    "name": "Name",
-    "email": "Email"
-  },
   "article": {
     "previous": "Previous",
     "next": "Next",
