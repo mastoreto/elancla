@@ -58,7 +58,9 @@ const LIVE_DIALOG_BUTTON = cn(
 const nav = {
   header: cn(
     // Above all page content; only the loading overlay (z 9999) sits over it.
-    'fixed top-0 left-0 right-0 z-[9000] pointer-events-none'
+    'fixed top-0 left-0 right-0 z-[9000] pointer-events-none',
+    // The intro anchor floats at z 10000 until it flies to the logo: an open menu must cover it.
+    'has-[[data-nav-resources]:hover]:z-10001 has-[[data-nav-resources]:focus-within]:z-10001'
   ),
   shell: cn('mx-auto max-w-[1600px] px-6 md:px-10 lg:px-6 xl:px-10 pt-6'),
   nav: cn(
@@ -233,7 +235,7 @@ const nav = {
             </a>
           </li>
         ))}
-        <li class={nav.resourcesItem}>
+        <li class={nav.resourcesItem} data-nav-resources>
           <button type="button" class={nav.resourcesToggle} data-nav-item>
             <span class={nav.resourcesLabel}>
               {copy.resources.label}

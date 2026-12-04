@@ -39,7 +39,8 @@ const NAV_LINK =
   'block w-full py-4.5 text-[1.0625rem] [transition:color_0.15s_ease] hover:text-primary focus-visible:text-primary focus-visible:[outline:none]';
 
 const mobileMenu = {
-  container: cn('fixed inset-0 z-[9001] overflow-y-auto', 'lg:hidden', PANEL),
+  // Over the intro anchor (z 10000), which floats over the page until it flies to the logo.
+  container: cn('fixed inset-0 z-10001 overflow-y-auto', 'lg:hidden', PANEL),
   backdrop: cn('absolute inset-0 bg-paper/97 backdrop-blur-2xl'),
   panel: cn('relative flex flex-col min-h-full px-6'),
   topBar: cn('flex items-center justify-between py-5 border-b border-ink/10'),
