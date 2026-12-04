@@ -29,6 +29,20 @@ export async function latestMailTo(email: string): Promise<string> {
   throw new Error(`No email to ${email} reached Mailpit`);
 }
 
+/** Headers of the newest message sent to the address (names as sent), waiting for delivery. */
+export async function latestMailHeaders(email: string): Promise<Record<string, string[]>> {
+  for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
+    const found = await getJson<MailpitSearch>(
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:${email}`)}`,
+    );
+    const [newest] = found.messages;
+    if (newest)
+      return getJson<Record<string, string[]>>(`${MAILPIT_API}/message/${newest.ID}/headers`);
+    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+  }
+  throw new Error(`No email to ${email} reached Mailpit`);
+}
+
 /** First link in the message that contains the given path fragment. */
 export function findLink(text: string, pathFragment: string): string {
   const link = text.match(new RegExp(`https?://[^\\s<>"]*${pathFragment}[^\\s<>"]*`))?.[0];
