@@ -8,7 +8,7 @@ export function findOrganizationLocaleConfig(
 ) {
   return client.organization.findUnique({
     where: { id: organizationId },
-    select: { defaultLocale: true, locales: true },
+    select: { defaultLocale: true, locales: true, timezone: true },
   });
 }
 

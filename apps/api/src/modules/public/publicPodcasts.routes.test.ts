@@ -240,7 +240,8 @@ describe("GET /public/v1/:churchSlug/podcasts/:slug", () => {
     const { episodes } = await showOf("dialogos");
     const two = episodes.find(({ title }) => title === "Dos");
     expect(two?.cover?.kind).toBe("image");
-    expect(JSON.stringify(episodes)).not.toContain("777");
+    // As a JSON value: the cover URLs carry random uuids that may contain "777".
+    expect(JSON.stringify(episodes)).not.toContain(":777");
   });
 
   test("the episode falls back to the default language; the show is found by a slug of any language", async () => {

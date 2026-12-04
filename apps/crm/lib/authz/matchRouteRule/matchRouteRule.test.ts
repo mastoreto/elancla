@@ -54,6 +54,16 @@ describe("matchRouteRule", () => {
     expect(matchRouteRule("/sermons/series/0190-id")?.requires).toEqual([PERMISSIONS.sermons.edit]);
   });
 
+  test("the announcements need the view permission, a new one the create permission", () => {
+    expect(matchRouteRule("/announcements")?.requires).toEqual([PERMISSIONS.announcements.view]);
+    expect(matchRouteRule("/announcements/0190-id")?.requires).toEqual([
+      PERMISSIONS.announcements.view,
+    ]);
+    expect(matchRouteRule("/announcements/new")?.requires).toEqual([
+      PERMISSIONS.announcements.create,
+    ]);
+  });
+
   test("the podcasts need the view permission, their shows the edit one", () => {
     expect(matchRouteRule("/podcasts")?.requires).toEqual([PERMISSIONS.podcasts.view]);
     expect(matchRouteRule("/podcasts/episodes/0190-id")?.requires).toEqual([

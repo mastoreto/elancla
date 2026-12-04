@@ -101,6 +101,10 @@ describe("GET /site/settings", () => {
       "visit",
     ]);
     expect(settings.locales).toContain(settings.defaultLocale);
+    // The CRM edits dates (announcement periods) in this zone.
+    expect(
+      () => new Intl.DateTimeFormat("en", { timeZone: settings.timezone }),
+    ).not.toThrow();
   });
 
   test("site:view alone reads", async () => {

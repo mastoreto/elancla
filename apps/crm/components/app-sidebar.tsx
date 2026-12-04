@@ -17,6 +17,7 @@ import {
   LayoutGrid,
   Mail,
   MapPin,
+  Megaphone,
   Mic,
   MonitorPlay,
   Newspaper,
@@ -279,6 +280,12 @@ export const navigationSections: NavigationSection[] = [
             url: getChurchRoutePath("newsletter"),
             icon: Mail,
             requires: ROUTE_PERMISSIONS.newsletter,
+          },
+          {
+            title: "Avisos",
+            url: getChurchRoutePath("announcements"),
+            icon: Megaphone,
+            requires: ROUTE_PERMISSIONS.announcements,
           },
           {
             title: "Galería",

@@ -105,6 +105,8 @@ export const siteSettingsDto = z.strictObject({
   translations: z.record(z.string(), seoTranslationDto),
   locales: z.array(z.string()),
   defaultLocale: z.string(),
+  /** IANA zone of the organization; the CRM edits dates (announcement periods) in it. */
+  timezone: z.string(),
   version: z.number().int(),
 });
 export type SiteSettingsDto = z.infer<typeof siteSettingsDto>;

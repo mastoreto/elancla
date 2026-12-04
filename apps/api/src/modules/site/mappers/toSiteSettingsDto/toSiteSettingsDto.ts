@@ -11,6 +11,7 @@ const STATUSES: Record<SiteSettings["status"], SiteSettingsDto["status"]> = {
 export interface SiteSettingsOrganization {
   locales: string[];
   defaultLocale: string;
+  timezone: string;
 }
 
 /** Explicit field list: the admin view carries the `version` and nothing else internal. */
@@ -52,6 +53,7 @@ export function toSiteSettingsDto(
     ),
     locales: organization.locales,
     defaultLocale: organization.defaultLocale,
+    timezone: organization.timezone,
     version: settings.version,
   };
 }
