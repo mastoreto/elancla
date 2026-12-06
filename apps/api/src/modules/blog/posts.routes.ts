@@ -14,7 +14,7 @@ import {
   jsonResponse,
   problemResponse,
 } from "../../core/openapi";
-import { createPost, getPostOptions, listPosts } from "./useCases";
+import { createPost, deletePost, getPostOptions, listPosts } from "./useCases";
 
 const TAGS = ["blog"];
 
@@ -61,6 +61,22 @@ const optionsRoute = createRoute({
   },
 });
 
+const deleteRouteDef = createRoute({
+  method: "delete",
+  path: "/content/posts/{id}",
+  tags: TAGS,
+  summary:
+    "Delete a post that never went live; a published or paused one is refused (`post_live`).",
+  middleware: [requireSession, requirePermission(PERMISSIONS.blogPosts.delete)],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Deleted" },
+    404: problemResponse("The post was not found"),
+    409: problemResponse("The post has a live revision (post_live)"),
+    ...guardedResponses,
+  },
+});
+
 export const postsRoutes = createRouter()
   .openapi(listRoute, async (c) =>
     c.json(await listPosts(asAuthenticated(c.get("ctx"))), 200),
@@ -76,4 +92,8 @@ export const postsRoutes = createRouter()
   )
   .openapi(createRouteDef, async (c) =>
     c.json(await createPost(asAuthenticated(c.get("ctx"))), 201),
-  );
+  )
+  .openapi(deleteRouteDef, async (c) => {
+    await deletePost(asAuthenticated(c.get("ctx")), c.req.valid("param").id);
+    return c.body(null, 204);
+  });

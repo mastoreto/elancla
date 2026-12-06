@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useCalendarRequest } from "@/app/(dashboard)/calendar/hooks/useCalendarRequest";
 import { LocaleTabs } from "@/components/content/locale-tabs";
 import { BoardButton } from "@/components/dashboard/board/board-button";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormFooter,
   BoardFormRow,
@@ -26,7 +27,7 @@ import {
 import { incompleteLocales } from "../../utils/translatedText";
 
 const scheduleSetFormSchedulePage = {
-  container: cn("flex flex-col gap-3.5 rounded-[20px] bg-[var(--oro-50)] p-4"),
+  container: cn("flex flex-col gap-3.5"),
 };
 
 interface ScheduleSetFormProps {
@@ -93,22 +94,20 @@ export function ScheduleSetForm({ set, site, existingOrders, onDone }: ScheduleS
           value={values.names[activeLocale] ?? ""}
         />
         <BoardFormRow columns={3}>
-          <BoardInput
+          <BoardDateInput
             error={showErrors ? errors.validFrom : undefined}
             hint="Vacío: sin fecha de inicio."
             id="schedule-set-valid-from"
             label="Vigente desde"
-            onChange={(event) => setValues({ ...values, validFrom: event.target.value })}
-            type="date"
+            onValueChange={(value) => setValues({ ...values, validFrom: value })}
             value={values.validFrom}
           />
-          <BoardInput
+          <BoardDateInput
             error={showErrors ? errors.validTo : undefined}
             hint="Vacío: sin fecha de fin."
             id="schedule-set-valid-to"
             label="Vigente hasta"
-            onChange={(event) => setValues({ ...values, validTo: event.target.value })}
-            type="date"
+            onValueChange={(value) => setValues({ ...values, validTo: value })}
             value={values.validTo}
           />
           <BoardInput

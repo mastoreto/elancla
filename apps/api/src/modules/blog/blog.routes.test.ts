@@ -320,6 +320,7 @@ describe("POST /content/posts and GET /content/posts", () => {
       author: null,
       live: null,
       working: null,
+      publicUrl: null,
       views30d: 0,
       viewsTotal: 0,
     });
@@ -347,6 +348,102 @@ describe("POST /content/posts and GET /content/posts", () => {
     const res = await call("GET", "/content/posts", { cookie: admin.cookie });
     const { items } = await jsonOf<PostListDto>(res);
     expect(items.some((item) => item.id === foreign.id)).toBe(false);
+  });
+});
+
+// ─── public URL and DELETE /content/posts/{id} ──────────────────────────────────
+
+describe("the public URL of a post in the list", () => {
+  test("only a visible published post carries it", async () => {
+    const before = await db.siteSettings.findUniqueOrThrow({
+      where: { organizationId },
+      select: { publicSiteUrl: true },
+    });
+    await db.siteSettings.update({
+      where: { organizationId },
+      data: { publicSiteUrl: "https://iglesia.test" },
+    });
+    try {
+      const live = await createPost();
+      await publish(live, { slugs: { es: slugOf("visible") } });
+      const scheduled = await createPost();
+      await publish(scheduled, {
+        slugs: { es: slugOf("url-programado") },
+        publishAt: "2999-01-01T00:00:00.000Z",
+      });
+      const drafted = await createPost();
+      await expectOk(await saveDraft(admin, drafted));
+
+      const res = await call("GET", "/content/posts", { cookie: admin.cookie });
+      const byId = new Map(
+        (await jsonOf<PostListDto>(res)).items.map((item) => [item.id, item]),
+      );
+      expect(byId.get(live)?.publicUrl).toMatch(
+        new RegExp(
+          `^https://iglesia\\.test/blog/\\d{4}/\\d{2}/\\d{2}/${slugOf("visible")}$`,
+        ),
+      );
+      expect(byId.get(scheduled)?.publicUrl).toBeNull();
+      expect(byId.get(drafted)?.publicUrl).toBeNull();
+    } finally {
+      await db.siteSettings.update({
+        where: { organizationId },
+        data: { publicSiteUrl: before.publicSiteUrl },
+      });
+    }
+  });
+});
+
+describe("DELETE /content/posts/{id}", () => {
+  let deleter: TestUser;
+
+  beforeAll(async () => {
+    deleter = await makeUser("blog-deleter", [
+      grant(PERMISSIONS.blogPosts.view),
+      grant(PERMISSIONS.blogPosts.create),
+      grant(PERMISSIONS.blogPosts.edit),
+      grant(PERMISSIONS.blogPosts.delete),
+    ]);
+  });
+
+  const deletePost = (user: TestUser, id: string) =>
+    call("DELETE", `/content/posts/${id}`, { cookie: user.cookie });
+
+  test("a draft is deleted, its revision retired and the deletion audited", async () => {
+    const id = await createPost(deleter);
+    await expectOk(await saveDraft(deleter, id));
+
+    const res = await deletePost(deleter, id);
+    expect(res.status).toBe(204);
+    expect(await db.post.count({ where: { id } })).toBe(0);
+    const revisions = await db.contentRevision.findMany({
+      where: { entityId: id },
+      select: { state: true },
+    });
+    expect(revisions.map((row) => row.state)).toEqual(["SUPERSEDED"]);
+    const [row] = await auditRowsOf({ requestId: requestIdOf(res) });
+    expect(row?.action).toBe("post.deleted");
+    expect(row?.entityId).toBe(id);
+  });
+
+  test("a published post cannot be deleted (409 post_live)", async () => {
+    const id = await createPost();
+    await publish(id, { slugs: { es: slugOf("no-borrar") } });
+    const res = await deletePost(admin, id);
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe("post_live");
+    expect(await db.post.count({ where: { id } })).toBe(1);
+  });
+
+  test("someone else's post is a 404 for who only sees their own", async () => {
+    const id = await createPost(admin);
+    expect((await deletePost(deleter, id)).status).toBe(404);
+    expect(await db.post.count({ where: { id } })).toBe(1);
+  });
+
+  test("without the delete permission it is a 403", async () => {
+    const id = await createPost(creator);
+    expect((await deletePost(creator, id)).status).toBe(403);
   });
 });
 

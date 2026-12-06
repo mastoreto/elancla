@@ -10,10 +10,11 @@ import {
   findAuthorNames,
   findCategoryNames,
   findOrganizationBlogConfig,
+  findPublicSiteUrl,
   listPostRows,
   sumPostViews,
 } from "../../data";
-import { viewsWindowStart } from "../../domain";
+import { isVisible, postPublicUrl, viewsWindowStart } from "../../domain";
 import { toPostListItemDto } from "../../mappers";
 
 const LIVE_STATES = ["PUBLISHED", "PAUSED"];
@@ -36,6 +37,27 @@ function nameInLocale(
   );
 }
 
+interface PublicAddress {
+  origin: string | null;
+  timeZone: string;
+  locale: string;
+  now: Date;
+}
+
+/** The public URL of a post only while readers can open it: published, not scheduled, with a slug. */
+function publicUrlOf(
+  live: RevisionRow | null,
+  firstLiveAt: Date | null,
+  { origin, timeZone, locale, now }: PublicAddress,
+): string | null {
+  if (!(live && origin && firstLiveAt) || live.state !== "PUBLISHED")
+    return null;
+  const snapshot = snapshotOf(live);
+  const slug = snapshot.translations[locale]?.slug;
+  if (!(slug && isVisible(snapshot, now))) return null;
+  return postPublicUrl({ origin, firstLiveAt, timeZone, slug });
+}
+
 /**
  * Every post the user may see, with its live and working revision, its category and author names and its views,
  * in a fixed number of queries whatever the count.
@@ -47,10 +69,17 @@ export async function listPosts(
   const seesAll = await seesEveryPost(db, organizationId, access, user.id);
   const config = await findOrganizationBlogConfig(db, organizationId);
   const defaultLocale = config?.defaultLocale ?? "";
-  const [posts, revisions] = await Promise.all([
+  const [posts, revisions, origin] = await Promise.all([
     listPostRows(organizationId),
     listCurrentRevisionRows(organizationId, "BLOG_POST"),
+    findPublicSiteUrl(db, organizationId),
   ]);
+  const address: PublicAddress = {
+    origin,
+    timeZone: config?.timezone ?? "UTC",
+    locale: defaultLocale,
+    now,
+  };
   const snapshots = revisions.map(snapshotOf);
   const [categories, authors, views] = await Promise.all([
     findCategoryNames(
@@ -84,13 +113,15 @@ export async function listPosts(
   return {
     items: posts
       .filter((post) => seesAll || post.createdById === user.id)
-      .map(({ id }) => {
+      .map(({ id, firstLiveAt }) => {
         const own = byEntity.get(id) ?? [];
+        const live = own.find((row) => LIVE_STATES.includes(row.state)) ?? null;
         return toPostListItemDto({
           id,
           defaultLocale,
-          live: own.find((row) => LIVE_STATES.includes(row.state)) ?? null,
+          live,
           working: own.find((row) => !LIVE_STATES.includes(row.state)) ?? null,
+          publicUrl: publicUrlOf(live, firstLiveAt, address),
           categoryNames,
           authorNames,
           views: views.get(id),

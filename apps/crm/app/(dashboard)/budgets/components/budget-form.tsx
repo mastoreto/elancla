@@ -5,6 +5,7 @@ import type {
   BudgetOwnerType,
   BudgetSelectOption,
 } from "@/app/(dashboard)/budgets/types/index";
+import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -190,24 +191,24 @@ export function BudgetForm({
 
         <Field>
           <FieldLabel htmlFor="budget-start-date">Fecha inicio</FieldLabel>
-          <Input
+          <DatePicker
             id="budget-start-date"
-            type="date"
+            variant="input"
             value={values.startDate}
-            aria-invalid={hasError("startDate") || undefined}
-            onChange={(event) => onFieldChange("startDate", event.target.value)}
+            invalid={hasError("startDate")}
+            onValueChange={(value) => onFieldChange("startDate", value)}
           />
           {hasError("startDate") ? <FieldError>Este campo es obligatorio</FieldError> : null}
         </Field>
 
         <Field>
           <FieldLabel htmlFor="budget-end-date">Fecha fin</FieldLabel>
-          <Input
+          <DatePicker
             id="budget-end-date"
-            type="date"
+            variant="input"
             value={values.endDate}
-            aria-invalid={hasError("endDate") || undefined}
-            onChange={(event) => onFieldChange("endDate", event.target.value)}
+            invalid={hasError("endDate")}
+            onValueChange={(value) => onFieldChange("endDate", value)}
           />
           {hasError("endDate") ? <FieldError>Este campo es obligatorio</FieldError> : null}
         </Field>

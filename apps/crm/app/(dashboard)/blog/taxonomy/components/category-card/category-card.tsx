@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { apiClient } from "@/lib/api/apiClient";
 import { cn } from "@/lib/utils";
 import { useTaxonomyRequest } from "../../hooks/useTaxonomyRequest";
@@ -35,12 +36,13 @@ export function CategoryCard({ categories, site, canEdit }: CategoryCardProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const { busy, run } = useTaxonomyRequest();
   const finish = () => setEditing(null);
+  const editingCategory = categories.find((category) => category.id === editing);
 
   return (
     <BoardCard data-testid="categories-card">
       <BoardCardHeader
         action={
-          canEdit && editing === null ? (
+          canEdit ? (
             <BoardButton
               data-testid="category-new"
               onClick={() => setEditing(NEW_CATEGORY)}
@@ -54,32 +56,13 @@ export function CategoryCard({ categories, site, canEdit }: CategoryCardProps) {
         subtitle="Agrupan los artículos del blog. Una categoría con artículos publicados no se puede borrar."
         title="Categorías"
       />
-      {editing === NEW_CATEGORY ? (
-        <CategoryForm
-          category={null}
-          nextOrder={nextOrderAfter(categories)}
-          onDone={finish}
-          site={site}
-        />
-      ) : null}
-      {categories.length === 0 && editing === null ? (
+      {categories.length === 0 ? (
         <p className={categoryCardBlogPage.empty}>Todavía no hay categorías.</p>
       ) : (
         <div className={categoryCardBlogPage.list}>
           {categories.map((category) => {
             const translation =
               category.translations[site.defaultLocale] ?? Object.values(category.translations)[0];
-            if (editing === category.id) {
-              return (
-                <CategoryForm
-                  category={category}
-                  key={category.id}
-                  nextOrder={0}
-                  onDone={finish}
-                  site={site}
-                />
-              );
-            }
             return (
               <TaxonomyRow
                 canEdit={canEdit}
@@ -103,6 +86,23 @@ export function CategoryCard({ categories, site, canEdit }: CategoryCardProps) {
           })}
         </div>
       )}
+      <BoardFormSheet
+        onClose={finish}
+        open={editing !== null}
+        title={editing === NEW_CATEGORY ? "Nueva categoría" : "Editar categoría"}
+      >
+        {editing === NEW_CATEGORY ? (
+          <CategoryForm
+            category={null}
+            nextOrder={nextOrderAfter(categories)}
+            onDone={finish}
+            site={site}
+          />
+        ) : null}
+        {editingCategory ? (
+          <CategoryForm category={editingCategory} nextOrder={0} onDone={finish} site={site} />
+        ) : null}
+      </BoardFormSheet>
     </BoardCard>
   );
 }

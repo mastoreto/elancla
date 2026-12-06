@@ -6,6 +6,7 @@ import { useCalendarRequest } from "@/app/(dashboard)/calendar/hooks/useCalendar
 import { pickTranslated } from "@/app/(dashboard)/calendar/schedule/utils/translatedText";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { calendarApiClient } from "@/lib/api/calendarApiClient";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function PlacesPageContent({ places, site, canEdit }: PlacesData) {
   const { busy, run } = useCalendarRequest();
   const finish = () => setEditing(null);
   const orders = places.map((place) => place.order);
+  const editingPlace = places.find((place) => place.id === editing);
 
   return (
     <BoardCard data-testid="calendar-places-card">
@@ -38,7 +40,7 @@ export function PlacesPageContent({ places, site, canEdit }: PlacesData) {
             <BoardButton href={getChurchRoutePath("calendar")} variant="ghost">
               Volver
             </BoardButton>
-            {canEdit && editing === null ? (
+            {canEdit ? (
               <BoardButton
                 data-testid="place-new"
                 onClick={() => setEditing(NEW_PLACE)}
@@ -53,51 +55,50 @@ export function PlacesPageContent({ places, site, canEdit }: PlacesData) {
         subtitle="Donde ocurren las actividades y los eventos. Un lugar que alguno usa no se puede borrar."
         title="Lugares"
       />
-      {editing === NEW_PLACE ? (
-        <PlaceForm existingOrders={orders} onDone={finish} place={null} site={site} />
-      ) : null}
-      {places.length === 0 && editing === null ? (
+      {places.length === 0 ? (
         <p className={placesPageContentCalendarPlacesPage.empty}>Todavía no hay lugares.</p>
       ) : (
         <div className={placesPageContentCalendarPlacesPage.list}>
-          {places.map((place) =>
-            editing === place.id ? (
-              <PlaceForm
-                existingOrders={orders}
-                key={place.id}
-                onDone={finish}
-                place={place}
-                site={site}
-              />
-            ) : (
-              <PlaceRow
-                address={place.address}
-                canEdit={canEdit}
-                disabled={busy}
-                key={place.id}
-                mapsUrl={place.mapsUrl}
-                name={pickTranslated(
-                  place.translations,
-                  (translation) => translation.name,
-                  site.defaultLocale,
-                  UNNAMED_PLACE,
-                )}
-                onDelete={() =>
-                  void run(
-                    () =>
-                      calendarApiClient.content.calendar.places[":id"].$delete({
-                        param: { id: place.id },
-                      }),
-                    "Lugar eliminado",
-                  )
-                }
-                onEdit={() => setEditing(place.id)}
-                testId={`calendar-place-row-${place.id}`}
-              />
-            ),
-          )}
+          {places.map((place) => (
+            <PlaceRow
+              address={place.address}
+              canEdit={canEdit}
+              disabled={busy}
+              key={place.id}
+              mapsUrl={place.mapsUrl}
+              name={pickTranslated(
+                place.translations,
+                (translation) => translation.name,
+                site.defaultLocale,
+                UNNAMED_PLACE,
+              )}
+              onDelete={() =>
+                void run(
+                  () =>
+                    calendarApiClient.content.calendar.places[":id"].$delete({
+                      param: { id: place.id },
+                    }),
+                  "Lugar eliminado",
+                )
+              }
+              onEdit={() => setEditing(place.id)}
+              testId={`calendar-place-row-${place.id}`}
+            />
+          ))}
         </div>
       )}
+      <BoardFormSheet
+        onClose={finish}
+        open={editing !== null}
+        title={editing === NEW_PLACE ? "Nuevo lugar" : "Editar lugar"}
+      >
+        {editing === NEW_PLACE ? (
+          <PlaceForm existingOrders={orders} onDone={finish} place={null} site={site} />
+        ) : null}
+        {editingPlace ? (
+          <PlaceForm existingOrders={orders} onDone={finish} place={editingPlace} site={site} />
+        ) : null}
+      </BoardFormSheet>
     </BoardCard>
   );
 }

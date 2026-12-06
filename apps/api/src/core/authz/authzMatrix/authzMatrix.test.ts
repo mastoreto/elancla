@@ -787,6 +787,7 @@ const rows: MatrixRow[] = [
       ["GET", "/content/posts", undefined],
       ["POST", "/content/posts", undefined],
       ["GET", `/content/posts/${UNKNOWN_ID}/options`, undefined],
+      ["DELETE", `/content/posts/${UNKNOWN_ID}`, undefined],
       ["GET", "/content/categories", undefined],
       ["POST", "/content/categories", {}],
       ["PATCH", `/content/categories/${UNKNOWN_ID}`, {}],
@@ -834,6 +835,20 @@ const rows: MatrixRow[] = [
     method: "POST",
     path: "/content/posts",
     expected: 201,
+  },
+  {
+    who: PERMISSIONS.blogPosts.edit,
+    caller: [grant(PERMISSIONS.blogPosts.edit)],
+    method: "DELETE",
+    path: `/content/posts/${UNKNOWN_ID}`,
+    expected: 403,
+  },
+  {
+    who: PERMISSIONS.blogPosts.delete,
+    caller: [grant(PERMISSIONS.blogPosts.delete)],
+    method: "DELETE",
+    path: `/content/posts/${UNKNOWN_ID}`,
+    expected: 404,
   },
   ...(["categories", "series"] as const).flatMap((resource): MatrixRow[] => [
     {

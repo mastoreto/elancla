@@ -1,10 +1,10 @@
 import type { PodcastShowDto } from "@ancla/contracts";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { cn } from "@/lib/utils";
-import { ShowRow } from "../show-row";
+import { SHOWS_TABLE_COLUMNS, SHOWS_TABLE_HEADERS, ShowRow } from "../show-row";
 
 const showsCardPodcastsPage = {
-  list: cn("grid gap-1 md:grid-cols-2"),
   empty: cn("py-4 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -25,11 +25,14 @@ export function ShowsCard({ shows, defaultLocale, canEdit }: ShowsCardProps) {
       {shows.length === 0 ? (
         <p className={showsCardPodcastsPage.empty}>Todavía no hay programas.</p>
       ) : (
-        <div className={showsCardPodcastsPage.list}>
-          {shows.map((show) => (
-            <ShowRow canEdit={canEdit} defaultLocale={defaultLocale} key={show.id} show={show} />
-          ))}
-        </div>
+        <>
+          <BoardTableHead columns={SHOWS_TABLE_COLUMNS} labels={SHOWS_TABLE_HEADERS} />
+          <BoardTableList>
+            {shows.map((show) => (
+              <ShowRow canEdit={canEdit} defaultLocale={defaultLocale} key={show.id} show={show} />
+            ))}
+          </BoardTableList>
+        </>
       )}
     </BoardCard>
   );

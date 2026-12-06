@@ -11,6 +11,7 @@ interface PostListInput {
   categoryNames: ReadonlyMap<string, string>;
   authorNames: ReadonlyMap<string, string>;
   views: PostViewTotals | undefined;
+  publicUrl: string | null;
 }
 
 /** The revision being edited wins over the published one: it is what the CRM list should show. */
@@ -22,6 +23,7 @@ export function toPostListItemDto({
   categoryNames,
   authorNames,
   views,
+  publicUrl,
 }: PostListInput): PostListItemDto {
   const current = working ?? live;
   const snapshot = current?.snapshot as unknown as
@@ -43,6 +45,7 @@ export function toPostListItemDto({
         : { id: authorProfileId, name: authorName },
     live: live ? toRevisionSummaryDto(live) : null,
     working: working ? toRevisionSummaryDto(working) : null,
+    publicUrl,
     views30d: views?.views30d ?? 0,
     viewsTotal: views?.viewsTotal ?? 0,
   };

@@ -5,6 +5,7 @@ import {
   ANNOUNCEMENT_PRIORITY_MAX,
   ANNOUNCEMENT_PRIORITY_MIN,
 } from "@ancla/contracts";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormCard,
   BoardFormRow,
@@ -39,24 +40,24 @@ export function AnnouncementPeriodCard({
       <BoardFormSections>
         <BoardFormSection>
           <BoardFormRow columns={2}>
-            <BoardInput
+            <BoardDateInput
               data-testid="announcement-starts-at"
               disabled={disabled}
               error={errors.general.startsAt}
               id="announcement-starts-at"
               label="Empieza"
-              onChange={(event) => onChange({ startsAt: event.target.value })}
-              type="datetime-local"
+              onValueChange={(value) => onChange({ startsAt: value })}
+              mode="datetime"
               value={values.startsAt}
             />
-            <BoardInput
+            <BoardDateInput
               data-testid="announcement-ends-at"
               disabled={disabled}
               error={errors.general.endsAt}
               id="announcement-ends-at"
               label="Termina"
-              onChange={(event) => onChange({ endsAt: event.target.value })}
-              type="datetime-local"
+              onValueChange={(value) => onChange({ endsAt: value })}
+              mode="datetime"
               value={values.endsAt}
             />
           </BoardFormRow>

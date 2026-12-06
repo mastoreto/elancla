@@ -43,6 +43,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.visit.updated]: "Página Visítanos actualizada",
   [AUDIT_ACTIONS.simplePage.created]: "Página del sitio creada",
   [AUDIT_ACTIONS.post.created]: "Artículo del blog creado",
+  [AUDIT_ACTIONS.post.deleted]: "Artículo del blog eliminado",
   [AUDIT_ACTIONS.category.created]: "Categoría del blog creada",
   [AUDIT_ACTIONS.category.updated]: "Categoría del blog editada",
   [AUDIT_ACTIONS.category.deleted]: "Categoría del blog eliminada",

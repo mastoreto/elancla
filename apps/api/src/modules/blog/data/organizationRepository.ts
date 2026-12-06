@@ -18,3 +18,15 @@ export function findOrganizationBlogConfig(
     select: { defaultLocale: true, locales: true, timezone: true },
   });
 }
+
+/** Origin of the public web, or null while the church has not set it. */
+export async function findPublicSiteUrl(
+  client: Client,
+  organizationId: string,
+): Promise<string | null> {
+  const settings = await client.siteSettings.findUnique({
+    where: { organizationId },
+    select: { publicSiteUrl: true },
+  });
+  return settings?.publicSiteUrl ?? null;
+}

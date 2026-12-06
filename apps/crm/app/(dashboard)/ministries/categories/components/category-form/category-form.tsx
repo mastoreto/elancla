@@ -24,7 +24,7 @@ import {
 } from "../../utils/categoryFormValues";
 
 const categoryFormMinistriesPage = {
-  container: cn("flex flex-col gap-3.5 rounded-[20px] bg-[var(--oro-50)] p-4"),
+  container: cn("flex flex-col gap-3.5"),
 };
 
 interface CategoryFormProps {

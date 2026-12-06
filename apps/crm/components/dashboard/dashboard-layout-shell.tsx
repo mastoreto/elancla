@@ -12,6 +12,7 @@ import { useAccess } from "@/lib/authz/AccessProvider";
 import type { RolePreview } from "@/lib/authz/getAccess";
 import { canOpenPath } from "@/lib/authz/rolePreview";
 import { cn } from "@/lib/utils";
+import { buildBreadcrumbs, DashboardRouteTitle } from "./dashboard-route-title";
 import { RolePreviewBlocked } from "./RolePreviewBlocked";
 import { RolePreviewSwitcher } from "./RolePreviewSwitcher";
 import { getCurrentRouteMeta } from "./route-meta";
@@ -38,9 +39,6 @@ const dashboardLayoutShellDashboardPage = {
   ),
   header: cn("flex flex-wrap items-center gap-3 px-4 pt-5 md:gap-4 md:px-7 md:pt-6"),
   sidebarTrigger: cn("size-10 rounded-full text-foreground md:hidden"),
-  title: cn(
-    "min-w-0 flex-1 truncate font-display text-2xl font-semibold tracking-tight md:text-[28px]",
-  ),
   search: cn(
     "hidden h-[42px] w-80 items-center gap-2.5 rounded-full bg-card pr-2 pl-3.5 text-sm text-muted-foreground",
     "shadow-[inset_0_0_0_1px_rgba(42,21,26,0.08)] lg:flex",
@@ -62,7 +60,7 @@ export function DashboardLayoutShell({
   rolePreview,
 }: DashboardLayoutShellProps) {
   const pathname = usePathname();
-  const currentRoute = getCurrentRouteMeta(pathname);
+  const crumbs = buildBreadcrumbs(pathname, getCurrentRouteMeta(pathname));
   const access = useAccess();
   // The proxy lets the admin through, so the preview has to block the page itself.
   const isBlockedByPreview = Boolean(rolePreview?.active) && !canOpenPath(access, pathname);
@@ -76,7 +74,7 @@ export function DashboardLayoutShell({
       <SidebarInset className={dashboardLayoutShellDashboardPage.sidebarInset}>
         <header className={dashboardLayoutShellDashboardPage.header}>
           <SidebarTrigger className={dashboardLayoutShellDashboardPage.sidebarTrigger} />
-          <p className={dashboardLayoutShellDashboardPage.title}>{currentRoute.title}</p>
+          <DashboardRouteTitle crumbs={crumbs} />
 
           <div className={dashboardLayoutShellDashboardPage.search}>
             <Search aria-hidden="true" className="size-[17px] shrink-0" />

@@ -4,6 +4,7 @@ import type {
   ReceiptFormValues,
   ReceiptRelatedOption,
 } from "@/app/(dashboard)/receipts/types/index";
+import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -114,12 +115,12 @@ export function ReceiptForm({
 
         <Field>
           <FieldLabel htmlFor="receipt-date">Fecha</FieldLabel>
-          <Input
+          <DatePicker
             id="receipt-date"
-            type="date"
+            variant="input"
             value={values.date}
-            aria-invalid={hasError("date") || undefined}
-            onChange={(event) => onFieldChange("date", event.target.value)}
+            invalid={hasError("date")}
+            onValueChange={(value) => onFieldChange("date", value)}
           />
           {hasError("date") ? <FieldError>Este campo es obligatorio</FieldError> : null}
         </Field>

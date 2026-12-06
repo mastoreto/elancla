@@ -1,6 +1,7 @@
 import { AUDIT_OUTCOMES } from "@ancla/contracts";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { boardControlStyles } from "@/components/dashboard/board/board-field";
+import { DatePicker } from "@/components/date-picker";
 import { cn } from "@/lib/utils";
 import { AUDIT_ACTION_OPTIONS, AUDIT_OUTCOME_LABELS } from "../data/audit-labels";
 import type { AuditFilters } from "../utils/audit-filters";
@@ -11,6 +12,7 @@ const auditFiltersFormSettingsPage = {
   label: cn("text-[13px] font-bold text-[var(--tinta-suave)]"),
   control: cn(boardControlStyles.shell, "min-h-[42px] w-auto rounded-full px-3.5 py-0"),
   input: cn(boardControlStyles.input, "py-2"),
+  date: cn("min-h-[42px] w-44 rounded-full px-3.5"),
 };
 
 interface AuditFiltersFormProps {
@@ -69,28 +71,28 @@ export function AuditFiltersForm({ filters, action }: AuditFiltersFormProps) {
           />
         </span>
       </label>
-      <label className={auditFiltersFormSettingsPage.field}>
-        <span className={auditFiltersFormSettingsPage.label}>Desde</span>
-        <span className={auditFiltersFormSettingsPage.control}>
-          <input
-            className={auditFiltersFormSettingsPage.input}
-            defaultValue={filters.from ?? ""}
-            name="from"
-            type="date"
-          />
-        </span>
-      </label>
-      <label className={auditFiltersFormSettingsPage.field}>
-        <span className={auditFiltersFormSettingsPage.label}>Hasta</span>
-        <span className={auditFiltersFormSettingsPage.control}>
-          <input
-            className={auditFiltersFormSettingsPage.input}
-            defaultValue={filters.to ?? ""}
-            name="to"
-            type="date"
-          />
-        </span>
-      </label>
+      <div className={auditFiltersFormSettingsPage.field}>
+        <label className={auditFiltersFormSettingsPage.label} htmlFor="audit-from">
+          Desde
+        </label>
+        <DatePicker
+          className={auditFiltersFormSettingsPage.date}
+          defaultValue={filters.from ?? ""}
+          id="audit-from"
+          name="from"
+        />
+      </div>
+      <div className={auditFiltersFormSettingsPage.field}>
+        <label className={auditFiltersFormSettingsPage.label} htmlFor="audit-to">
+          Hasta
+        </label>
+        <DatePicker
+          className={auditFiltersFormSettingsPage.date}
+          defaultValue={filters.to ?? ""}
+          id="audit-to"
+          name="to"
+        />
+      </div>
       <BoardButton type="submit" variant="primary">
         Filtrar
       </BoardButton>

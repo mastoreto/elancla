@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { BoardPagination } from "@/components/dashboard/board/board-pagination";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { ContentSectionTabs, paginate } from "@/components/dashboard/content";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import type { EpisodeFilters } from "../../types";
 import { filterEpisodes, NO_EPISODE_FILTERS } from "../../utils/filterEpisodes";
 import { podcastShowName } from "../../utils/podcastShowName";
-import { EpisodeRow } from "../episode-row";
+import { EPISODES_TABLE_COLUMNS, EPISODES_TABLE_HEADERS, EpisodeRow } from "../episode-row";
 import { NewEpisodeDialog } from "../new-episode-dialog";
 import { PodcastsToolbar } from "../podcasts-toolbar";
 import { ShowsCard } from "../shows-card";
@@ -24,8 +25,6 @@ const podcastsListPageContentPodcastsPage = {
   container: cn("flex flex-col gap-[18px]"),
   intro: cn("flex flex-wrap items-center gap-4"),
   description: cn("min-w-60 flex-1 text-[14.5px] leading-normal text-[var(--tinta-suave)]"),
-  list: cn("flex flex-col gap-1"),
-  legend: cn("flex justify-end gap-4 px-3 text-xs font-bold text-[var(--tinta-apagada)]"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -91,15 +90,14 @@ export function PodcastsListPageContent({
               : "Ningún episodio coincide con los filtros."}
           </p>
         ) : (
-          <div className={podcastsListPageContentPodcastsPage.list}>
-            <div aria-hidden="true" className={podcastsListPageContentPodcastsPage.legend}>
-              <span>Estado</span>
-              <span>Vistas</span>
-            </div>
-            {paged.items.map((episode) => (
-              <EpisodeRow episode={episode} key={episode.id} />
-            ))}
-          </div>
+          <>
+            <BoardTableHead columns={EPISODES_TABLE_COLUMNS} labels={EPISODES_TABLE_HEADERS} />
+            <BoardTableList>
+              {paged.items.map((episode) => (
+                <EpisodeRow episode={episode} key={episode.id} />
+              ))}
+            </BoardTableList>
+          </>
         )}
         <BoardPagination
           onPageChange={setPage}

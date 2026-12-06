@@ -1,11 +1,10 @@
 import type { NewsletterIssueDto } from "@ancla/contracts";
 import { BoardCard } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { cn } from "@/lib/utils";
-import { IssueRow } from "../issue-row";
+import { ISSUES_TABLE_COLUMNS, ISSUES_TABLE_HEADERS, IssueRow } from "../issue-row";
 
 const issuesTabNewsletterPage = {
-  list: cn("flex flex-col gap-1"),
-  legend: cn("flex justify-end gap-4 px-3 text-xs font-bold text-[var(--tinta-apagada)]"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -21,15 +20,14 @@ export function IssuesTab({ issues, defaultLocale }: IssuesTabProps) {
       {issues.length === 0 ? (
         <p className={issuesTabNewsletterPage.empty}>Todavía no hay envíos.</p>
       ) : (
-        <div className={issuesTabNewsletterPage.list}>
-          <div aria-hidden="true" className={issuesTabNewsletterPage.legend}>
-            <span>Estado</span>
-            <span>Entregados</span>
-          </div>
-          {issues.map((issue) => (
-            <IssueRow defaultLocale={defaultLocale} issue={issue} key={issue.id} />
-          ))}
-        </div>
+        <>
+          <BoardTableHead columns={ISSUES_TABLE_COLUMNS} labels={ISSUES_TABLE_HEADERS} />
+          <BoardTableList>
+            {issues.map((issue) => (
+              <IssueRow defaultLocale={defaultLocale} issue={issue} key={issue.id} />
+            ))}
+          </BoardTableList>
+        </>
       )}
     </BoardCard>
   );

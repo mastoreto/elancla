@@ -6,6 +6,7 @@ import { useState } from "react";
 import { generatedReports } from "@/app/(dashboard)/reports/data/report-seeds";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormRow,
   BoardInput,
@@ -153,20 +154,20 @@ export function AssemblyPublishForm() {
             <BoardCardHeader subtitle="Cuándo se podrá abrir el informe" title="3 · Vigencia" />
             <div className={assemblyPublishFormAssemblyPage.fields}>
               <BoardFormRow>
-                <BoardInput
+                <BoardDateInput
                   error={errors.validFrom}
                   id="assembly-from"
                   label="Desde"
-                  onChange={(event) => update("validFrom", event.target.value)}
-                  type="datetime-local"
+                  onValueChange={(value) => update("validFrom", value)}
+                  mode="datetime"
                   value={values.validFrom}
                 />
-                <BoardInput
+                <BoardDateInput
                   error={errors.validTo}
                   id="assembly-to"
                   label="Hasta"
-                  onChange={(event) => update("validTo", event.target.value)}
-                  type="datetime-local"
+                  onValueChange={(value) => update("validTo", value)}
+                  mode="datetime"
                   value={values.validTo}
                 />
               </BoardFormRow>

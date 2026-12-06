@@ -1,9 +1,9 @@
 "use client";
 
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormRow,
   BoardFormSection,
-  BoardInput,
   BoardSwitchRow,
 } from "@/components/dashboard/board/board-form";
 import type { EventFormErrors, EventFormValues } from "../../types";
@@ -32,50 +32,48 @@ export function EventWhenFields({ values, errors, disabled, onChange }: EventWhe
         title="Todo el día"
       />
       <BoardFormRow>
-        <BoardInput
+        <BoardDateInput
           data-testid="event-start-date"
           disabled={disabled}
           error={errors.startDate}
           id="event-start-date"
           label="Fecha de inicio"
-          onChange={(event) => onChange({ startDate: event.target.value })}
-          type="date"
+          onValueChange={(value) => onChange({ startDate: value })}
           value={values.startDate}
         />
         {values.allDay ? null : (
-          <BoardInput
+          <BoardDateInput
             data-testid="event-start-time"
             disabled={disabled}
             error={errors.startTime}
             id="event-start-time"
             label="Hora de inicio"
-            onChange={(event) => onChange({ startTime: event.target.value })}
-            type="time"
+            onValueChange={(value) => onChange({ startTime: value })}
+            mode="time"
             value={values.startTime}
           />
         )}
       </BoardFormRow>
       <BoardFormRow>
-        <BoardInput
+        <BoardDateInput
           data-testid="event-end-date"
           disabled={disabled}
           error={errors.endDate}
           hint="Opcional: déjala vacía si termina el mismo día."
           id="event-end-date"
           label="Fecha de fin"
-          onChange={(event) => onChange({ endDate: event.target.value })}
-          type="date"
+          onValueChange={(value) => onChange({ endDate: value })}
           value={values.endDate}
         />
         {values.allDay ? null : (
-          <BoardInput
+          <BoardDateInput
             data-testid="event-end-time"
             disabled={disabled}
             error={errors.endTime}
             id="event-end-time"
             label="Hora de fin"
-            onChange={(event) => onChange({ endTime: event.target.value })}
-            type="time"
+            onValueChange={(value) => onChange({ endTime: value })}
+            mode="time"
             value={values.endTime}
           />
         )}

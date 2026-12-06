@@ -1,16 +1,16 @@
 "use client";
 
-import { CalendarDays, Check, GripVertical, Plus, Trash2 } from "lucide-react";
+import { Check, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormRow,
   BoardInput,
   BoardSwitchRow,
   BoardTextarea,
-  boardFormStyles,
 } from "@/components/dashboard/board/board-form";
 import { RowIconButton } from "@/components/dashboard/board/row-icon-button";
 import { Slider } from "@/components/ui/slider";
@@ -68,7 +68,6 @@ const votingCreatePageContentVotingPage = {
   ),
   footer: cn("flex flex-wrap justify-end gap-2.5"),
   icon: cn("size-4"),
-  fieldIcon: cn(boardFormStyles.icon),
 };
 
 export function VotingCreatePageContent() {
@@ -142,17 +141,11 @@ export function VotingCreatePageContent() {
                 value={description}
               />
               <BoardFormRow>
-                <BoardInput
-                  icon={
-                    <CalendarDays
-                      aria-hidden="true"
-                      className={votingCreatePageContentVotingPage.fieldIcon}
-                    />
-                  }
+                <BoardDateInput
                   id="voting-opens"
                   label="Fecha de apertura"
-                  onChange={(event) => setOpensAt(event.target.value)}
-                  type="datetime-local"
+                  mode="datetime"
+                  onValueChange={setOpensAt}
                   value={opensAt}
                 />
                 <BoardInput

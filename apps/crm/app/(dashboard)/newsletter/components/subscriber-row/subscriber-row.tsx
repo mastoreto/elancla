@@ -4,6 +4,7 @@ import type { NewsletterSubscriberDto } from "@ancla/contracts";
 import { Trash2 } from "lucide-react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardConfirmDialog } from "@/components/dashboard/board/board-confirm-dialog";
+import { BoardTableRow } from "@/components/dashboard/board/board-table";
 import { rowIconButtonClass } from "@/components/dashboard/board/row-icon-button";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { cn } from "@/lib/utils";
@@ -11,19 +12,22 @@ import { useSubscriberAction } from "../../hooks/useSubscriberAction";
 import { formatIsoDay } from "../../utils/formatIsoDay";
 import { subscriberStatusLabel, subscriberStatusTone } from "../../utils/subscriberStatus";
 
+/** Shared by the table head and every row so the columns stay aligned. */
+export const SUBSCRIBERS_TABLE_COLUMNS = "minmax(0,2.6fr) 60px 130px 190px";
+export const SUBSCRIBERS_TABLE_HEADERS = [
+  "Correo · Consentimiento",
+  "Idioma",
+  "Estado",
+  "Acciones",
+];
+
 const subscriberRowNewsletterPage = {
-  container: cn(
-    "flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[20px] px-3 py-2.5 transition-colors",
-    "hover:bg-[var(--oro-50)]",
-  ),
-  main: cn("flex min-w-0 flex-1 basis-60 flex-col gap-0.5"),
+  main: cn("flex min-w-0 basis-full flex-col gap-0.5 sm:basis-auto"),
   email: cn("truncate text-[15px] font-bold"),
   name: cn("font-normal text-[var(--tinta-suave)]"),
   meta: cn("truncate text-[12.5px] text-[var(--tinta-apagada)]"),
-  locale: cn("w-8 text-[12px] font-bold text-[var(--tinta-apagada)] uppercase"),
-  status: cn("sm:w-28"),
-  // Same width with or without the "Dar de baja" button, so the columns line up row after row.
-  actions: cn("flex items-center gap-2", "sm:w-44 sm:justify-end"),
+  locale: cn("text-[12px] font-bold text-[var(--tinta-apagada)] uppercase"),
+  actions: cn("flex items-center gap-2 sm:justify-end"),
   icon: cn("size-4"),
 };
 
@@ -51,7 +55,7 @@ export function SubscriberRow({ subscriber, canUnsubscribe, canDelete }: Subscri
   const showUnsubscribe = canUnsubscribe && !isUnsubscribed;
 
   return (
-    <div className={subscriberRowNewsletterPage.container} data-testid="subscriber-row">
+    <BoardTableRow columns={SUBSCRIBERS_TABLE_COLUMNS} data-testid="subscriber-row">
       <div className={subscriberRowNewsletterPage.main}>
         <span className={subscriberRowNewsletterPage.email}>
           {subscriber.email}
@@ -62,7 +66,7 @@ export function SubscriberRow({ subscriber, canUnsubscribe, canDelete }: Subscri
         <span className={subscriberRowNewsletterPage.meta}>{describeConsent(subscriber)}</span>
       </div>
       <span className={subscriberRowNewsletterPage.locale}>{subscriber.locale}</span>
-      <span className={subscriberRowNewsletterPage.status}>
+      <span>
         <StatusPill tone={subscriberStatusTone(subscriber.status)}>
           {subscriberStatusLabel(subscriber.status)}
         </StatusPill>
@@ -104,6 +108,6 @@ export function SubscriberRow({ subscriber, canUnsubscribe, canDelete }: Subscri
           />
         ) : null}
       </div>
-    </div>
+    </BoardTableRow>
   );
 }

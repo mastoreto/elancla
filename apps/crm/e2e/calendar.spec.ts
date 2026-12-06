@@ -1,5 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
-import { clientAddressHeaders, E2E_USERS, expect, login, test, WEB_URL } from "./support";
+import { clientAddressHeaders, E2E_USERS, expect, login, pickDate, test, WEB_URL } from "./support";
 
 const CALENDAR_ROUTE = "/el-ancla/calendar";
 const SCHEDULE_ROUTE = `${CALENDAR_ROUTE}/schedule`;
@@ -112,7 +112,7 @@ async function createEventFromList(page: Page, year: number): Promise<string> {
 
 async function fillEvent(page: Page, title: string, date: string): Promise<void> {
   await page.getByTestId("event-title").fill(title);
-  await page.getByTestId("event-start-date").fill(date);
+  await pickDate(page, page.getByTestId("event-start-date"), date);
   await page.getByTestId("event-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
 }

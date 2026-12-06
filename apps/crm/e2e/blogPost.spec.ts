@@ -1,5 +1,5 @@
 import type { Browser, Locator, Page } from "@playwright/test";
-import { clientAddressHeaders, E2E_USERS, expect, login, test, WEB_URL } from "./support";
+import { clientAddressHeaders, E2E_USERS, expect, login, pickDate, test, WEB_URL } from "./support";
 
 const BLOG_ROUTE = "/el-ancla/blog";
 const TAXONOMY_ROUTE = `${BLOG_ROUTE}/taxonomy`;
@@ -118,7 +118,7 @@ async function createPostDraft(page: Page, draft: PostDraft): Promise<string> {
   if (draft.newAuthor) await createAuthor(page);
   else await pickOption(page, "#post-author", AUTHOR_NAME);
   await pickOption(page, "#post-category", CATEGORY_NAME);
-  if (draft.publishAt) await page.getByTestId("post-publish-at").fill(draft.publishAt);
+  if (draft.publishAt) await pickDate(page, page.getByTestId("post-publish-at"), draft.publishAt);
 
   await page.getByTestId("post-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
@@ -228,7 +228,9 @@ test("a published post shows on the web with its nodes and counts one view; sche
 
   // Pausing takes it off the web (the content stays in the CRM).
   await row.click();
-  await page.getByRole("button", { name: "Pausar" }).click();
+  // The table has its own "Pausar …" buttons: wait for the editor before looking for its one.
+  await expect(page).toHaveURL(new RegExp(`${BLOG_ROUTE}/[0-9a-f-]{36}$`));
+  await page.getByRole("button", { name: "Pausar", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Pausar" }).click();
   await expect(page.getByText("Contenido pausado")).toBeVisible();
   await expect
@@ -264,4 +266,25 @@ test("an editor under mandatory review sends the post to review and the admin's 
 
   // Leave the review settings as found.
   await setMandatoryReviewOfEditor(page, false);
+});
+
+test("the posts table deletes a draft and keeps a published post from being deleted", async ({
+  page,
+}) => {
+  await login(page, E2E_USERS.admin);
+  const draft = draftOf("borrar");
+  await createPostDraft(page, draft);
+
+  const row = await postRow(page, draft.title);
+  await row.getByRole("button", { name: `Eliminar ${draft.title}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
+  await expect(page.getByText("Artículo eliminado")).toBeVisible();
+  await expect(page.getByTestId("post-row").filter({ hasText: draft.title })).toHaveCount(0);
+
+  // A post that went live can only be paused: its delete stays greyed out.
+  const published = page
+    .getByTestId("post-row")
+    .filter({ has: page.getByText("Publicado", { exact: true }) })
+    .first();
+  await expect(published.getByRole("button", { name: /^Eliminar: / })).toBeDisabled();
 });
