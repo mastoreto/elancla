@@ -5,6 +5,7 @@ import {
   expect,
   getPublic,
   login,
+  pickDate,
   RECORDED_YOUTUBE,
   test,
   WEB_URL,
@@ -147,7 +148,7 @@ test("an editor under mandatory review creates an episode from a video, adds Spo
   await page.locator("#episode-title-es").fill(EPISODE_TITLE);
   await page.getByTestId("episode-season").fill(String(SEASON));
   await page.getByTestId("episode-number").fill(String(EPISODE_NUMBER));
-  await page.getByTestId("episode-published-on").fill(PUBLISHED_ON);
+  await pickDate(page, page.getByTestId("episode-published-on"), PUBLISHED_ON);
   await page.getByTestId("episode-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
 

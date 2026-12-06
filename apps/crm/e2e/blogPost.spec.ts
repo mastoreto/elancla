@@ -1,5 +1,5 @@
 import type { Browser, Locator, Page } from "@playwright/test";
-import { clientAddressHeaders, E2E_USERS, expect, login, test, WEB_URL } from "./support";
+import { clientAddressHeaders, E2E_USERS, expect, login, pickDate, test, WEB_URL } from "./support";
 
 const BLOG_ROUTE = "/el-ancla/blog";
 const TAXONOMY_ROUTE = `${BLOG_ROUTE}/taxonomy`;
@@ -118,7 +118,7 @@ async function createPostDraft(page: Page, draft: PostDraft): Promise<string> {
   if (draft.newAuthor) await createAuthor(page);
   else await pickOption(page, "#post-author", AUTHOR_NAME);
   await pickOption(page, "#post-category", CATEGORY_NAME);
-  if (draft.publishAt) await page.getByTestId("post-publish-at").fill(draft.publishAt);
+  if (draft.publishAt) await pickDate(page, page.getByTestId("post-publish-at"), draft.publishAt);
 
   await page.getByTestId("post-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();

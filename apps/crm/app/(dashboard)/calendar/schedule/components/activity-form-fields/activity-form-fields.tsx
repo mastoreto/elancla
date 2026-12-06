@@ -2,6 +2,7 @@
 
 import { ACTIVITY_TITLE_MAX_LENGTH, SERVICE_KINDS } from "@ancla/contracts";
 import { LocaleTabs } from "@/components/content/locale-tabs";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormRow,
   BoardFormSection,
@@ -103,21 +104,21 @@ export function ActivityFormFields({
           options={WEEKDAY_OPTIONS}
           value={values.weekday}
         />
-        <BoardInput
+        <BoardDateInput
           error={shown(errors.start)}
           id="activity-start"
           label="Hora de inicio"
-          onChange={(event) => onChange({ start: event.target.value })}
-          type="time"
+          onValueChange={(value) => onChange({ start: value })}
+          mode="time"
           value={values.start}
         />
-        <BoardInput
+        <BoardDateInput
           error={shown(errors.end)}
           hint="Opcional."
           id="activity-end"
           label="Hora de fin"
-          onChange={(event) => onChange({ end: event.target.value })}
-          type="time"
+          onValueChange={(value) => onChange({ end: value })}
+          mode="time"
           value={values.end}
         />
       </BoardFormRow>

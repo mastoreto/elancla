@@ -1,13 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormCard,
   BoardFormDivider,
   BoardFormRow,
   BoardFormSection,
   BoardFormSections,
-  BoardInput,
   BoardSelect,
   type BoardSelectOption,
   BoardSwitchRow,
@@ -139,25 +139,24 @@ export function PostDetailsCard({
         <BoardFormDivider />
         <BoardFormSection>
           <BoardFormRow>
-            <BoardInput
+            <BoardDateInput
               data-testid="post-written-at"
               disabled={disabled}
               error={errors.writtenAt}
               id="post-written-at"
               label="Fecha en que se escribió"
-              onChange={(event) => onChange({ writtenAt: event.target.value })}
-              type="date"
+              onValueChange={(value) => onChange({ writtenAt: value })}
               value={values.writtenAt}
             />
-            <BoardInput
+            <BoardDateInput
               data-testid="post-publish-at"
               disabled={disabled}
               error={errors.publishAt}
               hint="Déjala vacía para publicar apenas se apruebe. Con fecha futura queda programado."
               id="post-publish-at"
               label="Publicación programada (opcional)"
-              onChange={(event) => onChange({ publishAt: event.target.value })}
-              type="datetime-local"
+              onValueChange={(value) => onChange({ publishAt: value })}
+              mode="datetime"
               value={values.publishAt}
             />
           </BoardFormRow>

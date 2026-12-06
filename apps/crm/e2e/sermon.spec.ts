@@ -5,6 +5,7 @@ import {
   expect,
   getPublic,
   login,
+  pickDate,
   RECORDED_YOUTUBE,
   test,
 } from "./support";
@@ -162,7 +163,7 @@ test("an editor under mandatory review creates a sermon from a video with a new 
   created.slug = SERMON_SLUG;
   await page.locator("#sermon-slug-es").fill(SERMON_SLUG);
   await pickOption(page, "#sermon-preacher", PREACHER_NAME);
-  await page.getByTestId("sermon-preached-on").fill(PREACHED_ON);
+  await pickDate(page, page.getByTestId("sermon-preached-on"), PREACHED_ON);
   await page.getByTestId("sermon-passage-add").click();
   const passage = page.getByTestId("sermon-passage-row");
   await pickOption(page, "[id$='-book']", PASSAGE_BOOK);
