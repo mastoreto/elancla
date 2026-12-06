@@ -45,33 +45,24 @@
     "eyebrow": "Your first Sunday",
     "title": "This is a Sunday with us.",
     "photoAlt": "A gathering in the church hall",
-    "rows": [
-      {
-        "time": "{bibleSchoolTime}",
-        "title": "Bible school",
-        "text": "For adults and children. Join in or come straight to the service."
-      },
-      {
-        "time": "{worshipTime}",
-        "title": "Celebration service",
-        "text": "We sing, pray and open the Bible together. Also live on YouTube."
-      },
-      {
-        "time": "{worshipEnd}",
-        "title": "Service ends",
-        "text": "If you like, stay and chat. Nobody will rush you."
-      }
-    ],
+    "descriptions": {
+      "worship": "We sing, pray and open the Bible together. Also live on YouTube.",
+      "bibleSchool": "For adults and children. Join in or come straight to the service."
+    },
+    "end": {
+      "title": "Service ends",
+      "text": "If you like, stay and chat. Nobody will rush you."
+    },
     "how": "Get directions",
     "write": "Write to us"
   },
   "closing": {
     "eyebrow": "The work goes on",
     "title": "We're waiting for you this Sunday.",
-    "text": "A church anchored in the gospel. Bible school at {bibleSchoolTime} and service at {worshipTime}.",
+    "text": "A church anchored in the gospel. {homeTimes}.",
     "follow": "Follow us during the week",
     "mapLabel": "Area map: {street}, Montevideo",
-    "where": "Montevideo · Sundays {bibleSchoolTime} and {worshipTime}",
+    "where": "Montevideo · {homeTimes}",
     "how": "Get directions",
     "since": "· Baptist Church · Montevideo, since {founded}"
   },
