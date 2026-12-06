@@ -18,4 +18,5 @@ export function parseLocalDate(dateStr: string): Date {
   return new Date(year, month - 1, day);
 }
 
+export { isProductionRequest } from "./isProductionRequest";
 export { isoToZonedLocal, zonedLocalToIso } from "./zonedDateTime";

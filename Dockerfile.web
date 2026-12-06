@@ -18,6 +18,7 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/content/package.json packages/content/
 COPY packages/env/package.json packages/env/
 COPY packages/utils/package.json packages/utils/
+COPY packages/site-ui/package.json packages/site-ui/
 COPY packages/biome-config/package.json packages/biome-config/
 COPY packages/typescript-config/package.json packages/typescript-config/
 COPY scripts/package.json scripts/

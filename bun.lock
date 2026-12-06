@@ -95,6 +95,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@ancla/content": "*",
+        "@ancla/site-ui": "*",
         "@ancla/utils": "*",
         "@astrojs/check": "0.9.12",
         "@astrojs/node": "11.1.13",
@@ -178,6 +179,16 @@
         "zod": "^3.24.1",
       },
     },
+    "packages/site-ui": {
+      "name": "@ancla/site-ui",
+      "version": "1.0.0",
+      "dependencies": {
+        "@ancla/utils": "*",
+      },
+      "peerDependencies": {
+        "astro": "*",
+      },
+    },
     "packages/typescript-config": {
       "name": "@ancla/typescript-config",
       "version": "0.0.0",
@@ -220,6 +231,8 @@
     "@ancla/env": ["@ancla/env@workspace:packages/env"],
 
     "@ancla/scripts": ["@ancla/scripts@workspace:scripts"],
+
+    "@ancla/site-ui": ["@ancla/site-ui@workspace:packages/site-ui"],
 
     "@ancla/typescript-config": ["@ancla/typescript-config@workspace:packages/typescript-config"],
 

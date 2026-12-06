@@ -1,7 +1,9 @@
 ---
+import { BRAND_FONT_URLS } from '@ancla/site-ui/fonts';
+import GoogleTagManager from '@ancla/site-ui/GoogleTagManager';
+import { isProductionRequest } from '@ancla/utils';
 import AnnouncementDialog from 'src/components/AnnouncementDialog';
 import Footer from 'src/components/Footer';
-import GoogleTagManager from 'src/components/GoogleTagManager';
 import LoadingOverlay from 'src/components/LoadingOverlay';
 import Nav from 'src/components/Nav';
 import SiteStatusScreen from 'src/components/SiteStatusScreen';
@@ -42,6 +44,10 @@ import { buildSiteTokens } from 'src/utils/siteTokens';
 // Estado/config del sitio leídos en vivo por request (SSR). El middleware ya
 // lo dejó en locals; si no, lo pedimos aquí. Cae a SITE_FALLBACK si no hay BD.
 const site = Astro.locals.site ?? (await getSiteConfig());
+const analyticsEnabled = isProductionRequest({
+  requestUrl: Astro.url,
+  siteUrl: site.url,
+});
 const sectionMaintenance = Astro.locals.sectionMaintenance === true;
 
 interface Props {
@@ -147,8 +153,7 @@ if (pageType === 'article' && article) {
 // (title, eyebrows, nav); the logo's Barastika sits below it and loads on demand.
 const BRAND_FONT_PRELOADS = [
   '/assets/fonts/Boston%20Angel%20Bold.woff2',
-  '/assets/fonts/futura-no2-d-ot-medium.woff2',
-  '/assets/fonts/futura-no2-d-bold.woff2',
+  ...BRAND_FONT_URLS,
 ];
 
 const layout = {
@@ -178,7 +183,7 @@ const layout = {
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
 
-    <GoogleTagManager part="head" />
+    <GoogleTagManager part="head" enabled={analyticsEnabled} />
 
     <!-- Iconos -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -386,7 +391,7 @@ const layout = {
     ))}
   </head>
   <body class={layout.container}>
-    <GoogleTagManager part="body" />
+    <GoogleTagManager part="body" enabled={analyticsEnabled} />
     <LoadingOverlay />
     <div id="readprog" class={layout.readprog}></div>
     <Nav locale={locale} status={site.status} sections={site.sections} liveLabel={liveLabel} />

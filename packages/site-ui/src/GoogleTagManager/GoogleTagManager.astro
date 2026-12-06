@@ -1,0 +1,44 @@
+---
+// Google Tag Manager. The caller decides `enabled`: only the real site sends analytics (the
+// production deployment on its canonical domain, see `isProductionRequest` in @ancla/utils), so
+// staging, previews and local runs send nothing.
+// `head` goes as high as possible in <head>; `body` right after <body> for visitors without JS.
+// Page views on client-side navigation come from GA4's "browser history" events (the router uses
+// pushState), configured in the GTM container, not here.
+
+interface Props {
+  part: 'head' | 'body';
+  enabled: boolean;
+  /** Public container id: it is in every page's HTML anyway. */
+  containerId?: string;
+}
+
+/** The church's container, shared by its public sites (D-61). */
+const DEFAULT_CONTAINER_ID = 'GTM-MLQJV3RN';
+
+const { part, enabled, containerId = DEFAULT_CONTAINER_ID } = Astro.props;
+const noscriptSrc = `https://www.googletagmanager.com/ns.html?id=${containerId}`;
+---
+
+{
+  enabled && part === 'head' && (
+    <script is:inline define:vars={{ containerId }}>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0];
+        var j = d.createElement(s);
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', containerId);
+    </script>
+  )
+}
+{
+  enabled && part === 'body' && (
+    <noscript>
+      <iframe src={noscriptSrc} height="0" width="0" class="hidden" title="Google Tag Manager" />
+    </noscript>
+  )
+}

@@ -1,13 +1,14 @@
 ---
-import AnchorMark from 'src/components/AnchorMark';
+import AnchorMark from '@ancla/site-ui/AnchorMark';
 import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
 import { interpolate } from 'src/i18n/interpolate';
+import type { Messages } from 'src/i18n/messages';
 import cn from 'src/utils/cn';
 import { RISE_IN } from 'src/utils/riseIn';
 
 interface Props {
-  copy: any;
+  copy: Messages['blog']['hero'];
   /** Show the link to the newsletter card (it is only on the page when the section is active). */
   newsletter: boolean;
   /** The series on show and its number of entries; its fact is hidden without one. */
