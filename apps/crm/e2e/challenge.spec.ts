@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
-import { DESAFIO_URL, E2E_USERS, expect, login, test } from "./support";
+import { DESAFIO_URL, E2E_USERS, expect, login, test, WEB_URL } from "./support";
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
 const TEST_TIMEOUT_MS = 120_000;
+/** The sites cache the settings for a moment (SITE_CONFIG_TTL_MS). */
+const SITE_POLL_TIMEOUT_MS = 20_000;
 /** Every name carries the run id, so reruns never collide. */
 const RUN_ID = Date.now().toString(36);
 // A year no seed or real edition uses, different on each run.
@@ -84,7 +86,7 @@ test("the challenge site shows the published devotional, then 'coming soon' with
     await expect(
       page.getByTestId("challenge-devotional").filter({ hasText: DEVOTIONAL_TITLE }),
     ).toBeVisible();
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
   await page
     .getByTestId("challenge-devotional")
     .filter({ hasText: DEVOTIONAL_TITLE })
@@ -94,6 +96,20 @@ test("the challenge site shows the published devotional, then 'coming soon' with
   await expect(page.getByText(AUTHOR_NAME).first()).toBeVisible();
 
   await login(page, E2E_USERS.admin);
+  await page.goto("/el-ancla/settings?tab=website");
+  await page.locator("#challenge-site-url").fill(DESAFIO_URL);
+  await page.getByRole("button", { name: "Guardar dirección" }).click();
+  await expect(page.getByText("Dirección del desafío guardada")).toBeVisible();
+  // The main site links to the challenge while the edition is active.
+  await expect(async () => {
+    await page.goto(WEB_URL);
+    await expect(page.getByTestId("home-challenge")).toContainText(EDITION_TITLE);
+  }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
+  await expect(page.getByTestId("home-challenge").getByRole("link")).toHaveAttribute(
+    "href",
+    `${DESAFIO_URL}/`,
+  );
+
   await page.goto(CHALLENGES_ROUTE);
   await page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }).click();
   await page.getByTestId("challenge-edition-activate").click();
@@ -102,7 +118,11 @@ test("the challenge site shows the published devotional, then 'coming soon' with
   await expect(async () => {
     await page.goto(DESAFIO_URL);
     await expect(page.getByTestId("challenge-coming-soon")).toBeVisible();
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
+  await expect(async () => {
+    await page.goto(WEB_URL);
+    await expect(page.getByTestId("home-challenge")).toHaveCount(0);
+  }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
 });
 
 test("an editor without `publish` cannot activate an edition", async ({ page }) => {

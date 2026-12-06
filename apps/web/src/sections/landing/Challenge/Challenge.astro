@@ -1,0 +1,43 @@
+---
+// Home band of the summer challenge (D-61): only rendered while an edition is active.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import type { Messages } from 'src/i18n/messages';
+import { interpolate } from 'src/i18n/utils';
+
+interface Props {
+  copy: Messages['landing']['challenge'];
+  /** The active edition's title ("Efesios"). */
+  title: string;
+  year: number;
+  href: string;
+}
+
+const { copy, title, year, href } = Astro.props;
+
+const challengeSection = {
+  container: cn('bg-obra-cream px-6 py-14 text-obra-ink md:px-10 md:py-18'),
+  inner: cn(
+    'mx-auto flex max-w-[1200px] flex-col gap-6',
+    'md:flex-row md:items-center md:justify-between md:gap-10'
+  ),
+  eyebrow: cn(
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-obra-red uppercase'
+  ),
+  title: cn(
+    'mt-2 font-obra-serif text-[clamp(2rem,4vw,3rem)] leading-[1.05] text-balance'
+  ),
+  body: cn('mt-3 max-w-[46ch] font-obra-sans text-[1.0625rem] text-obra-muted'),
+};
+---
+
+<section class={challengeSection.container} aria-labelledby="challenge-title" data-testid="home-challenge">
+  <div class={challengeSection.inner}>
+    <div>
+      <p class={challengeSection.eyebrow}>{interpolate(copy.eyebrow, { year: String(year) })}</p>
+      <h2 id="challenge-title" class={challengeSection.title}>{title}</h2>
+      <p class={challengeSection.body}>{copy.body}</p>
+    </div>
+    <Button href={href} arrow>{copy.cta}</Button>
+  </div>
+</section>
