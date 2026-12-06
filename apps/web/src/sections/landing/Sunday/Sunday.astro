@@ -3,15 +3,17 @@ import Button from 'src/components/ui/Button';
 import type { Messages } from 'src/i18n/messages';
 import { LandingSection } from 'src/sections/landing/components/LandingSection';
 import { PHOTO } from 'src/styles/classes';
+import type { SundayRow } from 'src/utils/buildSundayRows';
 import cn from 'src/utils/cn';
 
 interface Props {
-  copy: Messages['landing']['sunday'];
+  copy: Omit<Messages['landing']['sunday'], 'descriptions' | 'end'>;
+  rows: SundayRow[];
   street: string;
   mapsUrl: string;
   email: string;
 }
-const { copy, street, mapsUrl, email } = Astro.props;
+const { copy, rows, street, mapsUrl, email } = Astro.props;
 
 const sundaySection = {
   container: cn(
@@ -115,7 +117,7 @@ const sundaySection = {
         </h2>
       </div>
       <div class={sundaySection.rows} data-sun-in>
-        {copy.rows.map((row, i) => (
+        {rows.map((row, i) => (
           <div
             class={sundaySection.row}
             data-sun-row={i}
@@ -126,11 +128,13 @@ const sundaySection = {
               {row.time}
             </span>
             <b class={sundaySection.rowTitle}>{row.title}</b>
-            <span
-              class={sundaySection.rowText}
-            >
-              {row.text}
-            </span>
+            {row.text && (
+              <span
+                class={sundaySection.rowText}
+              >
+                {row.text}
+              </span>
+            )}
           </div>
         ))}
       </div>

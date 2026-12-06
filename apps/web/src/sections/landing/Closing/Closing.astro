@@ -12,8 +12,10 @@ interface Props {
   mapsUrl: string;
   embedUrl: string;
   social: { youtube?: string; instagram?: string; facebook?: string };
+  /** The home activities as one phrase (`{homeTimes}`); left out when the set in force has none. */
+  times?: string;
 }
-const { copy, street, mapsUrl, embedUrl, social } = Astro.props;
+const { copy, street, mapsUrl, embedUrl, social, times } = Astro.props;
 const icons = {
   youtube:
     '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor"/>',
@@ -120,6 +122,7 @@ const closingSection = {
         data-end-in
       >
         {copy.text}
+        {times && ` ${times}.`}
       </p>
       <div class={closingSection.social} data-end-in>
         <span class={closingSection.followLabel}>{copy.follow}</span>
@@ -185,7 +188,7 @@ const closingSection = {
       >
         <div>
           <b class={closingSection.addressStreet}>{street}</b>
-          <span class={closingSection.addressWhere}>{copy.where}</span>
+          <span class={closingSection.addressWhere}>{times ? `${copy.where} · ${times}` : copy.where}</span>
         </div>
         <Button href={mapsUrl} arrow dotClass="text-[0.9375rem] text-obra-muted" target="_blank" rel="noopener">{copy.how}</Button>
       </div>

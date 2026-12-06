@@ -22,6 +22,7 @@ const SETTINGS: PublicSiteSettingsDto = {
   founded: null,
   timezone: "America/Montevideo",
   serviceTimes: [],
+  homeActivities: [],
   sections: {
     blog: "active",
     calendar: "active",

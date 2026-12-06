@@ -4,6 +4,7 @@ import type {
 } from "@ancla/contracts";
 import type { ServiceKind } from "@ancla/db";
 import type { RecurringActivityRow } from "../../data";
+import { formatDateOnly } from "../../domain";
 
 const SERVICE_KINDS: Record<ServiceKind, ServiceKindDto> = {
   WORSHIP: "worship",
@@ -26,6 +27,9 @@ export function toRecurringActivityDto(
     placeId: row.placeId,
     serviceKind: toServiceKindDto(row.serviceKind),
     isPublic: row.isPublic,
+    showOnHome: row.showOnHome,
+    activeFrom: row.activeFrom && formatDateOnly(row.activeFrom),
+    activeTo: row.activeTo && formatDateOnly(row.activeTo),
     isFixed: row.isFixed,
     year: row.year,
     annualReview: row.annualReview,

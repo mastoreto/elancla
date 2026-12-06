@@ -1,6 +1,7 @@
 import type { UpsertRecurringActivityBody } from "@ancla/contracts";
 import { db, type Prisma, type ServiceKind } from "@ancla/db";
 import { forOrganization } from "../../../core/tenancy";
+import { parseDateOnly } from "../domain";
 
 const activityInclude = {
   translations: true,
@@ -10,6 +11,9 @@ const activityInclude = {
 export type RecurringActivityRow = Prisma.RecurringActivityGetPayload<{
   include: typeof activityInclude;
 }>;
+
+const dateOrNull = (value: string | null): Date | null =>
+  value === null ? null : parseDateOnly(value);
 
 type Client = Prisma.TransactionClient | typeof db;
 
@@ -61,6 +65,9 @@ function columnsOf(body: UpsertRecurringActivityBody) {
     placeId: body.placeId,
     serviceKind: body.serviceKind ? SERVICE_KINDS[body.serviceKind] : null,
     isPublic: body.isPublic,
+    showOnHome: body.showOnHome,
+    activeFrom: dateOrNull(body.activeFrom),
+    activeTo: dateOrNull(body.activeTo),
     // A fixed activity is the one without a year (the database CHECK says the same).
     isFixed: body.year === null,
     year: body.year,

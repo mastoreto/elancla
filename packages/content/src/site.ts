@@ -5,6 +5,7 @@
 // with the API. iEkklesia (admin) writes; the web only reads.
 
 import {
+  type HomeActivityDto,
   type PublicSiteSettingsDto,
   type ServiceTimeDto,
   SITE_SECTION_KEYS,
@@ -16,6 +17,7 @@ import { createPublicClient, type PublicClient } from "./publicClient";
 
 export { SITE_SECTION_KEYS };
 export type ServiceTime = ServiceTimeDto;
+export type HomeActivity = HomeActivityDto;
 export type { SiteSectionKey, SiteSectionStatus };
 
 export type SiteLocale = "es" | "pt" | "en";
@@ -56,6 +58,8 @@ export interface SiteConfig {
   /** IANA time zone of the church; every hour of the site is in it. */
   timezone: string;
   serviceTimes: ServiceTime[];
+  /** Activities marked "show on home" in iEkklesia, in week order. */
+  homeActivities: HomeActivity[];
   /** Status of each public section; every key is always present. */
   sections: Record<SiteSectionKey, SiteSectionStatus>;
   /** Default meta description written in iEkklesia (null: use `defaultDescription`). */
@@ -95,6 +99,23 @@ export const SITE_FALLBACK: SiteConfig = {
     { kind: "worship", weekday: 0, start: "11:15", end: "13:00" },
     { kind: "bibleSchool", weekday: 0, start: "10:00", end: null },
   ],
+  // Same two as the service times: what the home listed before the activities were configurable.
+  homeActivities: [
+    {
+      kind: "bibleSchool",
+      weekday: 0,
+      start: "10:00",
+      end: null,
+      title: "Escuela bíblica",
+    },
+    {
+      kind: "worship",
+      weekday: 0,
+      start: "11:15",
+      end: "13:00",
+      title: "Culto",
+    },
+  ],
   sections: {
     blog: "active",
     calendar: "active",
@@ -129,6 +150,7 @@ export function toSiteConfig(settings: PublicSiteSettingsDto): SiteConfig {
     founded: settings.founded ?? SITE_FALLBACK.founded,
     timezone: settings.timezone || SITE_FALLBACK.timezone,
     serviceTimes: settings.serviceTimes,
+    homeActivities: settings.homeActivities,
     sections: settings.sections,
     seoDescription: settings.seoDescription,
     status: settings.status,

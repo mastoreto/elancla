@@ -1,6 +1,6 @@
 import { db, type Prisma } from "@ancla/db";
 import { forOrganization } from "../../../core/tenancy";
-import { parseDateOnly, yearOf } from "../domain";
+import { formatDateOnly, parseDateOnly, yearOf } from "../domain";
 
 export function findOrganizationTimezone(
   organizationId: string,
@@ -53,10 +53,18 @@ interface PublicActivityFilter {
   serviceOnly?: boolean;
   /** Only the activities linked to this ministry. */
   ministryId?: string;
+  /** Only the activities marked "show on home". */
+  homeOnly?: boolean;
 }
 
-/** The public, live activities of some sets: the candidates for a week of public hours. */
-export function findPublicActivities(
+const dateOrNull = (value: Date | null): string | null =>
+  value === null ? null : formatDateOnly(value);
+
+/**
+ * The public, live activities of some sets: the candidates for a week of public hours. The
+ * validity window comes as "YYYY-MM-DD" text, like the dates of the schedule resolution.
+ */
+export async function findPublicActivities(
   organizationId: string,
   filter: PublicActivityFilter,
 ) {
@@ -65,11 +73,15 @@ export function findPublicActivities(
     isPublic: true,
     scheduleSetId: { in: [...filter.scheduleSetIds] },
     ...(filter.serviceOnly ? { serviceKind: { not: null } } : {}),
+    ...(filter.homeOnly ? { showOnHome: true } : {}),
     ...(filter.ministryId
       ? { ministries: { some: { ministryId: filter.ministryId } } }
       : {}),
   };
-  return forOrganization(db, organizationId).recurringActivity.findMany({
+  const rows = await forOrganization(
+    db,
+    organizationId,
+  ).recurringActivity.findMany({
     where,
     include: {
       translations: true,
@@ -77,6 +89,11 @@ export function findPublicActivities(
     },
     orderBy: [{ weekday: "asc" }, { start: "asc" }, { id: "asc" }],
   });
+  return rows.map((row) => ({
+    ...row,
+    activeFrom: dateOrNull(row.activeFrom),
+    activeTo: dateOrNull(row.activeTo),
+  }));
 }
 
 export type PublicActivityRow = Awaited<

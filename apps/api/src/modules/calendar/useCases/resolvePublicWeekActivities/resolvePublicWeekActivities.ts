@@ -22,6 +22,8 @@ export interface PublicWeekSlot {
 interface PublicWeekFilter {
   /** Only the activities that are a service time. */
   serviceOnly?: boolean;
+  /** Only the activities marked "show on home". */
+  homeOnly?: boolean;
   /** Only the activities linked to this ministry. */
   ministryId?: string;
   /** The first day of the week, "YYYY-MM-DD"; today (in the church time zone) when absent. */
@@ -57,6 +59,7 @@ export async function resolvePublicWeekActivities(
   const activities = await findPublicActivities(organizationId, {
     scheduleSetIds,
     ...(filter.serviceOnly ? { serviceOnly: true } : {}),
+    ...(filter.homeOnly ? { homeOnly: true } : {}),
     ...(filter.ministryId ? { ministryId: filter.ministryId } : {}),
   });
   const publishedYears = new Set(context.publishedYears);

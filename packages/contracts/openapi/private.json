@@ -25621,6 +25621,23 @@
                           "isPublic": {
                             "type": "boolean"
                           },
+                          "showOnHome": {
+                            "type": "boolean"
+                          },
+                          "activeFrom": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "activeTo": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
                           "isFixed": {
                             "type": "boolean"
                           },
@@ -25673,6 +25690,9 @@
                           "placeId",
                           "serviceKind",
                           "isPublic",
+                          "showOnHome",
+                          "activeFrom",
+                          "activeTo",
                           "isFixed",
                           "year",
                           "annualReview",
@@ -25858,6 +25878,26 @@
                   "isPublic": {
                     "type": "boolean"
                   },
+                  "showOnHome": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "activeFrom": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
+                  },
+                  "activeTo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
+                  },
                   "year": {
                     "type": [
                       "integer",
@@ -25966,6 +26006,23 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "showOnHome": {
+                      "type": "boolean"
+                    },
+                    "activeFrom": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "activeTo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
                     "isFixed": {
                       "type": "boolean"
                     },
@@ -26018,6 +26075,9 @@
                     "placeId",
                     "serviceKind",
                     "isPublic",
+                    "showOnHome",
+                    "activeFrom",
+                    "activeTo",
                     "isFixed",
                     "year",
                     "annualReview",
@@ -26264,6 +26324,26 @@
                   "isPublic": {
                     "type": "boolean"
                   },
+                  "showOnHome": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "activeFrom": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
+                  },
+                  "activeTo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
+                  },
                   "year": {
                     "type": [
                       "integer",
@@ -26377,6 +26457,23 @@
                     "isPublic": {
                       "type": "boolean"
                     },
+                    "showOnHome": {
+                      "type": "boolean"
+                    },
+                    "activeFrom": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "activeTo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
                     "isFixed": {
                       "type": "boolean"
                     },
@@ -26429,6 +26526,9 @@
                     "placeId",
                     "serviceKind",
                     "isPublic",
+                    "showOnHome",
+                    "activeFrom",
+                    "activeTo",
                     "isFixed",
                     "year",
                     "annualReview",
@@ -41194,6 +41294,52 @@
                         "additionalProperties": false
                       }
                     },
+                    "homeActivities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "worship",
+                              "bibleSchool",
+                              null
+                            ]
+                          },
+                          "weekday": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 6
+                          },
+                          "start": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                          },
+                          "end": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "weekday",
+                          "start",
+                          "end",
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "sections": {
                       "type": "object",
                       "properties": {
@@ -41343,6 +41489,7 @@
                     "founded",
                     "timezone",
                     "serviceTimes",
+                    "homeActivities",
                     "sections",
                     "seoDescription",
                     "social"

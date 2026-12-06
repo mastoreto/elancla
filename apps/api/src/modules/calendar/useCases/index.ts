@@ -14,6 +14,7 @@ export { deleteScheduleSet } from "./deleteScheduleSet";
 export { getCalendarPending } from "./getCalendarPending";
 export { getCalendarReminderSettings } from "./getCalendarReminderSettings";
 export { getMinistrySchedule } from "./getMinistrySchedule";
+export { getPublicHomeActivities } from "./getPublicHomeActivities";
 export { getPublicServiceTimes } from "./getPublicServiceTimes";
 export { listCalendarYears } from "./listCalendarYears";
 export { listEvents } from "./listEvents";

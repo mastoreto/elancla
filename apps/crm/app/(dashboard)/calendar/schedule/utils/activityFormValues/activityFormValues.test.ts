@@ -27,6 +27,9 @@ const activity: RecurringActivityDto = {
   placeId: PLACE_ID,
   serviceKind: "worship",
   isPublic: true,
+  showOnHome: false,
+  activeFrom: null,
+  activeTo: null,
   isFixed: true,
   year: null,
   annualReview: true,
@@ -95,6 +98,19 @@ describe("activity form values", () => {
     });
   });
 
+  test("blank dates travel as null and the window travels as typed", () => {
+    const values = { ...toActivityFormValues(activity, LOCALES), showOnHome: true };
+    expect(toUpsertActivityBody(values, SET_ID, "es")).toMatchObject({
+      showOnHome: true,
+      activeFrom: null,
+      activeTo: null,
+    });
+    const windowed = { ...values, activeFrom: "2027-03-01", activeTo: "2027-12-15" };
+    const body = toUpsertActivityBody(windowed, SET_ID, "es");
+    expect(body).toMatchObject({ activeFrom: "2027-03-01", activeTo: "2027-12-15" });
+    expect(upsertRecurringActivityBody.safeParse(body).success).toBe(true);
+  });
+
   test("an activity of a year is never sent with an annual review", () => {
     const values = {
       ...toActivityFormValues(activity, LOCALES),
@@ -108,6 +124,17 @@ describe("activity form values", () => {
 });
 
 describe("validateActivityForm", () => {
+  test("the end of the window cannot be before its start", () => {
+    const values = {
+      ...toActivityFormValues(activity, LOCALES),
+      activeFrom: "2027-05-01",
+      activeTo: "2027-04-30",
+    };
+    const errors = validateActivityForm(values, "es");
+    expect(errors.activeTo).toBeDefined();
+    expect(hasActivityErrors(errors)).toBe(true);
+  });
+
   const valid = toActivityFormValues(activity, LOCALES);
 
   test("accepts a valid form", () => {

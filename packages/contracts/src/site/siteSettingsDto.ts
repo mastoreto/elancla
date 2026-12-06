@@ -44,6 +44,17 @@ export const serviceTimeDto = z
   });
 export type ServiceTimeDto = z.infer<typeof serviceTimeDto>;
 
+/** An activity the church chose to list on the site home; `kind` is set for worship and Bible school. */
+export const homeActivityDto = z.strictObject({
+  kind: z.enum(SERVICE_TIME_KINDS).nullable(),
+  weekday: z.number().int().min(0).max(6),
+  start: timeOfDay,
+  end: timeOfDay.nullable(),
+  /** In the served language (the default one when it has no translation). */
+  title: z.string(),
+});
+export type HomeActivityDto = z.infer<typeof homeActivityDto>;
+
 export const siteSectionsDto = z.strictObject(
   Object.fromEntries(
     SITE_SECTION_KEYS.map((key) => [key, siteSectionStatus]),

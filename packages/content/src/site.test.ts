@@ -29,6 +29,7 @@ const SETTINGS: PublicSiteSettingsDto = {
   founded: "2001",
   timezone: "America/Argentina/Buenos_Aires",
   serviceTimes: [{ kind: "worship", weekday: 0, start: "10:00", end: null }],
+  homeActivities: [],
   sections: {
     blog: "maintenance",
     calendar: "active",
@@ -111,6 +112,7 @@ describe("toSiteConfig", () => {
     const site = toSiteConfig(SETTINGS);
     expect(site.name).toBe("Iglesia de prueba");
     expect(site.serviceTimes).toEqual(SETTINGS.serviceTimes);
+    expect(site.homeActivities).toEqual(SETTINGS.homeActivities);
     expect(site.timezone).toBe("America/Argentina/Buenos_Aires");
     expect(site.sections.blog).toBe("maintenance");
     expect(site.seoDescription).toBe("Descripcion de prueba");
