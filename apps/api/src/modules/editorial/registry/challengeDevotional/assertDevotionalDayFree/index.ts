@@ -1,0 +1,1 @@
+export { assertDevotionalDayFree } from "./assertDevotionalDayFree";

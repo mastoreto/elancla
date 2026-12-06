@@ -115,6 +115,13 @@ export const PERMISSION_CATALOG = {
     actions: CRUD_AND_PUBLISH,
     scopes: ALL_ONLY,
   },
+  // Summer challenge (D-61): devotionals go through the editorial workflow; editions are edited
+  // directly and `publish` also activates the edition the challenge site shows.
+  challenges: {
+    resource: "content.challenges",
+    actions: CRUD_AND_PUBLISH,
+    scopes: ALL_ONLY,
+  },
   // Newsletter: `publish` means send. Subscribers are managed with the same resource: `edit`
   // unsubscribes one and `delete` erases the record (Ley 18.331).
   newsletter: {

@@ -27,6 +27,7 @@ const CONTENT_TYPE_LABELS: Record<EditorialContentTypeParam, string> = {
   sermon: "Sermones",
   "podcast-episode": "Podcasts",
   announcement: "Avisos",
+  "challenge-devotional": "Devocionales del desafío",
 };
 
 const editorialSettingsPanelSettingsPage = {

@@ -67,6 +67,8 @@ model Organization {
   podcastShows          PodcastShow[]
   podcastEpisodes       PodcastEpisode[]
   announcements         Announcement[]
+  challengeEditions     ChallengeEdition[]
+  challengeDevotionals  ChallengeDevotional[]
   newsletterSubscribers NewsletterSubscriber[]
   newsletterIssues      NewsletterIssue[]
 
@@ -320,6 +322,7 @@ enum PersonContext {
   PREACHER
   MINISTRY_LEADER
   PODCAST_HOST
+  DEVOTIONAL_AUTHOR
 }
 
 model PersonProfile {
@@ -798,6 +801,7 @@ enum EditorialContentType {
   SERMON
   PODCAST_EPISODE
   ANNOUNCEMENT
+  CHALLENGE_DEVOTIONAL
 }
 
 /// SUPERSEDED is internal: the live revision that a newer one replaced. History is never deleted.
@@ -1399,4 +1403,64 @@ model NewsletterDelivery {
   @@id([issueId, subscriberId])
   @@index([subscriberId])
   @@map("newsletter_deliveries")
+}
+
+// ─── Summer challenge (D-61) ─────────────────────────────────────────────────
+
+/// One edition of the summer challenge per year. Edited directly (with audit); it goes public by
+/// being the active one: a partial unique index (see the migration) allows one per church.
+model ChallengeEdition {
+  id             String                        @id @default(uuid(7)) @db.Uuid
+  organizationId String                        @db.Uuid
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  year           Int
+  startsOn       DateTime                      @db.Date
+  endsOn         DateTime                      @db.Date
+  /// `[{ passage, startsOn, endsOn }]`, validated by the contracts.
+  readings       Json                          @default("[]")
+  /// A `contentImage`; without one the site shows its default photo.
+  coverMediaId   String?                       @db.Uuid
+  coverAlt       String?
+  isActive       Boolean                       @default(false)
+  /// Optimistic lock (409 stale_version).
+  version        Int                           @default(1)
+  translations   ChallengeEditionTranslation[]
+  devotionals    ChallengeDevotional[]
+  createdAt      DateTime                      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                      @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, year])
+  @@map("challenge_editions")
+}
+
+model ChallengeEditionTranslation {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  editionId      String           @db.Uuid
+  edition        ChallengeEdition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  locale         String
+  title          String
+  subtitle       String?
+  description    String?
+  seoDescription String?
+
+  @@unique([editionId, locale])
+  @@map("challenge_edition_translations")
+}
+
+/// A devotional of an edition. Its content lives in the snapshots of its ContentRevision
+/// (editorial workflow, `CHALLENGE_DEVOTIONAL`).
+model ChallengeDevotional {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  organizationId   String           @db.Uuid
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId        String           @db.Uuid
+  edition          ChallengeEdition @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  firstLiveAt      DateTime?        @db.Timestamptz(3)
+  /// The Sanity document it was imported from: makes the import idempotent.
+  sanityDocumentId String?
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([organizationId, sanityDocumentId])
+  @@index([organizationId, editionId])
+  @@map("challenge_devotionals")
 }

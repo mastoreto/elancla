@@ -2,6 +2,8 @@ import {
   announcementSnapshot,
   blogPostDraftSnapshot,
   blogPostSnapshot,
+  challengeDevotionalDraftSnapshot,
+  challengeDevotionalSnapshot,
   type EditorialContentTypeParam,
   eventSnapshot,
   ministrySnapshot,
@@ -22,6 +24,10 @@ import {
   blogPostVisibleTo,
   completeBlogPostDraft,
 } from "./blogPost";
+import {
+  challengeDevotionalBeforeGoLive,
+  challengeDevotionalExists,
+} from "./challengeDevotional";
 import {
   eventBeforeGoLive,
   eventExists,
@@ -249,6 +255,23 @@ export const EDITORIAL_TYPES: Record<
     crmPath: (entityId) => `/announcements/${entityId}`,
     entityExists: announcementExists,
     beforeGoLive: announcementBeforeGoLive,
+    validateSnapshot: validateSnapshotLocales,
+  },
+  "challenge-devotional": {
+    contentType: "CHALLENGE_DEVOTIONAL",
+    param: "challenge-devotional",
+    label: "un devocional del Desafío de verano",
+    permissions: {
+      view: PERMISSIONS.challenges.view,
+      edit: PERMISSIONS.challenges.edit,
+      publish: PERMISSIONS.challenges.publish,
+    },
+    ministryScoped: false,
+    snapshotSchema: challengeDevotionalSnapshot,
+    draftSchema: challengeDevotionalDraftSnapshot,
+    crmPath: (entityId) => `/challenges/devotionals/${entityId}`,
+    entityExists: challengeDevotionalExists,
+    beforeGoLive: challengeDevotionalBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,
   },
 };

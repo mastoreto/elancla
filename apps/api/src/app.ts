@@ -14,6 +14,7 @@ import {
   scheduleSetsRoutes,
   yearsRoutes,
 } from "./modules/calendar";
+import { challengesRoutes } from "./modules/challenges";
 import { editorialRoutes } from "./modules/editorial";
 import { healthRoutes } from "./modules/health";
 import { invitationsRoutes } from "./modules/identity/invitations";
@@ -124,6 +125,13 @@ const newsletterRoutes = createRouter()
  */
 const announcementRoutes = createRouter().route("/", announcementsRoutes);
 
+/**
+ * The summer challenge routes (D-61) have their own type for the same reason: chained into
+ * `routes` they push `hc<AppType>` over the instantiation depth limit. The CRM challenge pages use
+ * `hc<ChallengesAppType>`.
+ */
+const challengeRoutes = createRouter().route("/", challengesRoutes);
+
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
   .route("/", routes)
@@ -137,6 +145,7 @@ export const app = createApp()
 // Mounted apart (not chained): one more chained router makes `handle(app)` in the CRM hit TypeScript's
 // instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
 app.route("/", newsletterRoutes);
+app.route("/", challengeRoutes);
 
 // ponytail: the private contract is never published; the endpoint only exists outside production.
 if (process.env.NODE_ENV !== "production") {
@@ -149,3 +158,4 @@ export type SermonsAppType = typeof sermonRoutes;
 export type PodcastsAppType = typeof podcastRoutes;
 export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;
+export type ChallengesAppType = typeof challengeRoutes;

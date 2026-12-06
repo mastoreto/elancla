@@ -46,6 +46,10 @@ export const PERMISSION_RESOURCE_INFO: Record<PermissionResource, { label: strin
       label: "Avisos",
       hint: "Programar, editar y publicar los avisos de la web",
     },
+    "content.challenges": {
+      label: "Desafío de verano",
+      hint: "Ediciones y devocionales; publicar también activa la edición del sitio",
+    },
     "content.newsletter": {
       label: "Newsletter",
       hint: "Ver suscriptores, armar envíos y enviarlos",
