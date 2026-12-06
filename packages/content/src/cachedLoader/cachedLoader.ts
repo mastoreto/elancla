@@ -1,3 +1,9 @@
+/**
+ * Keys kept at once. The keys come from URLs (slugs), so without a cap random paths would grow the
+ * cache forever; the oldest key is dropped first.
+ */
+export const MAX_CACHED_KEYS = 1000;
+
 export interface CachedLoaderOptions<T> {
   /** Fetches the value for `key`. May throw: the last known good value (or the fallback) is served. */
   load: (key: string) => Promise<T>;
@@ -6,6 +12,8 @@ export interface CachedLoaderOptions<T> {
   ttlMs: number;
   now?: () => number;
   warn?: (message: string, error: unknown) => void;
+  /** Defaults to MAX_CACHED_KEYS. */
+  maxKeys?: number;
 }
 
 interface KeyState<T> {
@@ -28,12 +36,18 @@ export function createCachedLoader<T>(
     ttlMs,
     now = Date.now,
     warn = (message, error) => console.warn(message, error),
+    maxKeys = MAX_CACHED_KEYS,
   } = options;
   const states = new Map<string, KeyState<T>>();
 
   function stateFor(key: string): KeyState<T> {
     let state = states.get(key);
     if (!state) {
+      // ponytail: insertion-order eviction (a Map iterates oldest first); LRU if hit rates matter.
+      if (states.size >= maxKeys) {
+        const oldest = states.keys().next().value;
+        if (oldest !== undefined) states.delete(oldest);
+      }
       state = { lastGood: null, nextAttemptAt: 0, inFlight: null };
       states.set(key, state);
     }

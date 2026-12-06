@@ -67,4 +67,24 @@ describe("createCachedLoader", () => {
     clock.now += 61_000;
     expect(await get("es")).toBe("ok");
   });
+
+  test("keeps at most `maxKeys` keys, dropping the oldest", async () => {
+    const calls: string[] = [];
+    const get = createCachedLoader<string>({
+      load: async (key) => {
+        calls.push(key);
+        return key;
+      },
+      fallback: () => "",
+      ttlMs: 60_000,
+      now: () => 0,
+      maxKeys: 2,
+    });
+    await get("a");
+    await get("b");
+    await get("c"); // evicts "a"
+    await get("b"); // still cached
+    await get("a"); // loaded again
+    expect(calls).toEqual(["a", "b", "c", "a"]);
+  });
 });

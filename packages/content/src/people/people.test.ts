@@ -56,6 +56,10 @@ function clientReturning(
     subscribeNewsletter: async () => {},
     confirmNewsletter: async () => {},
     unsubscribeNewsletter: async () => {},
+    getChallenge: async () => {
+      throw new Error("not used");
+    },
+    getDevotional: async () => null,
     grantPreviewAccess: async () => "",
     checkPreviewAccess: async () => {},
     getVisit: async () => {

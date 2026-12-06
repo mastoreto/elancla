@@ -1,4 +1,8 @@
 export {
+  buildDevotionalEntries,
+  type DevotionalEntry,
+} from "./buildDevotionalEntries";
+export {
   buildPodcastEpisodeEntries,
   type LivePodcastEpisodeRevision,
   type PodcastEpisodeEntry,

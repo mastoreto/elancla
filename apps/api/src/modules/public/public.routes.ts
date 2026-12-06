@@ -8,6 +8,9 @@ import {
   publicBlogQuery,
   publicCalendarDto,
   publicCalendarQuery,
+  publicChallengeDto,
+  publicChallengeQuery,
+  publicDevotionalDto,
   publicLiveDto,
   publicLocaleQuery,
   publicMinistriesDto,
@@ -41,12 +44,14 @@ import {
   publicOpenApiConfig,
 } from "../../core/openapi";
 import { newsletterPublicRoutes } from "../newsletter";
-import { requireMainSiteKey } from "./guards";
+import { requireChallengeSiteKey, requireMainSiteKey } from "./guards";
 import {
   checkMaintenancePreview,
   getPublicAnnouncements,
   getPublicBlogIndex,
   getPublicCalendar,
+  getPublicChallenge,
+  getPublicDevotional,
   getPublicLive,
   getPublicMinistries,
   getPublicMinistry,
@@ -393,6 +398,45 @@ const announcementsRoute = createRoute({
   },
 });
 
+const challengeRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/challenge",
+  tags: ["challenge"],
+  summary:
+    "The summer challenge site (D-61): the active edition (null when there is none) and its published devotionals, scheduled ones as `next`. Only a key of the challenge site reads it.",
+  middleware: [requireChallengeSiteKey],
+  request: { params: churchParams, query: publicChallengeQuery },
+  responses: {
+    200: jsonResponse("The challenge", publicChallengeDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid, not for this church or not of the challenge site",
+    ),
+    404: problemResponse("The church was not found"),
+  },
+});
+
+const devotionalRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/challenge/devotionals/{slug}",
+  tags: ["challenge"],
+  summary:
+    "A visible devotional of the active edition by its slug (in any of its languages), in the requested language.",
+  middleware: [requireChallengeSiteKey],
+  request: {
+    params: churchParams.extend({ slug: z.string() }),
+    query: publicChallengeQuery,
+  },
+  responses: {
+    200: jsonResponse("The devotional", publicDevotionalDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid, not for this church or not of the challenge site",
+    ),
+    404: problemResponse("There is no visible devotional with that slug"),
+  },
+});
+
 /** One bucket per forwarded visitor address; the web forwards the visitor's, not its own. */
 const POST_VIEWS_RATE_LIMIT = {
   name: "post-views",
@@ -660,6 +704,25 @@ export const publicRoutes = createRouter()
     );
     if (!holds) throw new ForbiddenError("The preview token is not valid");
     return c.body(null, 204);
+  })
+  .openapi(challengeRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const challenge = await getPublicChallenge(
+      organizationId as string,
+      c.req.valid("query").locale,
+    );
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(challenge, 200);
+  })
+  .openapi(devotionalRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const devotional = await getPublicDevotional(
+      organizationId as string,
+      c.req.valid("param").slug,
+      c.req.valid("query").locale,
+    );
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(devotional, 200);
   })
   .route("/", newsletterPublicRoutes);
 

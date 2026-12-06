@@ -49,6 +49,17 @@ export const publicSiteSettingsDto = z.strictObject({
   sections: siteSectionsDto,
   /** Default meta description, resolved by locale (null when none was written). */
   seoDescription: z.string().nullable(),
+  /**
+   * The summer challenge (D-61) while an edition is active and its site has an address: the main
+   * site links to it. `null` otherwise.
+   */
+  challenge: z
+    .strictObject({
+      title: z.string(),
+      year: z.number().int(),
+      url: z.string(),
+    })
+    .nullable(),
   social: z.strictObject({
     website: z.string().nullable(),
     instagram: z.string().nullable(),

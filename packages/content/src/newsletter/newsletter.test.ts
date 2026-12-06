@@ -18,6 +18,8 @@ function clientRejecting(status: number | null): PublicClient {
     subscribeNewsletter: fail,
     confirmNewsletter: fail,
     unsubscribeNewsletter: fail,
+    getChallenge: fail,
+    getDevotional: async () => null,
   } as unknown as PublicClient;
 }
 
@@ -25,6 +27,10 @@ const resolving = {
   subscribeNewsletter: async () => {},
   confirmNewsletter: async () => {},
   unsubscribeNewsletter: async () => {},
+  getChallenge: async () => {
+    throw new Error("not used");
+  },
+  getDevotional: async () => null,
 } as unknown as PublicClient;
 
 const quiet = { warn: () => {} };

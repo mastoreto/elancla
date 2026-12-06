@@ -26,6 +26,8 @@ function clientFor(
     subscribeNewsletter: unused,
     confirmNewsletter: unused,
     unsubscribeNewsletter: unused,
+    getChallenge: unused,
+    getDevotional: async () => null,
     grantPreviewAccess: unused,
     checkPreviewAccess: unused,
     getVisit: unused,
