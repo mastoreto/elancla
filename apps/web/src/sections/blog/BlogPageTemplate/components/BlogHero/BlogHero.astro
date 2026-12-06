@@ -1,6 +1,8 @@
 ---
 import AnchorMark from 'src/components/AnchorMark';
 import Button from 'src/components/ui/Button';
+import type { Locale } from 'src/i18n/config';
+import { interpolate } from 'src/i18n/interpolate';
 import cn from 'src/utils/cn';
 import { RISE_IN } from 'src/utils/riseIn';
 
@@ -8,10 +10,25 @@ interface Props {
   copy: any;
   /** Show the link to the newsletter card (it is only on the page when the section is active). */
   newsletter: boolean;
+  /** The series on show and its number of entries; its fact is hidden without one. */
+  series: { name: string; entries: number } | null;
+  /** Categories with at least one post; their fact is hidden when there are none. */
+  categoryCount: number;
+  locale: Locale;
 }
 
-const { copy, newsletter } = Astro.props;
-const { frequency, now, categories } = copy.facts;
+const { copy, newsletter, series, categoryCount, locale } = Astro.props;
+const { now, categories } = copy.facts;
+const plural = new Intl.PluralRules(locale);
+/** `{ one, other }` message picked for `count`, with `{count}` filled in. */
+const countLabel = (
+  forms: Record<'one' | 'other', string>,
+  count: number
+): string =>
+  interpolate(plural.select(count) === 'one' ? forms.one : forms.other, {
+    count: String(count),
+  });
+const hasFacts = series !== null || categoryCount > 0;
 const FACT_LABEL =
   'font-obra-sans-bold text-[0.75rem] tracking-[0.12em] uppercase';
 const FACT_VALUE = 'font-obra-serif text-[1.875rem] leading-none';
@@ -38,12 +55,8 @@ const blogHero = {
     'max-lg:flex-none',
     RISE_IN
   ),
-  frequencyFact: cn('flex flex-col gap-1.5 rounded-[28px] p-5 bg-obra-white'),
-  frequencyLabel: cn(FACT_LABEL, 'text-obra-muted'),
-  frequencyValue: cn(FACT_VALUE),
-  frequencyDescription: cn('text-[0.875rem] text-obra-muted'),
   nowFact: cn(
-    'flex flex-col gap-1.5 rounded-[28px] p-5 bg-obra-red text-white'
+    'flex flex-col gap-1.5 rounded-[28px] p-5 col-span-2 bg-obra-red text-white'
   ),
   nowLabel: cn(FACT_LABEL, 'text-obra-blush'),
   nowValue: cn(FACT_VALUE),
@@ -75,26 +88,26 @@ const blogHero = {
     </div>
   </div>
 
-  <div
-    class={blogHero.facts}
-    style="--d: .5s"
-  >
-    <div class={blogHero.frequencyFact}>
-      <small class={blogHero.frequencyLabel}>{frequency.label}</small>
-      <strong class={blogHero.frequencyValue}>{frequency.value}</strong>
-      <span class={blogHero.frequencyDescription}>{frequency.description}</span>
-    </div>
-    <div class={blogHero.nowFact}>
-      <small class={blogHero.nowLabel}>{now.label}</small>
-      <strong class={blogHero.nowValue}>{now.value}</strong>
-      <span class={blogHero.nowDescription}>{now.description}</span>
-    </div>
-    <div class={blogHero.categoriesFact}>
-      <div class={blogHero.categoriesCopy}>
-        <small class={blogHero.categoriesLabel}>{categories.label}</small>
-        <strong class={blogHero.categoriesValue}>{categories.value}</strong>
+  {
+    hasFacts && (
+      <div class={blogHero.facts} style="--d: .5s">
+        {series && (
+          <div class={blogHero.nowFact}>
+            <small class={blogHero.nowLabel}>{now.label}</small>
+            <strong class={blogHero.nowValue}>{series.name}</strong>
+            <span class={blogHero.nowDescription}>{countLabel(now.entries, series.entries)}</span>
+          </div>
+        )}
+        {categoryCount > 0 && (
+          <div class={blogHero.categoriesFact}>
+            <div class={blogHero.categoriesCopy}>
+              <small class={blogHero.categoriesLabel}>{categories.label}</small>
+              <strong class={blogHero.categoriesValue}>{countLabel(categories.value, categoryCount)}</strong>
+            </div>
+            <AnchorMark id="blog-fact-anchor" outline={false} class={blogHero.categoriesMark} />
+          </div>
+        )}
       </div>
-      <AnchorMark id="blog-fact-anchor" outline={false} class={blogHero.categoriesMark} />
-    </div>
-  </div>
+    )
+  }
 </section>

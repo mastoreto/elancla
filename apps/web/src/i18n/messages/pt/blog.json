@@ -23,19 +23,19 @@
     "primaryCta": "Últimos artigos",
     "secondaryCta": "Assinar",
     "facts": {
-      "frequency": {
-        "label": "Frequência",
-        "value": "Semanal",
-        "description": "Toda terça"
-      },
       "now": {
         "label": "Agora",
-        "value": "Série Hebreus",
-        "description": "5 entregas em curso"
+        "entries": {
+          "one": "1 entrega",
+          "other": "{count} entregas"
+        }
       },
       "categories": {
         "label": "Categorias",
-        "value": "Sete áreas"
+        "value": {
+          "one": "1 área",
+          "other": "{count} áreas"
+        }
       }
     }
   },
@@ -47,7 +47,7 @@
   },
   "categories": {
     "counter": "[ 02 — Categorias ]",
-    "headlineBefore": "Sete áreas em que ",
+    "headlineBefore": "As áreas em que ",
     "headlineEmphasis": "pensamos juntos.",
     "body": "Organizamos o conteúdo por temas para que você encontre o que procura: do púlpito de domingo à mesa da cozinha.",
     "all": "Todos"
