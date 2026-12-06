@@ -25,6 +25,13 @@ const newsletterActive = isNewsletterActive(
 const { posts, categories, featured, series } = index;
 const marqueeItems = categories.map((category) => category.name);
 const minutes = copy.articles.minutes;
+// Same series as the series panel below; only published entries count.
+const heroSeries = series[0]
+  ? {
+      name: series[0].name,
+      entries: series[0].items.filter((item) => item.state !== 'next').length,
+    }
+  : null;
 
 // ponytail: `index.popular` (most read), `index.archive` and `index.tags` already arrive but the
 // design has no block for them; they are not built in this phase.
@@ -37,7 +44,13 @@ const blogPageTemplate = {
 ---
 
 <div class={blogPageTemplate.container}>
-  <BlogHero copy={copy.hero} newsletter={newsletterActive} />
+  <BlogHero
+    copy={copy.hero}
+    newsletter={newsletterActive}
+    series={heroSeries}
+    categoryCount={categories.length}
+    locale={locale}
+  />
   {marqueeItems.length > 0 && <BlogMarquee items={marqueeItems} />}
   <BlogFeatured article={featured} copy={copy.featured} minutes={minutes} locale={locale} />
   {

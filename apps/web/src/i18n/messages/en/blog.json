@@ -23,19 +23,19 @@
     "primaryCta": "Latest articles",
     "secondaryCta": "Subscribe",
     "facts": {
-      "frequency": {
-        "label": "Frequency",
-        "value": "Weekly",
-        "description": "Every Tuesday"
-      },
       "now": {
         "label": "Now",
-        "value": "Hebrews Series",
-        "description": "5 installments in progress"
+        "entries": {
+          "one": "1 installment",
+          "other": "{count} installments"
+        }
       },
       "categories": {
         "label": "Categories",
-        "value": "Seven areas"
+        "value": {
+          "one": "1 area",
+          "other": "{count} areas"
+        }
       }
     }
   },
@@ -47,7 +47,7 @@
   },
   "categories": {
     "counter": "[ 02 — Categories ]",
-    "headlineBefore": "Seven areas where we ",
+    "headlineBefore": "The areas where we ",
     "headlineEmphasis": "think together.",
     "body": "We organize content by topic so you can find what you are looking for: from the Sunday pulpit to the kitchen table.",
     "all": "All"
