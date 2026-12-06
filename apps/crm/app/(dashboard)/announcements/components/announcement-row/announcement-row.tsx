@@ -1,21 +1,24 @@
 import type { AnnouncementListItemDto } from "@ancla/contracts";
 import Link from "next/link";
+import { BoardTableRow, boardTableRowLinkClass } from "@/components/dashboard/board/board-table";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import { announcementStatusLabel, announcementStatusTone } from "../../utils/announcementStatus";
 import { formatAnnouncementPeriod } from "../../utils/formatAnnouncementPeriod";
 
+/** Shared by the table head and every row so the columns stay aligned. */
+export const ANNOUNCEMENTS_TABLE_COLUMNS = "minmax(0,2fr) minmax(0,1.6fr) minmax(0,1fr) 90px";
+export const ANNOUNCEMENTS_TABLE_HEADERS = ["Título", "Vigencia", "Estado", "Prioridad"];
+
 const announcementRowAnnouncementsPage = {
-  container: cn(
-    "flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[20px] px-3 py-2.5 transition-colors",
-    "hover:bg-[var(--oro-50)] focus-visible:bg-[var(--oro-50)]",
+  title: cn(
+    "min-w-0 basis-full truncate text-[15px] font-bold sm:basis-auto",
+    boardTableRowLinkClass,
   ),
-  main: cn("flex min-w-0 flex-1 basis-60 flex-col gap-0.5"),
-  title: cn("truncate text-[15px] font-bold"),
   untitled: cn("font-normal text-[var(--tinta-apagada)]"),
-  period: cn("truncate text-[12.5px] text-[var(--tinta-apagada)]"),
-  priority: cn("w-12 text-right text-[13px] text-[var(--tinta-suave)]"),
+  period: cn("truncate text-[13px] text-[var(--tinta-suave)]"),
+  priority: cn("text-[13px] text-[var(--tinta-suave)] tabular-nums"),
 };
 
 interface AnnouncementRowProps {
@@ -23,33 +26,30 @@ interface AnnouncementRowProps {
   timezone: string;
 }
 
-/** One announcement of the list: title, period in the organization's zone, state and priority. */
+/** One announcement of the table: title, period in the organization's zone, state and priority. */
 export function AnnouncementRow({ announcement, timezone }: AnnouncementRowProps) {
   return (
-    <Link
-      className={announcementRowAnnouncementsPage.container}
-      data-testid="announcement-row"
-      href={getChurchRoutePath("announcements", announcement.id)}
-    >
-      <span className={announcementRowAnnouncementsPage.main}>
-        <span
-          className={cn(
-            announcementRowAnnouncementsPage.title,
-            !announcement.title && announcementRowAnnouncementsPage.untitled,
-          )}
-        >
-          {announcement.title ?? "Sin título"}
-        </span>
-        <span className={announcementRowAnnouncementsPage.period}>
-          {formatAnnouncementPeriod(announcement.startsAt, announcement.endsAt, timezone)}
-        </span>
+    <BoardTableRow columns={ANNOUNCEMENTS_TABLE_COLUMNS} data-testid="announcement-row">
+      <Link
+        className={cn(
+          announcementRowAnnouncementsPage.title,
+          !announcement.title && announcementRowAnnouncementsPage.untitled,
+        )}
+        href={getChurchRoutePath("announcements", announcement.id)}
+      >
+        {announcement.title ?? "Sin título"}
+      </Link>
+      <span className={announcementRowAnnouncementsPage.period}>
+        {formatAnnouncementPeriod(announcement.startsAt, announcement.endsAt, timezone)}
       </span>
-      <StatusPill tone={announcementStatusTone(announcement.status)}>
-        {announcementStatusLabel(announcement.status)}
-      </StatusPill>
+      <span>
+        <StatusPill tone={announcementStatusTone(announcement.status)}>
+          {announcementStatusLabel(announcement.status)}
+        </StatusPill>
+      </span>
       <span className={announcementRowAnnouncementsPage.priority} title="Prioridad">
         {announcement.priority ?? "—"}
       </span>
-    </Link>
+    </BoardTableRow>
   );
 }
