@@ -1,12 +1,12 @@
 "use client";
 
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormCard,
   BoardFormDivider,
   BoardFormRow,
   BoardFormSection,
   BoardFormSections,
-  BoardInput,
   BoardSelect,
   BoardSwitchRow,
 } from "@/components/dashboard/board/board-form";
@@ -72,14 +72,13 @@ export function SermonDetailsCard({
                 value={values.preacherProfileId === "" ? NO_PREACHER : values.preacherProfileId}
               />
             </div>
-            <BoardInput
+            <BoardDateInput
               data-testid="sermon-preached-on"
               disabled={disabled}
               error={errors.general.preachedOn}
               id="sermon-preached-on"
               label="Fecha en que se predicó"
-              onChange={(event) => onChange({ preachedOn: event.target.value })}
-              type="date"
+              onValueChange={(value) => onChange({ preachedOn: value })}
               value={values.preachedOn}
             />
           </BoardFormRow>

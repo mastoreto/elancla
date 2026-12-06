@@ -3,8 +3,9 @@
 import { Handshake } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import { BoardDialogContent } from "@/components/dashboard/board/board-dialog";
-import { BoardInput, BoardSelect, BoardTextarea } from "@/components/dashboard/board/board-form";
+import { BoardSelect, BoardTextarea } from "@/components/dashboard/board/board-form";
 import { Dialog } from "@/components/ui/dialog";
 import { ministries } from "@/lib/data";
 import { cn } from "@/lib/utils";
@@ -74,20 +75,18 @@ export function InventoryLendDialog({
             value={values.borrower}
           />
           <div className={inventoryLendDialogInventoryPage.dates}>
-            <BoardInput
+            <BoardDateInput
               error={errors.from}
               id="lend-from"
               label="Desde"
-              onChange={(event) => update("from", event.target.value)}
-              type="date"
+              onValueChange={(value) => update("from", value)}
               value={values.from}
             />
-            <BoardInput
+            <BoardDateInput
               error={errors.returnOn}
               id="lend-return"
               label="Devuelve el"
-              onChange={(event) => update("returnOn", event.target.value)}
-              type="date"
+              onValueChange={(value) => update("returnOn", value)}
               value={values.returnOn}
             />
           </div>

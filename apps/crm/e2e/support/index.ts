@@ -1,3 +1,4 @@
+export { pickDate } from "./datePicker";
 export { DASHBOARD_URL, login, submitLogin } from "./login";
 export { clearMailTo, findLink, latestMailHeaders, latestMailTo } from "./mailpit";
 export { getPublic } from "./publicApi";

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useCalendarRequest } from "@/app/(dashboard)/calendar/hooks/useCalendarRequest";
 import { LocaleTabs } from "@/components/content/locale-tabs";
 import { BoardButton } from "@/components/dashboard/board/board-button";
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormFooter,
   BoardFormRow,
@@ -81,12 +82,11 @@ export function ExceptionForm({ exception, sets, site, onDone }: ExceptionFormPr
     <div className={exceptionFormSchedulePage.container} data-testid="exception-form">
       <BoardFormSection>
         <BoardFormRow>
-          <BoardInput
+          <BoardDateInput
             error={showErrors ? errors.date : undefined}
             id="exception-date"
             label="Fecha"
-            onChange={(event) => setValues({ ...values, date: event.target.value })}
-            type="date"
+            onValueChange={(value) => setValues({ ...values, date: value })}
             value={values.date}
           />
           <BoardSelect

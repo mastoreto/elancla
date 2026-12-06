@@ -5,6 +5,7 @@ import {
   expect,
   getPublic,
   login,
+  pickDate,
   test,
   WEB_URL,
 } from "./support";
@@ -75,8 +76,8 @@ async function createAnnouncementDraft(page: Page, draft: AnnouncementDraft): Pr
   await page.locator("#announcement-body-es").fill(BODY);
   await page.locator("#announcement-button-label-es").fill(BUTTON_LABEL);
   await page.locator("#announcement-link-url").fill(BUTTON_LINK);
-  await page.locator("#announcement-starts-at").fill(draft.startsAt);
-  await page.locator("#announcement-ends-at").fill(draft.endsAt);
+  await pickDate(page, page.locator("#announcement-starts-at"), draft.startsAt);
+  await pickDate(page, page.locator("#announcement-ends-at"), draft.endsAt);
   await page.locator("#announcement-priority").fill(draft.priority);
 
   await expect(page.getByTestId("announcement-preview")).toContainText(draft.title);

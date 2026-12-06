@@ -1,5 +1,6 @@
 "use client";
 
+import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import {
   BoardFormCard,
   BoardFormDivider,
@@ -56,14 +57,13 @@ export function EpisodeDetailsCard({
               onChange={(event) => onChange({ number: event.target.value })}
               value={values.number}
             />
-            <BoardInput
+            <BoardDateInput
               data-testid="episode-published-on"
               disabled={disabled}
               error={errors.general.publishedOn}
               id="episode-published-on"
               label="Fecha de publicación"
-              onChange={(event) => onChange({ publishedOn: event.target.value })}
-              type="date"
+              onValueChange={(value) => onChange({ publishedOn: value })}
               value={values.publishedOn}
             />
           </BoardFormRow>
