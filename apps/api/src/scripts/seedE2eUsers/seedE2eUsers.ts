@@ -85,7 +85,12 @@ async function main(): Promise<void> {
   for (const user of E2E_USERS) {
     await ensureUser(organizationId, user);
   }
-  await ensureE2eSiteKey(organizationId, process.env.SITE_API_KEY);
+  await ensureE2eSiteKey(organizationId, "MAIN", process.env.SITE_API_KEY);
+  await ensureE2eSiteKey(
+    organizationId,
+    "CHALLENGE",
+    process.env.CHALLENGE_SITE_API_KEY,
+  );
   await ensureE2eYoutubeChannel(organizationId);
   await resetE2eSermons(organizationId);
   console.info(

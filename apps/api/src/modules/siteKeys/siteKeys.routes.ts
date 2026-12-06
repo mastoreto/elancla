@@ -3,7 +3,10 @@ import {
   createSiteKeyBody,
   PERMISSIONS,
   type Permission,
+  siteDto,
   siteKeyDto,
+  siteKind,
+  updateSiteBody,
 } from "@ancla/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { auditSourceFrom } from "../../core/audit";
@@ -16,7 +19,13 @@ import {
   jsonResponse,
   problemResponse,
 } from "../../core/openapi";
-import { createSiteKey, listSiteKeys, revokeSiteKey } from "./useCases";
+import {
+  createSiteKey,
+  listSiteKeys,
+  listSites,
+  revokeSiteKey,
+  updateSite,
+} from "./useCases";
 
 const can = (permission: Permission) => [
   requireSession,
@@ -54,7 +63,7 @@ const createKeyRoute = createRoute({
   responses: {
     201: jsonResponse("Key created, with its plain text", createdSiteKeyDto),
     400: problemResponse("The request is not valid"),
-    409: problemResponse("There are already two active keys"),
+    409: problemResponse("That site already has two active keys"),
     ...guardedResponses,
   },
 });
@@ -69,6 +78,40 @@ const revokeRoute = createRoute({
   responses: {
     204: { description: "Key revoked" },
     404: problemResponse("Not found or already revoked"),
+    ...guardedResponses,
+  },
+});
+
+const listSitesRoute = createRoute({
+  method: "get",
+  path: "/sites",
+  tags: ["site-keys"],
+  summary:
+    "The church's public sites (D-60) with the URL of the secondary ones.",
+  middleware: can(PERMISSIONS.siteKeys.view),
+  responses: {
+    200: jsonResponse("Every kind of site", z.array(siteDto)),
+    ...guardedResponses,
+  },
+});
+
+const updateSiteRoute = createRoute({
+  method: "patch",
+  path: "/sites/{kind}",
+  tags: ["site-keys"],
+  summary:
+    "Set the public URL of a secondary site (the main one lives in its settings).",
+  middleware: can(PERMISSIONS.site.edit),
+  request: {
+    params: z.object({ kind: siteKind }),
+    body: {
+      content: { "application/json": { schema: updateSiteBody } },
+      required: true,
+    },
+  },
+  responses: {
+    200: jsonResponse("The site", siteDto),
+    400: problemResponse("The request is not valid"),
     ...guardedResponses,
   },
 });
@@ -93,4 +136,15 @@ export const siteKeysRoutes = createRouter()
   .openapi(revokeRoute, async (c) => {
     await revokeSiteKey(asAuthenticated(c.get("ctx")), c.req.valid("param").id);
     return c.body(null, 204);
+  })
+  .openapi(listSitesRoute, async (c) =>
+    c.json(await listSites(asAuthenticated(c.get("ctx")).organizationId), 200),
+  )
+  .openapi(updateSiteRoute, async (c) => {
+    const site = await updateSite(
+      asAuthenticated(c.get("ctx")),
+      c.req.valid("param").kind,
+      c.req.valid("json"),
+    );
+    return c.json(site, 200);
   });

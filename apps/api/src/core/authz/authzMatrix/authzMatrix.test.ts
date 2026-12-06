@@ -473,6 +473,38 @@ const rows: MatrixRow[] = [
     expected: 404,
   },
 
+  // sites (D-60): listing needs the key view permission, the URL needs site edit.
+  {
+    who: "no role",
+    caller: NOTHING,
+    method: "GET",
+    path: "/sites",
+    expected: 403,
+  },
+  {
+    who: PERMISSIONS.siteKeys.view,
+    caller: [grant(PERMISSIONS.siteKeys.view)],
+    method: "GET",
+    path: "/sites",
+    expected: 200,
+  },
+  {
+    who: PERMISSIONS.siteKeys.view,
+    caller: [grant(PERMISSIONS.siteKeys.view)],
+    method: "PATCH",
+    path: "/sites/challenge",
+    body: { url: null },
+    expected: 403,
+  },
+  {
+    who: PERMISSIONS.site.edit,
+    caller: [grant(PERMISSIONS.site.edit)],
+    method: "PATCH",
+    path: "/sites/main",
+    body: { url: null },
+    expected: 400,
+  },
+
   // site settings: view reads, edit writes.
   ...(
     [

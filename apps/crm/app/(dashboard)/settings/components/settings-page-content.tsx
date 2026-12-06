@@ -6,6 +6,7 @@ import type {
   MeDto,
   MinistryDto,
   RoleDto,
+  SiteDto,
   SiteKeyDto,
   UserDto,
 } from "@ancla/contracts";
@@ -29,6 +30,7 @@ import type {
 } from "../types";
 import { AccountPanel } from "./account-panel";
 import { BankAccountsCard } from "./bank-accounts-card";
+import { ChallengeSiteCard } from "./challenge-site-card";
 import { ChurchIdentityCard } from "./church-identity-card";
 import { CreateSiteKeyDialog } from "./create-site-key-dialog";
 import { CurrenciesCard } from "./currencies-card";
@@ -73,6 +75,7 @@ interface SettingsPageContentProps {
   roles: RoleDto[] | null;
   ministries: MinistryDto[] | null;
   siteKeys: SiteKeyDto[] | null;
+  sites: SiteDto[] | null;
   editorialSettings: EditorialSettingsDto[] | null;
   bankAccounts: BankAccountSetting[];
   currencies: CurrencySetting[];
@@ -89,6 +92,7 @@ export function SettingsPageContent({
   roles,
   ministries,
   siteKeys,
+  sites,
   editorialSettings,
   bankAccounts,
   currencies,
@@ -187,7 +191,12 @@ export function SettingsPageContent({
 
       {tab === "roles" && roles ? <RolesPanel roles={roles} /> : null}
 
-      {tab === "website" ? <SiteKeysCard siteKeys={siteKeys} /> : null}
+      {tab === "website" ? (
+        <div className={settingsPageContentSettingsPage.panel}>
+          <SiteKeysCard siteKeys={siteKeys} />
+          <ChallengeSiteCard site={sites?.find((site) => site.kind === "challenge") ?? null} />
+        </div>
+      ) : null}
 
       {tab === "editorial" ? (
         <EditorialSettingsPanel roles={roles} settings={editorialSettings} users={users} />

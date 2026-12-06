@@ -50,7 +50,7 @@ export const AUDIT_ACTIONS = {
     resumed: "editorial.resumed",
     settingsUpdated: "editorial.settingsUpdated",
   },
-  site: { settingsUpdated: "site.settingsUpdated" },
+  site: { settingsUpdated: "site.settingsUpdated", updated: "site.updated" },
   personProfile: {
     created: "personProfile.created",
     updated: "personProfile.updated",

@@ -54,6 +54,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     rolesResponse,
     ministriesResponse,
     siteKeysResponse,
+    sitesResponse,
     editorialSettingsResponse,
   ] = await Promise.all([
     api.me.$get(),
@@ -62,6 +63,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     can(access, PERMISSIONS.roles.view) ? api.roles.$get() : null,
     can(access, PERMISSIONS.ministryProfile.view) ? api.ministries.$get(query) : null,
     can(access, PERMISSIONS.siteKeys.view) ? api["site-keys"].$get() : null,
+    can(access, PERMISSIONS.siteKeys.view) ? api.sites.$get() : null,
     can(access, PERMISSIONS.editorial.view) ? api.editorial.settings.$get() : null,
   ]);
   const me = meResponse.ok ? await meResponse.json() : null;
@@ -70,6 +72,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const roles = rolesResponse?.ok ? await rolesResponse.json() : null;
   const ministries = ministriesResponse?.ok ? (await ministriesResponse.json()).items : null;
   const siteKeys = siteKeysResponse?.ok ? await siteKeysResponse.json() : null;
+  const sites = sitesResponse?.ok ? await sitesResponse.json() : null;
   const editorialSettings = editorialSettingsResponse?.ok
     ? await editorialSettingsResponse.json()
     : null;
@@ -91,6 +94,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       notifications={settingsNotifications}
       roles={roles}
       siteKeys={siteKeys}
+      sites={sites}
       users={users}
     />
   );

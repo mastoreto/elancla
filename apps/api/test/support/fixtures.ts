@@ -1,5 +1,5 @@
 import type { PermissionGrant } from "@ancla/contracts";
-import { createDbClient, db } from "@ancla/db";
+import { createDbClient, db, type SiteKind } from "@ancla/db";
 import type { Auth } from "../../src/core/auth";
 import { sha256Hex } from "../../src/core/crypto";
 import { resolveOrganizationId } from "../../src/core/tenancy";
@@ -180,12 +180,20 @@ export function createFixtures() {
      */
     async createSiteKey(
       organizationId: string,
-      options: { revoked?: boolean } = {},
+      options: { revoked?: boolean; site?: SiteKind } = {},
     ): Promise<{ id: string; key: string }> {
       const secret = generateSiteKeySecret();
+      const kind = options.site ?? "MAIN";
+      const site = await db.site.upsert({
+        where: { organizationId_kind: { organizationId, kind } },
+        create: { organizationId, kind },
+        update: {},
+        select: { id: true },
+      });
       const row = await db.siteApiKey.create({
         data: {
           organizationId,
+          siteId: site.id,
           name: "test key",
           secretHash: sha256Hex(secret),
           revokedAt: options.revoked ? new Date() : null,
