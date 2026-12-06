@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.2](https://github.com/mastoreto/elancla/compare/v0.2.1...v0.2.2) (2026-12-06)
+
+### Features
+
+* **crm:** edit list items in a side sheet instead of inline forms ([1e82cc2](https://github.com/mastoreto/elancla/commit/1e82cc2355cd1394a75da67a5a75a8fb8995eb20))
+* **crm:** replace native date inputs with a custom date picker ([eeb73e2](https://github.com/mastoreto/elancla/commit/eeb73e2d2036633f97c770926673467fee887f3b))
+* **crm:** show blog posts as a table with row actions ([3d84aef](https://github.com/mastoreto/elancla/commit/3d84aef35f4992032aef22cc6988e94b39b0c46e))
+* **crm:** show the breadcrumb trail and a back link in the dashboard header ([88c76fb](https://github.com/mastoreto/elancla/commit/88c76fbb3ce737eb5dbf139da3cb98b2a44d115c))
+
+### Refactors
+
+* **crm:** show the content lists as tables with column headers ([f37bb24](https://github.com/mastoreto/elancla/commit/f37bb2445703bda556516696c93a9abb2f179368))
+
 ## [0.2.1](https://github.com/mastoreto/elancla/compare/v0.2.0...v0.2.1) (2026-12-06)
 
 ### Features
