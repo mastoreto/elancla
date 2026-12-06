@@ -32,7 +32,7 @@ import {
 const DESCRIPTION_ROWS = 3;
 
 const seriesFormBlogPage = {
-  container: cn("flex flex-col gap-3.5 rounded-[20px] bg-[var(--oro-50)] p-4"),
+  container: cn("flex flex-col gap-3.5"),
   counter: cn("text-right text-xs text-[var(--tinta-apagada)]"),
   counterOver: cn("font-semibold text-primary"),
 };

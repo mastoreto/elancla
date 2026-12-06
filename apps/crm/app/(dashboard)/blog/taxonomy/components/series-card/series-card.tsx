@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { apiClient } from "@/lib/api/apiClient";
 import { cn } from "@/lib/utils";
 import { useTaxonomyRequest } from "../../hooks/useTaxonomyRequest";
@@ -31,12 +32,13 @@ export function SeriesCard({ series, site, canEdit }: SeriesCardProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const { busy, run } = useTaxonomyRequest();
   const finish = () => setEditing(null);
+  const editingSeries = series.find((item) => item.id === editing);
 
   return (
     <BoardCard data-testid="series-card">
       <BoardCardHeader
         action={
-          canEdit && editing === null ? (
+          canEdit ? (
             <BoardButton
               data-testid="series-new"
               onClick={() => setEditing(NEW_SERIES)}
@@ -50,17 +52,13 @@ export function SeriesCard({ series, site, canEdit }: SeriesCardProps) {
         subtitle="Agrupan artículos que se leen en orden, como un estudio por capítulos."
         title="Series"
       />
-      {editing === NEW_SERIES ? <SeriesForm onDone={finish} series={null} site={site} /> : null}
-      {series.length === 0 && editing === null ? (
+      {series.length === 0 ? (
         <p className={seriesCardBlogPage.empty}>Todavía no hay series.</p>
       ) : (
         <div className={seriesCardBlogPage.list}>
           {series.map((item) => {
             const translation =
               item.translations[site.defaultLocale] ?? Object.values(item.translations)[0];
-            if (editing === item.id) {
-              return <SeriesForm key={item.id} onDone={finish} series={item} site={site} />;
-            }
             return (
               <TaxonomyRow
                 canEdit={canEdit}
@@ -83,6 +81,14 @@ export function SeriesCard({ series, site, canEdit }: SeriesCardProps) {
           })}
         </div>
       )}
+      <BoardFormSheet
+        onClose={finish}
+        open={editing !== null}
+        title={editing === NEW_SERIES ? "Nueva serie" : "Editar serie"}
+      >
+        {editing === NEW_SERIES ? <SeriesForm onDone={finish} series={null} site={site} /> : null}
+        {editingSeries ? <SeriesForm onDone={finish} series={editingSeries} site={site} /> : null}
+      </BoardFormSheet>
     </BoardCard>
   );
 }
