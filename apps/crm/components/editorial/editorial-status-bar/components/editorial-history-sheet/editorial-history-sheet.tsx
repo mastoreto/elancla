@@ -2,6 +2,7 @@
 
 import type { EditorialContentTypeParam, RevisionSummaryDto } from "@ancla/contracts";
 import { History } from "lucide-react";
+import type * as React from "react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
@@ -36,10 +37,16 @@ type LoadState = "idle" | "loading" | "failed" | "ready";
 interface EditorialHistorySheetProps {
   contentType: EditorialContentTypeParam;
   entityId: string;
+  /** What opens the sheet; the "Historial" button of the status bar by default. */
+  trigger?: React.ReactNode;
 }
 
 /** Who wrote, reviewed and published each revision, loaded when the sheet opens. */
-export function EditorialHistorySheet({ contentType, entityId }: EditorialHistorySheetProps) {
+export function EditorialHistorySheet({
+  contentType,
+  entityId,
+  trigger,
+}: EditorialHistorySheetProps) {
   const [revisions, setRevisions] = useState<RevisionSummaryDto[]>([]);
   const [load, setLoad] = useState<LoadState>("idle");
 
@@ -62,10 +69,12 @@ export function EditorialHistorySheet({ contentType, entityId }: EditorialHistor
   return (
     <Sheet onOpenChange={(open) => void fetchHistory(open)}>
       <SheetTrigger asChild={true}>
-        <BoardButton size="sm" variant="ghost">
-          <History aria-hidden="true" className={editorialHistorySheetEditorialPage.icon} />
-          Historial
-        </BoardButton>
+        {trigger ?? (
+          <BoardButton size="sm" variant="ghost">
+            <History aria-hidden="true" className={editorialHistorySheetEditorialPage.icon} />
+            Historial
+          </BoardButton>
+        )}
       </SheetTrigger>
       <SheetContent className={editorialHistorySheetEditorialPage.content}>
         <SheetHeader>

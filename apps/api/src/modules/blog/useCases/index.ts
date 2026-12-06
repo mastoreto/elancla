@@ -2,6 +2,7 @@ export { createCategory } from "./createCategory";
 export { createPost } from "./createPost";
 export { createSeries } from "./createSeries";
 export { deleteCategory } from "./deleteCategory";
+export { deletePost } from "./deletePost";
 export { deleteSeries } from "./deleteSeries";
 export { getPostOptions } from "./getPostOptions";
 export { listCategories } from "./listCategories";

@@ -14,6 +14,8 @@ export { issueNumbers } from "./issueNumbers";
 export { isVisible } from "./isVisible";
 export { POPULAR_POSTS_COUNT, pickPopular } from "./pickPopular";
 export { pickRelated, type RelatedCandidate } from "./pickRelated";
+export { PostLiveError } from "./postLiveError";
+export { postPublicUrl } from "./postPublicUrl";
 export { type ReadingStats, readingStats } from "./readingStats";
 export type { RichTextNodeLike } from "./richTextNodes";
 export { type SeriesMemberFacts, seriesState } from "./seriesState";

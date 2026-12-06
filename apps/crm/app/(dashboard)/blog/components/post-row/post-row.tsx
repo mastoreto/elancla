@@ -1,48 +1,64 @@
 import type { PostListItemDto } from "@ancla/contracts";
 import Link from "next/link";
+import {
+  BoardTableRow,
+  boardTableRaisedClass,
+  boardTableRowLinkClass,
+} from "@/components/dashboard/board/board-table";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { stateLabel, stateTone } from "@/components/editorial/editorial-status-bar";
 import { getChurchRoutePath } from "@/lib/church";
 import { formatCount, formatShortDate } from "@/lib/format-content";
 import { cn } from "@/lib/utils";
+import { PostRowActions } from "./components/post-row-actions";
+import { postRowFacts } from "./utils/post-row-facts";
 
-/** `YYYY-MM-DD`: what `formatShortDate` reads of an ISO datetime. */
-const ISO_DATE_LENGTH = 10;
+/** Shared by the table head and every row so the columns stay aligned. */
+export const POSTS_TABLE_COLUMNS = "minmax(0,2.2fr) minmax(0,1.3fr) 96px 90px 96px 220px";
+export const POSTS_TABLE_HEADERS = [
+  "Título · Autor",
+  "Estado",
+  "Publicado",
+  "Revisiones",
+  "Visitas (30 d)",
+  "Acciones",
+];
 
 const postRowBlogPage = {
-  container: cn(
-    "flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[20px] px-3 py-2.5 transition-colors",
-    "hover:bg-[var(--oro-50)] focus-visible:bg-[var(--oro-50)]",
-  ),
-  main: cn("flex min-w-0 flex-1 basis-60 flex-col gap-0.5"),
-  title: cn("truncate text-[15px] font-bold"),
+  main: cn("flex min-w-0 basis-full flex-col gap-0.5 sm:basis-auto"),
+  title: cn("truncate text-[15px] font-bold", boardTableRowLinkClass),
   untitled: cn("font-normal text-[var(--tinta-apagada)]"),
   meta: cn("truncate text-[12.5px] text-[var(--tinta-apagada)]"),
   states: cn("flex flex-wrap items-center gap-1.5"),
-  date: cn("w-24 text-[13px] text-[var(--tinta-suave)]"),
-  views: cn("w-20 text-right text-[13px] text-[var(--tinta-suave)]"),
+  muted: cn("text-[13px] text-[var(--tinta-suave)] tabular-nums"),
+  views: cn("flex flex-col text-[13px] tabular-nums"),
+  viewsTotal: cn("text-[11.5px] text-[var(--tinta-apagada)]"),
+  actions: cn("basis-full sm:basis-auto", boardTableRaisedClass),
 };
 
 interface PostRowProps {
   post: PostListItemDto;
+  canPublish: boolean;
+  canDelete: boolean;
 }
 
-/** One post of the list: title, category and author, editorial state, published date and views. */
-export function PostRow({ post }: PostRowProps) {
+/** One post of the table: title and author, state, publication, revision, views and actions. */
+export function PostRow({ post, canPublish, canDelete }: PostRowProps) {
   const { live, working } = post;
-  const meta = [post.category?.name, post.author?.name].filter(Boolean).join(" · ");
+  const facts = postRowFacts(post);
+  const editHref = getChurchRoutePath("blog", post.id);
+  const meta = [post.author?.name, post.category?.name].filter(Boolean).join(" · ");
   return (
-    <Link
-      className={postRowBlogPage.container}
-      data-testid="post-row"
-      href={getChurchRoutePath("blog", post.id)}
-    >
-      <span className={postRowBlogPage.main}>
-        <span className={cn(postRowBlogPage.title, !post.title && postRowBlogPage.untitled)}>
+    <BoardTableRow columns={POSTS_TABLE_COLUMNS} data-testid="post-row">
+      <div className={postRowBlogPage.main}>
+        <Link
+          className={cn(postRowBlogPage.title, !post.title && postRowBlogPage.untitled)}
+          href={editHref}
+        >
           {post.title ?? "Sin título"}
-        </span>
-        {meta ? <span className={postRowBlogPage.meta}>{meta}</span> : null}
-      </span>
+        </Link>
+        <span className={postRowBlogPage.meta}>{meta || "Sin autor"}</span>
+      </div>
       <span className={postRowBlogPage.states}>
         {live ? (
           <StatusPill tone={stateTone(live.state)}>{stateLabel(live.state)}</StatusPill>
@@ -54,12 +70,25 @@ export function PostRow({ post }: PostRowProps) {
         ) : null}
         {live || working ? null : <StatusPill tone="ink">Borrador</StatusPill>}
       </span>
-      <span className={postRowBlogPage.date}>
-        {formatShortDate(live?.publishedAt?.slice(0, ISO_DATE_LENGTH))}
+      <span className={postRowBlogPage.muted}>{formatShortDate(facts.publishedOn)}</span>
+      <span className={postRowBlogPage.muted} title="Número de la versión actual">
+        {facts.revision === null ? "—" : `v${facts.revision}`}
       </span>
-      <span className={postRowBlogPage.views} title="Vistas en 30 días">
-        {formatCount(post.views30d)}
+      <span className={postRowBlogPage.views}>
+        <b title="Vistas en 30 días">{formatCount(post.views30d)}</b>
+        <span className={postRowBlogPage.viewsTotal}>{formatCount(post.viewsTotal)} en total</span>
       </span>
-    </Link>
+      <div className={postRowBlogPage.actions}>
+        <PostRowActions
+          canDelete={canDelete}
+          canPublish={canPublish}
+          editHref={editHref}
+          facts={facts}
+          postId={post.id}
+          publicUrl={post.publicUrl}
+          title={post.title}
+        />
+      </div>
+    </BoardTableRow>
   );
 }

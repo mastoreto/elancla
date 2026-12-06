@@ -58,3 +58,24 @@ export function findBlogAuthorOptions(
     orderBy: { name: "asc" },
   });
 }
+
+/** The post row with who created it, or null if it is not of the organization. */
+export function findPostRow(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  id: string,
+): Promise<{ id: string; createdById: string | null } | null> {
+  return tx.post.findFirst({
+    where: { id, organizationId },
+    select: { id: true, createdById: true },
+  });
+}
+
+/** Its view counters go with it (cascade); its revisions stay as history. */
+export async function deletePostRow(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  id: string,
+): Promise<void> {
+  await tx.post.deleteMany({ where: { id, organizationId } });
+}
