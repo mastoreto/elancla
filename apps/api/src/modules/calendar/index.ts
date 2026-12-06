@@ -9,6 +9,7 @@ export { remindersRoutes } from "./reminders.routes";
 export { scheduleSetsRoutes } from "./scheduleSets.routes";
 export {
   getMinistrySchedule,
+  getPublicHomeActivities,
   getPublicServiceTimes,
   loadPublicCalendar,
   type PublicCalendarData,

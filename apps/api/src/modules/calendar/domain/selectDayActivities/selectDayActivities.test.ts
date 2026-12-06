@@ -14,6 +14,8 @@ const activity = (
   isPublic: true,
   isFixed: true,
   year: null,
+  activeFrom: null,
+  activeTo: null,
   ...overrides,
 });
 
@@ -65,5 +67,41 @@ describe("selectDayActivities", () => {
     ]);
     expect(namesOf(jan1, [fixed, old, next], [2027])).toEqual([]);
     expect(namesOf(jan1, [fixed, old, next], [2027, 2028])).toEqual(["new"]);
+  });
+
+  describe("validity window", () => {
+    const windowed = activity("bible school", {
+      activeFrom: "2027-03-01",
+      activeTo: "2027-12-15",
+    });
+    const on = (date: string) => namesOf({ ...SUNDAY, date }, [windowed]);
+
+    test("hides it before the window", () => {
+      expect(on("2027-02-28")).toEqual([]);
+    });
+
+    test("shows it inside the window", () => {
+      expect(on("2027-06-13")).toEqual(["bible school"]);
+    });
+
+    test("hides it after the window", () => {
+      expect(on("2027-12-16")).toEqual([]);
+    });
+
+    test("both edges are inclusive", () => {
+      expect(on("2027-03-01")).toEqual(["bible school"]);
+      expect(on("2027-12-15")).toEqual(["bible school"]);
+    });
+
+    test("an open end never expires and an open start always began", () => {
+      const noEnd = activity("from", { activeFrom: "2027-03-01" });
+      const noStart = activity("until", { activeTo: "2027-03-01" });
+      expect(namesOf({ ...SUNDAY, date: "2030-01-01" }, [noEnd])).toEqual([
+        "from",
+      ]);
+      expect(namesOf({ ...SUNDAY, date: "2020-01-01" }, [noStart])).toEqual([
+        "until",
+      ]);
+    });
   });
 });

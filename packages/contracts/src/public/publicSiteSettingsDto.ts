@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { serviceTimeDto, siteSectionsDto } from "../site";
+import { homeActivityDto, serviceTimeDto, siteSectionsDto } from "../site";
 
 export const PUBLIC_SITE_STATUSES = [
   "online",
@@ -43,6 +43,8 @@ export const publicSiteSettingsDto = z.strictObject({
   timezone: z.string(),
   /** This week's worship times, derived from the calendar (the schedule set in force today). */
   serviceTimes: z.array(serviceTimeDto),
+  /** The activities marked "show on home" of this week's schedule set, in week order. */
+  homeActivities: z.array(homeActivityDto),
   /** Every section key is always present; a section never configured is `active`. */
   sections: siteSectionsDto,
   /** Default meta description, resolved by locale (null when none was written). */

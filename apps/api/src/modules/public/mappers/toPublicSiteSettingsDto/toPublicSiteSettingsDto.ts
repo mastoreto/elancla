@@ -1,4 +1,5 @@
 import type {
+  HomeActivityDto,
   PublicSiteSettingsDto,
   PublicSiteStatus,
   ServiceTimeDto,
@@ -25,9 +26,11 @@ export function toPublicSiteSettingsDto(
     locale: string;
     timezone: string;
     serviceTimes: ServiceTimeDto[];
+    homeActivities: HomeActivityDto[];
   },
 ): PublicSiteSettingsDto {
-  const { seoDescription, locale, timezone, serviceTimes } = context;
+  const { seoDescription, locale, timezone, serviceTimes, homeActivities } =
+    context;
   return {
     locale,
     name: settings.name,
@@ -48,6 +51,7 @@ export function toPublicSiteSettingsDto(
     founded: settings.founded,
     timezone,
     serviceTimes,
+    homeActivities,
     sections: resolveSectionStatuses(settings.sectionStatuses),
     seoDescription,
     social: {
