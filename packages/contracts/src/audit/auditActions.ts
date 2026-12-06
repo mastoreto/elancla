@@ -58,7 +58,7 @@ export const AUDIT_ACTIONS = {
   },
   visit: { updated: "visit.updated" },
   simplePage: { created: "simplePage.created" },
-  post: { created: "post.created" },
+  post: { created: "post.created", deleted: "post.deleted" },
   category: {
     created: "category.created",
     updated: "category.updated",

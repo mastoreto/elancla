@@ -24,6 +24,8 @@ const PROBLEM_CODE_MESSAGES: Record<string, string> = {
   video_already_linked: "Ese video ya está cargado en otro sermón o episodio.",
   platform_unavailable: "No se puede consultar YouTube ahora mismo. Inténtalo más tarde.",
   sermon_live: "El sermón está publicado o pausado. Quítalo del sitio antes de borrarlo.",
+  post_live:
+    "El artículo ya se publicó: no se puede eliminar. Puedes pausarlo para sacarlo del sitio.",
   invalid_show: "El programa elegido ya no existe. Elige otro.",
 };
 

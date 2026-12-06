@@ -14,6 +14,8 @@ export const postListItemDto = z.strictObject({
   author: z.strictObject({ id: z.uuid(), name: z.string() }).nullable(),
   live: revisionSummaryDto.nullable(),
   working: revisionSummaryDto.nullable(),
+  /** Where it is read on the public web; null unless published, visible and the site has an address. */
+  publicUrl: z.string().nullable(),
   views30d: z.number().int().min(0),
   viewsTotal: z.number().int().min(0),
 });

@@ -3,19 +3,19 @@
 import { PERMISSIONS, type PostListItemDto } from "@ancla/contracts";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import { NewPostButton } from "../new-post-button";
-import { PostRow } from "../post-row";
+import { POSTS_TABLE_COLUMNS, POSTS_TABLE_HEADERS, PostRow } from "../post-row";
 
 const blogListPageContentBlogPage = {
   container: cn("flex flex-col gap-[18px]"),
   intro: cn("flex flex-wrap items-center gap-4"),
   description: cn("min-w-60 flex-1 text-[14.5px] leading-normal text-[var(--tinta-suave)]"),
-  list: cn("flex flex-col gap-1"),
-  legend: cn("flex justify-end gap-4 px-3 text-xs font-bold text-[var(--tinta-apagada)]"),
+  table: cn("flex flex-col gap-1 p-[18px]"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -25,6 +25,8 @@ interface BlogListPageContentProps {
 
 export function BlogListPageContent({ posts }: BlogListPageContentProps) {
   const access = useAccess();
+  const canPublish = can(access, PERMISSIONS.blogPosts.publish);
+  const canDelete = can(access, PERMISSIONS.blogPosts.delete);
   return (
     <div className={blogListPageContentBlogPage.container}>
       <div className={blogListPageContentBlogPage.intro}>
@@ -36,19 +38,16 @@ export function BlogListPageContent({ posts }: BlogListPageContentProps) {
         </BoardButton>
         {can(access, PERMISSIONS.blogPosts.create) ? <NewPostButton /> : null}
       </div>
-      <BoardCard>
+      <BoardCard className={blogListPageContentBlogPage.table}>
+        <BoardTableHead columns={POSTS_TABLE_COLUMNS} labels={POSTS_TABLE_HEADERS} />
         {posts.length === 0 ? (
           <p className={blogListPageContentBlogPage.empty}>Todavía no hay artículos.</p>
         ) : (
-          <div className={blogListPageContentBlogPage.list}>
-            <div aria-hidden="true" className={blogListPageContentBlogPage.legend}>
-              <span>Publicado</span>
-              <span>Vistas (30 d)</span>
-            </div>
+          <BoardTableList>
             {posts.map((post) => (
-              <PostRow key={post.id} post={post} />
+              <PostRow canDelete={canDelete} canPublish={canPublish} key={post.id} post={post} />
             ))}
-          </div>
+          </BoardTableList>
         )}
       </BoardCard>
     </div>

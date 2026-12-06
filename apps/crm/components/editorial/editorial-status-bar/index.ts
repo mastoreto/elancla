@@ -1,2 +1,3 @@
+export { EditorialHistorySheet } from "./components/editorial-history-sheet";
 export { EditorialStatusBar } from "./editorial-status-bar";
-export { stateLabel, stateTone } from "./utils";
+export { describeEditorialFailure, stateLabel, stateTone } from "./utils";
