@@ -49,12 +49,12 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
 
 - La web llama a `/api/public/v1/...` **desde el servidor** (SSR), nunca desde el navegador del
   visitante.
-- Se identifica con una **site key** por sitio: `Authorization: Bearer sk_<keyId>_<secreto>` (`keyId` = UUID del registro, `secreto` = 32 bytes aleatorios en base64url). El guard busca la key por id y compara `sha256(secreto)` en tiempo constante; sin key, mal formada, inexistente, revocada, secreto incorrecto o de otra iglesia → el **mismo** 401.
+- Se identifica con una **site key** por sitio: `Authorization: Bearer sk_<keyId>_<secreto>` (`keyId` = UUID del registro, `secreto` = 32 bytes aleatorios en base64url). El guard busca la key por id y compara `sha256(secreto)` en tiempo constante; sin key, mal formada, inexistente, revocada, secreto incorrecto, de otra iglesia o de un sitio de otro tipo (D-60: cada ruta declara si es del sitio principal o del desafío) → el **mismo** 401.
   - Se guarda solo el hash (SHA-256) en BD; el secreto se muestra una vez al crearla.
   - Alcance mínimo: leer contenido **publicado** de su organización. No puede escribir ni ver
     borradores.
-  - Rotable sin downtime (máximo dos claves activas por organización; la tercera es 409) y revocable (`revokedAt`, la fila queda y la revocación se audita).
-  - Vive en variables de entorno del servidor del sitio (`SITE_API_KEY`, nunca `PUBLIC_`).
+  - Rotable sin downtime (máximo dos claves activas **por sitio**, D-60; la tercera es 409) y revocable (`revokedAt`, la fila queda y la revocación se audita).
+  - Vive en variables de entorno del servidor del sitio (`SITE_API_KEY` en la web, `CHALLENGE_SITE_API_KEY` en el desafío; nunca `PUBLIC_`).
 - El contenido publicado es público por naturaleza: la key no protege un secreto, sirve para
   **identificar el sitio** (qué organización, qué secciones), limitar abuso y poder cortar el acceso.
 - Respuestas con `Cache-Control: public, s-maxage=60, stale-while-revalidate=300`. Variación por

@@ -16,11 +16,14 @@ Monorepo de **El Ancla** (iglesia). Gestor de paquetes **bun**, orquestación co
 |---|---|---|
 | `apps/web` | Sitio público (landing, ministerios, blog, sermones, calendario, visítanos, SEO/AEO) | Astro 7 + islas React 19 + Tailwind v4 |
 | `apps/crm` | Gestión de tesorería (iEkklesia) | Next.js App Router + React 19 + shadcn/ui |
+| `apps/api` | API (CRM + pública versionada) | Hono + Prisma |
+| `apps/desafio` | Sitio del Desafío de verano (desafio.elancla.uy, D-61) | Astro 7 + Tailwind v4 |
 | `packages/db` | Prisma + acceso a datos | Prisma |
 | `packages/auth` | Autenticación | — |
 | `packages/content` | Contenido compartido | TS |
 | `packages/env` | Validación de variables de entorno | TS |
 | `packages/utils` | Utilidades puras compartidas entre apps | TS |
+| `packages/site-ui` | Componentes Astro compartidos por los sitios públicos (LogoText, AnchorMark, GTM, fuentes de marca) | Astro |
 | `packages/typescript-config`, `packages/biome-config` | Configs compartidas | — |
 
 Fuera de alcance: `video/` (assets de video, no es código de producto) y `dist/`, `.turbo/`, `.codegraph/`, `.impeccable/`.
@@ -43,7 +46,8 @@ Después de editar: `bun run check` y `bun run check-types`. No dejes el repo co
 - Dirección visual: **cálida, cercana, inmersiva**; paleta B; formas suaves; no extraer colores de fotos.
 - Fuentes de marca definidas en el diseño; no introducir otras.
 - Son **9 doctrinas**; las fotos con caras se conservan.
-- **Logo**: el wordmark es idéntico en todo lugar y se renderiza **solo** con `LogoText.astro`. Nunca reescribirlo a mano.
+- **Logo**: el wordmark es idéntico en todo lugar y se renderiza **solo** con `LogoText.astro` (`@ancla/site-ui`). Nunca reescribirlo a mano.
+- **Excepción de marca (D-61)**: `apps/desafio` usa su identidad de verano (PP Woodland y paleta propia) solo dentro de esa app; el resto del monorepo sigue la marca.
 
 ## 2. Estructura de carpetas
 

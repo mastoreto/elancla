@@ -1,6 +1,6 @@
 # Multi-sitio: cada iglesia, su sitio
 
-**Aceptada** (D-25). Multi-sitio es la cara pública del multitenant (D-02): cada iglesia (tenant)
+**Aceptada** (D-25, ampliada por D-60). Multi-sitio es la cara pública del multitenant (D-02): cada iglesia (tenant)
 tiene **un** sitio web propio. Hoy existe una sola iglesia, El Ancla. Se prepara el modelo y el
 contrato; el alta de iglesias y una plantilla web reutilizable se construyen después de que el
 sistema esté 100 % operativo en El Ancla.
@@ -10,13 +10,28 @@ sistema esté 100 % operativo en El Ancla.
 ```
 Organization (iglesia, tenant)          slug único (p. ej. "el-ancla")
  ├── SiteSettings      1:1             dominio, estado online/maintenance/closed, contacto, redes,
- │                                     horarios, SEO, secciones habilitadas
- ├── SiteApiKey        1:N             claves con las que su web lee la API (rotación = 2 activas)
+ │                                     horarios, SEO, secciones habilitadas (del sitio principal)
+ ├── Site              1:N (uno por tipo)  MAIN (web de la iglesia) · CHALLENGE (Desafío, D-61)
+ │    └── SiteApiKey   1:N             claves con las que ese sitio lee la API (rotación = 2 activas por sitio)
  └── contenido                         Post, Event, Ministry, Gallery… (todo con organizationId)
 ```
 
-- No hay tabla `Site`: la relación iglesia ↔ sitio es 1:1.
+- D-60: existe la tabla `Site`, **uno por tipo** (`@@unique([organizationId, kind])`). La migración
+  crea el `MAIN` y el `CHALLENGE` de cada iglesia y asigna las keys existentes al `MAIN`.
+- Los datos del sitio principal siguen en `SiteSettings`; `Site.url` solo se completa en los sitios
+  secundarios (la URL pública del desafío, editable en el CRM).
 - `SiteSettings` deja de ser singleton (`id = "singleton"`) y pasa a tener `organizationId` único.
+
+### Qué sitio lee qué ruta
+
+| Tipo | Rutas | Variable de la web |
+|---|---|---|
+| `MAIN` | todas las de `/public/v1/:churchSlug/...` previas a D-60 (settings, posts, sermons, newsletter…) | `SITE_API_KEY` |
+| `CHALLENGE` | `/public/v1/:churchSlug/challenge` y `/challenge/devotionals/:slug` | `CHALLENGE_SITE_API_KEY` |
+
+El guard `requireSiteKey(kind)` valida la key, el slug **y** el tipo del sitio; cualquier falla da el
+mismo 401. Las rutas de cada tipo tienen caminos distintos, así que el CDN nunca comparte una
+respuesta entre sitios.
 
 ## Contrato público
 
