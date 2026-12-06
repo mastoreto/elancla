@@ -165,6 +165,7 @@ Los componentes compartidos del dashboard viven en `components/dashboard/` (el a
    - `components/ui/` (shadcn) conserva `cva`; no se reescribe a mano.
    - Al crear o tocar un componente, conviértelo a esta convención en el mismo cambio. Detalle: `apps/crm/docs/migration/styles-convention.md`.
    - Se verifica con el plugin de Biome `apps/crm/biome-plugins/no-long-inline-classname.grit` (`bun run check`): marca como *error* los `className` con strings de más de 40 caracteres (también dentro de `cn(...)`). Es *error* desde que terminó la migración de las secciones.
+9. **Superficies en el CRM (coherencia de componentes)**: crear o editar un ítem de una lista → panel lateral (`BoardFormSheet`), nunca un formulario que reemplaza la fila; confirmar o advertir → diálogo (`BoardConfirmDialog`); editores largos (artículo, sermón, evento) → página propia. Las listas usan `BoardTable` con cabecera visible.
 
 ## 5. Estilos con Tailwind (apps/web y apps/crm)
 

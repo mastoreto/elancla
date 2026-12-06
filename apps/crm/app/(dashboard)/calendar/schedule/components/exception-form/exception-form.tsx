@@ -26,7 +26,7 @@ import {
 import { incompleteLocales } from "../../utils/translatedText";
 
 const exceptionFormSchedulePage = {
-  container: cn("flex flex-col gap-3.5 rounded-[20px] bg-[var(--oro-50)] p-4"),
+  container: cn("flex flex-col gap-3.5"),
 };
 
 /** A select cannot hold an empty value, so "no meeting" travels as this one. */

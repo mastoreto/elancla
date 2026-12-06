@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCalendarRequest } from "@/app/(dashboard)/calendar/hooks/useCalendarRequest";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { calendarApiClient } from "@/lib/api/calendarApiClient";
 import { cn } from "@/lib/utils";
 import type { ScheduleSetOption, SiteLocales } from "../../types";
@@ -36,6 +37,7 @@ export function ExceptionsSection({ exceptions, sets, site, canEdit }: Exception
   const [editing, setEditing] = useState<string | null>(null);
   const { busy, run } = useCalendarRequest();
   const finish = () => setEditing(null);
+  const editingException = exceptions.find((exception) => exception.id === editing);
   const setNames = new Map(sets.map((set) => [set.id, set.name]));
   const ordered = [...exceptions].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -43,7 +45,7 @@ export function ExceptionsSection({ exceptions, sets, site, canEdit }: Exception
     <BoardCard data-testid="schedule-exceptions-card">
       <BoardCardHeader
         action={
-          canEdit && editing === null ? (
+          canEdit ? (
             <BoardButton
               data-testid="exception-new"
               onClick={() => setEditing(NEW_EXCEPTION)}
@@ -57,56 +59,57 @@ export function ExceptionsSection({ exceptions, sets, site, canEdit }: Exception
         subtitle="Un día suelto con otro horario o sin reunión. Gana sobre cualquier horario."
         title="Excepciones"
       />
-      {editing === NEW_EXCEPTION ? (
-        <ExceptionForm exception={null} onDone={finish} sets={sets} site={site} />
-      ) : null}
-      {ordered.length === 0 && editing === null ? (
+      {ordered.length === 0 ? (
         <p className={exceptionsSectionSchedulePage.empty}>Todavía no hay excepciones.</p>
       ) : (
         <div className={exceptionsSectionSchedulePage.list}>
-          {ordered.map((exception) =>
-            editing === exception.id ? (
-              <ExceptionForm
-                exception={exception}
-                key={exception.id}
-                onDone={finish}
-                sets={sets}
-                site={site}
-              />
-            ) : (
-              <ExceptionRow
-                canEdit={canEdit}
-                date={formatCalendarDate(exception.date)}
-                disabled={busy}
-                key={exception.id}
-                message={pickTranslated(
-                  exception.translations,
-                  (translation) => translation.message,
-                  site.defaultLocale,
-                  "",
-                )}
-                noMeeting={exception.replacementSetId === null}
-                onDelete={() =>
-                  void run(
-                    () =>
-                      calendarApiClient.content.calendar.exceptions[":id"].$delete({
-                        param: { id: exception.id },
-                      }),
-                    "Excepción eliminada",
-                  )
-                }
-                onEdit={() => setEditing(exception.id)}
-                outcome={
-                  exception.replacementSetId === null
-                    ? NO_MEETING_LABEL
-                    : (setNames.get(exception.replacementSetId) ?? UNKNOWN_SET_LABEL)
-                }
-                testId={`schedule-exception-row-${exception.id}`}
-              />
-            ),
-          )}
+          {ordered.map((exception) => (
+            <ExceptionRow
+              canEdit={canEdit}
+              date={formatCalendarDate(exception.date)}
+              disabled={busy}
+              key={exception.id}
+              message={pickTranslated(
+                exception.translations,
+                (translation) => translation.message,
+                site.defaultLocale,
+                "",
+              )}
+              noMeeting={exception.replacementSetId === null}
+              onDelete={() =>
+                void run(
+                  () =>
+                    calendarApiClient.content.calendar.exceptions[":id"].$delete({
+                      param: { id: exception.id },
+                    }),
+                  "Excepción eliminada",
+                )
+              }
+              onEdit={() => setEditing(exception.id)}
+              outcome={
+                exception.replacementSetId === null
+                  ? NO_MEETING_LABEL
+                  : (setNames.get(exception.replacementSetId) ?? UNKNOWN_SET_LABEL)
+              }
+              testId={`schedule-exception-row-${exception.id}`}
+            />
+          ))}
         </div>
       )}
+      <BoardFormSheet
+        onClose={finish}
+        open={editing !== null}
+        title={editing === NEW_EXCEPTION ? "Nueva excepción" : "Editar excepción"}
+      >
+        {editing === NEW_EXCEPTION || editingException ? (
+          <ExceptionForm
+            exception={editingException ?? null}
+            onDone={finish}
+            sets={sets}
+            site={site}
+          />
+        ) : null}
+      </BoardFormSheet>
     </BoardCard>
   );
 }
