@@ -6,6 +6,7 @@ import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, interpolateDeep, localizePath } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
+import { buildSundayRows } from 'src/utils/buildSundayRows';
 import { buildVisitFaqs } from 'src/utils/buildVisitFaqs';
 import { buildFaqLd, buildServiceEventLd, mapLink } from 'src/utils/seo';
 import { buildSiteTokens } from 'src/utils/siteTokens';
@@ -21,7 +22,11 @@ interface Props {
 const { locale, site, visit } = Astro.props;
 const tokens = buildSiteTokens(site, locale);
 const copy = interpolateDeep(getMessages(locale).visit, tokens);
-const sunday = interpolateDeep(getMessages(locale).landing.sunday, tokens);
+const sundayRows = buildSundayRows(
+  site.homeActivities,
+  getMessages(locale).landing.sunday,
+  locale
+);
 const path = localizePath('/visitanos', locale);
 const coords = `${site.geo.latitude},${site.geo.longitude}`;
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${coords}`;
@@ -154,12 +159,12 @@ const visitPage = {
       <span class={visitPage.whenEyebrow}>{copy.when.eyebrow}</span>
       <h2 id="vs-when" class={visitPage.whenTitle}>{copy.when.title}</h2>
       <ol class={visitPage.whenRows}>
-        {sunday.rows.map((row) => (
+        {sundayRows.map((row) => (
           <li class={visitPage.whenRow}>
             <b class={visitPage.whenTime}>{row.time}</b>
             <div>
               <h3 class={visitPage.whenRowTitle}>{row.title}</h3>
-              <p class={visitPage.whenRowText}>{row.text}</p>
+              {row.text && <p class={visitPage.whenRowText}>{row.text}</p>}
             </div>
           </li>
         ))}

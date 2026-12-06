@@ -1,5 +1,6 @@
 import type { SiteConfig } from '@ancla/content';
 import type { Locale } from 'src/i18n/config';
+import { formatHomeTimes } from 'src/utils/formatHomeTimes';
 import { formatServiceTimeShort } from 'src/utils/formatServiceTimes';
 
 /** Values for the `{placeholders}` of the message files, built from the site configuration. */
@@ -33,6 +34,7 @@ export function buildSiteTokens(site: SiteConfig, locale: Locale): SiteTokens {
     worshipEnd: worship?.end ?? undefined,
     worshipShort: worship && formatServiceTimeShort(worship, locale),
     bibleSchoolTime: bibleSchool?.start,
+    homeTimes: formatHomeTimes(site.homeActivities, locale),
     street: site.address.street,
     streetShort: site.address.street.split(',')[0]?.trim(),
     city: site.address.city,

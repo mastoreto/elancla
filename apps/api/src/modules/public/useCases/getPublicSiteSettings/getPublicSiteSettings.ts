@@ -1,6 +1,9 @@
 import type { PublicSiteSettingsDto } from "@ancla/contracts";
 import { NotFoundError } from "../../../../core/errors";
-import { getPublicServiceTimes } from "../../../calendar";
+import {
+  getPublicHomeActivities,
+  getPublicServiceTimes,
+} from "../../../calendar";
 import {
   findOrganizationLocales,
   findSiteSettingsWithTranslations,
@@ -21,9 +24,10 @@ export async function getPublicSiteSettings(
   if (!organization) throw new NotFoundError("The church was not found");
   const { defaultLocale, locales, timezone } = organization;
   const locale = resolvePublicLocale(requestedLocale, locales, defaultLocale);
-  const [settings, serviceTimes] = await Promise.all([
+  const [settings, serviceTimes, homeActivities] = await Promise.all([
     findSiteSettingsWithTranslations(organizationId, [locale, defaultLocale]),
     getPublicServiceTimes(organizationId, now),
+    getPublicHomeActivities(organizationId, { locale, defaultLocale }, now),
   ]);
   if (!settings) throw new NotFoundError("The site settings were not found");
   const seoDescriptionOf = (wanted: string): string | null =>
@@ -36,5 +40,6 @@ export async function getPublicSiteSettings(
     locale: ownDescription === null ? defaultLocale : locale,
     timezone,
     serviceTimes,
+    homeActivities,
   });
 }

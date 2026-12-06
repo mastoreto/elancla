@@ -6,10 +6,9 @@ import {
   type SiteIndexEntry,
 } from 'src/data/siteIndex';
 import { getMessages } from 'src/i18n/messages';
-import { interpolateDeep } from 'src/i18n/utils';
+import { buildSundayRows } from 'src/utils/buildSundayRows';
 import { buildVisitFaqs } from 'src/utils/buildVisitFaqs';
 import { sectionForPath } from 'src/utils/sectionForPath';
-import { buildSiteTokens } from 'src/utils/siteTokens';
 
 const stripHtml = (html: string) =>
   html
@@ -26,9 +25,10 @@ function link(entry: SiteIndexEntry, site: SiteConfig, fallbackTitle: string) {
 }
 
 function header(site: SiteConfig) {
-  const sunday = interpolateDeep(
-    getMessages('es').landing.sunday.rows,
-    buildSiteTokens(site, 'es')
+  const sunday = buildSundayRows(
+    site.homeActivities,
+    getMessages('es').landing.sunday,
+    'es'
   );
   return [
     `# ${site.name}`,

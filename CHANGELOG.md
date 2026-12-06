@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.1](https://github.com/mastoreto/elancla/compare/v0.2.0...v0.2.1) (2026-12-06)
+
+### Features
+
+* **api:** show activities on home and expire them by date ([6211c85](https://github.com/mastoreto/elancla/commit/6211c85bf0c994194bd559b9cc9600d85b71cc4e))
+* **crm:** choose home activities and set their validity window ([00a15c3](https://github.com/mastoreto/elancla/commit/00a15c303330874c25abac9f5ba9f8c0cc83b0a6))
+* **db:** add home flag and validity window to recurring activities ([4c2265e](https://github.com/mastoreto/elancla/commit/4c2265e65f4c17e6bf7c906f16211ec24fd5be18))
+* **web:** build the home schedule from the activities marked for it ([4f5e4ef](https://github.com/mastoreto/elancla/commit/4f5e4efeee37778da44930d1d58d2d6f114a10a5))
+
+### Bug Fixes
+
+* **contracts:** default the new recurring activity fields so older bodies stay valid ([60ed782](https://github.com/mastoreto/elancla/commit/60ed7824669210ad20d0d9a9df7e7d864878f7a8))
+* **web:** keep the closing copy whole when no activity is marked for home ([b79e3db](https://github.com/mastoreto/elancla/commit/b79e3dbd85b68e4f5951c6cdef7a0c3ad6093b5d))
+
 ## [0.2.0](https://github.com/mastoreto/elancla/compare/v0.1.0...v0.2.0) (2026-12-04)
 
 ### Features

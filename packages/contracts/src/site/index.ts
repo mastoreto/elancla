@@ -1,4 +1,6 @@
 export {
+  type HomeActivityDto,
+  homeActivityDto,
   SEO_DESCRIPTION_MAX_LENGTH,
   SERVICE_TIME_KINDS,
   type ServiceTimeDto,

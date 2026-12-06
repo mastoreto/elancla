@@ -56,6 +56,9 @@ describe("upsertRecurringActivityBody", () => {
     placeId: null,
     serviceKind: null,
     isPublic: true,
+    showOnHome: false,
+    activeFrom: null,
+    activeTo: null,
     year: null,
     annualReview: false,
     ministryIds: [],
@@ -87,6 +90,19 @@ describe("upsertRecurringActivityBody", () => {
     expect(
       upsertRecurringActivityBody.safeParse(body({ start: "9:00" })).success,
     ).toBe(false);
+  });
+
+  test("the validity window accepts open and equal bounds, never an inverted one", () => {
+    const parse = (overrides: Record<string, unknown>) =>
+      upsertRecurringActivityBody.safeParse(body(overrides)).success;
+    expect(parse({ activeFrom: "2027-03-01" })).toBe(true);
+    expect(parse({ activeTo: "2027-03-01" })).toBe(true);
+    expect(parse({ activeFrom: "2027-03-01", activeTo: "2027-03-01" })).toBe(
+      true,
+    );
+    expect(parse({ activeFrom: "2027-03-02", activeTo: "2027-03-01" })).toBe(
+      false,
+    );
   });
 
   test("allows at most 6 ministries", () => {

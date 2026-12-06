@@ -45,33 +45,24 @@
     "eyebrow": "Tu primer domingo",
     "title": "Así es un domingo con nosotros.",
     "photoAlt": "Una reunión en el salón de la iglesia",
-    "rows": [
-      {
-        "time": "{bibleSchoolTime}",
-        "title": "Escuela bíblica",
-        "text": "Para adultos y niños. Puedes sumarte o llegar directo al culto."
-      },
-      {
-        "time": "{worshipTime}",
-        "title": "Culto de celebración",
-        "text": "Cantamos, oramos y abrimos la Biblia juntos. También en vivo por YouTube."
-      },
-      {
-        "time": "{worshipEnd}",
-        "title": "Termina el culto",
-        "text": "Si quieres, quédate a conversar. Nadie te va a apurar."
-      }
-    ],
+    "descriptions": {
+      "worship": "Cantamos, oramos y abrimos la Biblia juntos. También en vivo por YouTube.",
+      "bibleSchool": "Para adultos y niños. Puedes sumarte o llegar directo al culto."
+    },
+    "end": {
+      "title": "Termina el culto",
+      "text": "Si quieres, quédate a conversar. Nadie te va a apurar."
+    },
     "how": "Cómo llegar",
     "write": "Escríbenos"
   },
   "closing": {
     "eyebrow": "La obra sigue",
     "title": "Te esperamos este domingo.",
-    "text": "Una iglesia con ancla en el evangelio. Escuela bíblica a las {bibleSchoolTime} y culto a las {worshipTime}.",
+    "text": "Una iglesia con ancla en el evangelio.",
     "follow": "Síguenos durante la semana",
     "mapLabel": "Mapa de la zona: {street}, Montevideo",
-    "where": "Montevideo · Domingos {bibleSchoolTime} y {worshipTime}",
+    "where": "Montevideo",
     "how": "Cómo llegar",
     "since": "· Iglesia Bautista · Montevideo, desde {founded}"
   },

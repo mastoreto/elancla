@@ -85,9 +85,19 @@ openssl rand -base64 32   # NEWSLETTER_TOKEN_SECRET
 
    ```bash
    vercel env pull /tmp/ancla-crm-production.env --environment=production --cwd apps/crm
-   bun --env-file=/tmp/ancla-crm-production.env run --filter @ancla/api invite <email> --role admin
+   cd apps/api && bun --env-file=/tmp/ancla-crm-production.env src/scripts/invite/invite.ts <email> --role admin; cd ../..
    rm /tmp/ancla-crm-production.env
    ```
+
+   - Corre el script **directo, sin `bun run --filter`**: con `--filter` la salida se resume y el
+     enlace no se ve (la invitación queda creada y la siguiente corrida responde "pending
+     invitation"). El script no manda correo: el enlace solo existe en esa salida.
+   - `vercel env pull` no baja las variables *Sensitive* (quedan `[SENSITIVE]`). El script solo usa
+     de verdad `DATABASE_URL` (rol `app_runtime`, pooler 6543) y `CRM_ORIGIN`; las demás necesitan
+     un valor válido para pasar la validación (los secretos, 32 caracteres o más). Si la contraseña
+     tiene `#`, `$`, `@`, `/` o `:`, va codificada en la URL y el valor entre comillas simples.
+   - Si quedó una invitación pendiente sin enlace, se revoca con `app_migrator` (el dueño de las
+     tablas; `postgres` del SQL Editor de Supabase no tiene permiso) y se vuelve a invitar.
 
    Imprime el enlace de invitación (válido 7 días, `https://crm.elancla.uy/…`). Cuando esa persona aceptó la invitación, **volvé a correr el mismo seed**: los eventos del calendario
    y el borrador de privacidad necesitan un autor y se saltean mientras no hay usuarios (el seed es

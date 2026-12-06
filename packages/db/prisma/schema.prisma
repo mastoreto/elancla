@@ -897,6 +897,11 @@ model RecurringActivity {
   place          Place?                         @relation(fields: [placeId], references: [id], onDelete: NoAction)
   serviceKind    ServiceKind?
   isPublic       Boolean                        @default(true)
+  /// Listed in the "Sunday" and closing blocks of the site home.
+  showOnHome     Boolean                        @default(false)
+  /// Validity window (inclusive); `null` = unbounded. Outside it the activity is not shown.
+  activeFrom     DateTime?                      @db.Date
+  activeTo       DateTime?                      @db.Date
   isFixed        Boolean                        @default(true)
   year           Int?
   annualReview   Boolean                        @default(false)

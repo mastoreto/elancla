@@ -45,33 +45,24 @@
     "eyebrow": "Seu primeiro domingo",
     "title": "Assim é um domingo conosco.",
     "photoAlt": "Uma reunião no salão da igreja",
-    "rows": [
-      {
-        "time": "{bibleSchoolTime}",
-        "title": "Escola bíblica",
-        "text": "Para adultos e crianças. Você pode participar ou chegar direto ao culto."
-      },
-      {
-        "time": "{worshipTime}",
-        "title": "Culto de celebração",
-        "text": "Cantamos, oramos e abrimos a Bíblia juntos. Também ao vivo pelo YouTube."
-      },
-      {
-        "time": "{worshipEnd}",
-        "title": "Fim do culto",
-        "text": "Se quiser, fique para conversar. Ninguém vai apressar você."
-      }
-    ],
+    "descriptions": {
+      "worship": "Cantamos, oramos e abrimos a Bíblia juntos. Também ao vivo pelo YouTube.",
+      "bibleSchool": "Para adultos e crianças. Você pode participar ou chegar direto ao culto."
+    },
+    "end": {
+      "title": "Fim do culto",
+      "text": "Se quiser, fique para conversar. Ninguém vai apressar você."
+    },
     "how": "Como chegar",
     "write": "Escreva-nos"
   },
   "closing": {
     "eyebrow": "A obra continua",
     "title": "Esperamos você neste domingo.",
-    "text": "Uma igreja ancorada no evangelho. Escola bíblica às {bibleSchoolTime} e culto às {worshipTime}.",
+    "text": "Uma igreja ancorada no evangelho.",
     "follow": "Acompanhe-nos durante a semana",
     "mapLabel": "Mapa da região: {street}, Montevidéu",
-    "where": "Montevidéu · Domingos {bibleSchoolTime} e {worshipTime}",
+    "where": "Montevidéu",
     "how": "Como chegar",
     "since": "· Igreja Batista · Montevidéu, desde {founded}"
   },
