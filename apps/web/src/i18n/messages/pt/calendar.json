@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Calendário anual {year}: atividades da igreja",
-    "description": "Todas as atividades da Igreja Batista El Ancla: o que se repete toda semana e os eventos de cada mês. Adicione-os ao seu calendário ou peça o calendário impresso.",
+    "description": "Todas as atividades da Igreja Batista El Ancla: o que se repete toda semana e os eventos de cada mês. Adicione-os ao seu calendário ou baixe-o para imprimir.",
     "keywords": [
       "calendário igreja",
       "atividades igreja Montevidéu",
@@ -17,8 +17,8 @@
     "eyebrow": "Calendário anual {year}",
     "titleBefore": "O ano todo, para ",
     "titleEmphasis": "caminharmos juntos.",
-    "body": "Primeiro o que se repete toda semana, depois os eventos de cada mês. Adicione-os ao seu calendário ou leve o calendário da igreja impresso.",
-    "orderCta": "Pedir calendário impresso",
+    "body": "Primeiro o que se repete toda semana, depois os eventos de cada mês. Adicione-os ao seu calendário ou baixe-o para imprimir.",
+    "orderCta": "Leve com você",
     "downloadCta": "Baixar",
     "nextLabel": "Próxima atividade"
   },
@@ -54,14 +54,8 @@
     "emphasis": "no papel ou no digital.",
     "print": {
       "eyebrow": "No papel",
-      "title": "Peça seu calendário impresso.",
-      "body": "Deixe seus dados e escrevemos pelo WhatsApp quando estiver pronto para retirar.",
-      "name": "Nome",
-      "namePlaceholder": "Seu nome",
-      "whatsapp": "WhatsApp",
-      "whatsappPlaceholder": "+598 ...",
-      "quantity": "Quantidade",
-      "submit": "Solicitar calendário"
+      "title": "Calendário impresso.",
+      "closed": "No momento não estamos recebendo pedidos de calendário impresso. Você pode baixá-lo e imprimi-lo."
     },
     "download": {
       "eyebrow": "Baixe",
