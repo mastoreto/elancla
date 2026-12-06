@@ -11,6 +11,9 @@ const base: RecurringActivityDto = {
   placeId: null,
   serviceKind: null,
   isPublic: true,
+  showOnHome: false,
+  activeFrom: null,
+  activeTo: null,
   isFixed: true,
   year: null,
   annualReview: false,
@@ -43,5 +46,21 @@ describe("describeActivityBadges", () => {
   test("the bible school and the annual review", () => {
     const activity = { ...base, serviceKind: "bibleSchool", annualReview: true } as const;
     expect(labels(activity)).toEqual(["Escuela bíblica", "Pública", "Fija", "Revisión anual"]);
+  });
+
+  test("the home flag and a window still open or already over", () => {
+    const open = { ...base, showOnHome: true, activeTo: "2027-03-31" };
+    expect(describeActivityBadges(open, "2027-03-31").map((badge) => badge.label)).toEqual([
+      "Pública",
+      "Fija",
+      "Inicio",
+      "Hasta 31/03/2027",
+    ]);
+    const over = { ...base, activeTo: "2027-03-31" };
+    expect(describeActivityBadges(over, "2027-04-01").map((badge) => badge.label)).toEqual([
+      "Pública",
+      "Fija",
+      "Vencida",
+    ]);
   });
 });

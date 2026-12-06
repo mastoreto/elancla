@@ -165,6 +165,31 @@ export function ActivityFormFields({
         onCheckedChange={(isPublic) => onChange({ isPublic })}
         title="Pública"
       />
+      <BoardSwitchRow
+        checked={values.showOnHome}
+        hint="Aparece en los bloques de horarios del inicio del sitio."
+        onCheckedChange={(showOnHome) => onChange({ showOnHome })}
+        title="Mostrar en el inicio"
+      />
+      <BoardFormRow>
+        <BoardInput
+          hint="Vacío: sin fecha de inicio."
+          id="activity-active-from"
+          label="Vigente desde"
+          onChange={(event) => onChange({ activeFrom: event.target.value })}
+          type="date"
+          value={values.activeFrom}
+        />
+        <BoardInput
+          error={shown(errors.activeTo)}
+          hint="Vacío: sin fecha de fin. Pasada esa fecha la actividad deja de mostrarse en el sitio."
+          id="activity-active-to"
+          label="Vigente hasta"
+          onChange={(event) => onChange({ activeTo: event.target.value })}
+          type="date"
+          value={values.activeTo}
+        />
+      </BoardFormRow>
       {values.scope === "fixed" ? (
         <BoardSwitchRow
           checked={values.annualReview}

@@ -12,6 +12,7 @@ import { toLocaleTexts, toTranslations, validateTexts } from "../translatedText"
 
 const TIME_MESSAGE = "Escribe una hora válida (HH:mm).";
 const END_MESSAGE = "La hora de fin debe ser posterior a la de inicio.";
+const ACTIVE_WINDOW_MESSAGE = "La fecha final no puede ser anterior a la inicial.";
 const YEAR_MESSAGE = "Escribe un año entre 2000 y 2100.";
 const MINISTRIES_MESSAGE = `Elige hasta ${ACTIVITY_MINISTRIES_MAX_COUNT} ministerios.`;
 
@@ -32,6 +33,9 @@ export function toActivityFormValues(
     placeId: activity?.placeId ?? "",
     serviceKind: activity?.serviceKind ?? "none",
     isPublic: activity?.isPublic ?? true,
+    showOnHome: activity?.showOnHome ?? false,
+    activeFrom: activity?.activeFrom ?? "",
+    activeTo: activity?.activeTo ?? "",
     scope: year === null ? "fixed" : "year",
     year: year === null ? "" : String(year),
     annualReview: activity?.annualReview ?? false,
@@ -57,6 +61,9 @@ function toActivityFields(
     placeId: values.placeId === "" ? null : values.placeId,
     serviceKind: values.serviceKind === "none" ? null : values.serviceKind,
     isPublic: values.isPublic,
+    showOnHome: values.showOnHome,
+    activeFrom: values.activeFrom === "" ? null : values.activeFrom,
+    activeTo: values.activeTo === "" ? null : values.activeTo,
     year: yearOrNull(values),
     // Only fixed activities are reviewed every year; the switch is hidden for the others.
     annualReview: values.scope === "fixed" && values.annualReview,
@@ -105,6 +112,9 @@ export function validateActivityForm(
     ...validateTimes(values),
     titles: validateTexts(values.titles, defaultLocale, ACTIVITY_TITLE_MAX_LENGTH),
   };
+  if (values.activeFrom !== "" && values.activeTo !== "" && values.activeTo < values.activeFrom) {
+    errors.activeTo = ACTIVE_WINDOW_MESSAGE;
+  }
   const year = yearOrNull(values);
   if (year !== null && !calendarYearNumber.safeParse(year).success) errors.year = YEAR_MESSAGE;
   if (values.ministryIds.length > ACTIVITY_MINISTRIES_MAX_COUNT) {
@@ -118,6 +128,7 @@ export function hasActivityErrors(errors: ActivityFormErrors): boolean {
     Object.keys(errors.titles).length > 0 ||
     errors.start !== undefined ||
     errors.end !== undefined ||
+    errors.activeTo !== undefined ||
     errors.year !== undefined ||
     errors.ministryIds !== undefined
   );

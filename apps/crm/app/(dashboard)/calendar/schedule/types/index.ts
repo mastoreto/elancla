@@ -66,6 +66,10 @@ export interface ActivityFormValues {
   placeId: string;
   serviceKind: ServiceKindChoice;
   isPublic: boolean;
+  showOnHome: boolean;
+  /** "YYYY-MM-DD"; blank means no bound. */
+  activeFrom: string;
+  activeTo: string;
   scope: ActivityScope;
   year: string;
   annualReview: boolean;
@@ -75,6 +79,7 @@ export interface ActivityFormValues {
 export interface ActivityFormErrors {
   start?: string;
   end?: string;
+  activeTo?: string;
   year?: string;
   ministryIds?: string;
   titles: LocaleErrors;
