@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.4](https://github.com/mastoreto/elancla/compare/v0.2.3...v0.2.4) (2026-12-06)
+
+### Bug Fixes
+
+* **web:** build the blog hero facts from the real series and categories ([f53ea3f](https://github.com/mastoreto/elancla/commit/f53ea3fd63969a0373401b11fd50248c6680da78))
+
 ## [0.2.3](https://github.com/mastoreto/elancla/compare/v0.2.2...v0.2.3) (2026-12-06)
 
 ### Bug Fixes
