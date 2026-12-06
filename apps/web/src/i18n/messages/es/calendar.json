@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Calendario anual {year}: actividades de la iglesia",
-    "description": "Todas las actividades de Iglesia Bautista El Ancla: lo que se repite cada semana y los eventos de cada mes. Agrégalos a tu calendario o pide el calendario impreso.",
+    "description": "Todas las actividades de Iglesia Bautista El Ancla: lo que se repite cada semana y los eventos de cada mes. Agrégalos a tu calendario o descárgalo para imprimir.",
     "keywords": [
       "calendario iglesia",
       "actividades iglesia Montevideo",
@@ -17,8 +17,8 @@
     "eyebrow": "Calendario anual {year}",
     "titleBefore": "Todo el año, para ",
     "titleEmphasis": "caminar juntos.",
-    "body": "Primero lo que se repite cada semana, después los eventos de cada mes. Agrégalos a tu calendario o llévate el calendario de la iglesia impreso.",
-    "orderCta": "Pedir calendario impreso",
+    "body": "Primero lo que se repite cada semana, después los eventos de cada mes. Agrégalos a tu calendario o descárgalo para imprimirlo.",
+    "orderCta": "Llévalo contigo",
     "downloadCta": "Descargar",
     "nextLabel": "Próxima actividad"
   },
@@ -54,14 +54,8 @@
     "emphasis": "en físico o en digital.",
     "print": {
       "eyebrow": "En físico",
-      "title": "Pide tu calendario impreso.",
-      "body": "Déjanos tus datos y te escribimos por WhatsApp cuando esté listo para retirar.",
-      "name": "Nombre",
-      "namePlaceholder": "Tu nombre",
-      "whatsapp": "WhatsApp",
-      "whatsappPlaceholder": "+598 ...",
-      "quantity": "Cantidad",
-      "submit": "Solicitar calendario"
+      "title": "Calendario impreso.",
+      "closed": "Por ahora no estamos recibiendo solicitudes de calendario impreso. Puedes descargarlo e imprimirlo tú."
     },
     "download": {
       "eyebrow": "Descárgalo",

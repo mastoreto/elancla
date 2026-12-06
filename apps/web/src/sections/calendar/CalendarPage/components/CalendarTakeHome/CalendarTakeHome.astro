@@ -28,10 +28,6 @@ const CARD_TONE = {
 } as const;
 const CARD_TITLE =
   'm-0 font-obra-serif text-[clamp(1.75rem,3vw,2.75rem)] leading-none tracking-[-0.02em] max-md:text-[2rem]';
-const FIELD_LABEL = 'font-obra-sans-bold text-[0.8125rem] text-obra-muted';
-// `py-0` and `leading-[inherit]` undo the forms plugin padding and line-height.
-const FIELD_INPUT =
-  'min-h-12.5 rounded-2xl border-[1.5px] border-obra-flax bg-obra-white px-4.5 py-0 text-[1rem] leading-[inherit] text-obra-ink focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-obra-red';
 const DOWNLOAD = 'flex flex-col gap-3.5 rounded-[28px] bg-obra-paper p-5';
 const DOWNLOAD_TITLE = 'font-obra-serif text-[1.5rem]';
 const DOWNLOAD_BODY = 'm-0 text-[0.9375rem] leading-[1.45] text-obra-ink-soft';
@@ -45,20 +41,10 @@ const calendarTakeHome = {
   takeTitle: cn(TITLE),
   takeTitleEmphasis: cn(EMPHASIS),
   options: cn('grid gap-4', 'lg:grid-cols-[1fr_1fr]'),
-  printForm: cn(CARD, CARD_TONE.white),
+  printCard: cn(CARD, CARD_TONE.white),
   printEyebrow: cn('ln-eyebrow'),
   printTitle: cn(CARD_TITLE),
   printBody: cn(LEAD),
-  nameField: cn('flex flex-col gap-1.5'),
-  nameLabel: cn(FIELD_LABEL),
-  calName: cn(FIELD_INPUT),
-  whatsappField: cn('flex flex-col gap-1.5'),
-  whatsappLabel: cn(FIELD_LABEL),
-  calWa: cn(FIELD_INPUT),
-  quantityField: cn('flex flex-col gap-1.5'),
-  quantityLabel: cn(FIELD_LABEL),
-  calQty: cn(FIELD_INPUT),
-  submit: cn('cursor-pointer self-start'),
   downloads: cn(CARD, CARD_TONE.mist),
   downloadEyebrow: cn('ln-eyebrow'),
   downloadTitle: cn(CARD_TITLE),
@@ -90,24 +76,11 @@ const calendarTakeHome = {
 <section class={calendarTakeHome.container} id="llevalo">
   <h2 class={calendarTakeHome.takeTitle}>{copy.take.title}<em class={calendarTakeHome.takeTitleEmphasis}>{copy.take.emphasis}</em></h2>
   <div class={calendarTakeHome.options}>
-    <form class={calendarTakeHome.printForm} action="#" method="post">
+    <div class={calendarTakeHome.printCard}>
       <span class={calendarTakeHome.printEyebrow}>{print.eyebrow}</span>
       <h3 class={calendarTakeHome.printTitle}>{print.title}</h3>
-      <p class={calendarTakeHome.printBody}>{print.body}</p>
-      <div class={calendarTakeHome.nameField}>
-        <label for="cal-name" class={calendarTakeHome.nameLabel}>{print.name}</label>
-        <input id="cal-name" name="name" type="text" autocomplete="name" placeholder={print.namePlaceholder} required class={calendarTakeHome.calName} />
-      </div>
-      <div class={calendarTakeHome.whatsappField}>
-        <label for="cal-wa" class={calendarTakeHome.whatsappLabel}>{print.whatsapp}</label>
-        <input id="cal-wa" name="whatsapp" type="tel" autocomplete="tel" placeholder={print.whatsappPlaceholder} required class={calendarTakeHome.calWa} />
-      </div>
-      <div class={calendarTakeHome.quantityField}>
-        <label for="cal-qty" class={calendarTakeHome.quantityLabel}>{print.quantity}</label>
-        <input id="cal-qty" name="quantity" type="number" min="1" max="20" value="1" required class={calendarTakeHome.calQty} />
-      </div>
-      <Button type="submit" arrow class={calendarTakeHome.submit}>{print.submit}</Button>
-    </form>
+      <p class={calendarTakeHome.printBody}>{print.closed}</p>
+    </div>
 
     <div class={calendarTakeHome.downloads}>
       <span class={calendarTakeHome.downloadEyebrow}>{download.eyebrow}</span>
