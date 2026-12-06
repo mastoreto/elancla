@@ -1,0 +1,38 @@
+---
+// An image served by the API as webp variants (`{ url, width, height }`), with its srcset.
+
+interface ImageVariant {
+  url: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  image: readonly ImageVariant[];
+  alt: string;
+  sizes: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { image, alt, sizes, class: className, loading = 'lazy' } = Astro.props;
+const sorted = [...image].sort((a, b) => a.width - b.width);
+const largest = sorted.at(-1);
+---
+
+{
+  largest && (
+    <img
+      alt={alt}
+      class={className}
+      decoding="async"
+      fetchpriority={loading === 'eager' ? 'high' : undefined}
+      height={largest.height}
+      loading={loading}
+      sizes={sizes}
+      src={largest.url}
+      srcset={sorted.map((variant) => `${variant.url} ${variant.width}w`).join(', ')}
+      width={largest.width}
+    />
+  )
+}

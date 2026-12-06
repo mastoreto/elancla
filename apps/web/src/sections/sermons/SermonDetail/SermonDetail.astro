@@ -2,6 +2,7 @@
 // Page of one sermon: the video (loaded on demand), its facts, notes, outline, PDFs, series
 // neighbours and topics. Rendered from `getSermon`; the route answers 404 when there is none.
 import {
+  formatPassage,
   getSiteConfig,
   type PublicSermon,
   renderRichText,
@@ -13,7 +14,6 @@ import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, interpolate, localizePath } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
 import { formatDuration } from 'src/utils/formatDuration';
-import { formatPassage } from 'src/utils/formatPassage';
 import { formatPreachedOn } from 'src/utils/formatPreachedOn';
 import SermonAttachments from './components/SermonAttachments';
 import SermonMeta from './components/SermonMeta';

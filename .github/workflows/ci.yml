@@ -91,6 +91,10 @@ jobs:
         run: |
           env -u DATABASE_URL bun run --filter web build
           ! grep -rq PrismaClient apps/web/dist
+      - name: The challenge site builds without DATABASE_URL and ships no Prisma client
+        run: |
+          env -u DATABASE_URL bun run --filter desafio build
+          ! grep -rq PrismaClient apps/desafio/dist
 
   e2e:
     if: github.event_name == 'workflow_dispatch' || github.head_ref == 'develop'
@@ -115,6 +119,8 @@ jobs:
       # Playwright serves the public site too (status screens): it needs the built server.
       - name: Build the web
         run: env -u DATABASE_URL bun run --filter web build
+      - name: Build the challenge site
+        run: env -u DATABASE_URL bun run --filter desafio build
       - name: Playwright
         run: bun run test:e2e
       - uses: actions/upload-artifact@v4

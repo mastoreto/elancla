@@ -4,7 +4,7 @@ export { clearMailTo, findLink, latestMailHeaders, latestMailTo } from "./mailpi
 export { getPublic } from "./publicApi";
 export { clientAddressHeaders, expect, test } from "./test";
 export { totp } from "./totp";
-export { WEB_PORT, WEB_URL } from "./urls";
+export { DESAFIO_PORT, DESAFIO_URL, WEB_PORT, WEB_URL } from "./urls";
 export {
   E2E_CHALLENGE_SITE_KEY_NAME,
   E2E_PASSWORD,

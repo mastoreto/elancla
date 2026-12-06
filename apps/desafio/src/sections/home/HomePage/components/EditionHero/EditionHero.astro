@@ -1,0 +1,64 @@
+---
+import type { PublicChallengeEdition } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import ChallengeWordmark from 'src/components/ChallengeWordmark';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+import { DEFAULT_COVER } from 'src/data/defaultCover';
+import { getMessages, type Locale } from 'src/i18n';
+import ReadingCard from '../ReadingCard';
+
+interface Props {
+  edition: PublicChallengeEdition;
+  locale: Locale;
+}
+
+const { edition, locale } = Astro.props;
+const messages = getMessages(locale);
+
+const editionHero = {
+  container: cn(
+    'mx-auto grid max-w-6xl gap-8 px-5 pt-6 md:grid-cols-[1.1fr_1fr] md:items-end'
+  ),
+  intro: cn('flex flex-col gap-5'),
+  title: cn('text-2xl font-bold md:text-3xl'),
+  subtitle: cn('text-lg text-challenge-bark'),
+  description: cn('max-w-prose text-base leading-relaxed'),
+  visual: cn('relative isolate overflow-hidden rounded-[2rem]'),
+  photo: cn('aspect-[4/3] h-full w-full object-cover'),
+  overlay: cn('absolute inset-0 -z-0 bg-challenge-ink/30'),
+  readings: cn('absolute inset-x-4 bottom-4'),
+  readingList: cn('flex flex-col gap-3'),
+  readingsLabel: cn('sr-only'),
+};
+---
+
+<section aria-labelledby="edition-title" class={editionHero.container}>
+  <div class={editionHero.intro}>
+    <ChallengeWordmark as="h1" bottom={messages.wordmarkBottom} top={messages.wordmarkTop} />
+    <p class={editionHero.title} id="edition-title">{edition.title}</p>
+    {edition.subtitle && <p class={editionHero.subtitle}>{edition.subtitle}</p>}
+    {edition.description && <p class={editionHero.description}>{edition.description}</p>}
+  </div>
+  <div class={editionHero.visual}>
+    <ResponsiveImage
+      alt={edition.cover?.alt ?? ''}
+      class={editionHero.photo}
+      image={edition.cover?.image ?? DEFAULT_COVER}
+      loading="eager"
+      sizes="(min-width: 768px) 45vw, 100vw"
+    />
+    <div aria-hidden="true" class={editionHero.overlay}></div>
+    {
+      edition.readings.length > 0 && (
+        <div class={editionHero.readings}>
+          <h2 class={editionHero.readingsLabel}>{messages.readings}</h2>
+          <ul class={editionHero.readingList}>
+            {edition.readings.map((reading) => (
+              <ReadingCard locale={locale} reading={reading} />
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>

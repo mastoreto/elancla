@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { config as loadEnv } from "dotenv";
-import { WEB_PORT, WEB_URL } from "./e2e/support/urls";
+import { DESAFIO_PORT, DESAFIO_URL, WEB_PORT, WEB_URL } from "./e2e/support/urls";
 
 const E2E_PORT = 3100;
 const BASE_URL = `http://localhost:${E2E_PORT}`;
@@ -10,10 +10,16 @@ const MONOREPO_ROOT = path.resolve(__dirname, "../..");
 const TEST_ENV_FILE = path.resolve(__dirname, "../../.env.test");
 
 const WEB_ENTRYPOINT = "apps/web/dist/server/entry.mjs";
-if (!fs.existsSync(path.join(MONOREPO_ROOT, WEB_ENTRYPOINT))) {
-  throw new Error(
-    "The web is not built: run `env -u DATABASE_URL bun run --filter web build` before the E2E suite.",
-  );
+const DESAFIO_ENTRYPOINT = "apps/desafio/dist/server/entry.mjs";
+for (const [app, entrypoint] of [
+  ["web", WEB_ENTRYPOINT],
+  ["desafio", DESAFIO_ENTRYPOINT],
+] as const) {
+  if (!fs.existsSync(path.join(MONOREPO_ROOT, entrypoint))) {
+    throw new Error(
+      `The ${app} site is not built: run \`env -u DATABASE_URL bun run --filter ${app} build\` before the E2E suite.`,
+    );
+  }
 }
 
 // The CRM server must talk to the ephemeral test database, never to a developer's .env.
@@ -55,6 +61,20 @@ export default defineConfig({
         ...testEnv,
         HOST: "127.0.0.1",
         PORT: String(WEB_PORT),
+      },
+    },
+    {
+      // The summer challenge site reads only the challenge routes, with its own seeded key (D-60).
+      command: `node ${DESAFIO_ENTRYPOINT}`,
+      cwd: MONOREPO_ROOT,
+      url: `${DESAFIO_URL}/favicon.svg`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env: {
+        ...(process.env as Record<string, string>),
+        ...testEnv,
+        HOST: "127.0.0.1",
+        PORT: String(DESAFIO_PORT),
       },
     },
   ],

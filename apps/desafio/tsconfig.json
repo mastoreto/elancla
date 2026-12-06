@@ -1,0 +1,14 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@ancla/utils": ["../../packages/utils/src"],
+      "@ancla/content": ["../../packages/content/src"]
+    }
+  },
+  "exclude": ["dist", "src/**/*.test.ts"]
+}

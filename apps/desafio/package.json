@@ -1,0 +1,31 @@
+{
+  "name": "desafio",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev --host --port 4322",
+    "start": "node --env-file-if-exists=../../.env ./dist/server/entry.mjs",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "bun test",
+    "astro": "astro",
+    "check": "biome check --write ."
+  },
+  "dependencies": {
+    "@ancla/content": "*",
+    "@ancla/site-ui": "*",
+    "@ancla/utils": "*",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/node": "11.1.13",
+    "@astrojs/vercel": "11.0.22",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.12",
+    "astro-seo": "1.2.0",
+    "dotenv": "^16.6.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "0.5.20"
+  }
+}

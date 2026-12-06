@@ -1,0 +1,12 @@
+---
+// A thin bar that fills as the devotional is read; pure CSS (styles/ReadingProgress.css).
+import { cn } from '@ancla/utils';
+
+const readingProgress = {
+  bar: cn(
+    'reading-progress fixed top-0 left-0 z-50 h-1.5 w-full bg-challenge-ember'
+  ),
+};
+---
+
+<div aria-hidden="true" class={readingProgress.bar}></div>

@@ -1,0 +1,36 @@
+---
+import type { PublicDevotionalSummary } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import DevotionalListItem from '../DevotionalListItem';
+
+interface Props {
+  devotionals: readonly PublicDevotionalSummary[];
+  locale: Locale;
+  timezone: string;
+}
+
+const { devotionals, locale, timezone } = Astro.props;
+const messages = getMessages(locale);
+
+const devotionalList = {
+  container: cn('mx-auto flex max-w-6xl flex-col gap-8 px-5 pt-16'),
+  heading: cn('sr-only'),
+  list: cn('flex flex-col gap-10'),
+};
+---
+
+{
+  devotionals.length > 0 && (
+    <section aria-labelledby="devotionals-title" class={devotionalList.container}>
+      <h2 class={devotionalList.heading} id="devotionals-title">
+        {messages.devotionals}
+      </h2>
+      <ol class={devotionalList.list}>
+        {devotionals.map((devotional, index) => (
+          <DevotionalListItem devotional={devotional} index={index} locale={locale} timezone={timezone} />
+        ))}
+      </ol>
+    </section>
+  )
+}

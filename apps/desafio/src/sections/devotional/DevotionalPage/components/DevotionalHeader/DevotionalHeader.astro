@@ -1,0 +1,60 @@
+---
+import { formatPassageIn, type PublicDevotional } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import ChallengeWordmark from 'src/components/ChallengeWordmark';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
+import { formatDay } from 'src/utils/formatDate';
+import AuthorBadge from '../AuthorBadge';
+
+interface Props {
+  devotional: PublicDevotional;
+  locale: Locale;
+  timezone: string;
+}
+
+const { devotional, locale, timezone } = Astro.props;
+const messages = getMessages(locale);
+
+const devotionalHeader = {
+  container: cn('flex flex-col gap-6'),
+  back: cn(
+    'w-fit text-sm font-bold text-challenge-bark underline-offset-4 hover:underline',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+  cover: cn('aspect-[16/9] w-full rounded-[2rem] object-cover'),
+  day: cn('text-sm font-bold uppercase tracking-wide text-challenge-ember'),
+  title: cn(
+    'font-woodland text-4xl leading-tight text-challenge-sky md:text-6xl'
+  ),
+  meta: cn('flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold'),
+};
+---
+
+<header class={devotionalHeader.container}>
+  <a class={devotionalHeader.back} href={localizePath('/', locale)}>← {messages.back}</a>
+  <ChallengeWordmark bottom={messages.wordmarkBottom} size="compact" top={messages.wordmarkTop} />
+  {
+    devotional.cover && (
+      <ResponsiveImage
+        alt={devotional.cover.alt}
+        class={devotionalHeader.cover}
+        image={devotional.cover.image}
+        loading="eager"
+        sizes="(min-width: 768px) 720px, 100vw"
+      />
+    )
+  }
+  <p class={devotionalHeader.day}>
+    {devotional.edition.title} · {interpolate(messages.day, { day: devotional.day })}
+  </p>
+  <h1 class={devotionalHeader.title}>{devotional.title}</h1>
+  <div class={devotionalHeader.meta}>
+    <AuthorBadge author={devotional.author} />
+    <span>{messages.reading}: {formatPassageIn(devotional.passage, locale)}</span>
+    <span>{interpolate(messages.readingTime, { minutes: devotional.readingMinutes })}</span>
+    <time datetime={devotional.publishAt}>
+      {interpolate(messages.publishedOn, { date: formatDay(devotional.publishAt, locale, timezone) })}
+    </time>
+  </div>
+</header>

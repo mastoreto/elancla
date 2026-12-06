@@ -1,0 +1,26 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
+import type { Locale } from 'src/i18n';
+import ComingSoon from './components/ComingSoon';
+import DevotionalList from './components/DevotionalList';
+import EditionHero from './components/EditionHero';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const { challenge, locale } = Astro.props;
+---
+
+{
+  challenge.edition ? (
+    <>
+      <EditionHero edition={challenge.edition} locale={locale} />
+      <DevotionalList devotionals={challenge.devotionals} locale={locale} timezone={challenge.timezone} />
+    </>
+  ) : (
+    <ComingSoon churchUrl={challenge.church.url || CHURCH_URL_FALLBACK} locale={locale} />
+  )
+}

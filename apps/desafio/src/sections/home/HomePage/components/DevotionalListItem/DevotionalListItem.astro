@@ -1,0 +1,81 @@
+---
+import { formatPassageIn, type PublicDevotionalSummary } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+import { formatDay } from 'src/utils/formatDate';
+
+interface Props {
+  devotional: PublicDevotionalSummary;
+  locale: Locale;
+  timezone: string;
+  /** Alternate sides on wide screens, like the printed challenge. */
+  index: number;
+}
+
+const { devotional, locale, timezone, index } = Astro.props;
+const messages = getMessages(locale);
+const published = devotional.state === 'published' && devotional.slug !== null;
+
+const devotionalListItem = {
+  container: cn(
+    'flex flex-col gap-2',
+    index % 2 === 1 && 'md:items-end md:text-right'
+  ),
+  label: cn('font-woodland text-3xl lowercase text-challenge-sky md:text-5xl'),
+  card: cn(
+    'flex w-full flex-col gap-1 rounded-3xl px-6 py-5 md:max-w-2xl',
+    'transition-transform motion-safe:hover:-translate-y-0.5'
+  ),
+  cardState: {
+    published: cn('bg-challenge-amber text-challenge-ink'),
+    next: cn(
+      'border-2 border-dashed border-challenge-amber text-challenge-bark'
+    ),
+  },
+  title: cn('text-xl font-bold'),
+  meta: cn('text-sm font-semibold'),
+  link: cn(
+    'mt-2 inline-flex w-fit items-center gap-2 font-bold text-challenge-bark underline-offset-4',
+    'hover:underline focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<li class={devotionalListItem.container} data-testid="challenge-devotional">
+  <span aria-hidden="true" class={devotionalListItem.label}>
+    {interpolate(messages.devotional, { day: devotional.day })}
+  </span>
+  <article
+    class={cn(
+      devotionalListItem.card,
+      devotionalListItem.cardState[published ? 'published' : 'next']
+    )}
+  >
+    <h3 class={devotionalListItem.title}>
+      <span class="sr-only">{interpolate(messages.day, { day: devotional.day })}: </span>
+      {devotional.title}
+    </h3>
+    <p class={devotionalListItem.meta}>
+      {messages.reading}: {formatPassageIn(devotional.passage, locale)}
+      {devotional.author.name && ` · ${interpolate(messages.by, { name: devotional.author.name })}`}
+    </p>
+    {
+      published ? (
+        <a class={devotionalListItem.link} href={devotionalPath(devotional.slug as string, locale)}>
+          {messages.read} →
+        </a>
+      ) : (
+        <p class={devotionalListItem.meta}>
+          {interpolate(messages.availableOn, {
+            date: formatDay(devotional.publishAt, locale, timezone),
+          })}
+        </p>
+      )
+    }
+  </article>
+</li>

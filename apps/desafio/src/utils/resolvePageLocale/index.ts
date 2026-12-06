@@ -1,0 +1,1 @@
+export { resolvePageLocale } from './resolvePageLocale';

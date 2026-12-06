@@ -1,6 +1,6 @@
 import type { PublicSermonSummary } from '@ancla/content';
+import { formatPassage } from '@ancla/content';
 import { formatDuration } from 'src/utils/formatDuration';
-import { formatPassage } from 'src/utils/formatPassage';
 import { formatPreachedOn } from 'src/utils/formatPreachedOn';
 import type { SermonCardView } from '../../types';
 
