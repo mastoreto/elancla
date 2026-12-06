@@ -59,10 +59,10 @@
   "closing": {
     "eyebrow": "La obra sigue",
     "title": "Te esperamos este domingo.",
-    "text": "Una iglesia con ancla en el evangelio. {homeTimes}.",
+    "text": "Una iglesia con ancla en el evangelio.",
     "follow": "Síguenos durante la semana",
     "mapLabel": "Mapa de la zona: {street}, Montevideo",
-    "where": "Montevideo · {homeTimes}",
+    "where": "Montevideo",
     "how": "Cómo llegar",
     "since": "· Iglesia Bautista · Montevideo, desde {founded}"
   },

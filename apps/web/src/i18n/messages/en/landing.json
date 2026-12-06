@@ -59,10 +59,10 @@
   "closing": {
     "eyebrow": "The work goes on",
     "title": "We're waiting for you this Sunday.",
-    "text": "A church anchored in the gospel. {homeTimes}.",
+    "text": "A church anchored in the gospel.",
     "follow": "Follow us during the week",
     "mapLabel": "Area map: {street}, Montevideo",
-    "where": "Montevideo · {homeTimes}",
+    "where": "Montevideo",
     "how": "Get directions",
     "since": "· Baptist Church · Montevideo, since {founded}"
   },

@@ -59,10 +59,10 @@
   "closing": {
     "eyebrow": "A obra continua",
     "title": "Esperamos você neste domingo.",
-    "text": "Uma igreja ancorada no evangelho. {homeTimes}.",
+    "text": "Uma igreja ancorada no evangelho.",
     "follow": "Acompanhe-nos durante a semana",
     "mapLabel": "Mapa da região: {street}, Montevidéu",
-    "where": "Montevidéu · {homeTimes}",
+    "where": "Montevidéu",
     "how": "Como chegar",
     "since": "· Igreja Batista · Montevidéu, desde {founded}"
   },
