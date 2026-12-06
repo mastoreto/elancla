@@ -1,46 +1,37 @@
 import type { SimplePageListItemDto } from "@ancla/contracts";
 import Link from "next/link";
-import { StatusPill } from "@/components/dashboard/board/status-pill";
-import { stateLabel, stateTone } from "@/components/editorial/editorial-status-bar";
+import { BoardTableRow, boardTableRowLinkClass } from "@/components/dashboard/board/board-table";
+import { EditorialStatePills } from "@/components/editorial/editorial-state-pills";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 
+/** Shared by the table head and every row so the columns stay aligned. */
+export const PAGES_TABLE_COLUMNS = "minmax(0,2fr) minmax(0,1.4fr)";
+export const PAGES_TABLE_HEADERS = ["Página", "Estado"];
+
 const pageRowWebsitePage = {
-  container: cn(
-    "flex items-center gap-4 rounded-[20px] px-3 py-2.5 transition-colors",
-    "hover:bg-[var(--oro-50)] focus-visible:bg-[var(--oro-50)]",
+  title: cn(
+    "min-w-0 basis-full truncate text-[15px] font-bold sm:basis-auto",
+    boardTableRowLinkClass,
   ),
-  title: cn("min-w-0 flex-1 truncate text-[15px] font-bold"),
   untitled: cn("font-normal text-[var(--tinta-apagada)]"),
-  states: cn("flex flex-wrap items-center gap-1.5"),
 };
 
 interface PageRowProps {
   page: SimplePageListItemDto;
 }
 
-/** One page of the list: its title and where it stands in the editorial workflow. */
+/** One page of the table: its title and where it stands in the editorial workflow. */
 export function PageRow({ page }: PageRowProps) {
-  const { live, working } = page;
   return (
-    <Link
-      className={pageRowWebsitePage.container}
-      href={getChurchRoutePath("website", "pages", page.id)}
-    >
-      <span className={cn(pageRowWebsitePage.title, !page.title && pageRowWebsitePage.untitled)}>
+    <BoardTableRow columns={PAGES_TABLE_COLUMNS}>
+      <Link
+        className={cn(pageRowWebsitePage.title, !page.title && pageRowWebsitePage.untitled)}
+        href={getChurchRoutePath("website", "pages", page.id)}
+      >
         {page.title ?? "Sin título"}
-      </span>
-      <span className={pageRowWebsitePage.states}>
-        {live ? (
-          <StatusPill tone={stateTone(live.state)}>{stateLabel(live.state)}</StatusPill>
-        ) : null}
-        {working ? (
-          <StatusPill tone={stateTone(working.state)}>
-            {live ? `Nueva versión: ${stateLabel(working.state)}` : stateLabel(working.state)}
-          </StatusPill>
-        ) : null}
-        {live || working ? null : <StatusPill tone="ink">Borrador</StatusPill>}
-      </span>
-    </Link>
+      </Link>
+      <EditorialStatePills live={page.live} working={page.working} />
+    </BoardTableRow>
   );
 }

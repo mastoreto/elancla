@@ -4,17 +4,17 @@ import { PERMISSIONS, type PersonProfileDto } from "@ancla/contracts";
 import { Plus } from "lucide-react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import { PersonRow } from "../person-row";
+import { PEOPLE_TABLE_COLUMNS, PEOPLE_TABLE_HEADERS, PersonRow } from "../person-row";
 
 const peopleListPageContentWebsitePage = {
   container: cn("flex flex-col gap-[18px]"),
   intro: cn("flex items-center gap-4"),
   description: cn("flex-1 text-[14.5px] leading-normal text-[var(--tinta-suave)]"),
-  list: cn("flex flex-col gap-1"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
   icon: cn("size-4"),
 };
@@ -43,11 +43,14 @@ export function PeopleListPageContent({ people, defaultLocale }: PeopleListPageC
         {people.length === 0 ? (
           <p className={peopleListPageContentWebsitePage.empty}>Todavía no hay personas.</p>
         ) : (
-          <div className={peopleListPageContentWebsitePage.list}>
-            {people.map((person) => (
-              <PersonRow defaultLocale={defaultLocale} key={person.id} person={person} />
-            ))}
-          </div>
+          <>
+            <BoardTableHead columns={PEOPLE_TABLE_COLUMNS} labels={PEOPLE_TABLE_HEADERS} />
+            <BoardTableList>
+              {people.map((person) => (
+                <PersonRow defaultLocale={defaultLocale} key={person.id} person={person} />
+              ))}
+            </BoardTableList>
+          </>
         )}
       </BoardCard>
     </div>

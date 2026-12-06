@@ -1,1 +1,1 @@
-export { ShowRow } from "./show-row";
+export { SHOWS_TABLE_COLUMNS, SHOWS_TABLE_HEADERS, ShowRow } from "./show-row";

@@ -1,12 +1,13 @@
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import type { CalendarOverview } from "../../lib/loadCalendarOverview";
 import { resolveEventMinistries } from "../../utils/resolveEventMinistries";
 import { suggestNewYear } from "../../utils/suggestNewYear";
 import { CreateYearButton } from "../create-year-button";
-import { EventRow } from "../event-row";
+import { EVENTS_TABLE_COLUMNS, EVENTS_TABLE_HEADERS, EventRow } from "../event-row";
 import { NewEventButton } from "../new-event-button";
 import { PendingYearCard } from "../pending-year-card";
 import { YearBar } from "../year-bar";
@@ -15,7 +16,6 @@ const calendarPageContentCalendarPage = {
   container: cn("flex flex-col gap-[18px]"),
   links: cn("flex flex-wrap items-center gap-2.5"),
   spacer: cn("flex-1"),
-  list: cn("flex flex-col gap-1"),
   empty: cn(
     "flex flex-col items-center gap-3 py-6 text-center text-sm text-[var(--tinta-apagada)]",
   ),
@@ -101,16 +101,19 @@ export function CalendarPageContent({ overview, permissions }: CalendarPageConte
                 Este año todavía no tiene eventos.
               </p>
             ) : (
-              <div className={calendarPageContentCalendarPage.list}>
-                {events.map((event) => (
-                  <EventRow
-                    defaultLocale={defaultLocale}
-                    event={event}
-                    key={event.id}
-                    ministries={resolveEventMinistries(event.ministryIds, ministries)}
-                  />
-                ))}
-              </div>
+              <>
+                <BoardTableHead columns={EVENTS_TABLE_COLUMNS} labels={EVENTS_TABLE_HEADERS} />
+                <BoardTableList>
+                  {events.map((event) => (
+                    <EventRow
+                      defaultLocale={defaultLocale}
+                      event={event}
+                      key={event.id}
+                      ministries={resolveEventMinistries(event.ministryIds, ministries)}
+                    />
+                  ))}
+                </BoardTableList>
+              </>
             )}
           </BoardCard>
         </>

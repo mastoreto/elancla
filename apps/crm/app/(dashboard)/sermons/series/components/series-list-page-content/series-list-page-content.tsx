@@ -2,14 +2,14 @@ import type { SermonSeriesDto } from "@ancla/contracts";
 import { Plus } from "lucide-react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import { ImportSeriesDialog } from "../import-series-dialog";
-import { SeriesRow } from "../series-row";
+import { SERIES_TABLE_COLUMNS, SERIES_TABLE_HEADERS, SeriesRow } from "../series-row";
 
 const seriesListPageContentSermonsPage = {
   actions: cn("flex flex-wrap gap-2"),
-  list: cn("flex flex-col gap-1"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
   icon: cn("size-4"),
 };
@@ -46,11 +46,14 @@ export function SeriesListPageContent({ series, defaultLocale }: SeriesListPageC
       {series.length === 0 ? (
         <p className={seriesListPageContentSermonsPage.empty}>Todavía no hay series.</p>
       ) : (
-        <div className={seriesListPageContentSermonsPage.list}>
-          {series.map((item) => (
-            <SeriesRow defaultLocale={defaultLocale} key={item.id} series={item} />
-          ))}
-        </div>
+        <>
+          <BoardTableHead columns={SERIES_TABLE_COLUMNS} labels={SERIES_TABLE_HEADERS} />
+          <BoardTableList>
+            {series.map((item) => (
+              <SeriesRow defaultLocale={defaultLocale} key={item.id} series={item} />
+            ))}
+          </BoardTableList>
+        </>
       )}
     </BoardCard>
   );

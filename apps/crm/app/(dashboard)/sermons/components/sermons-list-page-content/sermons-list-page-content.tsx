@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { BoardPagination } from "@/components/dashboard/board/board-pagination";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { ContentSectionTabs, paginate } from "@/components/dashboard/content";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
@@ -14,7 +15,7 @@ import type { SermonFilters, SermonSeriesOption } from "../../types";
 import { filterSermons, NO_SERMON_FILTERS } from "../../utils/filterSermons";
 import { sermonPreacherOptions } from "../../utils/sermonPreacherOptions";
 import { NewSermonDialog } from "../new-sermon-dialog";
-import { SermonRow } from "../sermon-row";
+import { SERMONS_TABLE_COLUMNS, SERMONS_TABLE_HEADERS, SermonRow } from "../sermon-row";
 import { SermonsToolbar } from "../sermons-toolbar";
 
 const SERMONS_PAGE_SIZE = 20;
@@ -23,8 +24,6 @@ const sermonsListPageContentSermonsPage = {
   container: cn("flex flex-col gap-[18px]"),
   intro: cn("flex flex-wrap items-center gap-4"),
   description: cn("min-w-60 flex-1 text-[14.5px] leading-normal text-[var(--tinta-suave)]"),
-  list: cn("flex flex-col gap-1"),
-  legend: cn("flex justify-end gap-4 px-3 text-xs font-bold text-[var(--tinta-apagada)]"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -75,15 +74,14 @@ export function SermonsListPageContent({ sermons, series }: SermonsListPageConte
               : "Ningún sermón coincide con los filtros."}
           </p>
         ) : (
-          <div className={sermonsListPageContentSermonsPage.list}>
-            <div aria-hidden="true" className={sermonsListPageContentSermonsPage.legend}>
-              <span>Estado</span>
-              <span>Vistas</span>
-            </div>
-            {paged.items.map((sermon) => (
-              <SermonRow key={sermon.id} sermon={sermon} />
-            ))}
-          </div>
+          <>
+            <BoardTableHead columns={SERMONS_TABLE_COLUMNS} labels={SERMONS_TABLE_HEADERS} />
+            <BoardTableList>
+              {paged.items.map((sermon) => (
+                <SermonRow key={sermon.id} sermon={sermon} />
+              ))}
+            </BoardTableList>
+          </>
         )}
         <BoardPagination
           onPageChange={setPage}

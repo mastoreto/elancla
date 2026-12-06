@@ -4,19 +4,22 @@ import { type AnnouncementListItemDto, PERMISSIONS } from "@ancla/contracts";
 import { Plus } from "lucide-react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
+import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import { AnnouncementRow } from "../announcement-row";
+import {
+  ANNOUNCEMENTS_TABLE_COLUMNS,
+  ANNOUNCEMENTS_TABLE_HEADERS,
+  AnnouncementRow,
+} from "../announcement-row";
 
 const announcementsListPageContentAnnouncementsPage = {
   container: cn("flex flex-col gap-[18px]"),
   intro: cn("flex flex-wrap items-center gap-4"),
   description: cn("min-w-60 flex-1 text-[14.5px] leading-normal text-[var(--tinta-suave)]"),
   icon: cn("size-4"),
-  list: cn("flex flex-col gap-1"),
-  legend: cn("flex justify-end gap-4 px-3 text-xs font-bold text-[var(--tinta-apagada)]"),
   empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
@@ -59,22 +62,21 @@ export function AnnouncementsListPageContent({
             Todavía no hay avisos.
           </p>
         ) : (
-          <div className={announcementsListPageContentAnnouncementsPage.list}>
-            <div
-              aria-hidden="true"
-              className={announcementsListPageContentAnnouncementsPage.legend}
-            >
-              <span>Estado</span>
-              <span>Prioridad</span>
-            </div>
-            {announcements.map((announcement) => (
-              <AnnouncementRow
-                announcement={announcement}
-                key={announcement.id}
-                timezone={timezone}
-              />
-            ))}
-          </div>
+          <>
+            <BoardTableHead
+              columns={ANNOUNCEMENTS_TABLE_COLUMNS}
+              labels={ANNOUNCEMENTS_TABLE_HEADERS}
+            />
+            <BoardTableList>
+              {announcements.map((announcement) => (
+                <AnnouncementRow
+                  announcement={announcement}
+                  key={announcement.id}
+                  timezone={timezone}
+                />
+              ))}
+            </BoardTableList>
+          </>
         )}
       </BoardCard>
     </div>
