@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { sermonSnapshot } from "@ancla/contracts";
-import { emptyPassage } from "../passageValues";
+import { emptyPassage } from "@/components/content/passage-row";
 import { parseTags, toSermonFormValues, toSermonSnapshot } from "./sermonFormValues";
 
 const LOCALES = ["es", "en"] as const;

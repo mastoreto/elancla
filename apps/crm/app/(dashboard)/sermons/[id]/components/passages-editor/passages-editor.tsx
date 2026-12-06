@@ -2,11 +2,10 @@
 
 import { SERMON_PASSAGES_MAX_COUNT } from "@ancla/contracts";
 import { Plus } from "lucide-react";
+import { emptyPassage, PassageRow } from "@/components/content/passage-row";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { cn } from "@/lib/utils";
 import type { PassageErrors, PassageValues } from "../../types";
-import { emptyPassage } from "../../utils/passageValues";
-import { PassageRow } from "../passage-row";
 
 const passagesEditorSermonsPage = {
   container: cn("flex flex-col gap-3"),

@@ -3,8 +3,8 @@ import {
   type BlogRichTextDoc,
   blogPostDraftSnapshot,
 } from "@ancla/contracts";
+import { fromDateTimeLocal, toDateTimeLocal, todayInputValue } from "@/lib/dateTimeLocal";
 import type { PostCoverValues, PostFormValues, PostTranslationValues } from "../../types";
-import { fromDateTimeLocal, toDateTimeLocal, todayInputValue } from "../dateTimeLocal";
 
 export const EMPTY_BODY: BlogRichTextDoc = { type: "doc", content: [{ type: "paragraph" }] };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { EditablePersonContext } from "@ancla/contracts";
 import { useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/apiClient";
@@ -14,11 +15,14 @@ interface NewAuthor {
 
 interface UseCreateAuthor {
   busy: boolean;
-  /** Creates a person with the blog author role; `null` when it failed (already reported). */
+  /** Creates a person with the given author role; `null` when it failed (already reported). */
   create: (author: NewAuthor) => Promise<{ id: string; name: string } | null>;
 }
 
-export function useCreateAuthor(defaultLocale: string): UseCreateAuthor {
+export function useCreateAuthor(
+  defaultLocale: string,
+  context: EditablePersonContext,
+): UseCreateAuthor {
   const [busy, setBusy] = useState(false);
 
   async function create({ name, title }: NewAuthor) {
@@ -32,7 +36,7 @@ export function useCreateAuthor(defaultLocale: string): UseCreateAuthor {
           translations: {},
           roles: [
             {
-              context: "blog-author",
+              context,
               visible: true,
               order: 0,
               translations: { [defaultLocale]: { title, stats: [] } },

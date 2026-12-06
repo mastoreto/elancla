@@ -10,15 +10,15 @@ import {
 } from "@/components/dashboard/board/board-form";
 import { RowIconButton } from "@/components/dashboard/board/row-icon-button";
 import { cn } from "@/lib/utils";
-import { BIBLE_BOOK_NAMES } from "../../data/bibleBookNames";
-import type { PassageErrors, PassageValues } from "../../types";
+import { BIBLE_BOOK_NAMES } from "./data";
+import type { PassageErrors, PassageValues } from "./types";
 
 const BOOK_OPTIONS: BoardSelectOption[] = BIBLE_BOOKS.map(({ code }) => ({
   value: code,
   label: BIBLE_BOOK_NAMES[code],
 }));
 
-const passageRowSermonsPage = {
+const passageRowContent = {
   container: cn("flex flex-col gap-3 rounded-[20px] bg-[var(--oro-50)] p-4"),
   header: cn("flex items-center justify-between"),
   title: cn("text-[13px] font-bold text-[var(--tinta-suave)]"),
@@ -46,12 +46,12 @@ export function PassageRow({
   const id = `sermon-passage-${passage.key}`;
   const book = bibleBookCode.safeParse(passage.book);
   return (
-    <div className={passageRowSermonsPage.container} data-testid="sermon-passage-row">
-      <div className={passageRowSermonsPage.header}>
-        <span className={passageRowSermonsPage.title}>Pasaje {position}</span>
+    <div className={passageRowContent.container} data-testid="sermon-passage-row">
+      <div className={passageRowContent.header}>
+        <span className={passageRowContent.title}>Pasaje {position}</span>
         {disabled ? null : (
           <RowIconButton label={`Quitar el pasaje ${position}`} onClick={onRemove}>
-            <Trash2 aria-hidden="true" className={passageRowSermonsPage.icon} />
+            <Trash2 aria-hidden="true" className={passageRowContent.icon} />
           </RowIconButton>
         )}
       </div>

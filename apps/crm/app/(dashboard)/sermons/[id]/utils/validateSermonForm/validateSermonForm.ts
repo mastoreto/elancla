@@ -11,13 +11,13 @@ import {
   SERMON_TITLE_MAX_LENGTH,
   sermonSnapshot,
 } from "@ancla/contracts";
+import { validatePassage } from "@/components/content/passage-row";
 import type {
   SermonFormErrors,
   SermonFormValues,
   SermonGeneralField,
   SermonTranslationField,
 } from "../../types";
-import { validatePassage } from "../passageValues";
 import { keptPassages, toSermonSnapshot } from "../sermonFormValues";
 
 const TRANSLATION_MESSAGES: Record<SermonTranslationField, string> = {

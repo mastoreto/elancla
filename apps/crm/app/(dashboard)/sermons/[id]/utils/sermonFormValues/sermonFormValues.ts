@@ -1,7 +1,11 @@
 import { type SermonTranslation, sermonSnapshot } from "@ancla/contracts";
+import {
+  isPassageBlank,
+  passageFromStored,
+  toPassageInput,
+} from "@/components/content/passage-row";
 import { slugify } from "@/lib/slugify";
 import type { AttachmentValues, SermonFormValues, SermonTranslationValues } from "../../types";
-import { isPassageBlank, passageFromStored, toPassageInput } from "../passageValues";
 import { EMPTY_RICH_TEXT, isRichTextEmpty, richTextForEditor } from "../richTextValue";
 
 /** What the editor can say about a PDF it only knows by id. */

@@ -3,6 +3,7 @@
 import { type EditorialStatusDto, PERMISSIONS } from "@ancla/contracts";
 import { useState } from "react";
 import { toast } from "sonner";
+import { NewAuthorSheet } from "@/components/content/new-author-sheet";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardFormFooter } from "@/components/dashboard/board/board-form";
 import { BoardTabs } from "@/components/dashboard/board/board-tabs";
@@ -27,7 +28,6 @@ import {
   type PostValidationMode,
   validatePostForm,
 } from "../../utils/validatePostForm";
-import { NewAuthorSheet } from "../new-author-sheet";
 import { PostCoverCard } from "../post-cover-card";
 import { PostDetailsCard } from "../post-details-card";
 import { PostLocaleCard } from "../post-locale-card";

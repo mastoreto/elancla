@@ -1,0 +1,1 @@
+export { editionTitle } from "./editionTitle";

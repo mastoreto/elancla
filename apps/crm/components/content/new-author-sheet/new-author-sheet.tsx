@@ -1,6 +1,10 @@
 "use client";
 
-import { PERSON_NAME_MAX_LENGTH, PERSON_TITLE_MAX_LENGTH } from "@ancla/contracts";
+import {
+  type EditablePersonContext,
+  PERSON_NAME_MAX_LENGTH,
+  PERSON_TITLE_MAX_LENGTH,
+} from "@ancla/contracts";
 import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
@@ -14,9 +18,9 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { useCreateAuthor } from "../../hooks/useCreateAuthor";
+import { useCreateAuthor } from "./hooks/useCreateAuthor";
 
-const newAuthorSheetBlogPage = {
+const newAuthorSheetContent = {
   trigger: cn("self-start"),
   icon: cn("size-4"),
   content: cn("w-full overflow-y-auto sm:max-w-md"),
@@ -25,15 +29,21 @@ const newAuthorSheetBlogPage = {
 
 interface NewAuthorSheetProps {
   defaultLocale: string;
+  /** The role the new person gets: a blog author by default, or a devotional author (D-61). */
+  context?: Extract<EditablePersonContext, "blog-author" | "devotional-author">;
   onCreated: (author: { id: string; name: string }) => void;
 }
 
-/** Adds a blog author without leaving the post. */
-export function NewAuthorSheet({ defaultLocale, onCreated }: NewAuthorSheetProps) {
+/** Adds an author (person with the given role) without leaving the content being edited. */
+export function NewAuthorSheet({
+  defaultLocale,
+  context = "blog-author",
+  onCreated,
+}: NewAuthorSheetProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
-  const { busy, create } = useCreateAuthor(defaultLocale);
+  const { busy, create } = useCreateAuthor(defaultLocale, context);
   const complete = name.trim() !== "" && title.trim() !== "";
 
   async function submit(event: FormEvent): Promise<void> {
@@ -49,19 +59,19 @@ export function NewAuthorSheet({ defaultLocale, onCreated }: NewAuthorSheetProps
   return (
     <Sheet onOpenChange={setOpen} open={open}>
       <SheetTrigger asChild={true}>
-        <BoardButton className={newAuthorSheetBlogPage.trigger} size="sm" variant="soft">
-          <Plus aria-hidden="true" className={newAuthorSheetBlogPage.icon} />
+        <BoardButton className={newAuthorSheetContent.trigger} size="sm" variant="soft">
+          <Plus aria-hidden="true" className={newAuthorSheetContent.icon} />
           Nuevo autor
         </BoardButton>
       </SheetTrigger>
-      <SheetContent className={newAuthorSheetBlogPage.content}>
+      <SheetContent className={newAuthorSheetContent.content}>
         <SheetHeader>
           <SheetTitle>Nuevo autor</SheetTitle>
           <SheetDescription>
             La foto y la biografía se completan después en Sitio web → Personas.
           </SheetDescription>
         </SheetHeader>
-        <form className={newAuthorSheetBlogPage.form} onSubmit={(event) => void submit(event)}>
+        <form className={newAuthorSheetContent.form} onSubmit={(event) => void submit(event)}>
           <BoardInput
             id="new-author-name"
             label="Nombre"
