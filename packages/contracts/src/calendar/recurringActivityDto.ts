@@ -61,9 +61,10 @@ const activityFields = {
   placeId: z.uuid().nullable(),
   serviceKind: serviceKind.nullable(),
   isPublic: z.boolean(),
-  showOnHome: z.boolean(),
-  activeFrom: calendarDate.nullable(),
-  activeTo: calendarDate.nullable(),
+  // Defaults keep bodies written before these fields valid.
+  showOnHome: z.boolean().default(false),
+  activeFrom: calendarDate.nullable().default(null),
+  activeTo: calendarDate.nullable().default(null),
   /** `null` makes the activity fixed; a year ties it to that calendar year. */
   year: calendarYearNumber.nullable(),
   annualReview: z.boolean(),

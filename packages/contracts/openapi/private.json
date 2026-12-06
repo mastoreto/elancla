@@ -25879,21 +25879,24 @@
                     "type": "boolean"
                   },
                   "showOnHome": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "default": false
                   },
                   "activeFrom": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
                   },
                   "activeTo": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
                   },
                   "year": {
                     "type": [
@@ -25940,9 +25943,6 @@
                   "placeId",
                   "serviceKind",
                   "isPublic",
-                  "showOnHome",
-                  "activeFrom",
-                  "activeTo",
                   "year",
                   "annualReview",
                   "ministryIds",
@@ -26325,21 +26325,24 @@
                     "type": "boolean"
                   },
                   "showOnHome": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "default": false
                   },
                   "activeFrom": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
                   },
                   "activeTo": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "default": null
                   },
                   "year": {
                     "type": [
@@ -26390,9 +26393,6 @@
                   "placeId",
                   "serviceKind",
                   "isPublic",
-                  "showOnHome",
-                  "activeFrom",
-                  "activeTo",
                   "year",
                   "annualReview",
                   "ministryIds",
