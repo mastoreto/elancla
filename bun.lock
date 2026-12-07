@@ -16,6 +16,7 @@
       "name": "@ancla/api",
       "version": "1.0.0",
       "dependencies": {
+        "@ancla/content": "*",
         "@ancla/contracts": "*",
         "@ancla/db": "*",
         "@ancla/emails": "*",
