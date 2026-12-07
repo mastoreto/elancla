@@ -1,0 +1,1 @@
+export { useDeleteDevotional } from "./useDeleteDevotional";

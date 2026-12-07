@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { emptyPassage } from "../passageValues";
+import { emptyPassage } from "@/components/content/passage-row";
 import { toSermonFormValues } from "../sermonFormValues";
 import { hasSermonFormErrors, validateSermonForm } from "./validateSermonForm";
 
