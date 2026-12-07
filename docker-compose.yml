@@ -200,6 +200,22 @@ services:
       - "${WEB_PORT:-8080}:4321"
     restart: unless-stopped
 
+  # Desafío de verano (apps/desafio, D-61): its own site key (D-60), same image recipe.
+  desafio:
+    profiles: ["app", "desafio"]
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        APP: desafio
+    environment:
+      API_URL: ${WEB_API_URL:-http://admin:3000}
+      CHALLENGE_SITE_API_KEY: ${CHALLENGE_SITE_API_KEY:-}
+      SITE_CHURCH_SLUG: ${SITE_CHURCH_SLUG:-el-ancla}
+    ports:
+      - "${DESAFIO_PORT:-8081}:4321"
+    restart: unless-stopped
+
 volumes:
   ancla-pgdata:
   ancla-s3data:

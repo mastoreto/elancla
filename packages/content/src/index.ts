@@ -18,6 +18,13 @@ export {
   type PublicAnnouncements,
 } from "./announcements";
 export {
+  BIBLE_BOOK_NAMES,
+  bibleBookName,
+  formatPassage,
+  formatPassageIn,
+  type PassageParts,
+} from "./bibleBooks";
+export {
   type BlogIndexLoader,
   type BlogLoaderOptions,
   createBlogIndexLoader,

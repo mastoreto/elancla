@@ -1,0 +1,44 @@
+@import "tailwindcss";
+/* The church's Futura (the wordmark), shared with the other public sites. */
+@import "@ancla/site-ui/styles/brandFonts.css";
+@import "./ChallengeWordmark.css" layer(components);
+@import "./ReadingProgress.css" layer(components);
+@source "../../../../packages/site-ui/src";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Summer identity of the challenge (D-61): a documented brand exception that lives only in this
+ * app. PP Woodland is licensed for the web; Montserrat comes from the Astro Fonts API.
+ */
+@theme {
+  --color-challenge-sky: #37d0ff;
+  --color-challenge-sky-muted: #65b7d0;
+  --color-challenge-sun: #ffc72e;
+  --color-challenge-amber: #ffb938;
+  --color-challenge-ember: #ff7738;
+  --color-challenge-bark: #80675c;
+  --color-challenge-ink: #1f2a30;
+  --color-challenge-paper: #fffaf0;
+
+  --font-woodland: "Woodland", var(--face-montserrat), sans-serif;
+  --font-sans: var(--face-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Woodland";
+  src:
+    url("/fonts/PPWoodland-Bold.woff2") format("woff2"),
+    url("/fonts/PPWoodland-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html {
+  scrollbar-color: var(--color-challenge-sun) transparent;
+}
+
+body {
+  background-color: var(--color-challenge-paper);
+  color: var(--color-challenge-ink);
+}

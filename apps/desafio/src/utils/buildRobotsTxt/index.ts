@@ -1,0 +1,1 @@
+export { buildRobotsTxt } from './buildRobotsTxt';

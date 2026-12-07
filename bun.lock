@@ -90,6 +90,27 @@
         "typescript": "5.7.3",
       },
     },
+    "apps/desafio": {
+      "name": "desafio",
+      "version": "0.0.1",
+      "dependencies": {
+        "@ancla/content": "*",
+        "@ancla/site-ui": "*",
+        "@ancla/utils": "*",
+        "@astrojs/check": "0.9.12",
+        "@astrojs/node": "11.1.13",
+        "@astrojs/vercel": "11.0.22",
+        "@tailwindcss/vite": "4.3.5",
+        "astro": "7.4.12",
+        "astro-seo": "1.2.0",
+        "dotenv": "^16.6.1",
+        "tailwindcss": "4.3.5",
+        "typescript": "^5.7.3",
+      },
+      "devDependencies": {
+        "@tailwindcss/typography": "0.5.20",
+      },
+    },
     "apps/web": {
       "name": "web",
       "version": "0.0.1",
@@ -1261,6 +1282,8 @@
     "depd": ["depd@2.0.0", "", {}, "sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw=="],
 
     "dequal": ["dequal@2.0.3", "", {}, "sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA=="],
+
+    "desafio": ["desafio@workspace:apps/desafio"],
 
     "destr": ["destr@2.0.5", "", {}, "sha512-ugFTXCtDZunbzasqBxrK93Ik/DRYsO6S/fedkWEMKqt04xZ4csmnmwGDBAb07QWNaGMAmnTIemsYZCksjATwsA=="],
 

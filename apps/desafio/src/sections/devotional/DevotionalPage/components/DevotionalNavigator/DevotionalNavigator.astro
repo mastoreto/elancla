@@ -1,0 +1,58 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+
+interface Props {
+  previous: PublicDevotional['previous'];
+  next: PublicDevotional['next'];
+  locale: Locale;
+}
+
+const { previous, next, locale } = Astro.props;
+const messages = getMessages(locale);
+
+const devotionalNavigator = {
+  container: cn('grid gap-4 sm:grid-cols-2'),
+  link: cn(
+    'flex flex-col gap-1 rounded-3xl bg-challenge-amber px-6 py-5 text-challenge-ink',
+    'transition-transform motion-safe:hover:-translate-y-0.5',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+  next: cn('sm:col-start-2 sm:text-right'),
+  label: cn('text-xs font-bold uppercase tracking-wide text-challenge-bark'),
+  title: cn('font-bold'),
+};
+---
+
+{
+  (previous || next) && (
+    <nav aria-label={messages.devotionals} class={devotionalNavigator.container}>
+      {previous && (
+        <a class={devotionalNavigator.link} href={devotionalPath(previous.slug, locale)} rel="prev">
+          <span class={devotionalNavigator.label}>
+            ← {messages.previous} · {interpolate(messages.day, { day: previous.day })}
+          </span>
+          <span class={devotionalNavigator.title}>{previous.title}</span>
+        </a>
+      )}
+      {next && (
+        <a
+          class={cn(devotionalNavigator.link, devotionalNavigator.next)}
+          href={devotionalPath(next.slug, locale)}
+          rel="next"
+        >
+          <span class={devotionalNavigator.label}>
+            {messages.next} · {interpolate(messages.day, { day: next.day })} →
+          </span>
+          <span class={devotionalNavigator.title}>{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

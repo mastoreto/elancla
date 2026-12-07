@@ -1,0 +1,28 @@
+---
+import { formatPassageIn, type PublicChallengeEdition } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n';
+import { formatCalendarDay } from 'src/utils/formatDate';
+
+interface Props {
+  reading: PublicChallengeEdition['readings'][number];
+  locale: Locale;
+}
+
+const { reading, locale } = Astro.props;
+
+const readingCard = {
+  container: cn(
+    'flex flex-col gap-1 rounded-3xl bg-challenge-sun px-6 py-5 text-challenge-ink'
+  ),
+  passage: cn('font-woodland text-3xl lowercase md:text-4xl'),
+  dates: cn('text-sm font-bold uppercase tracking-wide'),
+};
+---
+
+<li class={readingCard.container}>
+  <span class={readingCard.passage}>{formatPassageIn(reading.passage, locale)}</span>
+  <span class={readingCard.dates}>
+    {formatCalendarDay(reading.startsOn, locale)} – {formatCalendarDay(reading.endsOn, locale)}
+  </span>
+</li>

@@ -1,0 +1,36 @@
+---
+import { cn } from '@ancla/utils';
+import ChallengeWordmark from 'src/components/ChallengeWordmark';
+import { defaultLocale, getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+
+const locale = defaultLocale;
+const messages = getMessages(locale);
+Astro.response.status = 404;
+
+const notFound = {
+  container: cn('mx-auto flex max-w-3xl flex-col items-start gap-6 px-5 py-16'),
+  title: cn('text-2xl font-bold'),
+  link: cn(
+    'rounded-full bg-challenge-ink px-6 py-3 font-bold text-challenge-paper',
+    'hover:bg-challenge-bark focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+};
+---
+
+<Layout
+  church={{ name: '', url: '' }}
+  description={messages.notFoundText}
+  languageLinks={Object.fromEntries(locales.map((code) => [code, localizePath('/', code)]))}
+  locale={locale}
+  noindex={true}
+  path="/404"
+  title={messages.notFoundTitle}
+>
+  <section class={notFound.container}>
+    <ChallengeWordmark as="p" bottom="404" top={messages.wordmarkTop} />
+    <h1 class={notFound.title}>{messages.notFoundTitle}</h1>
+    <p>{messages.notFoundText}</p>
+    <a class={notFound.link} href={localizePath('/', locale)}>{messages.home}</a>
+  </section>
+</Layout>

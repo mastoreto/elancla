@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { E2E_USERS, expect, login, test } from "./support";
+import { DESAFIO_URL, E2E_USERS, expect, login, test } from "./support";
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
 const TEST_TIMEOUT_MS = 120_000;
@@ -73,6 +73,36 @@ test("an admin creates an edition, activates it and publishes a devotional", asy
   await expect(
     page.getByTestId("challenge-devotional-row").filter({ hasText: DEVOTIONAL_TITLE }),
   ).toContainText(AUTHOR_NAME);
+});
+
+test("the challenge site shows the published devotional, then 'coming soon' without an edition", async ({
+  page,
+}) => {
+  test.setTimeout(TEST_TIMEOUT_MS);
+  await expect(async () => {
+    await page.goto(DESAFIO_URL);
+    await expect(
+      page.getByTestId("challenge-devotional").filter({ hasText: DEVOTIONAL_TITLE }),
+    ).toBeVisible();
+  }).toPass({ timeout: 20_000 });
+  await page
+    .getByTestId("challenge-devotional")
+    .filter({ hasText: DEVOTIONAL_TITLE })
+    .getByRole("link")
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEVOTIONAL_TITLE);
+  await expect(page.getByText(AUTHOR_NAME).first()).toBeVisible();
+
+  await login(page, E2E_USERS.admin);
+  await page.goto(CHALLENGES_ROUTE);
+  await page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }).click();
+  await page.getByTestId("challenge-edition-activate").click();
+  await page.getByRole("button", { name: "Desactivar", exact: true }).click();
+  await expect(page.getByText("El sitio quedó sin edición activa")).toBeVisible();
+  await expect(async () => {
+    await page.goto(DESAFIO_URL);
+    await expect(page.getByTestId("challenge-coming-soon")).toBeVisible();
+  }).toPass({ timeout: 20_000 });
 });
 
 test("an editor without `publish` cannot activate an edition", async ({ page }) => {

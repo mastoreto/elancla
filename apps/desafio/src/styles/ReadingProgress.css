@@ -1,0 +1,26 @@
+/*
+ * The reading progress bar of a devotional, driven by the page scroll with a scroll timeline: no
+ * JavaScript. Tailwind cannot express `animation-timeline`, so it lives here. Without support (or
+ * with reduced motion) the bar is simply not shown.
+ */
+.reading-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress {
+      display: block;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: reading-progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes reading-progress-grow {
+  to {
+    transform: scaleX(1);
+  }
+}

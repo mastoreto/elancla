@@ -1,0 +1,39 @@
+---
+// The challenge's own wordmark (D-61): the outlined top line over the solid bottom one.
+import { cn } from '@ancla/utils';
+
+interface Props {
+  top: string;
+  bottom: string;
+  size?: 'hero' | 'compact';
+  /** `h1` on the home, `p` elsewhere (a page has a single h1). */
+  as?: 'h1' | 'p';
+  class?: string;
+}
+
+const {
+  top,
+  bottom,
+  size = 'hero',
+  as: Tag = 'p',
+  class: className,
+} = Astro.props;
+
+const challengeWordmark = {
+  container: cn(
+    'flex flex-col font-woodland leading-[0.85] lowercase',
+    className
+  ),
+  size: {
+    hero: cn('text-[clamp(3.5rem,14vw,9rem)]'),
+    compact: cn('text-4xl md:text-5xl'),
+  },
+  top: cn('challenge-wordmark-outline'),
+  bottom: cn('text-challenge-sky'),
+} satisfies Record<string, unknown>;
+---
+
+<Tag class={cn(challengeWordmark.container, challengeWordmark.size[size])}>
+  <span class={challengeWordmark.top}>{top}</span>{' '}
+  <span class={challengeWordmark.bottom}>{bottom}</span>
+</Tag>
