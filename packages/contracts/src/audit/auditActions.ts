@@ -132,6 +132,18 @@ export const AUDIT_ACTIONS = {
     deleted: "podcastEpisode.deleted",
     linksUpdated: "podcastEpisode.linksUpdated",
   },
+  challengeEdition: {
+    created: "challengeEdition.created",
+    updated: "challengeEdition.updated",
+    deleted: "challengeEdition.deleted",
+    activated: "challengeEdition.activated",
+    deactivated: "challengeEdition.deactivated",
+  },
+  challengeDevotional: {
+    created: "challengeDevotional.created",
+    deleted: "challengeDevotional.deleted",
+    imported: "challengeDevotional.imported",
+  },
   announcement: {
     created: "announcement.created",
     deleted: "announcement.deleted",

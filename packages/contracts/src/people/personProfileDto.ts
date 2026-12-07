@@ -9,6 +9,7 @@ export const PERSON_CONTEXTS = [
   "preacher",
   "ministry-leader",
   "podcast-host",
+  "devotional-author",
 ] as const;
 export const personContext = z.enum(PERSON_CONTEXTS);
 /**
@@ -20,6 +21,7 @@ export const EDITABLE_PERSON_CONTEXTS = [
   "blog-author",
   "preacher",
   "podcast-host",
+  "devotional-author",
 ] as const;
 export const editablePersonContext = z.enum(EDITABLE_PERSON_CONTEXTS);
 export type PersonContext = z.infer<typeof personContext>;

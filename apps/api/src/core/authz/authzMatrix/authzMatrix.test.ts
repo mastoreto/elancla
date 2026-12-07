@@ -1985,6 +1985,106 @@ const rows: MatrixRow[] = [
     },
   ]),
 
+  // summer challenge (D-61): view lists, create/edit/delete write, publish activates an edition.
+  ...(
+    [
+      ["GET", "/challenges/editions", undefined],
+      ["POST", "/challenges/editions", {}],
+      ["PUT", `/challenges/editions/${UNKNOWN_ID}`, {}],
+      ["DELETE", `/challenges/editions/${UNKNOWN_ID}`, undefined],
+      ["PUT", "/challenges/active-edition", { editionId: null }],
+      ["GET", "/challenges/devotionals", undefined],
+      ["POST", "/challenges/devotionals", {}],
+      ["DELETE", `/challenges/devotionals/${UNKNOWN_ID}`, undefined],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+    {
+      who: PERMISSIONS.announcements.publish,
+      caller: [grant(PERMISSIONS.announcements.publish)],
+      method,
+      path,
+      body,
+      expected: 403,
+    },
+  ]),
+  ...(
+    [
+      [
+        "GET",
+        "/challenges/editions",
+        undefined,
+        PERMISSIONS.challenges.view,
+        200,
+      ],
+      ["POST", "/challenges/editions", {}, PERMISSIONS.challenges.create, 400],
+      [
+        "PUT",
+        `/challenges/editions/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "DELETE",
+        `/challenges/editions/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.challenges.delete,
+        404,
+      ],
+      [
+        "PUT",
+        "/challenges/active-edition",
+        { editionId: UNKNOWN_ID },
+        PERMISSIONS.challenges.publish,
+        404,
+      ],
+      [
+        "POST",
+        "/challenges/devotionals",
+        {},
+        PERMISSIONS.challenges.create,
+        400,
+      ],
+      [
+        "DELETE",
+        `/challenges/devotionals/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.challenges.delete,
+        404,
+      ],
+    ] as const
+  ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
+    {
+      who: permission,
+      caller: [grant(permission)],
+      method,
+      path,
+      body,
+      expected: allowed,
+    },
+    ...(permission === PERMISSIONS.challenges.view
+      ? []
+      : [
+          {
+            who: PERMISSIONS.challenges.view,
+            caller: [grant(PERMISSIONS.challenges.view)],
+            method,
+            path,
+            body,
+            expected: 403,
+          } satisfies MatrixRow,
+        ]),
+  ]),
+
   // announcements: view lists, create makes one with its first draft, delete removes one that is not
   // live. The content goes through the editorial workflow.
   ...(

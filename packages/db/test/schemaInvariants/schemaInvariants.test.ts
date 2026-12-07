@@ -23,6 +23,7 @@ const TABLES_WITHOUT_TENANT = new Set([
   "category_translations",
   "ministry_category_translations",
   "series_translations",
+  "challenge_edition_translations",
   "sermon_series_translations",
   "podcast_show_translations",
   "newsletter_issue_translations",

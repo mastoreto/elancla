@@ -1,0 +1,1 @@
+export { deleteDevotional } from "./deleteDevotional";

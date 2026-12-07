@@ -598,7 +598,8 @@
                 "blog-author",
                 "preacher",
                 "ministry-leader",
-                "podcast-host"
+                "podcast-host",
+                "devotional-author"
               ]
             },
             "required": true,

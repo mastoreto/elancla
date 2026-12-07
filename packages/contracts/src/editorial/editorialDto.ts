@@ -12,6 +12,7 @@ export const EDITORIAL_CONTENT_TYPES = [
   "sermon",
   "podcast-episode",
   "announcement",
+  "challenge-devotional",
 ] as const;
 export const editorialContentTypeParam = z.enum(EDITORIAL_CONTENT_TYPES);
 export type EditorialContentTypeParam = z.infer<

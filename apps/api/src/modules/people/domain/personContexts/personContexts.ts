@@ -7,6 +7,7 @@ export const CONTEXT_TO_DB: Record<PersonContext, DbPersonContext> = {
   "blog-author": "BLOG_AUTHOR",
   preacher: "PREACHER",
   "podcast-host": "PODCAST_HOST",
+  "devotional-author": "DEVOTIONAL_AUTHOR",
   "ministry-leader": "MINISTRY_LEADER",
 };
 
@@ -15,6 +16,7 @@ export const CONTEXT_FROM_DB: Record<DbPersonContext, PersonContext> = {
   BLOG_AUTHOR: "blog-author",
   PREACHER: "preacher",
   PODCAST_HOST: "podcast-host",
+  DEVOTIONAL_AUTHOR: "devotional-author",
   MINISTRY_LEADER: "ministry-leader",
 };
 
@@ -26,4 +28,5 @@ export const EDITABLE_CONTEXT_FROM_DB: Partial<
   BLOG_AUTHOR: "blog-author",
   PREACHER: "preacher",
   PODCAST_HOST: "podcast-host",
+  DEVOTIONAL_AUTHOR: "devotional-author",
 };

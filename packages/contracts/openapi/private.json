@@ -216,6 +216,7 @@
                               "content.sermons",
                               "content.podcasts",
                               "content.announcements",
+                              "content.challenges",
                               "content.newsletter",
                               "calendar.internal",
                               "calendar.year",
@@ -2392,6 +2393,7 @@
                                 "content.sermons",
                                 "content.podcasts",
                                 "content.announcements",
+                                "content.challenges",
                                 "content.newsletter",
                                 "calendar.internal",
                                 "calendar.year",
@@ -2433,7 +2435,7 @@
                           ],
                           "additionalProperties": false
                         },
-                        "maxItems": 174
+                        "maxItems": 180
                       },
                       "summaryWidgets": {
                         "type": "array",
@@ -2668,6 +2670,7 @@
                             "content.sermons",
                             "content.podcasts",
                             "content.announcements",
+                            "content.challenges",
                             "content.newsletter",
                             "calendar.internal",
                             "calendar.year",
@@ -2709,7 +2712,7 @@
                       ],
                       "additionalProperties": false
                     },
-                    "maxItems": 174
+                    "maxItems": 180
                   },
                   "summaryWidgets": {
                     "type": "array",
@@ -2829,6 +2832,7 @@
                               "content.sermons",
                               "content.podcasts",
                               "content.announcements",
+                              "content.challenges",
                               "content.newsletter",
                               "calendar.internal",
                               "calendar.year",
@@ -2870,7 +2874,7 @@
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 174
+                      "maxItems": 180
                     },
                     "summaryWidgets": {
                       "type": "array",
@@ -3235,6 +3239,7 @@
                               "content.sermons",
                               "content.podcasts",
                               "content.announcements",
+                              "content.challenges",
                               "content.newsletter",
                               "calendar.internal",
                               "calendar.year",
@@ -3276,7 +3281,7 @@
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 174
+                      "maxItems": 180
                     },
                     "summaryWidgets": {
                       "type": "array",
@@ -3576,6 +3581,7 @@
                             "content.sermons",
                             "content.podcasts",
                             "content.announcements",
+                            "content.challenges",
                             "content.newsletter",
                             "calendar.internal",
                             "calendar.year",
@@ -3617,7 +3623,7 @@
                       ],
                       "additionalProperties": false
                     },
-                    "maxItems": 174
+                    "maxItems": 180
                   },
                   "summaryWidgets": {
                     "type": "array",
@@ -3737,6 +3743,7 @@
                               "content.sermons",
                               "content.podcasts",
                               "content.announcements",
+                              "content.challenges",
                               "content.newsletter",
                               "calendar.internal",
                               "calendar.year",
@@ -3778,7 +3785,7 @@
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 174
+                      "maxItems": 180
                     },
                     "summaryWidgets": {
                       "type": "array",
@@ -4498,6 +4505,7 @@
                               "content.sermons",
                               "content.podcasts",
                               "content.announcements",
+                              "content.challenges",
                               "content.newsletter",
                               "calendar.internal",
                               "calendar.year",
@@ -4539,7 +4547,7 @@
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 174
+                      "maxItems": 180
                     },
                     "summaryWidgets": {
                       "type": "array",
@@ -13414,7 +13422,8 @@
                                     "team",
                                     "blog-author",
                                     "preacher",
-                                    "podcast-host"
+                                    "podcast-host",
+                                    "devotional-author"
                                   ]
                                 },
                                 "visible": {
@@ -13742,7 +13751,8 @@
                             "team",
                             "blog-author",
                             "preacher",
-                            "podcast-host"
+                            "podcast-host",
+                            "devotional-author"
                           ]
                         },
                         "visible": {
@@ -13804,7 +13814,7 @@
                       ],
                       "additionalProperties": false
                     },
-                    "maxItems": 4
+                    "maxItems": 5
                   }
                 },
                 "required": [
@@ -13950,7 +13960,8 @@
                               "team",
                               "blog-author",
                               "preacher",
-                              "podcast-host"
+                              "podcast-host",
+                              "devotional-author"
                             ]
                           },
                           "visible": {
@@ -14470,7 +14481,8 @@
                               "team",
                               "blog-author",
                               "preacher",
-                              "podcast-host"
+                              "podcast-host",
+                              "devotional-author"
                             ]
                           },
                           "visible": {
@@ -14858,7 +14870,8 @@
                             "team",
                             "blog-author",
                             "preacher",
-                            "podcast-host"
+                            "podcast-host",
+                            "devotional-author"
                           ]
                         },
                         "visible": {
@@ -14920,7 +14933,7 @@
                       ],
                       "additionalProperties": false
                     },
-                    "maxItems": 4
+                    "maxItems": 5
                   }
                 },
                 "required": [
@@ -15066,7 +15079,8 @@
                               "team",
                               "blog-author",
                               "preacher",
-                              "podcast-host"
+                              "podcast-host",
+                              "devotional-author"
                             ]
                           },
                           "visible": {
@@ -20327,7 +20341,8 @@
                               "event",
                               "sermon",
                               "podcast-episode",
-                              "announcement"
+                              "announcement",
+                              "challenge-devotional"
                             ]
                           },
                           "entityId": {
@@ -20399,7 +20414,8 @@
                               "event",
                               "sermon",
                               "podcast-episode",
-                              "announcement"
+                              "announcement",
+                              "challenge-devotional"
                             ]
                           },
                           "entityId": {
@@ -20546,7 +20562,8 @@
                           "event",
                           "sermon",
                           "podcast-episode",
-                          "announcement"
+                          "announcement",
+                          "challenge-devotional"
                         ]
                       },
                       "reviewerRoleIds": {
@@ -20725,7 +20742,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -20801,7 +20819,8 @@
                         "event",
                         "sermon",
                         "podcast-episode",
-                        "announcement"
+                        "announcement",
+                        "challenge-devotional"
                       ]
                     },
                     "reviewerRoleIds": {
@@ -21034,7 +21053,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -21494,7 +21514,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -21811,7 +21832,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -22401,7 +22423,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -22916,7 +22939,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -23431,7 +23455,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -23946,7 +23971,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -24461,7 +24487,8 @@
                 "event",
                 "sermon",
                 "podcast-episode",
-                "announcement"
+                "announcement",
+                "challenge-devotional"
               ]
             },
             "required": true,
@@ -42372,7 +42399,8 @@
                 "blog-author",
                 "preacher",
                 "ministry-leader",
-                "podcast-host"
+                "podcast-host",
+                "devotional-author"
               ]
             },
             "required": true,
@@ -54942,6 +54970,3434 @@
           },
           "401": {
             "description": "Missing or wrong bearer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges/editions": {
+      "get": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "The summer challenge editions (D-61), latest year first.",
+        "responses": {
+          "200": {
+            "description": "The editions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "year": {
+                            "type": "integer"
+                          },
+                          "startsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "endsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "readings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "passage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "book": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Gen",
+                                        "Exod",
+                                        "Lev",
+                                        "Num",
+                                        "Deut",
+                                        "Josh",
+                                        "Judg",
+                                        "Ruth",
+                                        "1Sam",
+                                        "2Sam",
+                                        "1Kgs",
+                                        "2Kgs",
+                                        "1Chr",
+                                        "2Chr",
+                                        "Ezra",
+                                        "Neh",
+                                        "Esth",
+                                        "Job",
+                                        "Ps",
+                                        "Prov",
+                                        "Eccl",
+                                        "Song",
+                                        "Isa",
+                                        "Jer",
+                                        "Lam",
+                                        "Ezek",
+                                        "Dan",
+                                        "Hos",
+                                        "Joel",
+                                        "Amos",
+                                        "Obad",
+                                        "Jonah",
+                                        "Mic",
+                                        "Nah",
+                                        "Hab",
+                                        "Zeph",
+                                        "Hag",
+                                        "Zech",
+                                        "Mal",
+                                        "Matt",
+                                        "Mark",
+                                        "Luke",
+                                        "John",
+                                        "Acts",
+                                        "Rom",
+                                        "1Cor",
+                                        "2Cor",
+                                        "Gal",
+                                        "Eph",
+                                        "Phil",
+                                        "Col",
+                                        "1Thess",
+                                        "2Thess",
+                                        "1Tim",
+                                        "2Tim",
+                                        "Titus",
+                                        "Phlm",
+                                        "Heb",
+                                        "Jas",
+                                        "1Pet",
+                                        "2Pet",
+                                        "1John",
+                                        "2John",
+                                        "3John",
+                                        "Jude",
+                                        "Rev"
+                                      ]
+                                    },
+                                    "chapter": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "verseFrom": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 176
+                                    },
+                                    "chapterTo": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "verseTo": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 176
+                                    }
+                                  },
+                                  "required": [
+                                    "book",
+                                    "chapter"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "startsOn": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                "endsOn": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              },
+                              "required": [
+                                "passage",
+                                "startsOn",
+                                "endsOn"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "coverMediaId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "coverAlt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "translations": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "subtitle": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 160,
+                                  "default": null
+                                },
+                                "description": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 600,
+                                  "default": null
+                                },
+                                "seoDescription": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 160,
+                                  "default": null
+                                }
+                              },
+                              "required": [
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "devotionalCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "year",
+                          "startsOn",
+                          "endsOn",
+                          "readings",
+                          "coverMediaId",
+                          "coverAlt",
+                          "isActive",
+                          "version",
+                          "translations",
+                          "devotionalCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Create an edition (inactive).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "startsOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "endsOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "readings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "passage": {
+                          "type": "object",
+                          "properties": {
+                            "book": {
+                              "type": "string",
+                              "enum": [
+                                "Gen",
+                                "Exod",
+                                "Lev",
+                                "Num",
+                                "Deut",
+                                "Josh",
+                                "Judg",
+                                "Ruth",
+                                "1Sam",
+                                "2Sam",
+                                "1Kgs",
+                                "2Kgs",
+                                "1Chr",
+                                "2Chr",
+                                "Ezra",
+                                "Neh",
+                                "Esth",
+                                "Job",
+                                "Ps",
+                                "Prov",
+                                "Eccl",
+                                "Song",
+                                "Isa",
+                                "Jer",
+                                "Lam",
+                                "Ezek",
+                                "Dan",
+                                "Hos",
+                                "Joel",
+                                "Amos",
+                                "Obad",
+                                "Jonah",
+                                "Mic",
+                                "Nah",
+                                "Hab",
+                                "Zeph",
+                                "Hag",
+                                "Zech",
+                                "Mal",
+                                "Matt",
+                                "Mark",
+                                "Luke",
+                                "John",
+                                "Acts",
+                                "Rom",
+                                "1Cor",
+                                "2Cor",
+                                "Gal",
+                                "Eph",
+                                "Phil",
+                                "Col",
+                                "1Thess",
+                                "2Thess",
+                                "1Tim",
+                                "2Tim",
+                                "Titus",
+                                "Phlm",
+                                "Heb",
+                                "Jas",
+                                "1Pet",
+                                "2Pet",
+                                "1John",
+                                "2John",
+                                "3John",
+                                "Jude",
+                                "Rev"
+                              ]
+                            },
+                            "chapter": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "verseFrom": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 176
+                            },
+                            "chapterTo": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "verseTo": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 176
+                            }
+                          },
+                          "required": [
+                            "book",
+                            "chapter"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "startsOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "endsOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        }
+                      },
+                      "required": [
+                        "passage",
+                        "startsOn",
+                        "endsOn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 6,
+                    "default": []
+                  },
+                  "coverMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "default": null
+                  },
+                  "coverAlt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "default": null
+                  },
+                  "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "subtitle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 160,
+                          "default": null
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 600,
+                          "default": null
+                        },
+                        "seoDescription": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 160,
+                          "default": null
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "year",
+                  "startsOn",
+                  "endsOn",
+                  "translations"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The edition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "year": {
+                      "type": "integer"
+                    },
+                    "startsOn": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "endsOn": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passage": {
+                            "type": "object",
+                            "properties": {
+                              "book": {
+                                "type": "string",
+                                "enum": [
+                                  "Gen",
+                                  "Exod",
+                                  "Lev",
+                                  "Num",
+                                  "Deut",
+                                  "Josh",
+                                  "Judg",
+                                  "Ruth",
+                                  "1Sam",
+                                  "2Sam",
+                                  "1Kgs",
+                                  "2Kgs",
+                                  "1Chr",
+                                  "2Chr",
+                                  "Ezra",
+                                  "Neh",
+                                  "Esth",
+                                  "Job",
+                                  "Ps",
+                                  "Prov",
+                                  "Eccl",
+                                  "Song",
+                                  "Isa",
+                                  "Jer",
+                                  "Lam",
+                                  "Ezek",
+                                  "Dan",
+                                  "Hos",
+                                  "Joel",
+                                  "Amos",
+                                  "Obad",
+                                  "Jonah",
+                                  "Mic",
+                                  "Nah",
+                                  "Hab",
+                                  "Zeph",
+                                  "Hag",
+                                  "Zech",
+                                  "Mal",
+                                  "Matt",
+                                  "Mark",
+                                  "Luke",
+                                  "John",
+                                  "Acts",
+                                  "Rom",
+                                  "1Cor",
+                                  "2Cor",
+                                  "Gal",
+                                  "Eph",
+                                  "Phil",
+                                  "Col",
+                                  "1Thess",
+                                  "2Thess",
+                                  "1Tim",
+                                  "2Tim",
+                                  "Titus",
+                                  "Phlm",
+                                  "Heb",
+                                  "Jas",
+                                  "1Pet",
+                                  "2Pet",
+                                  "1John",
+                                  "2John",
+                                  "3John",
+                                  "Jude",
+                                  "Rev"
+                                ]
+                              },
+                              "chapter": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseFrom": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              },
+                              "chapterTo": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseTo": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              }
+                            },
+                            "required": [
+                              "book",
+                              "chapter"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "startsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "endsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        },
+                        "required": [
+                          "passage",
+                          "startsOn",
+                          "endsOn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "coverMediaId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "coverAlt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "translations": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "subtitle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 160,
+                            "default": null
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 600,
+                            "default": null
+                          },
+                          "seoDescription": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 160,
+                            "default": null
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "devotionalCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "year",
+                    "startsOn",
+                    "endsOn",
+                    "readings",
+                    "coverMediaId",
+                    "coverAlt",
+                    "isActive",
+                    "version",
+                    "translations",
+                    "devotionalCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another edition uses the year (edition_year_taken)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges/editions/{id}": {
+      "put": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Replace an edition (optimistic lock on `version`).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "year": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "startsOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "endsOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "readings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "passage": {
+                          "type": "object",
+                          "properties": {
+                            "book": {
+                              "type": "string",
+                              "enum": [
+                                "Gen",
+                                "Exod",
+                                "Lev",
+                                "Num",
+                                "Deut",
+                                "Josh",
+                                "Judg",
+                                "Ruth",
+                                "1Sam",
+                                "2Sam",
+                                "1Kgs",
+                                "2Kgs",
+                                "1Chr",
+                                "2Chr",
+                                "Ezra",
+                                "Neh",
+                                "Esth",
+                                "Job",
+                                "Ps",
+                                "Prov",
+                                "Eccl",
+                                "Song",
+                                "Isa",
+                                "Jer",
+                                "Lam",
+                                "Ezek",
+                                "Dan",
+                                "Hos",
+                                "Joel",
+                                "Amos",
+                                "Obad",
+                                "Jonah",
+                                "Mic",
+                                "Nah",
+                                "Hab",
+                                "Zeph",
+                                "Hag",
+                                "Zech",
+                                "Mal",
+                                "Matt",
+                                "Mark",
+                                "Luke",
+                                "John",
+                                "Acts",
+                                "Rom",
+                                "1Cor",
+                                "2Cor",
+                                "Gal",
+                                "Eph",
+                                "Phil",
+                                "Col",
+                                "1Thess",
+                                "2Thess",
+                                "1Tim",
+                                "2Tim",
+                                "Titus",
+                                "Phlm",
+                                "Heb",
+                                "Jas",
+                                "1Pet",
+                                "2Pet",
+                                "1John",
+                                "2John",
+                                "3John",
+                                "Jude",
+                                "Rev"
+                              ]
+                            },
+                            "chapter": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "verseFrom": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 176
+                            },
+                            "chapterTo": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "verseTo": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 176
+                            }
+                          },
+                          "required": [
+                            "book",
+                            "chapter"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "startsOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "endsOn": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        }
+                      },
+                      "required": [
+                        "passage",
+                        "startsOn",
+                        "endsOn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 6,
+                    "default": []
+                  },
+                  "coverMediaId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "default": null
+                  },
+                  "coverAlt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "default": null
+                  },
+                  "translations": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "subtitle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 160,
+                          "default": null
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 600,
+                          "default": null
+                        },
+                        "seoDescription": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 160,
+                          "default": null
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "year",
+                  "startsOn",
+                  "endsOn",
+                  "translations",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The edition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "year": {
+                      "type": "integer"
+                    },
+                    "startsOn": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "endsOn": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passage": {
+                            "type": "object",
+                            "properties": {
+                              "book": {
+                                "type": "string",
+                                "enum": [
+                                  "Gen",
+                                  "Exod",
+                                  "Lev",
+                                  "Num",
+                                  "Deut",
+                                  "Josh",
+                                  "Judg",
+                                  "Ruth",
+                                  "1Sam",
+                                  "2Sam",
+                                  "1Kgs",
+                                  "2Kgs",
+                                  "1Chr",
+                                  "2Chr",
+                                  "Ezra",
+                                  "Neh",
+                                  "Esth",
+                                  "Job",
+                                  "Ps",
+                                  "Prov",
+                                  "Eccl",
+                                  "Song",
+                                  "Isa",
+                                  "Jer",
+                                  "Lam",
+                                  "Ezek",
+                                  "Dan",
+                                  "Hos",
+                                  "Joel",
+                                  "Amos",
+                                  "Obad",
+                                  "Jonah",
+                                  "Mic",
+                                  "Nah",
+                                  "Hab",
+                                  "Zeph",
+                                  "Hag",
+                                  "Zech",
+                                  "Mal",
+                                  "Matt",
+                                  "Mark",
+                                  "Luke",
+                                  "John",
+                                  "Acts",
+                                  "Rom",
+                                  "1Cor",
+                                  "2Cor",
+                                  "Gal",
+                                  "Eph",
+                                  "Phil",
+                                  "Col",
+                                  "1Thess",
+                                  "2Thess",
+                                  "1Tim",
+                                  "2Tim",
+                                  "Titus",
+                                  "Phlm",
+                                  "Heb",
+                                  "Jas",
+                                  "1Pet",
+                                  "2Pet",
+                                  "1John",
+                                  "2John",
+                                  "3John",
+                                  "Jude",
+                                  "Rev"
+                                ]
+                              },
+                              "chapter": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseFrom": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              },
+                              "chapterTo": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseTo": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              }
+                            },
+                            "required": [
+                              "book",
+                              "chapter"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "startsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "endsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        },
+                        "required": [
+                          "passage",
+                          "startsOn",
+                          "endsOn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "coverMediaId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "coverAlt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "translations": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "subtitle": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 160,
+                            "default": null
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 600,
+                            "default": null
+                          },
+                          "seoDescription": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 160,
+                            "default": null
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "devotionalCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "year",
+                    "startsOn",
+                    "endsOn",
+                    "readings",
+                    "coverMediaId",
+                    "coverAlt",
+                    "isActive",
+                    "version",
+                    "translations",
+                    "devotionalCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version or year taken",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Delete an edition without devotionals (409 `edition_in_use` otherwise).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The edition has devotionals (edition_in_use)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges/active-edition": {
+      "put": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Choose the edition the challenge site shows, or none with `null` (one active at a time).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "editionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "editionId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The editions after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "year": {
+                            "type": "integer"
+                          },
+                          "startsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "endsOn": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "readings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "passage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "book": {
+                                      "type": "string",
+                                      "enum": [
+                                        "Gen",
+                                        "Exod",
+                                        "Lev",
+                                        "Num",
+                                        "Deut",
+                                        "Josh",
+                                        "Judg",
+                                        "Ruth",
+                                        "1Sam",
+                                        "2Sam",
+                                        "1Kgs",
+                                        "2Kgs",
+                                        "1Chr",
+                                        "2Chr",
+                                        "Ezra",
+                                        "Neh",
+                                        "Esth",
+                                        "Job",
+                                        "Ps",
+                                        "Prov",
+                                        "Eccl",
+                                        "Song",
+                                        "Isa",
+                                        "Jer",
+                                        "Lam",
+                                        "Ezek",
+                                        "Dan",
+                                        "Hos",
+                                        "Joel",
+                                        "Amos",
+                                        "Obad",
+                                        "Jonah",
+                                        "Mic",
+                                        "Nah",
+                                        "Hab",
+                                        "Zeph",
+                                        "Hag",
+                                        "Zech",
+                                        "Mal",
+                                        "Matt",
+                                        "Mark",
+                                        "Luke",
+                                        "John",
+                                        "Acts",
+                                        "Rom",
+                                        "1Cor",
+                                        "2Cor",
+                                        "Gal",
+                                        "Eph",
+                                        "Phil",
+                                        "Col",
+                                        "1Thess",
+                                        "2Thess",
+                                        "1Tim",
+                                        "2Tim",
+                                        "Titus",
+                                        "Phlm",
+                                        "Heb",
+                                        "Jas",
+                                        "1Pet",
+                                        "2Pet",
+                                        "1John",
+                                        "2John",
+                                        "3John",
+                                        "Jude",
+                                        "Rev"
+                                      ]
+                                    },
+                                    "chapter": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "verseFrom": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 176
+                                    },
+                                    "chapterTo": {
+                                      "type": "integer",
+                                      "minimum": 1
+                                    },
+                                    "verseTo": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 176
+                                    }
+                                  },
+                                  "required": [
+                                    "book",
+                                    "chapter"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "startsOn": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                "endsOn": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              },
+                              "required": [
+                                "passage",
+                                "startsOn",
+                                "endsOn"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "coverMediaId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "coverAlt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "translations": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "subtitle": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 160,
+                                  "default": null
+                                },
+                                "description": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 600,
+                                  "default": null
+                                },
+                                "seoDescription": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "maxLength": 160,
+                                  "default": null
+                                }
+                              },
+                              "required": [
+                                "title"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "devotionalCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "year",
+                          "startsOn",
+                          "endsOn",
+                          "readings",
+                          "coverMediaId",
+                          "coverAlt",
+                          "isActive",
+                          "version",
+                          "translations",
+                          "devotionalCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The edition was not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another activation won the race",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges/devotionals": {
+      "get": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "The devotionals of an edition, by day, with their live and working revision.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "editionId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The devotionals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "editionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "day": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "publishAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "authorProfileId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "live": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "draft",
+                                  "in_review",
+                                  "changes_requested",
+                                  "published",
+                                  "paused",
+                                  "superseded"
+                                ]
+                              },
+                              "author": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "reviewer": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "comment": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "submittedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "decidedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "publishedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "state",
+                              "author",
+                              "reviewer",
+                              "comment",
+                              "createdAt",
+                              "submittedAt",
+                              "decidedAt",
+                              "publishedAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "working": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "draft",
+                                  "in_review",
+                                  "changes_requested",
+                                  "published",
+                                  "paused",
+                                  "superseded"
+                                ]
+                              },
+                              "author": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "reviewer": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "comment": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "submittedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "decidedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "publishedAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "state",
+                              "author",
+                              "reviewer",
+                              "comment",
+                              "createdAt",
+                              "submittedAt",
+                              "decidedAt",
+                              "publishedAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "editionId",
+                          "day",
+                          "title",
+                          "publishAt",
+                          "authorProfileId",
+                          "live",
+                          "working"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Create a devotional with a preloaded DRAFT (its title and the next day).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "editionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  }
+                },
+                "required": [
+                  "editionId",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The devotional",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The edition was not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenges/devotionals/{id}": {
+      "delete": {
+        "tags": [
+          "challenges"
+        ],
+        "summary": "Delete a devotional that is not live (409 `devotional_live` otherwise).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "No valid session",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role does not allow this",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The devotional is live (devotional_live)",
             "content": {
               "application/problem+json": {
                 "schema": {

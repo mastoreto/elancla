@@ -1,0 +1,16 @@
+/** Limits of the summer challenge (D-61); the CRM forms use the same values. */
+export const CHALLENGE_YEAR_MIN = 2000;
+export const CHALLENGE_YEAR_MAX = 2100;
+export const CHALLENGE_TITLE_MAX_LENGTH = 120;
+export const CHALLENGE_SUBTITLE_MAX_LENGTH = 160;
+export const CHALLENGE_DESCRIPTION_MAX_LENGTH = 600;
+export const CHALLENGE_SEO_DESCRIPTION_MAX_LENGTH = 160;
+export const CHALLENGE_READINGS_MAX_COUNT = 6;
+export const CHALLENGE_COVER_ALT_MAX_LENGTH = 200;
+
+export const DEVOTIONAL_TITLE_MAX_LENGTH = 140;
+export const DEVOTIONAL_SLUG_MAX_LENGTH = 80;
+export const DEVOTIONAL_EXCERPT_MAX_LENGTH = 300;
+export const DEVOTIONAL_SEO_DESCRIPTION_MAX_LENGTH = 160;
+export const DEVOTIONAL_DAY_MAX = 366;
+export const DEVOTIONAL_READING_MINUTES_MAX = 120;
