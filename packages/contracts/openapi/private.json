@@ -42117,6 +42117,29 @@
                         "null"
                       ]
                     },
+                    "challenge": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "year": {
+                          "type": "integer"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "year",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
                     "social": {
                       "type": "object",
                       "properties": {
@@ -42192,6 +42215,7 @@
                     "homeActivities",
                     "sections",
                     "seoDescription",
+                    "challenge",
                     "social"
                   ],
                   "additionalProperties": false
@@ -50665,6 +50689,1246 @@
           },
           "403": {
             "description": "The token does not hold (the key changed)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/{churchSlug}/challenge": {
+      "get": {
+        "tags": [
+          "challenge"
+        ],
+        "summary": "The summer challenge site (D-61): the active edition (null when there is none) and its published devotionals, scheduled ones as `next`. Only a key of the challenge site reads it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "churchSlug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "locale": {
+                      "type": "string"
+                    },
+                    "church": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "siteUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "edition": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "year": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "seoDescription": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "startsOn": {
+                          "type": "string"
+                        },
+                        "endsOn": {
+                          "type": "string"
+                        },
+                        "readings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "passage": {
+                                "type": "object",
+                                "properties": {
+                                  "book": {
+                                    "type": "string",
+                                    "enum": [
+                                      "Gen",
+                                      "Exod",
+                                      "Lev",
+                                      "Num",
+                                      "Deut",
+                                      "Josh",
+                                      "Judg",
+                                      "Ruth",
+                                      "1Sam",
+                                      "2Sam",
+                                      "1Kgs",
+                                      "2Kgs",
+                                      "1Chr",
+                                      "2Chr",
+                                      "Ezra",
+                                      "Neh",
+                                      "Esth",
+                                      "Job",
+                                      "Ps",
+                                      "Prov",
+                                      "Eccl",
+                                      "Song",
+                                      "Isa",
+                                      "Jer",
+                                      "Lam",
+                                      "Ezek",
+                                      "Dan",
+                                      "Hos",
+                                      "Joel",
+                                      "Amos",
+                                      "Obad",
+                                      "Jonah",
+                                      "Mic",
+                                      "Nah",
+                                      "Hab",
+                                      "Zeph",
+                                      "Hag",
+                                      "Zech",
+                                      "Mal",
+                                      "Matt",
+                                      "Mark",
+                                      "Luke",
+                                      "John",
+                                      "Acts",
+                                      "Rom",
+                                      "1Cor",
+                                      "2Cor",
+                                      "Gal",
+                                      "Eph",
+                                      "Phil",
+                                      "Col",
+                                      "1Thess",
+                                      "2Thess",
+                                      "1Tim",
+                                      "2Tim",
+                                      "Titus",
+                                      "Phlm",
+                                      "Heb",
+                                      "Jas",
+                                      "1Pet",
+                                      "2Pet",
+                                      "1John",
+                                      "2John",
+                                      "3John",
+                                      "Jude",
+                                      "Rev"
+                                    ]
+                                  },
+                                  "chapter": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "verseFrom": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 176
+                                  },
+                                  "chapterTo": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "verseTo": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 176
+                                  }
+                                },
+                                "required": [
+                                  "book",
+                                  "chapter"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "startsOn": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "endsOn": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              }
+                            },
+                            "required": [
+                              "passage",
+                              "startsOn",
+                              "endsOn"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "cover": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "alt": {
+                              "type": "string"
+                            },
+                            "image": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "height": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "alt",
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "title",
+                        "subtitle",
+                        "description",
+                        "seoDescription",
+                        "startsOn",
+                        "endsOn",
+                        "readings",
+                        "cover"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "devotionals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "published",
+                              "next"
+                            ]
+                          },
+                          "slug": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "excerpt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "passage": {
+                            "type": "object",
+                            "properties": {
+                              "book": {
+                                "type": "string",
+                                "enum": [
+                                  "Gen",
+                                  "Exod",
+                                  "Lev",
+                                  "Num",
+                                  "Deut",
+                                  "Josh",
+                                  "Judg",
+                                  "Ruth",
+                                  "1Sam",
+                                  "2Sam",
+                                  "1Kgs",
+                                  "2Kgs",
+                                  "1Chr",
+                                  "2Chr",
+                                  "Ezra",
+                                  "Neh",
+                                  "Esth",
+                                  "Job",
+                                  "Ps",
+                                  "Prov",
+                                  "Eccl",
+                                  "Song",
+                                  "Isa",
+                                  "Jer",
+                                  "Lam",
+                                  "Ezek",
+                                  "Dan",
+                                  "Hos",
+                                  "Joel",
+                                  "Amos",
+                                  "Obad",
+                                  "Jonah",
+                                  "Mic",
+                                  "Nah",
+                                  "Hab",
+                                  "Zeph",
+                                  "Hag",
+                                  "Zech",
+                                  "Mal",
+                                  "Matt",
+                                  "Mark",
+                                  "Luke",
+                                  "John",
+                                  "Acts",
+                                  "Rom",
+                                  "1Cor",
+                                  "2Cor",
+                                  "Gal",
+                                  "Eph",
+                                  "Phil",
+                                  "Col",
+                                  "1Thess",
+                                  "2Thess",
+                                  "1Tim",
+                                  "2Tim",
+                                  "Titus",
+                                  "Phlm",
+                                  "Heb",
+                                  "Jas",
+                                  "1Pet",
+                                  "2Pet",
+                                  "1John",
+                                  "2John",
+                                  "3John",
+                                  "Jude",
+                                  "Rev"
+                                ]
+                              },
+                              "chapter": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseFrom": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              },
+                              "chapterTo": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verseTo": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 176
+                              }
+                            },
+                            "required": [
+                              "book",
+                              "chapter"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "initials": {
+                                "type": "string"
+                              },
+                              "photo": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "width": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    "height": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "url",
+                                    "width",
+                                    "height"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "initials",
+                              "photo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "readingMinutes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 1
+                          },
+                          "publishAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "locale": {
+                            "type": "string"
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "alt": {
+                                "type": "string"
+                              },
+                              "image": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "width": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    },
+                                    "height": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0
+                                    }
+                                  },
+                                  "required": [
+                                    "url",
+                                    "width",
+                                    "height"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "alt",
+                              "image"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "state",
+                          "slug",
+                          "title",
+                          "excerpt",
+                          "passage",
+                          "author",
+                          "readingMinutes",
+                          "publishAt",
+                          "locale",
+                          "cover"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "locale",
+                    "church",
+                    "siteUrl",
+                    "timezone",
+                    "edition",
+                    "devotionals"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The locale is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The site key is missing, invalid, not for this church or not of the challenge site",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The church was not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/{churchSlug}/challenge/devotionals/{slug}": {
+      "get": {
+        "tags": [
+          "challenge"
+        ],
+        "summary": "A visible devotional of the active edition by its slug (in any of its languages), in the requested language.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "churchSlug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The devotional",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "integer"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "excerpt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "passage": {
+                      "type": "object",
+                      "properties": {
+                        "book": {
+                          "type": "string",
+                          "enum": [
+                            "Gen",
+                            "Exod",
+                            "Lev",
+                            "Num",
+                            "Deut",
+                            "Josh",
+                            "Judg",
+                            "Ruth",
+                            "1Sam",
+                            "2Sam",
+                            "1Kgs",
+                            "2Kgs",
+                            "1Chr",
+                            "2Chr",
+                            "Ezra",
+                            "Neh",
+                            "Esth",
+                            "Job",
+                            "Ps",
+                            "Prov",
+                            "Eccl",
+                            "Song",
+                            "Isa",
+                            "Jer",
+                            "Lam",
+                            "Ezek",
+                            "Dan",
+                            "Hos",
+                            "Joel",
+                            "Amos",
+                            "Obad",
+                            "Jonah",
+                            "Mic",
+                            "Nah",
+                            "Hab",
+                            "Zeph",
+                            "Hag",
+                            "Zech",
+                            "Mal",
+                            "Matt",
+                            "Mark",
+                            "Luke",
+                            "John",
+                            "Acts",
+                            "Rom",
+                            "1Cor",
+                            "2Cor",
+                            "Gal",
+                            "Eph",
+                            "Phil",
+                            "Col",
+                            "1Thess",
+                            "2Thess",
+                            "1Tim",
+                            "2Tim",
+                            "Titus",
+                            "Phlm",
+                            "Heb",
+                            "Jas",
+                            "1Pet",
+                            "2Pet",
+                            "1John",
+                            "2John",
+                            "3John",
+                            "Jude",
+                            "Rev"
+                          ]
+                        },
+                        "chapter": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "verseFrom": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 176
+                        },
+                        "chapterTo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "verseTo": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 176
+                        }
+                      },
+                      "required": [
+                        "book",
+                        "chapter"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "initials": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "bio": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "initials",
+                        "photo",
+                        "bio"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "readingMinutes": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "publishAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "locale": {
+                      "type": "string"
+                    },
+                    "cover": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "alt": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "alt",
+                        "image"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "body": {},
+                    "seoDescription": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "edition": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "previous": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "day": {
+                          "type": "integer"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "slug",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "day": {
+                          "type": "integer"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "slug",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alternates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "locale": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "locale",
+                          "slug"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "slug",
+                    "title",
+                    "excerpt",
+                    "passage",
+                    "author",
+                    "readingMinutes",
+                    "publishAt",
+                    "locale",
+                    "cover",
+                    "body",
+                    "seoDescription",
+                    "edition",
+                    "previous",
+                    "next",
+                    "alternates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The locale is not valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The site key is missing, invalid, not for this church or not of the challenge site",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "message"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no visible devotional with that slug",
             "content": {
               "application/problem+json": {
                 "schema": {

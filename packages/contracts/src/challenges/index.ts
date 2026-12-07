@@ -35,3 +35,17 @@ export {
   type UpdateChallengeEditionBody,
   updateChallengeEditionBody,
 } from "./challengeEditionDto";
+export {
+  PUBLIC_DEVOTIONAL_STATES,
+  type PublicChallengeDto,
+  type PublicChallengeEditionDto,
+  type PublicDevotionalAuthorDto,
+  type PublicDevotionalDto,
+  type PublicDevotionalSummaryDto,
+  publicChallengeDto,
+  publicChallengeEditionDto,
+  publicChallengeQuery,
+  publicDevotionalAuthorDto,
+  publicDevotionalDto,
+  publicDevotionalSummaryDto,
+} from "./publicChallengeDto";

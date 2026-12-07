@@ -3,6 +3,8 @@ import {
   type PublicAnnouncementsDto,
   type PublicBlogIndexDto,
   type PublicCalendarDto,
+  type PublicChallengeDto,
+  type PublicDevotionalDto,
   type PublicLiveDto,
   type PublicMinistriesDto,
   type PublicMinistryDto,
@@ -20,6 +22,8 @@ import {
   publicAnnouncementsDto,
   publicBlogIndexDto,
   publicCalendarDto,
+  publicChallengeDto,
+  publicDevotionalDto,
   publicLiveDto,
   publicMinistriesDto,
   publicMinistryDto,
@@ -97,6 +101,13 @@ export interface PublicClient {
    * section is off, 429: too many requests from `body.ip`). `body.ip` is forwarded like in
    * `recordPostView`.
    */
+  /** The summer challenge home (D-61): only a challenge-site key reads it. */
+  getChallenge(locale: string): Promise<PublicChallengeDto>;
+  /** A visible devotional of the active edition; `null` when it does not exist (404). */
+  getDevotional(
+    slug: string,
+    locale: string,
+  ): Promise<PublicDevotionalDto | null>;
   subscribeNewsletter(body: SubscribeNewsletterBody): Promise<void>;
   /** Confirms the subscription with the token of the email; rejects with status 410 when it is not valid. */
   confirmNewsletter(token: string): Promise<void>;
@@ -413,6 +424,33 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
       if (!parsed.success) {
         throw new PublicApiError(
           "Public API announcements do not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getChallenge(locale) {
+      const parsed = publicChallengeDto.safeParse(
+        await getJson(`/challenge?locale=${encodeURIComponent(locale)}`),
+      );
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API challenge does not match the contract",
+          null,
+        );
+      }
+      return parsed.data;
+    },
+    async getDevotional(slug, locale) {
+      const body = await getJson(
+        `/challenge/devotionals/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+        { nullOn404: true },
+      );
+      if (body === null) return null;
+      const parsed = publicDevotionalDto.safeParse(body);
+      if (!parsed.success) {
+        throw new PublicApiError(
+          "Public API devotional does not match the contract",
           null,
         );
       }

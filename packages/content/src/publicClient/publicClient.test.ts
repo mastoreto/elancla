@@ -33,6 +33,7 @@ const SETTINGS: PublicSiteSettingsDto = {
     newsletter: "active",
   },
   seoDescription: null,
+  challenge: null,
   social: {
     website: null,
     instagram: null,
