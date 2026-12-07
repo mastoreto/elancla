@@ -103,13 +103,19 @@ export default defineConfig({
         '@ancla/utils': resolve(__dirname, '../../packages/utils/src'),
         '@ancla/content': resolve(__dirname, '../../packages/content/src'),
         '@ancla/contracts': resolve(__dirname, '../../packages/contracts/src'),
+        '@ancla/site-ui': resolve(__dirname, '../../packages/site-ui/src'),
       },
     },
     plugins: [tailwindcss()],
     // SSR: empaquetamos los paquetes workspace (TS) para que getSiteConfig() funcione en
     // runtime. La web no depende de la BD ni de Prisma: solo habla con la API pública.
     ssr: {
-      noExternal: ['@ancla/contracts', '@ancla/content', '@ancla/utils'],
+      noExternal: [
+        '@ancla/contracts',
+        '@ancla/content',
+        '@ancla/utils',
+        '@ancla/site-ui',
+      ],
     },
   },
   // Astro 6.0 optimizations

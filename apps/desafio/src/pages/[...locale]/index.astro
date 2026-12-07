@@ -1,0 +1,40 @@
+---
+import { getChallenge } from '@ancla/content';
+import { devotionalPath, getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import HomePage from 'src/sections/home/HomePage';
+import { buildHomeJsonLd } from 'src/utils/buildJsonLd';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale);
+const siteUrl = (Astro.site ?? Astro.url).origin;
+const edition = challenge.edition;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath('/', code)])
+);
+---
+
+<Layout
+  church={challenge.church}
+  description={edition?.seoDescription ?? edition?.description ?? messages.description}
+  jsonLd={
+    edition
+      ? buildHomeJsonLd(
+          challenge,
+          (path) => new URL(path, siteUrl).toString(),
+          (slug) => devotionalPath(slug, locale)
+        )
+      : undefined
+  }
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={edition === null}
+  path={localizePath('/', locale)}
+  title={edition ? `${edition.title} ${edition.year}` : messages.title}
+>
+  <HomePage challenge={challenge} locale={locale} />
+</Layout>

@@ -1,0 +1,53 @@
+---
+import { getChallenge, getDevotional } from '@ancla/content';
+import { devotionalPath, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import DevotionalPage from 'src/sections/devotional/DevotionalPage';
+import { buildDevotionalJsonLd } from 'src/utils/buildJsonLd';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const locale = resolvePageLocale(Astro.params.locale);
+const slug = Astro.params.slug ?? '';
+if (!locale) return Astro.rewrite('/404');
+
+const [devotional, challenge] = await Promise.all([
+  getDevotional(slug, locale),
+  getChallenge(locale),
+]);
+// D-61: a devotional of another edition (or one not out yet) sends the visitor to the challenge.
+if (!devotional) return Astro.redirect(localizePath('/', locale), 302);
+// A slug of another language goes to this language's own address.
+if (devotional.slug !== slug)
+  return Astro.redirect(devotionalPath(devotional.slug, locale), 301);
+
+const path = devotionalPath(devotional.slug, locale);
+const canonical = new URL(path, (Astro.site ?? Astro.url).origin).toString();
+const languageLinks = {
+  [devotional.locale]: devotionalPath(
+    devotional.slug,
+    devotional.locale as typeof locale
+  ),
+  ...Object.fromEntries(
+    devotional.alternates.map(({ locale: other, slug: otherSlug }) => [
+      other,
+      devotionalPath(otherSlug, other as typeof locale),
+    ])
+  ),
+};
+const coverImage = devotional.cover?.image.at(-1)?.url;
+---
+
+<Layout
+  church={challenge.church}
+  description={devotional.seoDescription ?? devotional.excerpt ?? devotional.title}
+  image={coverImage}
+  imageAlt={devotional.cover?.alt}
+  jsonLd={buildDevotionalJsonLd(devotional, canonical, challenge.church.name)}
+  languageLinks={languageLinks}
+  locale={locale}
+  path={path}
+  title={devotional.title}
+  type="article"
+>
+  <DevotionalPage devotional={devotional} locale={locale} timezone={challenge.timezone} />
+</Layout>

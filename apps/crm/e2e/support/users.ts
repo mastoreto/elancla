@@ -15,5 +15,8 @@ export const E2E_USERS = {
 /** Name of the site key seeded from `.env.test` for the public web (see seed:e2e). */
 export const E2E_SITE_KEY_NAME = "e2e-seeded-web";
 
+/** Name of the site key seeded from `.env.test` for the summer challenge site (D-60). */
+export const E2E_CHALLENGE_SITE_KEY_NAME = "e2e-seeded-desafio";
+
 /** Name the reviewer account carries (the settings tab lists people by it). */
 export const E2E_REVIEWER_NAME = "E2E Reviewer";

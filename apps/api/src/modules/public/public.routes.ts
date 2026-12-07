@@ -8,6 +8,9 @@ import {
   publicBlogQuery,
   publicCalendarDto,
   publicCalendarQuery,
+  publicChallengeDto,
+  publicChallengeQuery,
+  publicDevotionalDto,
   publicLiveDto,
   publicLocaleQuery,
   publicMinistriesDto,
@@ -41,12 +44,14 @@ import {
   publicOpenApiConfig,
 } from "../../core/openapi";
 import { newsletterPublicRoutes } from "../newsletter";
-import { requireSiteKey } from "./guards";
+import { requireChallengeSiteKey, requireMainSiteKey } from "./guards";
 import {
   checkMaintenancePreview,
   getPublicAnnouncements,
   getPublicBlogIndex,
   getPublicCalendar,
+  getPublicChallenge,
+  getPublicDevotional,
   getPublicLive,
   getPublicMinistries,
   getPublicMinistry,
@@ -88,7 +93,7 @@ const settingsRoute = createRoute({
   path: "/{churchSlug}/settings",
   tags: ["settings"],
   summary: "The site settings of a church, in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicLocaleQuery },
   responses: {
     200: jsonResponse("The site settings", publicSiteSettingsDto),
@@ -106,7 +111,7 @@ const peopleRoute = createRoute({
   tags: ["people"],
   summary:
     "The people shown in a context (`team`, `preacher`...), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicPeopleQuery },
   responses: {
     200: jsonResponse(
@@ -129,7 +134,7 @@ const visitRoute = createRoute({
   tags: ["visit"],
   summary:
     "The directions and FAQ of the visit page, in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicLocaleQuery },
   responses: {
     200: jsonResponse("The visit page content", publicVisitDto),
@@ -147,7 +152,7 @@ const pagesRoute = createRoute({
   tags: ["pages"],
   summary:
     "The published simple pages (title and slug), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicPageQuery },
   responses: {
     200: jsonResponse("The published pages, by title", publicPageListDto),
@@ -165,7 +170,7 @@ const pageRoute = createRoute({
   tags: ["pages"],
   summary:
     "A published simple page by its slug (in any of its languages), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     query: publicPageQuery,
@@ -186,7 +191,7 @@ const ministriesRoute = createRoute({
   tags: ["ministries"],
   summary:
     "The ministries with a published profile and the ordered landing mosaic, in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicMinistriesQuery },
   responses: {
     200: jsonResponse(
@@ -207,7 +212,7 @@ const ministryRoute = createRoute({
   tags: ["ministries"],
   summary:
     "A ministry with a published profile and a page of its own, by its slug (in any of its languages), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     query: publicMinistryQuery,
@@ -228,7 +233,7 @@ const postsRoute = createRoute({
   tags: ["blog"],
   summary:
     "The blog index: visible posts, featured, categories, series, archive, most read and tags.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicBlogQuery },
   responses: {
     200: jsonResponse("The blog index", publicBlogIndexDto),
@@ -246,7 +251,7 @@ const postRoute = createRoute({
   tags: ["blog"],
   summary:
     "A visible post by its slug (in any of its languages), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     query: publicBlogQuery,
@@ -267,7 +272,7 @@ const calendarRoute = createRoute({
   tags: ["calendar"],
   summary:
     "The calendar of a year (the current one by default): weekly activities, schedule exceptions and, when the year is published, its public events.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicCalendarQuery },
   responses: {
     200: jsonResponse("The calendar", publicCalendarDto),
@@ -285,7 +290,7 @@ const sermonsRoute = createRoute({
   tags: ["sermons"],
   summary:
     "The sermons index: published sermons, featured, series, preachers and cited books.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicSermonQuery },
   responses: {
     200: jsonResponse("The sermons index", publicSermonIndexDto),
@@ -303,7 +308,7 @@ const sermonRoute = createRoute({
   tags: ["sermons"],
   summary:
     "A published sermon by its slug (in any of its languages), in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     query: publicSermonQuery,
@@ -324,7 +329,7 @@ const podcastsRoute = createRoute({
   tags: ["podcasts"],
   summary:
     "The podcasts index: the shows with at least one published episode, in the order set in the CRM.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicPodcastQuery },
   responses: {
     200: jsonResponse("The podcasts index", publicPodcastIndexDto),
@@ -342,7 +347,7 @@ const podcastShowRoute = createRoute({
   tags: ["podcasts"],
   summary:
     "A show by its slug (in any of its languages) with its published episodes and their links per platform, in the requested language.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     query: publicPodcastQuery,
@@ -365,7 +370,7 @@ const liveRoute = createRoute({
   tags: ["sermons"],
   summary:
     "Whether the church's channel is streaming right now. Always 200: not live when there is no channel or no platform key, and also when the video platform cannot answer (then cached for 15 seconds instead of 60).",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams },
   responses: {
     200: jsonResponse("The live status", publicLiveDto),
@@ -381,7 +386,7 @@ const announcementsRoute = createRoute({
   tags: ["announcements"],
   summary:
     "The announcements to show in a modal now: published and within their period, by priority (at most five), in the requested language. Cached like the live status: one that ended stops showing within about 90 seconds.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: { params: churchParams, query: publicAnnouncementsQuery },
   responses: {
     200: jsonResponse("The current announcements", publicAnnouncementsDto),
@@ -390,6 +395,45 @@ const announcementsRoute = createRoute({
       "The site key is missing, invalid or not for this church",
     ),
     404: problemResponse("The church was not found"),
+  },
+});
+
+const challengeRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/challenge",
+  tags: ["challenge"],
+  summary:
+    "The summer challenge site (D-61): the active edition (null when there is none) and its published devotionals, scheduled ones as `next`. Only a key of the challenge site reads it.",
+  middleware: [requireChallengeSiteKey],
+  request: { params: churchParams, query: publicChallengeQuery },
+  responses: {
+    200: jsonResponse("The challenge", publicChallengeDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid, not for this church or not of the challenge site",
+    ),
+    404: problemResponse("The church was not found"),
+  },
+});
+
+const devotionalRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/challenge/devotionals/{slug}",
+  tags: ["challenge"],
+  summary:
+    "A visible devotional of the active edition by its slug (in any of its languages), in the requested language.",
+  middleware: [requireChallengeSiteKey],
+  request: {
+    params: churchParams.extend({ slug: z.string() }),
+    query: publicChallengeQuery,
+  },
+  responses: {
+    200: jsonResponse("The devotional", publicDevotionalDto),
+    400: problemResponse("The locale is not valid"),
+    401: problemResponse(
+      "The site key is missing, invalid, not for this church or not of the challenge site",
+    ),
+    404: problemResponse("There is no visible devotional with that slug"),
   },
 });
 
@@ -406,7 +450,7 @@ const postViewRoute = createRoute({
   tags: ["blog"],
   summary:
     "Counts an anonymous view of a post. Always 204: it does not say whether it counted.",
-  middleware: [requireSiteKey, rateLimit(POST_VIEWS_RATE_LIMIT)],
+  middleware: [requireMainSiteKey, rateLimit(POST_VIEWS_RATE_LIMIT)],
   request: {
     params: churchParams.extend({ slug: z.string() }),
     body: {
@@ -437,7 +481,7 @@ const previewAccessRoute = createRoute({
   tags: ["site"],
   summary:
     "Trades the maintenance preview key for a token that lets the site be seen during maintenance.",
-  middleware: [requireSiteKey, rateLimit(PREVIEW_ACCESS_RATE_LIMIT)],
+  middleware: [requireMainSiteKey, rateLimit(PREVIEW_ACCESS_RATE_LIMIT)],
   request: {
     params: churchParams,
     body: {
@@ -461,7 +505,7 @@ const previewTokenRoute = createRoute({
   path: "/{churchSlug}/preview-access/check",
   tags: ["site"],
   summary: "Says whether a maintenance preview token still holds.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams,
     body: {
@@ -660,6 +704,25 @@ export const publicRoutes = createRouter()
     );
     if (!holds) throw new ForbiddenError("The preview token is not valid");
     return c.body(null, 204);
+  })
+  .openapi(challengeRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const challenge = await getPublicChallenge(
+      organizationId as string,
+      c.req.valid("query").locale,
+    );
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(challenge, 200);
+  })
+  .openapi(devotionalRoute, async (c) => {
+    const { organizationId } = c.get("ctx");
+    const devotional = await getPublicDevotional(
+      organizationId as string,
+      c.req.valid("param").slug,
+      c.req.valid("query").locale,
+    );
+    c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+    return c.json(devotional, 200);
   })
   .route("/", newsletterPublicRoutes);
 

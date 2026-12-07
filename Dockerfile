@@ -13,12 +13,14 @@ COPY package.json bun.lock turbo.json ./
 COPY apps/crm/package.json apps/crm/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY apps/desafio/package.json apps/desafio/
 COPY packages/emails/package.json packages/emails/
 COPY packages/db/package.json packages/db/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/content/package.json packages/content/
 COPY packages/env/package.json packages/env/
 COPY packages/utils/package.json packages/utils/
+COPY packages/site-ui/package.json packages/site-ui/
 COPY packages/biome-config/package.json packages/biome-config/
 COPY packages/typescript-config/package.json packages/typescript-config/
 RUN bun install --frozen-lockfile

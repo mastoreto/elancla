@@ -1,8 +1,8 @@
 import { defineMiddleware } from 'astro:middleware';
 import { checkPreview, getSiteConfig } from '@ancla/content';
+import { isProductionRequest } from '@ancla/utils';
 import type { APIContext, MiddlewareNext } from 'astro';
 import { getLocaleFromUrl, localizePath } from 'src/i18n/utils';
-import { isProductionRequest } from 'src/utils/isProductionRequest';
 import {
   asPreviewSite,
   needsPreview,

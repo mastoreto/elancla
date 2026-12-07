@@ -40,6 +40,7 @@ const SETTINGS: PublicSiteSettingsDto = {
     newsletter: "active",
   },
   seoDescription: "Descripcion de prueba",
+  challenge: null,
   social: {
     website: null,
     instagram: "https://instagram.com/prueba",
@@ -88,6 +89,10 @@ function clientReturning(
     subscribeNewsletter: async () => {},
     confirmNewsletter: async () => {},
     unsubscribeNewsletter: async () => {},
+    getChallenge: async () => {
+      throw new Error("not used");
+    },
+    getDevotional: async () => null,
     grantPreviewAccess: async () => "",
     checkPreviewAccess: async () => {},
     getVisit: async () => {
@@ -226,6 +231,10 @@ describe("createSiteConfigLoader", () => {
       subscribeNewsletter: async () => {},
       confirmNewsletter: async () => {},
       unsubscribeNewsletter: async () => {},
+      getChallenge: async () => {
+        throw new Error("not used");
+      },
+      getDevotional: async () => null,
       grantPreviewAccess: async () => "",
       checkPreviewAccess: async () => {},
       getVisit: async () => {

@@ -1,0 +1,36 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+
+interface Props {
+  author: PublicDevotional['author'];
+}
+
+const { author } = Astro.props;
+
+const authorBadge = {
+  container: cn('flex items-center gap-3'),
+  photo: cn(
+    'size-14 rounded-full border-4 border-challenge-ember object-cover'
+  ),
+  initials: cn(
+    'grid size-14 place-items-center rounded-full border-4 border-challenge-ember',
+    'bg-challenge-sun font-bold text-challenge-ink'
+  ),
+  name: cn('font-bold'),
+};
+---
+
+<div class={authorBadge.container}>
+  {
+    author.photo ? (
+      <ResponsiveImage alt="" class={authorBadge.photo} image={author.photo} sizes="56px" />
+    ) : (
+      <span aria-hidden="true" class={authorBadge.initials}>
+        {author.initials}
+      </span>
+    )
+  }
+  <span class={authorBadge.name}>{author.name}</span>
+</div>

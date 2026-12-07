@@ -25,4 +25,11 @@ describe("readSiteKeyArguments", () => {
     expect(parsed.apiUrl).toBe("http://localhost:3100");
     expect(readSiteKeyArguments(["--name", "x"]).writeEnv).toBe(false);
   });
+
+  test("reads the site, if any", () => {
+    expect(
+      readSiteKeyArguments(["--name", "x", "--site", "challenge"]).site,
+    ).toBe("challenge");
+    expect(readSiteKeyArguments(["--name", "x"]).site).toBeUndefined();
+  });
 });

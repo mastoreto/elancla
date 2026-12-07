@@ -1,0 +1,34 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  churchName: string;
+  churchUrl: string;
+}
+
+const { locale, churchName, churchUrl } = Astro.props;
+const messages = getMessages(locale);
+const year = new Date().getFullYear();
+
+const siteFooter = {
+  container: cn('mt-24 bg-challenge-ink text-challenge-paper'),
+  inner: cn(
+    'mx-auto flex max-w-6xl flex-col gap-3 px-5 py-10 text-sm',
+    'md:flex-row md:items-center md:justify-between'
+  ),
+  links: cn('flex flex-wrap gap-4'),
+  link: cn('underline-offset-4 hover:text-challenge-sun hover:underline'),
+};
+---
+
+<footer class={siteFooter.container}>
+  <div class={siteFooter.inner}>
+    <p>© {year} {churchName}</p>
+    <div class={siteFooter.links}>
+      <a class={siteFooter.link} href={churchUrl}>{messages.visitChurch}</a>
+      <a class={siteFooter.link} href={`${churchUrl}/privacidad`}>{messages.privacy}</a>
+    </div>
+  </div>
+</footer>

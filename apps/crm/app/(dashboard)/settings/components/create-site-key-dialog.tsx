@@ -1,15 +1,17 @@
 "use client";
 
+import { SITE_KINDS, type SiteKind } from "@ancla/contracts";
 import { Check, Copy, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardDialogContent } from "@/components/dashboard/board/board-dialog";
-import { BoardInput } from "@/components/dashboard/board/board-form";
+import { BoardInput, BoardSelect } from "@/components/dashboard/board/board-form";
 import { Dialog } from "@/components/ui/dialog";
 import { apiClient } from "@/lib/api/apiClient";
 import { describeApiFailure } from "@/lib/api/describeApiFailure";
 import { cn } from "@/lib/utils";
+import { SITE_KIND_KEY_VARIABLES, SITE_KIND_LABELS } from "../data/site-kind-labels";
 
 const createSiteKeyDialogSettingsPage = {
   form: cn("flex flex-col gap-4"),
@@ -24,7 +26,9 @@ const createSiteKeyDialogSettingsPage = {
   footer: cn("flex flex-wrap justify-end gap-2.5 pt-1"),
 };
 
-const LIMIT_REACHED_MESSAGE = "Ya hay 2 claves activas. Revoca una antes de crear otra.";
+const LIMIT_REACHED_MESSAGE =
+  "Ese sitio ya tiene 2 claves activas. Revoca una antes de crear otra.";
+const SITE_OPTIONS = SITE_KINDS.map((kind) => ({ value: kind, label: SITE_KIND_LABELS[kind] }));
 const COPY_RESET_MS = 2000;
 
 interface CreateSiteKeyDialogProps {
@@ -50,6 +54,7 @@ export function CreateSiteKeyDialog({ open, onOpenChange, onFinished }: CreateSi
 
 function CreateSiteKeyDialogForm({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
+  const [site, setSite] = useState<SiteKind>("main");
   const [createdKey, setCreatedKey] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
@@ -58,7 +63,7 @@ function CreateSiteKeyDialogForm({ onClose }: { onClose: () => void }) {
   async function submit() {
     setError(undefined);
     setIsSending(true);
-    const response = await apiClient["site-keys"].$post({ json: { name: name.trim() } });
+    const response = await apiClient["site-keys"].$post({ json: { name: name.trim(), site } });
     setIsSending(false);
     if (response.ok) {
       setCreatedKey((await response.json()).key);
@@ -80,7 +85,7 @@ function CreateSiteKeyDialogForm({ onClose }: { onClose: () => void }) {
   if (createdKey) {
     return (
       <BoardDialogContent
-        description="Cópiala ahora y pégala en SITE_API_KEY del sitio. No se vuelve a mostrar."
+        description={`Cópiala ahora y pégala en ${SITE_KIND_KEY_VARIABLES[site]} del sitio. No se vuelve a mostrar.`}
         title="Clave creada"
       >
         <div className={createSiteKeyDialogSettingsPage.form}>
@@ -129,9 +134,16 @@ function CreateSiteKeyDialogForm({ onClose }: { onClose: () => void }) {
           placeholder="Sitio web de producción"
           value={name}
         />
+        <BoardSelect
+          id="site-key-site"
+          label="Sitio"
+          onValueChange={(next) => setSite(next as SiteKind)}
+          options={SITE_OPTIONS}
+          value={site}
+        />
         <p className={createSiteKeyDialogSettingsPage.notice}>
-          Solo lectura: no puede modificar nada. Puede haber 2 claves activas a la vez, para rotarla
-          sin cortes.
+          Solo lectura: no puede modificar nada y solo lee el contenido de su sitio. Cada sitio
+          puede tener 2 claves activas a la vez, para rotarla sin cortes.
         </p>
         <div className={createSiteKeyDialogSettingsPage.footer}>
           <BoardButton onClick={onClose} variant="ghost">

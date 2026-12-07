@@ -10,6 +10,7 @@ import {
 } from "../../data";
 import { resolvePublicLocale } from "../../domain";
 import { toPublicSiteSettingsDto } from "../../mappers";
+import { findChallengeLink } from "../findChallengeLink";
 
 /**
  * The site settings in the requested language. Texts that are not translated yet come in the
@@ -24,11 +25,14 @@ export async function getPublicSiteSettings(
   if (!organization) throw new NotFoundError("The church was not found");
   const { defaultLocale, locales, timezone } = organization;
   const locale = resolvePublicLocale(requestedLocale, locales, defaultLocale);
-  const [settings, serviceTimes, homeActivities] = await Promise.all([
-    findSiteSettingsWithTranslations(organizationId, [locale, defaultLocale]),
-    getPublicServiceTimes(organizationId, now),
-    getPublicHomeActivities(organizationId, { locale, defaultLocale }, now),
-  ]);
+  const [settings, serviceTimes, homeActivities, challenge] = await Promise.all(
+    [
+      findSiteSettingsWithTranslations(organizationId, [locale, defaultLocale]),
+      getPublicServiceTimes(organizationId, now),
+      getPublicHomeActivities(organizationId, { locale, defaultLocale }, now),
+      findChallengeLink(organizationId, { locale, defaultLocale }),
+    ],
+  );
   if (!settings) throw new NotFoundError("The site settings were not found");
   const seoDescriptionOf = (wanted: string): string | null =>
     settings.translations.find((row) => row.locale === wanted)
@@ -41,5 +45,6 @@ export async function getPublicSiteSettings(
     timezone,
     serviceTimes,
     homeActivities,
+    challenge,
   });
 }

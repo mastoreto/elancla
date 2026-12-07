@@ -1,0 +1,45 @@
+---
+import { cn } from '@ancla/utils';
+import { type Locale, locales } from 'src/i18n';
+
+interface Props {
+  current: Locale;
+  /** The address of this page in each language. */
+  links: Partial<Record<Locale, string>>;
+  label: string;
+}
+
+const { current, links, label } = Astro.props;
+
+const languageSwitcher = {
+  list: cn('flex items-center gap-1 text-xs font-bold uppercase'),
+  link: cn(
+    'rounded-full px-2.5 py-1 transition-colors',
+    'hover:bg-challenge-sun/40 focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+  current: cn('bg-challenge-ink text-challenge-paper'),
+};
+---
+
+<nav aria-label={label}>
+  <ul class={languageSwitcher.list}>
+    {
+      locales.map((locale) => {
+        const href = links[locale];
+        if (!href) return null;
+        return (
+          <li>
+            <a
+              aria-current={locale === current ? 'true' : undefined}
+              class={cn(languageSwitcher.link, locale === current && languageSwitcher.current)}
+              href={href}
+              hreflang={locale}
+            >
+              {locale}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

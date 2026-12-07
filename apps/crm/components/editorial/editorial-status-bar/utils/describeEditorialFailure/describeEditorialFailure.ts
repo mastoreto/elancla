@@ -9,7 +9,7 @@ const PROBLEM_CODE_MESSAGES: Record<string, string> = {
   slug_locked:
     "El slug de un idioma ya publicado no puede cambiar. Restaura el slug que está publicado.",
   invalid_media: "Una imagen del artículo ya no está disponible. Súbela de nuevo.",
-  invalid_author: "El autor elegido ya no es un autor del blog. Elige otro.",
+  invalid_author: "El autor elegido ya no tiene el rol de autor. Elige otro.",
   invalid_category: "La categoría elegida ya no existe. Elige otra.",
   invalid_series: "La serie elegida ya no existe. Elige otra o quita la serie.",
   year_not_published:
@@ -27,6 +27,9 @@ const PROBLEM_CODE_MESSAGES: Record<string, string> = {
   post_live:
     "El artículo ya se publicó: no se puede eliminar. Puedes pausarlo para sacarlo del sitio.",
   invalid_show: "El programa elegido ya no existe. Elige otro.",
+  day_taken: "Otro devocional publicado de esta edición ya usa ese día. Elige otro día.",
+  devotional_live:
+    "El devocional ya se publicó: no se puede eliminar. Puedes pausarlo para sacarlo del sitio.",
 };
 
 /** The message for a problem `code`, or `null` when the code has none of its own. */

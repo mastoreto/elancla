@@ -296,6 +296,62 @@ podcast se cargan a mano desde `/podcasts` en el CRM.
 5. **Restaurar ese backup** en una base vacía y verificarla (siguiente sección). Sin esto el backup no
    cuenta como probado.
 
+## 10. Desafío de verano (1.12, D-60/D-61)
+
+Se hace una sola vez, después del release que trae la 1.12 a `main` (`migrate.yml` aplica
+`20261207000000_sites` y `20261207100000_challenges`). El sitio viejo (Astro + Sanity) sigue
+desplegado hasta el paso 6 y queda pausado como rollback; Sanity no se toca.
+
+1. **Key y dirección del sitio**: CRM → Configuración → Sitio web → crear una site key con
+   *Sitio* = **Desafío de verano** (se muestra una sola vez) y cargar *Dirección* =
+   `https://desafio.elancla.uy` en la tarjeta "Sitio del Desafío de verano". Sin dirección, la web
+   principal no muestra el acceso aunque haya edición activa.
+2. **Proyecto `desafio` en Vercel**: importar el repo otra vez con *Root Directory* `apps/desafio` y
+   *Production Branch* `main`. Variables (Production; en Preview, las de `crmtest`):
+
+   | Variable | Production |
+   |---|---|
+   | `API_URL` | `https://crm.elancla.uy` |
+   | `CHALLENGE_SITE_API_KEY` | la key del paso 1 (una key `main` responde 401) |
+   | `SITE_CHURCH_SLUG` | `el-ancla` |
+
+   Desplegar y probar en la URL `*.vercel.app` del proyecto: sin edición activa muestra "pronto"
+   (`noindex`).
+3. **Importar los devocionales de Sanity** desde la raíz, con un `.env` temporal que apunte a
+   producción (base **y** variables `S3_*`/`MEDIA_PUBLIC_BASE_URL`, porque sube las imágenes; **borrarlo
+   después**). El dataset es público, no hace falta token:
+
+   ```bash
+   bun run --filter @ancla/api import:devotionals -- --org el-ancla --dry-run   # revisar la tabla
+   bun run --filter @ancla/api import:devotionals -- --org el-ancla
+   ```
+
+   Crea la edición 2025 (Efesios) con sus 11 devocionales publicados con la fecha original y da de
+   alta a los autores con el rol de autor de devocional (los que ya existen por nombre se reutilizan;
+   si un nombre coincide con más de una persona, el devocional se saltea con un aviso). Es
+   idempotente: re-ejecutarlo no duplica nada. Revisar en `/challenges` autores, pasajes e imágenes.
+4. **Edición activa**: el sitio muestra solo la edición activa. Activar la 2025 (para que las URLs
+   viejas sigan respondiendo) o crear y activar la del año en curso cuando esté lista; las URLs de
+   devocionales de otra edición redirigen (302) a la portada.
+5. **Privacidad**: el desafío usa GTM (`GTM-MLQJV3RN`) y Hotjar (5277188) solo en producción, sin
+   banner. Agregar la mención de Hotjar a la página **`privacidad`** del CRM (el pie del desafío
+   enlaza a `https://elancla.uy/privacidad`) y publicarla **antes** del paso 6.
+6. **Dominio**: quitar `desafio.elancla.uy` del proyecto viejo, agregarlo al proyecto `desafio` y
+   ajustar el DNS que indique Vercel. Pausar el proyecto viejo (no borrarlo) como rollback.
+7. **GTM**: en el contenedor `GTM-MLQJV3RN`, confirmar que las etiquetas disparan en
+   `desafio.elancla.uy` (Vista previa) y, si GA4 filtra por hostname, sumar el dominio.
+8. **Verificación**:
+
+   ```bash
+   curl -sI https://desafio.elancla.uy | grep -iE 'content-security|x-robots|strict-transport'
+   curl -s https://desafio.elancla.uy/robots.txt
+   curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://desafio.elancla.uy/devocionales/no-existe
+   ```
+
+   Sin `X-Robots-Tag: noindex` en producción (sí en previews), `robots.txt` con el sitemap, y una URL
+   desconocida → `302` a la portada. En `elancla.uy` aparecen la pastilla del Nav y el bloque de la
+   portada mientras haya edición activa (tardan hasta un minuto por el caché de ajustes).
+
 ## Restauración mensual
 
 El primer día de cada mes `restore-reminder.yml` abre el issue "Probar restauración del backup". Se hace

@@ -1,0 +1,1 @@
+export { assertDevotionalAuthorValid } from "./assertDevotionalAuthorValid";

@@ -8,7 +8,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../../core/createApp";
 import { rateLimit } from "../../core/http";
 import { jsonResponse, problemResponse } from "../../core/openapi";
-import { requireSiteKey } from "../public/guards";
+import { requireMainSiteKey } from "../public/guards";
 import {
   confirmNewsletter,
   subscribeNewsletter,
@@ -30,7 +30,7 @@ const subscribeRoute = createRoute({
   tags: ["newsletter"],
   summary:
     "Asks to join the newsletter. Always 202 with the same body, whether or not the email was already known: a confirmation email goes out only when it applies, and nothing is sent to anyone until they confirm.",
-  middleware: [requireSiteKey, rateLimit(SUBSCRIBE_RATE_LIMIT)],
+  middleware: [requireMainSiteKey, rateLimit(SUBSCRIBE_RATE_LIMIT)],
   request: {
     params: churchParams,
     body: {
@@ -57,7 +57,7 @@ const confirmRoute = createRoute({
   tags: ["newsletter"],
   summary:
     "Confirms the subscription with the token of the email (the real opt-in). Answers with no data.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams,
     body: {
@@ -83,7 +83,7 @@ const unsubscribeRoute = createRoute({
   tags: ["newsletter"],
   summary:
     "Unsubscribes with the token of any email (one click, no session). Idempotent. Answers with no data, never the email.",
-  middleware: [requireSiteKey],
+  middleware: [requireMainSiteKey],
   request: {
     params: churchParams,
     body: {

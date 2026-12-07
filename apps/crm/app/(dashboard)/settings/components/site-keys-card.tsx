@@ -18,9 +18,10 @@ import { apiClient } from "@/lib/api/apiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
+import { SITE_KIND_LABELS } from "../data/site-kind-labels";
 
-const COLUMNS = "1.4fr 1fr 1fr 1fr 56px";
-const HEADERS = ["Nombre", "Clave", "Creada", "Estado", ""];
+const COLUMNS = "1.4fr 1fr 1fr 1fr 1fr 56px";
+const HEADERS = ["Nombre", "Sitio", "Clave", "Creada", "Estado", ""];
 
 const siteKeysCardSettingsPage = {
   card: cn("flex flex-col gap-1 p-5"),
@@ -65,8 +66,9 @@ export function SiteKeysCard({ siteKeys }: SiteKeysCardProps) {
     <BoardCard className={siteKeysCardSettingsPage.card}>
       <h2 className={siteKeysCardSettingsPage.title}>Claves del sitio</h2>
       <p className={siteKeysCardSettingsPage.description}>
-        Con una clave el sitio público lee el contenido de la iglesia. Para rotarla, crea la nueva,
-        ponla en el sitio y revoca la anterior.
+        Con una clave cada sitio público lee su contenido: el sitio principal y el del Desafío de
+        verano tienen claves propias. Para rotarla, crea la nueva, ponla en el sitio y revoca la
+        anterior.
       </p>
       {siteKeys === null ? (
         <p className={siteKeysCardSettingsPage.empty}>Tu rol no permite ver las claves.</p>
@@ -79,6 +81,7 @@ export function SiteKeysCard({ siteKeys }: SiteKeysCardProps) {
             {siteKeys.map((key) => (
               <BoardTableRow columns={COLUMNS} key={key.id}>
                 <span className={siteKeysCardSettingsPage.name}>{key.name}</span>
+                <span className={siteKeysCardSettingsPage.muted}>{SITE_KIND_LABELS[key.site]}</span>
                 <span className={siteKeysCardSettingsPage.hint}>{key.hint}</span>
                 <span className={siteKeysCardSettingsPage.muted}>
                   {dateFormat.format(new Date(key.createdAt))}

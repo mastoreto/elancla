@@ -70,6 +70,7 @@ const RESOURCE_ICONS: Record<PermissionResource, LucideIcon> = {
   "content.sermons": Mic,
   "content.podcasts": Podcast,
   "content.announcements": Megaphone,
+  "content.challenges": Sun,
   "content.newsletter": Mail,
   "calendar.internal": CalendarRange,
   "calendar.year": CalendarCheck,

@@ -68,6 +68,14 @@ export interface SiteConfig {
   mapUrl?: string;
   status: SiteStatus;
   social: SiteSocial;
+  /** The summer challenge (D-61) while an edition is active and its site has an address. */
+  challenge: SiteChallengeLink | null;
+}
+
+export interface SiteChallengeLink {
+  title: string;
+  year: number;
+  url: string;
 }
 
 // Valores por defecto (copia de los valores históricos de apps/web/src/utils/seo.ts).
@@ -128,6 +136,7 @@ export const SITE_FALLBACK: SiteConfig = {
   },
   seoDescription: null,
   status: "online",
+  challenge: null,
   social: {
     youtube: "https://youtube.com/@iglesiaelanclauy",
     instagram: "https://www.instagram.com/iglesiaelancla",
@@ -154,6 +163,7 @@ export function toSiteConfig(settings: PublicSiteSettingsDto): SiteConfig {
     sections: settings.sections,
     seoDescription: settings.seoDescription,
     status: settings.status,
+    challenge: settings.challenge,
     address: {
       street: address.street ?? SITE_FALLBACK.address.street,
       city: address.city ?? SITE_FALLBACK.address.city,
@@ -236,6 +246,35 @@ export function createPublicClientFromEnv(
   return createPublicClient({
     baseUrl: env.API_URL as string,
     apiKey: env.SITE_API_KEY as string,
+    churchSlug: env.SITE_CHURCH_SLUG as string,
+  });
+}
+
+export const CHALLENGE_ENV_VARS = [
+  "API_URL",
+  "CHALLENGE_SITE_API_KEY",
+  "SITE_CHURCH_SLUG",
+] as const;
+
+/**
+ * The client of the summer challenge site (D-60): it has its own key, which only reads the
+ * challenge routes. `null` (with a warning) unless its three variables are set.
+ */
+export function createChallengeClientFromEnv(
+  env: Readonly<Record<string, string | undefined>>,
+  warn: (message: string) => void = (message) => console.warn(message),
+): PublicClient | null {
+  const missing = CHALLENGE_ENV_VARS.filter((name) => !env[name]);
+  if (missing.length > 0) {
+    warn(
+      `[@ancla/content] ${missing.join(", ")} not set: the challenge site shows no edition. ` +
+        'Create a key with: bun run --filter @ancla/api site-key:create -- --name "desafio local" --site challenge --write-env',
+    );
+    return null;
+  }
+  return createPublicClient({
+    baseUrl: env.API_URL as string,
+    apiKey: env.CHALLENGE_SITE_API_KEY as string,
     churchSlug: env.SITE_CHURCH_SLUG as string,
   });
 }

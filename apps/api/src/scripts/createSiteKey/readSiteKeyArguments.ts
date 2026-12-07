@@ -1,5 +1,6 @@
 interface SiteKeyArguments {
   name: string | undefined;
+  site: string | undefined;
   writeEnv: boolean;
   apiUrl: string | undefined;
 }
@@ -11,13 +12,14 @@ function readValue(argv: readonly string[], flag: string): string | undefined {
 
 /**
  * Parses `--name <label>` (the label may be several words when the shell passes it as one),
- * `--write-env` and `--api-url <origin>`.
+ * `--site main|challenge`, `--write-env` and `--api-url <origin>`.
  */
 export function readSiteKeyArguments(
   argv: readonly string[],
 ): SiteKeyArguments {
   return {
     name: readValue(argv, "--name"),
+    site: readValue(argv, "--site"),
     writeEnv: argv.includes("--write-env"),
     apiUrl: readValue(argv, "--api-url"),
   };

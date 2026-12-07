@@ -1,0 +1,111 @@
+---
+import { Font } from 'astro:assets';
+import { BRAND_FONT_URLS } from '@ancla/site-ui/fonts';
+import GoogleTagManager from '@ancla/site-ui/GoogleTagManager';
+import { cn, isProductionRequest } from '@ancla/utils';
+import { SEO } from 'astro-seo';
+import Hotjar from 'src/components/Hotjar';
+import SiteFooter from 'src/components/SiteFooter';
+import SiteHeader from 'src/components/SiteHeader';
+import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
+import { getMessages, type Locale, localeMeta } from 'src/i18n';
+import 'src/styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Path of this page (already localized); the canonical URL is built from it. */
+  path: string;
+  /** The address of this page in each language it exists in. */
+  languageLinks: Partial<Record<Locale, string>>;
+  church: { name: string; url: string };
+  noindex?: boolean;
+  /** Absolute URL of the share image. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  locale,
+  title,
+  description,
+  path,
+  languageLinks,
+  church,
+  noindex = false,
+  image,
+  imageAlt,
+  type = 'website',
+  jsonLd,
+} = Astro.props;
+
+const messages = getMessages(locale);
+const siteUrl = (Astro.site ?? Astro.url).origin;
+const canonical = new URL(path, siteUrl).toString();
+const analyticsEnabled = isProductionRequest({
+  requestUrl: Astro.url,
+  siteUrl,
+});
+const fullTitle =
+  title === messages.title ? title : `${title} · ${messages.title}`;
+const ogImage = image ?? new URL('/favicon.svg', siteUrl).toString();
+const churchUrl = church.url || CHURCH_URL_FALLBACK;
+
+const layout = {
+  body: cn('flex min-h-svh flex-col font-sans antialiased'),
+  skip: cn(
+    'sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50',
+    'focus:rounded-full focus:bg-challenge-ink focus:px-4 focus:py-2 focus:text-challenge-paper'
+  ),
+  main: cn('flex-1'),
+};
+---
+
+<!doctype html>
+<html lang={localeMeta[locale].htmlLang}>
+  <head>
+    <GoogleTagManager enabled={analyticsEnabled} part="head" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#37d0ff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/PPWoodland-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      BRAND_FONT_URLS.map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
+    <Font cssVariable="--face-montserrat" />
+    <SEO
+      title={fullTitle}
+      description={description}
+      canonical={canonical}
+      noindex={noindex}
+      nofollow={noindex}
+      languageAlternates={Object.entries(languageLinks).map(([lang, href]) => ({
+        hrefLang: lang,
+        href: new URL(href, siteUrl).toString(),
+      }))}
+      openGraph={{
+        basic: { title: fullTitle, type, image: ogImage, url: canonical },
+        image: { alt: imageAlt ?? messages.title },
+        optional: { siteName: messages.title, locale: localeMeta[locale].ogLocale, description },
+      }}
+      twitter={{ card: 'summary_large_image', title: fullTitle, description, image: ogImage }}
+    />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <Hotjar enabled={analyticsEnabled} />
+  </head>
+  <body class={layout.body}>
+    <GoogleTagManager enabled={analyticsEnabled} part="body" />
+    <a class={layout.skip} href="#contenido">{messages.skip}</a>
+    <SiteHeader languageLinks={languageLinks} locale={locale} />
+    <main class={layout.main} id="contenido">
+      <slot />
+    </main>
+    <SiteFooter churchName={church.name || 'Iglesia Bautista El Ancla'} churchUrl={churchUrl} locale={locale} />
+  </body>
+</html>

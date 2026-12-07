@@ -21,9 +21,11 @@
     "import:sermons": "bun run src/scripts/importYoutubeSermons/importYoutubeSermons.ts",
     "media:purge": "bun run src/scripts/purgeMedia/purgeMedia.ts",
     "blog:purge-views": "bun run src/scripts/purgeViewVisitors/purgeViewVisitors.ts",
-    "newsletter:purge": "bun run src/scripts/purgePendingSubscribers/purgePendingSubscribers.ts"
+    "newsletter:purge": "bun run src/scripts/purgePendingSubscribers/purgePendingSubscribers.ts",
+    "import:devotionals": "bun run src/scripts/importSanityDevotionals/importSanityDevotionals.ts"
   },
   "dependencies": {
+    "@ancla/content": "*",
     "@ancla/contracts": "*",
     "@ancla/db": "*",
     "@ancla/emails": "*",

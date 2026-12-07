@@ -51,6 +51,11 @@ export const ANNOUNCEMENT_NEW_ROUTE_PERMISSIONS = [
   PERMISSIONS.announcements.create,
 ] as const satisfies readonly Permission[];
 
+/** The new-edition form only makes sense to who can create (the API checks it too). */
+export const CHALLENGE_EDITION_NEW_ROUTE_PERMISSIONS = [
+  PERMISSIONS.challenges.create,
+] as const satisfies readonly Permission[];
+
 /**
  * What a signed-in user needs to see each section: any one of the listed permissions; an empty
  * list means every signed-in user. The sidebar and the route guards read this same table.
@@ -73,6 +78,7 @@ export const ROUTE_PERMISSIONS = {
   podcasts: [PERMISSIONS.podcasts.view],
   newsletter: [PERMISSIONS.newsletter.view],
   announcements: [PERMISSIONS.announcements.view],
+  challenges: [PERMISSIONS.challenges.view],
   sermons: [PERMISSIONS.sermons.view],
   ministries: [PERMISSIONS.ministryProfile.view],
   calendar: [PERMISSIONS.events.view],

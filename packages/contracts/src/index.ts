@@ -3,6 +3,7 @@ export * from "./audit";
 export * from "./authz";
 export * from "./blog";
 export * from "./calendar";
+export * from "./challenges";
 export * from "./common";
 export * from "./editorial";
 export * from "./health";

@@ -4,12 +4,14 @@ import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { interpolateDeep } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
+import Challenge from 'src/sections/landing/Challenge';
 import Closing from 'src/sections/landing/Closing';
 import Doctrines from 'src/sections/landing/Doctrines';
 import God from 'src/sections/landing/God';
 import Hero from 'src/sections/landing/Hero';
 import Sunday from 'src/sections/landing/Sunday';
 import Together from 'src/sections/landing/Together';
+import { buildChallengeLink } from 'src/utils/buildChallengeLink';
 import { buildSundayRows } from 'src/utils/buildSundayRows';
 import cn from 'src/utils/cn';
 import { buildSiteTokens } from 'src/utils/siteTokens';
@@ -52,6 +54,14 @@ const landingPage = {
 >
   <div class={landingPage.container}>
     <Hero copy={copy.landing.hero} locale={locale} street={street} worshipTime={tokens.worshipTime} />
+    {site.challenge && (
+      <Challenge
+        copy={copy.landing.challenge}
+        title={site.challenge.title}
+        year={site.challenge.year}
+        href={buildChallengeLink(site.challenge, locale)}
+      />
+    )}
     <God copy={copy.landing.god} locale={locale} />
     <Doctrines copy={copy.landing.doctrines} locale={locale} />
     <Together copy={copy.landing.together} locale={locale} landing={landing} />

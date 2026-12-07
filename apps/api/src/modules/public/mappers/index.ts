@@ -2,6 +2,13 @@ export { toPublicAnnouncementDto } from "./toPublicAnnouncementDto";
 export { toPublicBlogBody } from "./toPublicBlogBody";
 export { toPublicBlogImage, webpVariantsOf } from "./toPublicBlogImages";
 export { byNewest, toPublicBlogIndexDto } from "./toPublicBlogIndexDto";
+export { toPublicChallengeEditionDto } from "./toPublicChallengeEditionDto";
+export {
+  type DevotionalMapperContext,
+  devotionalReadingMinutes,
+  toPublicDevotionalAuthorDto,
+  toPublicDevotionalSummaryDto,
+} from "./toPublicDevotionalSummaryDto";
 export { toPublicMinistriesDto } from "./toPublicMinistriesDto";
 export { toPublicMinistryDto } from "./toPublicMinistryDto";
 export { toPublicPageDto, toPublicPageSummaryDto } from "./toPublicPageDto";

@@ -50,7 +50,7 @@ export const AUDIT_ACTIONS = {
     resumed: "editorial.resumed",
     settingsUpdated: "editorial.settingsUpdated",
   },
-  site: { settingsUpdated: "site.settingsUpdated" },
+  site: { settingsUpdated: "site.settingsUpdated", updated: "site.updated" },
   personProfile: {
     created: "personProfile.created",
     updated: "personProfile.updated",
@@ -131,6 +131,18 @@ export const AUDIT_ACTIONS = {
     created: "podcastEpisode.created",
     deleted: "podcastEpisode.deleted",
     linksUpdated: "podcastEpisode.linksUpdated",
+  },
+  challengeEdition: {
+    created: "challengeEdition.created",
+    updated: "challengeEdition.updated",
+    deleted: "challengeEdition.deleted",
+    activated: "challengeEdition.activated",
+    deactivated: "challengeEdition.deactivated",
+  },
+  challengeDevotional: {
+    created: "challengeDevotional.created",
+    deleted: "challengeDevotional.deleted",
+    imported: "challengeDevotional.imported",
   },
   announcement: {
     created: "announcement.created",

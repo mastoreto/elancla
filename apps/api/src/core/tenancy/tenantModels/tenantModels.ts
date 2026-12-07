@@ -13,6 +13,7 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "Ministry",
   "AuditLog",
   "MediaFile",
+  "Site",
   "SiteApiKey",
   "ContentRevision",
   "EditorialSettings",
@@ -36,6 +37,8 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "PodcastShow",
   "PodcastEpisode",
   "Announcement",
+  "ChallengeEdition",
+  "ChallengeDevotional",
   "NewsletterSubscriber",
   "NewsletterIssue",
 ]);

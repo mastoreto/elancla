@@ -1,6 +1,8 @@
 export { getPublicAnnouncements } from "./getPublicAnnouncements";
 export { getPublicBlogIndex } from "./getPublicBlogIndex";
 export { getPublicCalendar } from "./getPublicCalendar";
+export { getPublicChallenge } from "./getPublicChallenge";
+export { getPublicDevotional } from "./getPublicDevotional";
 export { clearPublicLiveCache, getPublicLive } from "./getPublicLive";
 export { getPublicMinistries } from "./getPublicMinistries";
 export { getPublicMinistry } from "./getPublicMinistry";

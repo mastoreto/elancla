@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.5](https://github.com/mastoreto/elancla/compare/v0.2.4...v0.2.5) (2026-12-07)
+
+### Features
+
+* **api:** add the summer challenge editions and devotionals (D-61) ([cfd6bf6](https://github.com/mastoreto/elancla/commit/cfd6bf632db82103b3d5393a521124c96441272c))
+* **api:** give each public site its own site keys (D-60) ([426426a](https://github.com/mastoreto/elancla/commit/426426ade36af659935b95e173c4a5d22b8deb67))
+* **api:** import the summer challenge devotionals from the legacy Sanity project ([a42bd5b](https://github.com/mastoreto/elancla/commit/a42bd5bfa0a14b70d3a5b8b6cb07ffc6f4dc8853))
+* **api:** serve the summer challenge to its own site key and link it from the main site ([5f8691d](https://github.com/mastoreto/elancla/commit/5f8691df867388399dbdbfbe2126b3c3a9182ab6))
+* **crm:** manage the summer challenge editions and devotionals ([ebfc896](https://github.com/mastoreto/elancla/commit/ebfc896f4e6b8851e59d57119eab140ab9765256))
+* **desafio:** add the summer challenge site on our CMS ([684d394](https://github.com/mastoreto/elancla/commit/684d3947050647ba5d42f19b9001ed40f5681d1c))
+* **web:** link the summer challenge from the main site while an edition is active ([6b3f33b](https://github.com/mastoreto/elancla/commit/6b3f33baab276ebcf9a5dec06d9734f16d254df4))
+
+### Bug Fixes
+
+* **web:** allow GA4 collect endpoints in the CSP connect-src ([724eec4](https://github.com/mastoreto/elancla/commit/724eec47dea4fe393cec54553a9f16fc7a8e7183))
+
+### Refactors
+
+* **web:** share the wordmark, anchor, GTM and brand fonts through @ancla/site-ui ([aeb00ae](https://github.com/mastoreto/elancla/commit/aeb00aed7eb81473618838226bc9ee210e3e1a6e))
+
 ## [0.2.4](https://github.com/mastoreto/elancla/compare/v0.2.3...v0.2.4) (2026-12-06)
 
 ### Bug Fixes

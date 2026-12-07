@@ -13,6 +13,7 @@ export function findSiteKeyForAuthentication(id: string) {
       revokedAt: true,
       organizationId: true,
       organization: { select: { slug: true } },
+      site: { select: { kind: true } },
     },
   });
 }

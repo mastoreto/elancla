@@ -5,6 +5,7 @@ import {
   BLOG_POST_SLUG_MAX_LENGTH,
   BLOG_POST_TITLE_MAX_LENGTH,
 } from "@ancla/contracts";
+import { BlogEditor } from "@/components/content/blog-editor";
 import {
   BoardFormSection,
   BoardInput,
@@ -12,7 +13,6 @@ import {
 } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import type { PostTranslationField, PostTranslationValues } from "../../types";
-import { BlogEditor } from "../blog-editor";
 
 const EXCERPT_ROWS = 3;
 

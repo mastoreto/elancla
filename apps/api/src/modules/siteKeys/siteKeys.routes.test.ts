@@ -3,7 +3,9 @@ import {
   type CreatedSiteKeyDto,
   grant,
   PERMISSIONS,
+  type SiteDto,
   type SiteKeyDto,
+  type SiteKind,
 } from "@ancla/contracts";
 import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
@@ -44,14 +46,21 @@ beforeAll(async () => {
       grant(PERMISSIONS.siteKeys.view),
       grant(PERMISSIONS.siteKeys.create),
       grant(PERMISSIONS.siteKeys.delete),
+      grant(PERMISSIONS.site.edit),
     ]),
   );
   // The limit counts active keys of the whole organization: start from none.
   await revokeEveryActiveKey();
 });
 
-async function createKey(name: string): Promise<Response> {
-  const res = await call("POST", "/site-keys", { cookie, body: { name } });
+async function createKey(
+  name: string,
+  site: SiteKind = "main",
+): Promise<Response> {
+  const res = await call("POST", "/site-keys", {
+    cookie,
+    body: { name, site },
+  });
   if (res.status === 201) {
     fixtures.trackSiteKey(((await res.clone().json()) as SiteKeyDto).id);
   }
@@ -101,6 +110,55 @@ describe("site keys", () => {
     expect(((await third.json()) as { code: string }).code).toBe(
       "site_key_limit",
     );
+  });
+
+  test("the limit is per site: the challenge site has its own two keys (D-60)", async () => {
+    await revokeEveryActiveKey();
+    expect((await createKey("main one")).status).toBe(201);
+    expect((await createKey("main two")).status).toBe(201);
+    const challenge = await createKey("desafio", "challenge");
+    expect(challenge.status).toBe(201);
+    expect(((await challenge.json()) as SiteKeyDto).site).toBe("challenge");
+  });
+
+  test("a challenge key only reads the challenge routes", async () => {
+    await revokeEveryActiveKey();
+    const created = (await (
+      await createKey("desafio only", "challenge")
+    ).json()) as CreatedSiteKeyDto;
+    const res = await call("GET", `/public/v1/${slug}/settings`, {
+      headers: { Authorization: `Bearer ${created.key}` },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  test("GET /sites lists every kind and PATCH sets the challenge URL", async () => {
+    const res = await call("PATCH", "/sites/challenge", {
+      cookie,
+      body: { url: "https://desafio.example.org" },
+    });
+    expect(res.status).toBe(200);
+    const sites = (await (
+      await call("GET", "/sites", { cookie })
+    ).json()) as SiteDto[];
+    expect(sites).toEqual([
+      { kind: "main", url: null },
+      { kind: "challenge", url: "https://desafio.example.org" },
+    ]);
+    const rows = await auditRowsOf({
+      requestId: requestIdOf(res),
+      action: "site.updated",
+    });
+    expect(rows).toHaveLength(1);
+    await call("PATCH", "/sites/challenge", { cookie, body: { url: null } });
+  });
+
+  test("the main site's URL cannot be set here", async () => {
+    const res = await call("PATCH", "/sites/main", {
+      cookie,
+      body: { url: "https://example.org" },
+    });
+    expect(res.status).toBe(400);
   });
 
   test("GET lists active keys before newer revoked ones", async () => {

@@ -27,10 +27,17 @@ export function toPublicSiteSettingsDto(
     timezone: string;
     serviceTimes: ServiceTimeDto[];
     homeActivities: HomeActivityDto[];
+    challenge: PublicSiteSettingsDto["challenge"];
   },
 ): PublicSiteSettingsDto {
-  const { seoDescription, locale, timezone, serviceTimes, homeActivities } =
-    context;
+  const {
+    seoDescription,
+    locale,
+    timezone,
+    serviceTimes,
+    homeActivities,
+    challenge,
+  } = context;
   return {
     locale,
     name: settings.name,
@@ -54,6 +61,7 @@ export function toPublicSiteSettingsDto(
     homeActivities,
     sections: resolveSectionStatuses(settings.sectionStatuses),
     seoDescription,
+    challenge,
     social: {
       website: settings.website,
       instagram: settings.instagram,

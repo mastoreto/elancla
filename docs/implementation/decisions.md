@@ -32,7 +32,7 @@ el resumen con el enlace.
 | D-22 | Caché y fluidez | aceptada (ajustada por D-24) |
 | D-23 | ~~Comandos/consultas acoplados a Server Actions~~ | descartada |
 | D-24 | Backend API-first: `apps/api` con Hono, capas controller → service → data | aceptada |
-| D-25 | Multi-sitio: cada iglesia (tenant) tiene su sitio; API pública versionada con site keys | aceptada |
+| D-25 | Multi-sitio: cada iglesia (tenant) tiene su sitio; API pública versionada con site keys | aceptada (ampliada por D-60) |
 | D-26 | Todo contenido editable es traducible | aceptada (modelo propuesto) |
 | D-27 | Horarios: conjuntos alternables (p. ej. verano) y horarios especiales | aceptada (modelo ajustado por D-31) |
 | D-28 | Landing: fijo vs. editable | aceptada |
@@ -66,6 +66,9 @@ el resumen con el enlace.
 | D-56 | Resumen del CRM por rol | aceptada |
 | D-57 | Cada persona ordena su Resumen | aceptada |
 | D-58 | Avisos programados en modal para los visitantes de la web | aceptada |
+| D-59 | Clave de vista previa en mantenimiento | aceptada |
+| D-60 | Sitios: la site key pertenece a un sitio (principal o desafío) | aceptada |
+| D-61 | Desafío de verano: ediciones anuales, una activa, sitio propio | aceptada |
 
 ---
 
@@ -351,7 +354,7 @@ Desarrollo: [`architecture/backend.md`](./architecture/backend.md),
 
 ## D-25 — Multi-sitio
 
-**Aceptada.** Cada iglesia (tenant, D-02) tiene un sitio propio: relación 1:1, sin tabla `Site`.
+**Aceptada (ampliada por D-60).** Cada iglesia (tenant, D-02) tiene un sitio propio: relación 1:1, sin tabla `Site`.
 `SiteSettings` pasa a ser uno por organización y `SiteApiKey` identifica a la iglesia que consume la
 API pública `/public/v1/:churchSlug/...` (versionada con OpenAPI; `packages/content` es su SDK).
 Se prepara modelo y contrato; el alta de iglesias y la plantilla web reutilizable van después del
@@ -870,3 +873,45 @@ línea.
 - El token se deriva del hash: **cambiar o quitar la clave revoca todos los accesos** al instante.
 - Abre el mantenimiento del sitio y de las secciones; un sitio **cerrado** y las secciones **fuera de
   servicio** siguen igual. Las páginas vistas así salen `private, no-store` y `noindex`.
+
+## D-60 — Sitios: la site key pertenece a un sitio
+
+**Aceptada.** Amplía D-25. Una iglesia puede tener más de un sitio público, cada uno de un **tipo**
+fijo: `MAIN` (la web de la iglesia) y `CHALLENGE` (el Desafío de verano, D-61). Nace la tabla
+`Site` (`organizationId` + `kind`, única por par) y cada `SiteApiKey` pertenece a un sitio.
+
+- La key sigue identificando a la iglesia (el `churchSlug` de la URL debe coincidir) y además al
+  sitio. Cada ruta pública declara qué tipo de sitio la puede leer: las existentes, solo `MAIN`; las
+  del desafío, solo `CHALLENGE`. Una key de otro tipo recibe el **mismo 401** que una inválida.
+- El límite de **2 keys activas** (rotación) pasa a ser **por sitio**.
+- Los datos del sitio principal siguen en `SiteSettings` (una sola fuente). `Site.url` solo se usa
+  para los sitios secundarios (la URL pública del desafío).
+- Las rutas de cada tipo tienen caminos distintos, así que el CDN nunca mezcla respuestas.
+
+Desarrollo: [`architecture/multi-site.md`](./architecture/multi-site.md).
+
+## D-61 — Desafío de verano
+
+**Aceptada.** El Desafío de verano (devocionales diarios sobre un libro bíblico) deja Sanity y pasa
+al CMS como **módulo propio** con su **sitio propio** (`apps/desafio`, desafio.elancla.uy).
+
+- **Edición**: una por año (`year` único por iglesia) con título traducible, fechas, portada
+  opcional y una lista de **lecturas** (libro + capítulos + fechas). **Una sola edición activa** a la
+  vez (índice único parcial); se activa desde el CRM con el permiso `publish`.
+- **Devocional**: contenido editorial propio (`CHALLENGE_DEVOTIONAL`, flujo de D-30) con día, pasaje,
+  autor (perfil de persona con el contexto "autor de devocionales", D-40), portada, cuerpo Tiptap
+  del blog (D-32), tiempo de lectura calculado con override y fecha de publicación (`publishAt`).
+  Contenido en español con traducciones opcionales (D-26); la UI del sitio en es/en/pt.
+- **Visibilidad**: el sitio solo muestra la edición activa. Los programados aparecen como "próximo"
+  sin enlace. Sin edición activa, el sitio muestra "pronto" (noindex) y los devocionales de otras
+  ediciones redirigen a la portada del desafío.
+- **Marca**: excepción documentada a las fuentes y la paleta de marca, **solo en `apps/desafio`**
+  (PP Woodland con licencia web, paleta de verano). El logo de la iglesia sigue saliendo de
+  `LogoText`.
+- **Medición**: el mismo contenedor de GTM de la web (solo producción) y Hotjar, declarado en la
+  política de privacidad.
+- **Sanity**: queda intacto, solo lectura. Un script idempotente importa lo existente una vez.
+- La web principal muestra el acceso al desafío (navegación y portada) solo con una edición activa.
+
+Desarrollo: [`phases/1-content/1.12-summer-challenge.md`](./phases/1-content/1.12-summer-challenge.md).
+

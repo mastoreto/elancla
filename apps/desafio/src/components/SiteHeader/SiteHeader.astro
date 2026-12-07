@@ -1,0 +1,32 @@
+---
+import AnchorMark from '@ancla/site-ui/AnchorMark';
+import LogoText from '@ancla/site-ui/LogoText';
+import { cn } from '@ancla/utils';
+import LanguageSwitcher from 'src/components/LanguageSwitcher';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  languageLinks: Partial<Record<Locale, string>>;
+}
+
+const { locale, languageLinks } = Astro.props;
+const messages = getMessages(locale);
+
+const siteHeader = {
+  container: cn(
+    'mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5'
+  ),
+  brand: cn('flex items-center gap-3 text-challenge-ink'),
+  anchor: cn('h-10 w-8 shrink-0'),
+  logo: cn('text-lg'),
+};
+---
+
+<header class={siteHeader.container}>
+  <a aria-label="El Ancla" class={siteHeader.brand} href={localizePath('/', locale)}>
+    <AnchorMark class={siteHeader.anchor} id="header-anchor" outline={false} />
+    <LogoText class={siteHeader.logo} label={messages.church} name="El Ancla" />
+  </a>
+  <LanguageSwitcher current={locale} label={messages.language} links={languageLinks} />
+</header>

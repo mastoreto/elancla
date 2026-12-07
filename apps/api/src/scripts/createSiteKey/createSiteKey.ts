@@ -1,7 +1,8 @@
-// Creates a site key and prints it once, to paste into the web's .env (SITE_API_KEY):
-//   bun run --filter @ancla/api site-key:create -- --name "web local"
-// With --write-env it also sets API_URL, SITE_API_KEY and SITE_CHURCH_SLUG in the root .env
-// (--api-url overrides the default CRM dev origin) and does not print the key.
+// Creates a site key and prints it once, to paste into the site's .env:
+//   bun run --filter @ancla/api site-key:create -- --name "web local" [--site main|challenge]
+// With --write-env it also sets API_URL, SITE_CHURCH_SLUG and the site's key variable
+// (SITE_API_KEY for the main web, CHALLENGE_SITE_API_KEY for the summer challenge) in the root
+// .env (--api-url overrides the default CRM dev origin) and does not print the key.
 // Run it from the monorepo root; the root .env is loaded before anything touches the database.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -17,13 +18,20 @@ const ENV_PATH = path.resolve(scriptDir, "../../../../../.env");
 loadEnv({ path: ENV_PATH });
 
 const { createSiteKeyBody } = await import("@ancla/contracts");
+type SiteKind = import("@ancla/contracts").SiteKind;
 const { db } = await import("@ancla/db");
 const { auditSourceForCli } = await import("../../core/audit");
 const { resolveOrganizationId } = await import("../../core/tenancy");
 const { createSiteKey } = await import("../../modules/siteKeys");
 
 const USAGE =
-  'Usage: bun run --filter @ancla/api site-key:create -- --name "<label>" [--write-env] [--api-url <origin>]';
+  'Usage: bun run --filter @ancla/api site-key:create -- --name "<label>" [--site main|challenge] [--write-env] [--api-url <origin>]';
+
+/** The variable each site reads its key from (D-60). */
+const KEY_VARIABLE_OF: Record<SiteKind, string> = {
+  main: "SITE_API_KEY",
+  challenge: "CHALLENGE_SITE_API_KEY",
+};
 
 function writeSiteEnv(values: Record<string, string>): void {
   const current = existsSync(ENV_PATH) ? readFileSync(ENV_PATH, "utf8") : "";
@@ -32,7 +40,10 @@ function writeSiteEnv(values: Record<string, string>): void {
 
 async function main(): Promise<void> {
   const args = readSiteKeyArguments(process.argv.slice(2));
-  const parsed = createSiteKeyBody.safeParse({ name: args.name });
+  const parsed = createSiteKeyBody.safeParse({
+    name: args.name,
+    site: args.site,
+  });
   if (!parsed.success) {
     console.error(USAGE);
     process.exitCode = 1;
@@ -54,13 +65,14 @@ async function main(): Promise<void> {
     where: { id: organizationId },
     select: { slug: true },
   });
+  const keyVariable = KEY_VARIABLE_OF[created.site];
   writeSiteEnv({
     API_URL: args.apiUrl ?? DEFAULT_API_URL,
-    SITE_API_KEY: created.key,
+    [keyVariable]: created.key,
     SITE_CHURCH_SLUG: organization.slug,
   });
   console.info(
-    `Site key "${created.name}" created and saved to .env (API_URL, SITE_API_KEY, SITE_CHURCH_SLUG). Restart the web dev server.`,
+    `Site key "${created.name}" created and saved to .env (API_URL, ${keyVariable}, SITE_CHURCH_SLUG). Restart the site's dev server.`,
   );
 }
 

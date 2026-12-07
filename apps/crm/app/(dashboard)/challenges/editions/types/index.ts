@@ -1,0 +1,32 @@
+import type { PassageValues } from "@/components/content/passage-row";
+
+export interface EditionTranslationValues {
+  title: string;
+  subtitle: string;
+  description: string;
+  seoDescription: string;
+}
+
+/** A reading of the edition as its inputs hold it. */
+export interface ReadingValues {
+  key: string;
+  passage: PassageValues;
+  startsOn: string;
+  endsOn: string;
+}
+
+/** What the edition form edits; numbers are strings until it is saved. */
+export interface EditionFormValues {
+  year: string;
+  startsOn: string;
+  endsOn: string;
+  coverMediaId: string;
+  coverName: string;
+  coverAlt: string;
+  translations: Record<string, EditionTranslationValues>;
+  readings: ReadingValues[];
+}
+
+export type EditionFormErrors = Partial<
+  Record<"year" | "startsOn" | "endsOn" | "title" | "readings", string>
+>;

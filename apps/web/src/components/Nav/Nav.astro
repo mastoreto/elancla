@@ -1,12 +1,13 @@
 ---
-import type { SiteConfig, SiteStatus } from '@ancla/content';
-import AnchorMark from 'src/components/AnchorMark';
-import LogoText from 'src/components/LogoText';
+import type { SiteChallengeLink, SiteConfig, SiteStatus } from '@ancla/content';
+import AnchorMark from '@ancla/site-ui/AnchorMark';
+import LogoText from '@ancla/site-ui/LogoText';
 import MobileMenu from 'src/components/Nav/components/MobileMenu';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { getLocaleSwitcherLinks, localizePath } from 'src/i18n/utils';
 import { CTA_ARROW, CTA_FILL, LIVE_DOT, ULINK } from 'src/styles/classes';
+import { buildChallengeLink } from 'src/utils/buildChallengeLink';
 import cn from 'src/utils/cn';
 import { isSectionActive } from 'src/utils/isSectionActive';
 import { withoutOutOfService } from 'src/utils/withoutOutOfService';
@@ -24,9 +25,17 @@ interface Props {
   sections: SiteConfig['sections'];
   /** Short service time shown in the chip ("Dom · 09:30"); no chip when absent. */
   liveLabel?: string;
+  /** The summer challenge while an edition is active (D-61): a pill beside the links. */
+  challenge?: SiteChallengeLink | null;
 }
 
-const { locale, status = 'online', sections, liveLabel } = Astro.props;
+const {
+  locale,
+  status = 'online',
+  sections,
+  liveLabel,
+  challenge = null,
+} = Astro.props;
 // Fuera de línea (mantenimiento/cerrado) solo dejamos idioma y tema.
 const isOnline = status === 'online';
 // Bar, chip, dialog and poller share the criterion of `/api/live`: no live UI without an active
@@ -34,6 +43,7 @@ const isOnline = status === 'online';
 const showLive = isOnline && isSectionActive(sections, 'sermons');
 const copy = getMessages(locale).nav;
 const localeLinks = getLocaleSwitcherLinks(Astro.url.pathname, locale);
+const challengeHref = challenge ? buildChallengeLink(challenge, locale) : null;
 const currentLocale =
   localeLinks.find((item) => item.current) ?? localeLinks[0];
 const recursos: ResourceItem[] = withoutOutOfService(
@@ -148,6 +158,10 @@ const nav = {
   logoText: cn('text-[17px]'),
   navLink: cn(ULINK, NAV_ITEM_DOT),
   resourcesItem: cn('relative group/recursos'),
+  challengePill: cn(
+    'inline-flex items-center gap-1.5 rounded-full bg-obra-red px-3 py-1.5 text-white',
+    'font-ui text-[12px] font-semibold transition-colors hover:bg-obra-red/90'
+  ),
   resourcesToggle: cn(ULINK, NAV_ITEM_DOT, 'cursor-pointer select-none'),
   resourcesLabel: cn('inline-flex items-center gap-1.5 leading-none'),
   resourcesChevron: cn(
@@ -257,6 +271,13 @@ const nav = {
             </div>
           </div>
         </li>
+        {challengeHref && (
+          <li>
+            <a href={challengeHref} class={nav.challengePill} data-testid="nav-challenge">
+              {copy.challenge}
+            </a>
+          </li>
+        )}
       </ul>
       )}
 
@@ -373,7 +394,13 @@ const nav = {
   </dialog>
 )}
 
-{isOnline && <MobileMenu recursos={recursos} locale={locale} localeLinks={localeLinks} liveLabel={liveLabel} />}
+{isOnline && <MobileMenu
+  recursos={recursos}
+  locale={locale}
+  localeLinks={localeLinks}
+  liveLabel={liveLabel}
+  challengeHref={challengeHref}
+/>}
 
 {showLive && (
   <script>

@@ -1,0 +1,31 @@
+---
+import { type PublicDevotional, renderBlogBody } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import ReadingProgress from 'src/components/ReadingProgress';
+import type { Locale } from 'src/i18n';
+import DevotionalHeader from './components/DevotionalHeader';
+import DevotionalNavigator from './components/DevotionalNavigator';
+
+interface Props {
+  devotional: PublicDevotional;
+  locale: Locale;
+  timezone: string;
+}
+
+const { devotional, locale, timezone } = Astro.props;
+
+const devotionalPage = {
+  container: cn('mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-6'),
+  body: cn(
+    'prose prose-lg max-w-none prose-headings:font-bold',
+    'prose-blockquote:border-challenge-sky prose-a:text-challenge-bark'
+  ),
+};
+---
+
+<ReadingProgress />
+<article class={devotionalPage.container}>
+  <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
+  <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />
+  <DevotionalNavigator locale={locale} next={devotional.next} previous={devotional.previous} />
+</article>
