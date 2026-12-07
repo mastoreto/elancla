@@ -1,7 +1,7 @@
 import { getSiteConfig } from '@ancla/content';
+import { isProductionRequest } from '@ancla/utils';
 import type { APIRoute } from 'astro';
 import { buildRobotsTxt } from 'src/utils/buildRobotsTxt';
-import { isProductionRequest } from 'src/utils/isProductionRequest';
 
 export const GET: APIRoute = async ({ locals, url }) => {
   const site = locals.site ?? (await getSiteConfig());

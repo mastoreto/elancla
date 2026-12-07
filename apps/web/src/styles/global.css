@@ -1,8 +1,12 @@
 @import "tailwindcss";
+/* The church's Futura cuts and tokens, shared with the other public sites. */
+@import "@ancla/site-ui/styles/brandFonts.css";
 /* Legacy plain CSS still being migrated: layered so Tailwind utilities can override it. */
 @import "./loading.css" layer(components);
 @import "./PageTransitions.css" layer(components);
 @import "./ThemeTransition.css" layer(components);
+/* The shared site components (wordmark, anchor) carry Tailwind classes too. */
+@source "../../../../packages/site-ui/src";
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
 
@@ -69,8 +73,6 @@
   --font-montserrat: var(--face-montserrat);
   --font-fraunces: var(--face-fraunces);
   --font-barastika: "Barastika", sans-serif;
-  --font-futura-bold: "FuturaNo2D", "Futura No2 D OT Bold", sans-serif;
-  --font-futura: "Futura No2 D OT Medium", sans-serif;
   --font-boston-angel: "Boston Angel Regular", serif;
   --font-boston-angel-bold: "Boston Angel Bold", serif;
 
@@ -372,31 +374,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
-  font-family: "FuturaNo2D";
-  src:
-    url("/assets/fonts/futura-no2-d-bold.woff2") format("woff2"),
-    url("/assets/fonts/futura-no2-d-bold.woff") format("woff");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Barastika";
   src:
     url("/assets/fonts/Brastika-Black.woff2") format("woff2"),
     url("/assets/fonts/Brastika-Black.woff") format("woff");
   font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Futura No2 D OT Medium";
-  src:
-    url("/assets/fonts/futura-no2-d-ot-medium.woff2") format("woff2"),
-    url("/assets/fonts/futura-no2-d-ot-medium.woff") format("woff");
-  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }

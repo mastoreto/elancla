@@ -1,9 +1,9 @@
 ---
+import AnchorMark from '@ancla/site-ui/AnchorMark';
 // One template for the two pages of the email links: confirm the subscription and unsubscribe.
 // Opening the link never acts (mail scanners open links): the button posts a plain form to
 // `/api/newsletter/{confirm,unsubscribe}`, which redirects back here with `?estado=`.
 import { cn } from '@ancla/utils';
-import AnchorMark from 'src/components/AnchorMark';
 import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';

@@ -1,0 +1,16 @@
+{
+  "name": "@ancla/site-ui",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./styles/*": "./src/styles/*",
+    "./*": "./src/*/index.ts"
+  },
+  "dependencies": {
+    "@ancla/utils": "*"
+  },
+  "peerDependencies": {
+    "astro": "*"
+  }
+}

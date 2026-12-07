@@ -9,7 +9,7 @@ interface ProductionRequestInput {
 }
 
 const bareHost = (host: string): string =>
-  host.toLowerCase().replace(/^www\./, '');
+  host.toLowerCase().replace(/^www\./, "");
 
 /**
  * Only the real site is indexed and measured: the Vercel production deployment **served on the
@@ -22,6 +22,6 @@ export function isProductionRequest({
   siteUrl,
   env = process.env,
 }: ProductionRequestInput): boolean {
-  if (env.VERCEL_ENV !== 'production') return false;
+  if (env.VERCEL_ENV !== "production") return false;
   return bareHost(requestUrl.hostname) === bareHost(new URL(siteUrl).hostname);
 }

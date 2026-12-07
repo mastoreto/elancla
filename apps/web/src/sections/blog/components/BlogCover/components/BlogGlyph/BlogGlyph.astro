@@ -2,7 +2,7 @@
 import type { PublicBlogCover } from '@ancla/content';
 // Artwork of the design covers. `BLOG_COVER_GLYPHS` are keys: the drawing is owned here, so the
 // CRM only stores which one to show. All of them are filled shapes in `currentColor` on a 64 grid.
-import AnchorMark from 'src/components/AnchorMark';
+import AnchorMark from '@ancla/site-ui/AnchorMark';
 
 type Glyph = Extract<PublicBlogCover, { kind: 'design' }>['glyph'];
 

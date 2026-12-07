@@ -1,0 +1,28 @@
+/*
+ * The church's licensed Futura cuts, shared by every public site: the wordmark (LogoText) is set in
+ * them. Imported from each site's global.css after `@import "tailwindcss"`.
+ */
+@theme {
+  --font-futura-bold: "FuturaNo2D", "Futura No2 D OT Bold", sans-serif;
+  --font-futura: "Futura No2 D OT Medium", sans-serif;
+}
+
+@font-face {
+  font-family: "FuturaNo2D";
+  src:
+    url("../fonts/futura-no2-d-bold.woff2") format("woff2"),
+    url("../fonts/futura-no2-d-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Futura No2 D OT Medium";
+  src:
+    url("../fonts/futura-no2-d-ot-medium.woff2") format("woff2"),
+    url("../fonts/futura-no2-d-ot-medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
