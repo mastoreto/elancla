@@ -1,16 +1,23 @@
 import type { Page } from "@playwright/test";
-import { E2E_SITE_KEY_NAME, E2E_USERS, expect, login, test } from "./support";
+import {
+  E2E_CHALLENGE_SITE_KEY_NAME,
+  E2E_SITE_KEY_NAME,
+  E2E_USERS,
+  expect,
+  login,
+  test,
+} from "./support";
 
 const SITE_KEY_PATTERN = /^sk_[0-9a-f-]{36}_[\w-]+$/;
-const LIMIT_MESSAGE = "Ya hay 2 claves activas. Revoca una antes de crear otra.";
+const LIMIT_MESSAGE = "Ese sitio ya tiene 2 claves activas. Revoca una antes de crear otra.";
 
 /**
- * Frees the two slots except for the key the web server of this suite reads the API with
- * (seeded from .env.test): revoking it would turn the public site off for every other spec.
+ * Frees the slots except for the keys the sites of this suite read the API with (seeded from
+ * .env.test): revoking them would turn the public sites off for every other spec.
  */
 async function revokeEveryActiveKeyButSeeded(page: Page): Promise<void> {
   const revokeButtons = page.getByRole("button", {
-    name: new RegExp(`^Revocar (?!${E2E_SITE_KEY_NAME}$)`),
+    name: new RegExp(`^Revocar (?!(${E2E_SITE_KEY_NAME}|${E2E_CHALLENGE_SITE_KEY_NAME})$)`),
   });
   // Toasts are transient: the shrinking list of revoke buttons is what proves each revocation.
   for (let active = await revokeButtons.count(); active > 0; active -= 1) {
@@ -72,6 +79,24 @@ test("an admin creates site keys, hits the two-key limit and revokes one", async
   await expect(page.getByRole("listitem").filter({ hasText: E2E_SITE_KEY_NAME })).not.toContainText(
     "Revocada",
   );
+});
+
+test("each site has its own two keys (D-60)", async ({ page }) => {
+  await login(page, E2E_USERS.admin);
+  await page.goto("/el-ancla/settings?tab=website");
+  await revokeEveryActiveKeyButSeeded(page);
+
+  // The main site already has its seeded key plus this one: the challenge site still has room.
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const mainKey = `e2e web ${suffix} main`;
+  await createKey(page, mainKey);
+  await expect(
+    page.getByRole("listitem").filter({ hasText: E2E_CHALLENGE_SITE_KEY_NAME }),
+  ).toContainText("Desafío de verano");
+
+  await page.getByRole("button", { name: `Revocar ${mainKey}` }).click();
+  await page.getByRole("button", { name: "Revocar", exact: true }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: mainKey })).toContainText("Revocada");
 });
 
 test("a treasurer does not see the website tab", async ({ page }) => {

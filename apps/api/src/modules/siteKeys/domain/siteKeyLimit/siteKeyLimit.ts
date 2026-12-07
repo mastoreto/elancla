@@ -1,6 +1,6 @@
 import { DomainError } from "../../../../core/errors";
 
-/** Two active keys at most per organization: enough to rotate (create the new one, revoke the old). */
+/** Two active keys at most per site (D-60): enough to rotate (create the new one, revoke the old). */
 export const MAX_ACTIVE_SITE_KEYS = 2;
 
 export class SiteKeyLimitError extends DomainError {
@@ -9,7 +9,7 @@ export class SiteKeyLimitError extends DomainError {
 
   constructor() {
     super(
-      `At most ${MAX_ACTIVE_SITE_KEYS} site keys can be active; revoke one first`,
+      `At most ${MAX_ACTIVE_SITE_KEYS} keys can be active per site; revoke one first`,
     );
   }
 }

@@ -1,1 +1,1 @@
-export { E2E_SITE_KEY_NAME, ensureE2eSiteKey } from "./ensureE2eSiteKey";
+export { E2E_SITE_KEY_NAMES, ensureE2eSiteKey } from "./ensureE2eSiteKey";

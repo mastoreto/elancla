@@ -1,1 +1,1 @@
-export { requireSiteKey } from "./requireSiteKey";
+export { requireChallengeSiteKey, requireMainSiteKey } from "./requireSiteKey";

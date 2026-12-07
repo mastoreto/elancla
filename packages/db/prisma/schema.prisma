@@ -43,6 +43,7 @@ model Organization {
   ministries            Ministry[]
   auditLogs             AuditLog[]
   mediaFiles            MediaFile[]
+  sites                 Site[]
   siteApiKeys           SiteApiKey[]
   contentRevisions      ContentRevision[]
   editorialSettings     EditorialSettings[]
@@ -745,10 +746,35 @@ model MediaFile {
 
 /// Read-only credential the public site uses against `/api/public/v1`. The secret is shown once
 /// at creation; only its SHA-256 is stored. Revoked keys are kept (soft revoke) so they stay audited.
+/// Kinds of public site a church can have (D-60). One site per kind.
+enum SiteKind {
+  MAIN
+  CHALLENGE
+}
+
+/// A public site of the church (D-60). The main site's data stays in `SiteSettings`; `url` is only
+/// set for the secondary sites (the public URL of the summer challenge).
+model Site {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           SiteKind
+  url            String?
+  apiKeys        SiteApiKey[]
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, kind])
+  @@map("sites")
+}
+
 model SiteApiKey {
   id             String       @id @default(uuid(7)) @db.Uuid
   organizationId String       @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// The site that reads the public API with this key (D-60): it decides which routes it can call.
+  siteId         String       @db.Uuid
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
   name           String
   secretHash     String
   createdById    String?      @db.Uuid
@@ -757,6 +783,7 @@ model SiteApiKey {
   revokedAt      DateTime?    @db.Timestamptz(3)
 
   @@index([organizationId, revokedAt])
+  @@index([siteId, revokedAt])
   @@map("site_api_keys")
 }
 

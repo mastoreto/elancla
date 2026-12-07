@@ -67,6 +67,7 @@
     "NEXT_PUBLIC_BETTER_AUTH_URL",
     "API_URL",
     "SITE_API_KEY",
+    "CHALLENGE_SITE_API_KEY",
     "SITE_CHURCH_SLUG"
   ],
   "globalPassThroughEnv": [

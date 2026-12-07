@@ -37,6 +37,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.editorial.resumed]: "Contenido reanudado",
   [AUDIT_ACTIONS.editorial.settingsUpdated]: "Revisión editorial configurada",
   [AUDIT_ACTIONS.site.settingsUpdated]: "Configuración del sitio actualizada",
+  [AUDIT_ACTIONS.site.updated]: "Dirección de un sitio actualizada",
   [AUDIT_ACTIONS.personProfile.created]: "Persona del sitio creada",
   [AUDIT_ACTIONS.personProfile.updated]: "Persona del sitio editada",
   [AUDIT_ACTIONS.personProfile.deleted]: "Persona del sitio eliminada",
