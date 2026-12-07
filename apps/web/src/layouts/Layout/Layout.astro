@@ -394,7 +394,13 @@ const layout = {
     <GoogleTagManager part="body" enabled={analyticsEnabled} />
     <LoadingOverlay />
     <div id="readprog" class={layout.readprog}></div>
-    <Nav locale={locale} status={site.status} sections={site.sections} liveLabel={liveLabel} />
+    <Nav
+      locale={locale}
+      status={site.status}
+      sections={site.sections}
+      liveLabel={liveLabel}
+      challenge={site.challenge}
+    />
     {
       site.status === 'online' && !sectionMaintenance ? (
         <>

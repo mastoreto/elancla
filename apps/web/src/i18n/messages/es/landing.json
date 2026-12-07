@@ -68,5 +68,10 @@
   },
   "a11y": {
     "scrollProgress": "Progreso de la página"
+  },
+  "challenge": {
+    "eyebrow": "Desafío de verano {year}",
+    "body": "Un devocional por día para leer la Biblia juntos este verano.",
+    "cta": "Ir al desafío"
   }
 }

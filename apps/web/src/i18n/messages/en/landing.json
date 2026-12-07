@@ -68,5 +68,10 @@
   },
   "a11y": {
     "scrollProgress": "Page progress"
+  },
+  "challenge": {
+    "eyebrow": "Summer challenge {year}",
+    "body": "One devotional a day to read the Bible together this summer.",
+    "cta": "Go to the challenge"
   }
 }
