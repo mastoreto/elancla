@@ -54,7 +54,8 @@ const choirArtTourNight = {
         <path d="M-4 8 L0 20 L4 8" stroke={c.star} stroke-width="2.2" fill="none" />
         <circle r="6" fill={singer.skin} />
         <path d="M-6 -1 Q-6 -7 0 -7 Q6 -7 6 -1 Q3 -4 0 -4 Q-3 -4 -6 -1 Z" fill={singer.hair} />
-        <ellipse cy="2.6" rx="1.3" ry="1.8" fill={c.faceShadow} />
+        <path d="M-3.6 -0.4 q1 0.7 2 0 M1.6 -0.4 q1 0.7 2 0" stroke={c.faceShadow} stroke-width="0.6" fill="none" stroke-linecap="round" />
+        <ellipse cy="2.8" rx="1.3" ry="1.8" fill={c.faceShadow} />
         {singer.folder && <rect x="-6" y="13" width="12" height="8" rx="1" fill={c.silhouette} stroke={c.star} stroke-width="0.6" />}
       </g>
     ))
