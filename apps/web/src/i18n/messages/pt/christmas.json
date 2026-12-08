@@ -44,5 +44,9 @@
   "schema": {
     "eventName": "Natal no El Ancla",
     "eventDescription": "Noite de Natal com coral e presépio para celebrar o nascimento de Jesus."
+  },
+  "music": {
+    "play": "Tocar música",
+    "pause": "Pausar música"
   }
 }

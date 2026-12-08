@@ -44,5 +44,9 @@
   "schema": {
     "eventName": "Christmas at El Ancla",
     "eventDescription": "Christmas night with choir and nativity scene to celebrate the birth of Jesus."
+  },
+  "music": {
+    "play": "Play music",
+    "pause": "Pause music"
   }
 }

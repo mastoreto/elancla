@@ -44,5 +44,9 @@
   "schema": {
     "eventName": "Navidad en El Ancla",
     "eventDescription": "Noche de Navidad con coro y pesebre para celebrar el nacimiento de Jesús."
+  },
+  "music": {
+    "play": "Reproducir música",
+    "pause": "Pausar música"
   }
 }

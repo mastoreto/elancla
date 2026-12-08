@@ -11,6 +11,7 @@ import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, localizePath } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
 import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
+import BackgroundMusic from './components/BackgroundMusic';
 import ChristmasBrand from './components/ChristmasBrand';
 import InvitationDetails from './components/InvitationDetails';
 import InvitationMap from './components/InvitationMap';
@@ -50,6 +51,9 @@ const jsonLd = [
     site,
   }),
 ];
+
+/** Background song (public/). */
+const CHRISTMAS_SONG = '/assets/music/back.mp3';
 
 const SKY_STARS = [
   { x: 8, y: 14, size: 10 },
@@ -108,6 +112,8 @@ const christmasPage = {
   >
     <ChristmasBrand slot="brand" id="christmas-story-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />
   </NativityStory>
+
+  <BackgroundMusic src={CHRISTMAS_SONG} playLabel={copy.music.play} pauseLabel={copy.music.pause} />
 
   <div class={christmasPage.container} data-invitation>
     <svg class={christmasPage.sky} aria-hidden="true">

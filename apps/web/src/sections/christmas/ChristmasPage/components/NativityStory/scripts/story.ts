@@ -1,4 +1,5 @@
 import type { gsap as Gsap } from 'gsap';
+import { STORY_START_EVENT } from '../../../data/storyEvents';
 import { buildStoryTimeline } from './buildStoryTimeline';
 import { enterLandscape, leaveFullscreen, portraitPhone } from './landscape';
 import type { Timeline } from './sceneTweens';
@@ -129,6 +130,8 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     els.hint.hidden = true;
     els.skip.hidden = false;
     tl.restart();
+    els.root.dataset.started = '';
+    document.dispatchEvent(new CustomEvent(STORY_START_EVENT));
   };
   const begin = (): void => {
     if (!upright.matches) {
