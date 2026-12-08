@@ -1,0 +1,81 @@
+---
+// The road to Bethlehem behind the whole tour. It stays fixed while the page scrolls and the
+// camera travels along it (scripts/tourScroll moves the viewBox, never the scene), so reading
+// the invitation feels like walking the road to the stable under the star. Static with reduced motion.
+import { cn } from '@ancla/utils';
+import { palette as c } from '../../data/palette';
+
+/** Palms along the road, nearer ones bigger; they slip out of frame as the camera advances. */
+const PALMS = [
+  { x: 250, y: 316, width: 14, height: 24 },
+  { x: 536, y: 322, width: 12, height: 20 },
+  { x: 176, y: 360, width: 24, height: 40 },
+  { x: 590, y: 372, width: 30, height: 50 },
+];
+
+/** Sky stars: how many, and the share of the screen (from the top) they fill. */
+const STAR_COUNT = 70;
+const SKY_HEIGHT = 55;
+
+/** Same sky on every render: a small seeded generator instead of Math.random. */
+let seed = 7;
+const random = (): number => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+// Small and pale on purpose, so the guide star stays the brightest in the sky.
+const SKY = Array.from({ length: STAR_COUNT }, () => ({
+  left: random() * 100,
+  top: random() * SKY_HEIGHT,
+  size: 1 + random() * 2,
+  delay: random() * 3,
+}));
+
+const tourPathChristmasPage = {
+  container: cn('pointer-events-none fixed inset-0 -z-10 size-full'),
+  sky: cn(
+    'absolute rounded-full bg-obra-cream animate-twinkle motion-reduce:animate-none'
+  ),
+  scene: cn('absolute inset-0 size-full opacity-70'),
+  aura: cn(
+    'origin-center animate-aura-breathe [transform-box:fill-box] motion-reduce:animate-none'
+  ),
+};
+---
+
+<div class={tourPathChristmasPage.container} aria-hidden="true">
+  {SKY.map((star) => (
+    <span
+      class={tourPathChristmasPage.sky}
+      style={`left:${star.left}%;top:${star.top}%;width:${star.size}px;height:${star.size}px;animation-delay:-${star.delay}s`}
+    ></span>
+  ))}
+  <svg
+    class={tourPathChristmasPage.scene}
+    viewBox="0 0 800 700"
+    preserveAspectRatio="xMidYMid slice"
+    data-tour-path
+  >
+    <g>
+      <path d="M0 350 Q150 300 320 335 T640 320 T800 330 V700 H0 Z" fill={c.dusk} />
+    </g>
+    <g>
+      <!-- The stable at the end of the road, lit from within. -->
+      <circle class={tourPathChristmasPage.aura} cx="400" cy="318" r="44" fill={c.star} fill-opacity="0.3" />
+      <use href="#nv-nativity" x="378" y="300" width="44" height="31" />
+      <!-- Where the guide star stops during the opening; it follows the stable as the camera moves. -->
+      <!-- Up in the sky over the stable, not touching it. -->
+      <rect id="christmas-road-stable" x="378" y="240" width="44" height="60" fill="none" />
+    </g>
+    <g>
+      <path d="M0 335 Q400 320 800 338 V700 H0 Z" fill={c.backWall} />
+      <!-- Winding road from the viewer to the vanishing point (400, 330). -->
+      <path
+        d="M300 700 C285 640 270 600 280 560 C300 510 400 480 412 450 C422 420 378 400 381 380 C384 360 396 342 398.5 330 L401.5 330 C403 342 404 360 399 380 C394 400 455 420 468 450 C480 480 420 520 400 560 C385 600 470 650 500 700 Z"
+        fill={c.sand}
+        opacity="0.4"
+      />
+      {PALMS.map((palm) => <use href="#nv-palm" {...palm} color={c.silhouette} />)}
+    </g>
+  </svg>
+</div>

@@ -1,27 +1,19 @@
 ---
-// The church on the map, as the landing's closing card: map with the anchor pin, the address
-// and "Get directions" (the pin is the landing's, coloured for the night).
+// The church on the map, as the landing's closing card: map with the anchor pin and "Get
+// directions" (the pin is the landing's, coloured for the night). The address is already in the
+// facts beside it, so it is not repeated here.
 import { ANCHOR_PATH } from '@ancla/site-ui/AnchorMark';
 import { cn } from '@ancla/utils';
 import Button from 'src/components/ui/Button';
 
 interface Props {
-  street: string;
-  where: string;
   mapTitle: string;
   embedUrl: string;
   directions: { label: string; href: string };
   class?: string;
 }
 
-const {
-  street,
-  where,
-  mapTitle,
-  embedUrl,
-  directions,
-  class: className,
-} = Astro.props;
+const { mapTitle, embedUrl, directions, class: className } = Astro.props;
 
 const invitationMapChristmasPage = {
   container: cn(
@@ -38,12 +30,7 @@ const invitationMapChristmasPage = {
   pinHalo: cn(
     'origin-center opacity-0 transform-fill animate-halo motion-reduce:hidden'
   ),
-  address: cn(
-    'flex flex-wrap items-center justify-between gap-5 py-6 pr-6 pl-7',
-    'max-sm:flex-col max-sm:items-start max-sm:gap-4.5 max-sm:px-5.5'
-  ),
-  street: cn('block font-obra-sans-bold text-[1.1875rem] leading-[1.3]'),
-  where: cn('text-[0.9375rem] text-obra-muted'),
+  actions: cn('flex justify-end py-5 pr-6 pl-7 max-sm:px-5.5'),
 };
 ---
 
@@ -62,11 +49,7 @@ const invitationMapChristmasPage = {
       <path d={ANCHOR_PATH} transform="translate(276,178) scale(0.013,-0.013)" fill="var(--color-christmas-gold)" />
     </svg>
   </div>
-  <div class={invitationMapChristmasPage.address}>
-    <div>
-      <b class={invitationMapChristmasPage.street}>{street}</b>
-      <span class={invitationMapChristmasPage.where}>{where}</span>
-    </div>
+  <div class={invitationMapChristmasPage.actions}>
     <Button href={directions.href} arrow target="_blank" rel="noopener">{directions.label}</Button>
   </div>
 </div>

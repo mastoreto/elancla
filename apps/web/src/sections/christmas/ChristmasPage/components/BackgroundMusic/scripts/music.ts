@@ -4,6 +4,8 @@ import { STORY_START_EVENT } from '../../../data/storyEvents';
 /** Background level: present under the story without covering it. */
 const VOLUME = 0.35;
 const FADE_MS = 1500;
+/** Seconds skipped at the start so the lyrics line up with the story. */
+const SONG_OFFSET_S = 15;
 
 function setPressed(toggle: HTMLElement, playing: boolean): void {
   toggle.setAttribute('aria-pressed', String(playing));
@@ -35,6 +37,8 @@ export async function mountMusic(): Promise<void> {
 
   const { Howl } = await import('howler');
   const sound = new Howl({ src: [src], loop: true, html5: true, volume: 0 });
+  // Only the first play jumps ahead; resuming after a pause and later loops keep their place.
+  sound.once('play', () => sound.seek(SONG_OFFSET_S));
   let wanted = false;
   let pausedByVisitor = false;
 

@@ -1,5 +1,6 @@
 ---
-// The church mark for the Christmas page: the anchor, in star gold, above the wordmark.
+// The church logo exactly as the site nav draws it (anchor beside the wordmark, same sizes and
+// stroke); only the anchor's colour changes to star gold so it stands out on the night sky.
 import AnchorMark from '@ancla/site-ui/AnchorMark';
 import LogoText from '@ancla/site-ui/LogoText';
 import { cn } from '@ancla/utils';
@@ -15,17 +16,25 @@ interface Props {
 
 const { id, href, label, name, class: className } = Astro.props;
 
+/** The nav's anchor stroke. */
+const ANCHOR_STROKE = 60;
+
 const christmasBrandChristmasPage = {
   container: cn(
-    'inline-flex flex-col items-center gap-2 text-obra-cream no-underline',
+    'flex shrink-0 items-center gap-3 text-obra-cream no-underline',
     className
   ),
-  anchor: cn('h-auto w-6 text-christmas-gold md:w-8'),
-  wordmark: cn('text-[1rem] md:text-[1.35rem]'),
+  anchor: cn('h-8 w-[25px] flex-none'),
+  wordmark: cn('text-[17px]'),
 };
 ---
 
 <a href={href} class={christmasBrandChristmasPage.container}>
-  <AnchorMark id={id} outline={false} class={christmasBrandChristmasPage.anchor} />
+  <AnchorMark
+    id={id}
+    color="var(--color-christmas-gold)"
+    strokeWidth={ANCHOR_STROKE}
+    class={christmasBrandChristmasPage.anchor}
+  />
   <LogoText label={label} name={name} class={christmasBrandChristmasPage.wordmark} />
 </a>
