@@ -62,6 +62,9 @@ const jsonLd = [
   }),
 ];
 
+/** Share card (public/): the star over the stable, 1200×630. */
+const SHARE_CARD = '/images/og-navidad.jpg';
+
 /** Background song (public/). */
 const CHRISTMAS_SONG = '/assets/music/back.mp3';
 
@@ -95,6 +98,8 @@ const christmasPage = {
   title={copy.seo.title}
   description={copy.seo.description}
   keywords={copy.seo.keywords}
+  image={SHARE_CARD}
+  imageAlt={copy.seo.imageAlt}
   jsonLd={jsonLd}
   locale={locale}
   nav={false}
