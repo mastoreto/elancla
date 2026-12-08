@@ -156,31 +156,35 @@ const flame = {
     <path d="M140 20 V40" stroke={c.woodDark} stroke-width="1" />
     <circle cx="140" cy="45" r="9" fill={c.star} opacity="0.25" />
     <rect x="136" y="40" width="8" height="10" rx="1" fill={c.star} />
-    <!-- Ox (left, facing the manger) -->
+    <!-- Ox (left) and donkey (right), heads bowed towards the manger. -->
     <path d="M10 106 Q6 116 8 126" stroke={c.oxHide} stroke-width="2" fill="none" stroke-linecap="round" />
     <rect x="14" y="114" width="4" height="26" fill={c.oxHide} />
     <rect x="20" y="116" width="4" height="24" fill={c.oxHide} />
     <rect x="34" y="114" width="4" height="26" fill={c.oxHide} />
     <rect x="40" y="116" width="4" height="24" fill={c.oxHide} />
     <path d="M10 112 Q10 98 26 98 L40 98 Q50 100 50 110 Q50 122 38 122 L20 122 Q10 122 10 112 Z" fill={c.oxHide} />
-    <path d="M44 100 Q50 92 56 94 L60 104 Q58 110 52 110 Q46 108 44 104 Z" fill={c.oxHide} />
-    <ellipse cx="58" cy="105" rx="4" ry="3.4" fill={c.oxMuzzle} />
-    <circle cx="53" cy="99" r="0.9" fill={c.hair} />
-    <ellipse cx="47" cy="97" rx="3" ry="1.6" fill={c.oxHide} />
-    <path d="M50 95 Q46 88 50 86 M55 93 Q58 86 62 87" stroke={c.cream} stroke-width="1.6" fill="none" stroke-linecap="round" />
-    <!-- Donkey (right, facing the manger) -->
+    <!-- Head lowered towards the child: the animals gaze at the manger. -->
+    <g transform="rotate(25 46 102)">
+      <path d="M44 100 Q50 92 56 94 L60 104 Q58 110 52 110 Q46 108 44 104 Z" fill={c.oxHide} />
+      <ellipse cx="58" cy="105" rx="4" ry="3.4" fill={c.oxMuzzle} />
+      <circle cx="53" cy="99" r="0.9" fill={c.hair} />
+      <ellipse cx="47" cy="97" rx="3" ry="1.6" fill={c.oxHide} />
+      <path d="M50 95 Q46 88 50 86 M55 93 Q58 86 62 87" stroke={c.cream} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    </g>
     <path d="M190 104 Q194 112 192 122" stroke={c.donkeyCoat} stroke-width="1.8" fill="none" stroke-linecap="round" />
     <rect x="162" y="112" width="3" height="28" fill={c.donkeyCoat} />
     <rect x="167" y="114" width="3" height="26" fill={c.donkeyCoat} />
     <rect x="180" y="112" width="3" height="28" fill={c.donkeyCoat} />
     <rect x="185" y="114" width="3" height="26" fill={c.donkeyCoat} />
     <path d="M158 106 Q158 96 170 96 L180 96 Q190 98 190 106 Q190 116 180 116 L166 116 Q158 116 158 106 Z" fill={c.donkeyCoat} />
-    <path d="M160 102 L152 84 L158 82 L166 100 Z" fill={c.donkeyCoat} />
-    <path d="M158 82 L166 99" stroke={c.donkeyMane} stroke-width="2" />
-    <path d="M152 82 Q146 84 144 94 Q144 98 148 98 Q152 96 158 86 Z" fill={c.donkeyCoat} />
-    <ellipse cx="146" cy="95" rx="3" ry="3" fill={c.donkeyMuzzle} />
-    <circle cx="152" cy="87" r="0.8" fill={c.hair} />
-    <path d="M154 84 L151 70 L156 82 Z M157 84 L158 70 L160 84 Z" fill={c.donkeyCoat} />
+    <g transform="rotate(-20 162 102)">
+      <path d="M160 102 L152 84 L158 82 L166 100 Z" fill={c.donkeyCoat} />
+      <path d="M158 82 L166 99" stroke={c.donkeyMane} stroke-width="2" />
+      <path d="M152 82 Q146 84 144 94 Q144 98 148 98 Q152 96 158 86 Z" fill={c.donkeyCoat} />
+      <ellipse cx="146" cy="95" rx="3" ry="3" fill={c.donkeyMuzzle} />
+      <circle cx="152" cy="87" r="0.8" fill={c.hair} />
+      <path d="M154 84 L151 70 L156 82 Z M157 84 L158 70 L160 84 Z" fill={c.donkeyCoat} />
+    </g>
     <path d="M56 140 L62 110 Q70 96 80 106 L90 140 Z" fill={c.mary} />
     <path d="M66 110 Q64 92 75 91 Q86 92 84 110 Z" fill={c.mary} />
     <circle cx="76" cy="100" r="5" fill={c.skinMary} />
