@@ -60,6 +60,8 @@ apps/crm/test-results/
 *.mov
 *.webm
 *.mkv
+# Except the web videos the site serves (e.g. the Christmas story to download).
+!apps/web/public/assets/video/*.mp4
 *.avi
 *.m4v
 

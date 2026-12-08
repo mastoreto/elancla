@@ -65,6 +65,9 @@ const jsonLd = [
 /** Share card (public/): the star over the stable, 1200×630. */
 const SHARE_CARD = '/images/og-navidad.jpg';
 
+/** Story video for social networks (public/), rendered from video/navidad. */
+const STORY_VIDEO = '/assets/video/navidad-historia.mp4';
+
 /** Background song (public/). */
 const CHRISTMAS_SONG = '/assets/music/back.mp3';
 
@@ -153,6 +156,7 @@ const christmasPage = {
         fileName: tour.share.fileName,
         text: tour.share.text,
         url: pageUrl,
+        video: { label: tour.share.downloadVideo, href: STORY_VIDEO, fileName: tour.share.videoFileName },
         linksCopy: messages.share,
         image: {
           eyebrow: copy.eyebrow,
