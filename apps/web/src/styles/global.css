@@ -210,6 +210,8 @@
   /* Load entrance ("rise"); `--d` staggers each element. */
   --animate-rise: rise 1.2s var(--ease-obra) var(--d, 0s) forwards;
   --animate-marquee: marquee 34s linear infinite;
+  /* Christmas invitation: the phone in the "rotate your phone" hint turns to landscape and back. */
+  --animate-rotate-hint: rotate-hint 2.8s var(--ease-obra) infinite;
   --animate-seal-spin: spin 36s linear infinite;
   /* 404 anchor: the outline draws itself, then the fill rises and the mark floats. */
   --animate-anchor-draw: anchor-draw 2.4s 0.4s cubic-bezier(0.65, 0, 0.35, 1)
@@ -250,6 +252,19 @@
     to {
       opacity: 1;
       translate: none;
+    }
+  }
+  @keyframes rotate-hint {
+    0%,
+    20% {
+      transform: rotate(0deg);
+    }
+    50%,
+    80% {
+      transform: rotate(-90deg);
+    }
+    100% {
+      transform: rotate(0deg);
     }
   }
   @keyframes marquee {

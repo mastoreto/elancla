@@ -68,7 +68,7 @@ const kings: SceneTween = (tl, scene, { start, end }) => {
     start + 0.4
   ).fromTo(
     all(scene, '[data-camera]'),
-    { scale: 1, svgOrigin: '249 29' },
+    { scale: 1, svgOrigin: '249 39' },
     { scale: 1.08, duration: end - start, ease: 'none' },
     start
   );

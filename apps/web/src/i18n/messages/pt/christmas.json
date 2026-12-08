@@ -24,7 +24,13 @@
   "story": {
     "label": "Animação do nascimento de Jesus: a estrela sobre os pastores, os magos que a seguem, Herodes em seu palácio, o encontro na manjedoura e Jesus visto de cima.",
     "skip": "Pular",
-    "replay": "Ver de novo"
+    "replay": "Ver de novo",
+    "rotate": {
+      "title": "Gire o celular",
+      "body": "A história fica melhor na horizontal e em tela cheia.",
+      "start": "Começar",
+      "onlyInvitation": "Ver só o convite"
+    }
   },
   "details": {
     "day": "Dia",

@@ -24,7 +24,13 @@
   "story": {
     "label": "Animation of the birth of Jesus: the star over the shepherds, the wise men who follow it, Herod in his palace, the meeting at the manger and Jesus seen from above.",
     "skip": "Skip",
-    "replay": "Watch again"
+    "replay": "Watch again",
+    "rotate": {
+      "title": "Turn your phone",
+      "body": "The story looks best in landscape, full screen.",
+      "start": "Start",
+      "onlyInvitation": "Just show the invitation"
+    }
   },
   "details": {
     "day": "Day",

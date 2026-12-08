@@ -1,6 +1,6 @@
 ---
-// Christmas invitation (/navidad): a full-screen night page with the animated nativity on top and
-// the invitation below. No site nav or footer: it is meant to be opened from a shared link.
+// Christmas invitation (/navidad): the animated nativity fills the first screen and the
+// invitation follows below. No site nav or footer: it is meant to be opened from a shared link.
 import type { SiteConfig } from '@ancla/content';
 import LogoText from '@ancla/site-ui/LogoText';
 import { cn } from '@ancla/utils';
@@ -48,14 +48,10 @@ const jsonLd = [
 
 const christmasPage = {
   container: cn(
-    'min-h-svh w-full bg-christmas-night text-obra-cream',
-    'px-gutter pt-8 pb-20 md:pt-12'
+    'w-full bg-christmas-night px-gutter pt-16 pb-20 text-obra-cream md:pt-24'
   ),
-  header: cn('mx-auto mb-8 flex w-full max-w-5xl justify-center'),
-  logo: cn('text-[1.6rem] text-obra-cream no-underline'),
-  invitation: cn(
-    'mx-auto mt-16 grid w-full max-w-5xl scroll-mt-8 gap-10 md:mt-24'
-  ),
+  logo: cn('text-[1.1rem] text-obra-cream no-underline md:text-[1.5rem]'),
+  invitation: cn('mx-auto grid w-full max-w-5xl scroll-mt-8 gap-10'),
   heading: cn('grid gap-3 text-center md:text-left'),
   eyebrow: cn(
     'font-obra-sans-bold text-sm tracking-[0.16em] text-christmas-gold uppercase'
@@ -74,21 +70,21 @@ const christmasPage = {
   footer={false}
   announcements={false}
 >
+  <NativityStory
+    label={copy.story.label}
+    verse={copy.verse}
+    verseReference={copy.verseReference}
+    skipLabel={copy.story.skip}
+    replayLabel={copy.story.replay}
+    rotate={copy.story.rotate}
+    invitationHref="#invitacion"
+  >
+    <a slot="brand" href={homePath} class={christmasPage.logo}>
+      <LogoText label={nav.brandLabel} name={nav.brandName} />
+    </a>
+  </NativityStory>
+
   <div class={christmasPage.container}>
-    <header class={christmasPage.header}>
-      <a href={homePath} class={christmasPage.logo}>
-        <LogoText label={nav.brandLabel} name={nav.brandName} />
-      </a>
-    </header>
-
-    <NativityStory
-      label={copy.story.label}
-      verse={copy.verse}
-      verseReference={copy.verseReference}
-      skipLabel={copy.story.skip}
-      replayLabel={copy.story.replay}
-    />
-
     <section id="invitacion" class={christmasPage.invitation} aria-labelledby="christmas-title">
       <div class={christmasPage.heading}>
         <p class={christmasPage.eyebrow}>{copy.eyebrow}</p>
