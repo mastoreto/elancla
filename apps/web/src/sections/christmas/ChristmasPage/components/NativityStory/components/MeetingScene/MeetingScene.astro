@@ -15,8 +15,12 @@ const KINGS = [
 <g data-scene="meeting" opacity="0">
   <use href="#nv-sky" width="360" height="200" />
   <use data-star href="#nv-star" x="167" y="22" width="26" height="26" />
+  <rect width="360" height="200" fill="url(#nv-horizon)" />
+  <path d="M0 150 Q90 128 180 146 T360 136 V200 H0 Z" fill={c.dusk} opacity="0.5" />
   <use href="#nv-nativity" x="115" y="77" width="130" height="91" />
-  <rect x="0" y="168" width="360" height="32" fill={c.silhouette} />
+  <rect x="0" y="168" width="360" height="32" fill="url(#nv-ground)" />
+  <ellipse cx="180" cy="170" rx="96" ry="12" fill="url(#nv-window)" />
+  <path d="M120 176 l8 -3 M150 180 l9 -2 M210 178 l8 -3 M236 182 l9 -2" stroke={c.sand} stroke-opacity="0.35" stroke-width="1" />
   <g data-from-left>
     <use data-bob href="#nv-shepherd" x="30" y="122" width="26" height="46" color={c.shepherdBrown} />
     <use data-bob href="#nv-shepherd" x="62" y="126" width="23" height="42" color={c.shepherdGreen} />

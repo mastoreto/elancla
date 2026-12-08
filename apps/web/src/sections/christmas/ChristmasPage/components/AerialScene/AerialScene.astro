@@ -51,8 +51,11 @@ const SHEEP = [
     <path d="M84 60 L98 98" stroke={c.hood} stroke-width="1.6" />
     {SHEPHERDS.map(({ cx, cy, robe }) => (
       <g>
+        <ellipse cx={cx + 2} cy={cy + 3} rx="12" ry="16" fill="url(#nv-contact)" />
         <ellipse cx={cx} cy={cy} rx="10" ry="15" fill={robe} />
-        <circle cx={cx + 2} cy={cy} r="6.5" fill={c.woolShade} />
+        <!-- Headcloth from above, with its band. -->
+        <circle cx={cx + 2} cy={cy} r="6.5" fill={c.headcloth} />
+        <circle cx={cx + 2} cy={cy} r="4.4" fill="none" stroke={c.wood} stroke-width="1.2" />
       </g>
     ))}
     {SHEEP.map(({ cx, cy }) => (
@@ -64,9 +67,16 @@ const SHEEP = [
 
     {KINGS.map(({ robe, gift }, index) => (
       <g>
+        <ellipse cx={robe.cx + 2} cy={robe.cy + 3} rx="12" ry="16" fill="url(#nv-contact)" />
         <ellipse cx={robe.cx} cy={robe.cy} rx="10" ry="15" fill={KING_ROBES[index]} />
+        <ellipse cx={robe.cx} cy={robe.cy} rx="10" ry="15" fill="none" stroke={c.star} stroke-opacity="0.6" stroke-width="1" />
         <circle cx={robe.cx - 2} cy={robe.cy} r="6" fill={c.hair} />
-        <use href="#nv-star" x={robe.cx - 10} y={robe.cy - 8} width="16" height="16" opacity="0.9" />
+        <!-- Crown from above: a gold ring with its points and a jewel. -->
+        <circle cx={robe.cx - 2} cy={robe.cy} r="5.2" fill="none" stroke={c.star} stroke-width="1.8" />
+        {[0, 72, 144, 216, 288].map((angle) => (
+          <circle cx={robe.cx - 2 + 5.2 * Math.cos((angle * Math.PI) / 180)} cy={robe.cy + 5.2 * Math.sin((angle * Math.PI) / 180)} r="1.1" fill={c.goldLight} />
+        ))}
+        <circle cx={robe.cx - 2} cy={robe.cy} r="1" fill={c.herodRed} />
         <use {...gift} />
       </g>
     ))}

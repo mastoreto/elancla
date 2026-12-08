@@ -14,6 +14,13 @@ const WALKERS = [
 
 <g data-scene="city" opacity="0">
   <use href="#nv-sky" width="360" height="200" />
+  <rect width="360" height="200" fill="url(#nv-horizon)" />
+  <!-- Far roofs of Jerusalem, dim behind the street. -->
+  <g opacity="0.45">
+    <use href="#nv-house" x="96" y="140" width="30" height="30" color={c.dusk} />
+    <use href="#nv-house" x="128" y="134" width="36" height="36" color={c.dusk} />
+    <use href="#nv-house" x="164" y="144" width="26" height="26" color={c.dusk} />
+  </g>
   <use href="#nv-palace" x="250" y="96" width="100" height="78" color={c.silhouette} />
   <g data-parallax>
     <use href="#nv-palm" x="226" y="124" width="30" height="50" color={c.silhouette} />
@@ -21,7 +28,9 @@ const WALKERS = [
     <use href="#nv-house" x="58" y="138" width="36" height="36" color={c.silhouette} />
     <use href="#nv-house" x="190" y="134" width="40" height="40" color={c.silhouette} />
   </g>
-  <rect x="0" y="174" width="360" height="26" fill={c.silhouette} />
+  <rect x="0" y="174" width="360" height="26" fill="url(#nv-ground)" />
+  <path d="M0 184 Q180 178 360 184 V200 H0 Z" fill={c.sand} opacity="0.14" />
+  <path d="M20 190 h10 M60 194 h12 M120 188 h9 M200 192 h12 M280 189 h10 M330 195 h9" stroke={c.sand} stroke-opacity="0.25" stroke-width="1" />
   <g data-walkers>
     {WALKERS.map((king, index) => (
       <use data-bob href="#nv-king" {...king} color={KING_ROBES[index]} />

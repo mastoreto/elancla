@@ -16,7 +16,12 @@ const WALKERS = [
   <use href="#nv-sky" width="360" height="200" />
   <use href="#nv-palace" x="10" y="108" width="80" height="62" color={c.silhouette} opacity="0.55" />
   <use data-star href="#nv-star" x="280" y="26" width="24" height="24" />
-  <path d="M0 172 Q180 160 360 172 V200 H0 Z" fill={c.sand} opacity="0.55" />
+  <rect width="360" height="200" fill="url(#nv-horizon)" />
+  <path d="M0 164 Q120 150 240 162 T360 156 V200 H0 Z" fill={c.sand} opacity="0.2" />
+  <path d="M0 172 Q180 160 360 172 V200 H0 Z" fill="url(#nv-sand)" />
+  <!-- The other road, away from Jerusalem, towards the star. -->
+  <path d="M150 200 Q200 182 360 176 L360 181 Q210 188 176 200 Z" fill={c.cream} opacity="0.14" />
+  <path d="M40 186 Q70 182 100 186 M250 192 Q280 188 310 192" stroke={c.wood} stroke-opacity="0.45" stroke-width="0.9" fill="none" />
   <use href="#nv-sign" x="150" y="124" width="40" height="50" color={c.silhouette} />
   <g data-walkers>
     {WALKERS.map((king, index) => (
