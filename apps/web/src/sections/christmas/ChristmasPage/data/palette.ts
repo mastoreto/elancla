@@ -1,6 +1,7 @@
 /** Colours of the nativity illustration (SVG fills). UI colours live in the Tailwind theme. */
 export const palette = {
   night: '#16213f',
+  dusk: '#2a3a63',
   silhouette: '#0b1022',
   star: '#e7b24c',
   starCore: '#fff6dc',

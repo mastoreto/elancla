@@ -36,7 +36,6 @@
     "day": "Día",
     "time": "Hora",
     "place": "Lugar",
-    "activitiesTitle": "Esa noche",
     "activities": ["Coro de Navidad", "Pesebre"],
     "directions": "Cómo llegar",
     "mapTitle": "Mapa con la ubicación de la iglesia"
@@ -48,5 +47,30 @@
   "music": {
     "play": "Reproducir música",
     "pause": "Pausar música"
+  },
+  "tour": {
+    "scrollCue": "Desliza",
+    "detailsEyebrow": "Cuándo y dónde",
+    "detailsTitle": "Sigue la estrella",
+    "nightEyebrow": "Esa noche",
+    "nightTitle": "Cantamos y contemplamos",
+    "choir": {
+      "title": "Coro de Navidad",
+      "body": "Las voces de la iglesia cantan la llegada de Jesús."
+    },
+    "nativity": {
+      "title": "Pesebre",
+      "body": "La historia de esa noche, para verla de cerca con toda la familia."
+    },
+    "finaleEyebrow": "Navidad en El Ancla",
+    "finaleTitle": "Te esperamos",
+    "finaleBody": "Ven con tu familia y tus amigos. La entrada es libre.",
+    "share": {
+      "title": "Comparte la invitación",
+      "shareImage": "Compartir imagen",
+      "download": "Descargar imagen",
+      "fileName": "invitacion-navidad-el-ancla.png",
+      "text": "Te invito a la Navidad en El Ancla"
+    }
   }
 }

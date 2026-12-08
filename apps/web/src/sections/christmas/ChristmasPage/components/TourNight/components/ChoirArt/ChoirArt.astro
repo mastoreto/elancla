@@ -1,0 +1,69 @@
+---
+// The church choir: two rows of singers in red robes with gold stoles, open mouths and their
+// folders, on wooden risers, with notes floating up (the float stops with reduced motion).
+import { cn } from '@ancla/utils';
+import { palette as c } from '../../../../data/palette';
+
+interface Singer {
+  x: number;
+  y: number;
+  scale: number;
+  skin: string;
+  hair: string;
+  folder?: boolean;
+}
+
+const SKINS = [c.skinMary, c.skin, c.skinKing, c.skinBaby, c.skinHerod];
+const BACK_ROW: Singer[] = [30, 65, 100, 135, 170].map((x, i) => ({
+  x,
+  y: 40,
+  scale: 1,
+  skin: SKINS[i % SKINS.length],
+  hair: i % 2 ? c.hair : c.woodDark,
+}));
+const FRONT_ROW: Singer[] = [47, 82, 118, 153].map((x, i) => ({
+  x,
+  y: 76,
+  scale: 1.15,
+  skin: SKINS[(i + 2) % SKINS.length],
+  hair: i % 2 ? c.woodDark : c.hair,
+  folder: true,
+}));
+const NOTES = [
+  { x: 18, y: 26, delay: '0s' },
+  { x: 178, y: 20, delay: '-2.4s' },
+  { x: 100, y: 6, delay: '-4.8s' },
+];
+
+const choirArtTourNight = {
+  container: cn('h-auto w-full'),
+  note: cn(
+    'animate-float [animation-delay:var(--delay)] motion-reduce:animate-none'
+  ),
+};
+---
+
+<svg class={choirArtTourNight.container} viewBox="0 0 200 140" aria-hidden="true">
+  <rect width="200" height="140" fill="url(#nv-manger-light)" />
+  <rect x="0" y="70" width="200" height="70" fill={c.woodDark} />
+  <rect x="0" y="106" width="200" height="34" fill={c.wood} />
+  {[BACK_ROW, FRONT_ROW].map((row) =>
+    row.map((singer) => (
+      <g transform={`translate(${singer.x} ${singer.y}) scale(${singer.scale})`}>
+        <path d="M-9 30 L-7 8 Q0 3 7 8 L9 30 Z" fill={c.herodRed} />
+        <path d="M-4 8 L0 20 L4 8" stroke={c.star} stroke-width="2.2" fill="none" />
+        <circle r="6" fill={singer.skin} />
+        <path d="M-6 -1 Q-6 -7 0 -7 Q6 -7 6 -1 Q3 -4 0 -4 Q-3 -4 -6 -1 Z" fill={singer.hair} />
+        <ellipse cy="2.6" rx="1.3" ry="1.8" fill={c.faceShadow} />
+        {singer.folder && <rect x="-6" y="13" width="12" height="8" rx="1" fill={c.silhouette} stroke={c.star} stroke-width="0.6" />}
+      </g>
+    ))
+  )}
+  {NOTES.map((note) => (
+    <g class={choirArtTourNight.note} style={`--delay:${note.delay}`}>
+      <path d={`M${note.x} ${note.y + 10} V${note.y} L${note.x + 8} ${note.y - 2} V${note.y + 8}`} stroke={c.star} stroke-width="1.4" fill="none" />
+      <ellipse cx={note.x - 2} cy={note.y + 10} rx="2.6" ry="2" fill={c.star} />
+      <ellipse cx={note.x + 6} cy={note.y + 8} rx="2.6" ry="2" fill={c.star} />
+    </g>
+  ))}
+</svg>

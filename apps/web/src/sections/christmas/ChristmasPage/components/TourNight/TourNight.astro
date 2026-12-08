@@ -1,0 +1,57 @@
+---
+// What happens that night: the choir and the nativity scene, side by side (stacked on phones).
+import { cn } from '@ancla/utils';
+import { TOUR_BODY, TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
+import ChoirArt from './components/ChoirArt';
+
+interface Activity {
+  title: string;
+  body: string;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  choir: Activity;
+  nativity: Activity;
+}
+
+const { eyebrow, title, choir, nativity } = Astro.props;
+
+const tourNightChristmasPage = {
+  container: cn(TOUR_SECTION, 'gap-12'),
+  heading: cn('grid gap-3'),
+  eyebrow: cn(TOUR_KICKER),
+  title: cn(TOUR_TITLE),
+  grid: cn('grid gap-8 md:grid-cols-2'),
+  card: cn(
+    'grid content-start gap-4 overflow-hidden rounded-[32px] border border-christmas-gold/25',
+    'bg-christmas-dusk/40 pb-7'
+  ),
+  art: cn('aspect-10/7 w-full'),
+  cardTitle: cn('px-7 font-obra-serif text-3xl text-obra-cream'),
+  cardBody: cn(TOUR_BODY, 'px-7'),
+};
+---
+
+<section class={tourNightChristmasPage.container}>
+  <div class={tourNightChristmasPage.heading} data-reveal data-star-anchor="left">
+    <p class={tourNightChristmasPage.eyebrow}>{eyebrow}</p>
+    <h2 class={tourNightChristmasPage.title}>{title}</h2>
+  </div>
+  <div class={tourNightChristmasPage.grid}>
+    <article class={tourNightChristmasPage.card} data-reveal>
+      <div class={tourNightChristmasPage.art}><ChoirArt /></div>
+      <h3 class={tourNightChristmasPage.cardTitle}>{choir.title}</h3>
+      <p class={tourNightChristmasPage.cardBody}>{choir.body}</p>
+    </article>
+    <article class={tourNightChristmasPage.card} data-reveal>
+      <svg class={tourNightChristmasPage.art} viewBox="0 0 200 140" aria-hidden="true">
+        <rect width="200" height="140" fill="url(#nv-manger-light)" />
+        <use href="#nv-nativity" width="200" height="140" />
+      </svg>
+      <h3 class={tourNightChristmasPage.cardTitle}>{nativity.title}</h3>
+      <p class={tourNightChristmasPage.cardBody}>{nativity.body}</p>
+    </article>
+  </div>
+</section>

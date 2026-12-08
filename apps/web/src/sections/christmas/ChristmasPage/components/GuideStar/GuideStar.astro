@@ -1,0 +1,24 @@
+---
+// The living star that guides the eye down the invitation: it glides to whatever element marked
+// `data-star-anchor` is nearest the middle of the screen (scripts/guideStar.ts).
+import { cn } from '@ancla/utils';
+
+const guideStarChristmasPage = {
+  star: cn('size-full'),
+  container: cn(
+    'pointer-events-none fixed top-0 left-0 z-40 size-12 will-change-transform md:size-14'
+  ),
+};
+---
+
+<div class={guideStarChristmasPage.container} aria-hidden="true" data-guide-star hidden>
+  <svg class={guideStarChristmasPage.star} viewBox="-12 -12 24 24" overflow="visible">
+    <use href="#nv-star" x="-12" y="-12" width="24" height="24" />
+  </svg>
+</div>
+
+<script>
+  import { mountGuideStar } from './scripts/guideStar';
+
+  document.addEventListener('astro:page-load', mountGuideStar);
+</script>

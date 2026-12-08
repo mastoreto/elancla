@@ -1,5 +1,5 @@
 import type { gsap as Gsap } from 'gsap';
-import { STORY_START_EVENT } from '../../../data/storyEvents';
+import { STORY_END_EVENT, STORY_START_EVENT } from '../../../data/storyEvents';
 import { buildStoryTimeline } from './buildStoryTimeline';
 import { enterLandscape, leaveFullscreen, portraitPhone } from './landscape';
 import type { Timeline } from './sceneTweens';
@@ -122,6 +122,7 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
       ease: 'power2.inOut',
       onComplete: () => {
         setOnScreen(false);
+        document.dispatchEvent(new CustomEvent(STORY_END_EVENT));
         els.invitationTitle.focus({ preventScroll: true });
       },
     });

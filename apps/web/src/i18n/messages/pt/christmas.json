@@ -36,7 +36,6 @@
     "day": "Dia",
     "time": "Hora",
     "place": "Local",
-    "activitiesTitle": "Nessa noite",
     "activities": ["Coral de Natal", "Presépio"],
     "directions": "Como chegar",
     "mapTitle": "Mapa com a localização da igreja"
@@ -48,5 +47,30 @@
   "music": {
     "play": "Tocar música",
     "pause": "Pausar música"
+  },
+  "tour": {
+    "scrollCue": "Deslize",
+    "detailsEyebrow": "Quando e onde",
+    "detailsTitle": "Siga a estrela",
+    "nightEyebrow": "Nessa noite",
+    "nightTitle": "Cantamos e contemplamos",
+    "choir": {
+      "title": "Coral de Natal",
+      "body": "As vozes da igreja cantam a chegada de Jesus."
+    },
+    "nativity": {
+      "title": "Presépio",
+      "body": "A história daquela noite, para ver de perto com toda a família."
+    },
+    "finaleEyebrow": "Natal no El Ancla",
+    "finaleTitle": "Esperamos você",
+    "finaleBody": "Venha com sua família e seus amigos. A entrada é livre.",
+    "share": {
+      "title": "Compartilhe o convite",
+      "shareImage": "Compartilhar imagem",
+      "download": "Baixar imagem",
+      "fileName": "convite-natal-el-ancla.png",
+      "text": "Convido você para o Natal no El Ancla"
+    }
   }
 }
