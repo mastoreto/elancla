@@ -10,7 +10,7 @@ const starLife = {
   rays: cn('origin-center animate-star-rays [transform-box:fill-box]'),
   shine: cn('origin-center animate-star-shine [transform-box:fill-box]'),
 };
-// Scent rising from the frankincense and the myrrh, each wisp on its own beat.
+// Smoke rising from the frankincense, each wisp on its own beat.
 const aroma = {
   wisp: cn(
     'origin-bottom animate-aroma [transform-box:fill-box] motion-reduce:animate-none'
@@ -331,19 +331,19 @@ const flame = {
     <rect x="1" y="3" width="10" height="7" rx="1" fill={c.star} />
     <rect x="0" y="1" width="12" height="3" rx="1" fill={c.goldLight} />
   </symbol>
-  <symbol id="nv-incense" viewBox="0 -2 12 20">
+  <!-- Frankincense burning in its bowl: three wisps of smoke rise, sway and fade. -->
+  <symbol id="nv-incense" viewBox="0 -2 12 20" overflow="visible">
     <path d="M1 12 Q6 18 11 12 Z" fill={c.sand} />
-    <path data-smoke class={aroma.wisp} d="M6 11 Q3 7 6 4 Q9 1 6 -2" stroke={c.cream} stroke-width="0.9" fill="none" opacity="0.7" />
-    <path class={aroma.later} d="M7 10 Q9 7 7 4.5 Q5.5 2 7.5 0" stroke={c.cream} stroke-width="0.6" fill="none" opacity="0.5" />
+    <path d="M1 12 H11" stroke={c.goldLight} stroke-width="0.6" />
+    <circle cx="6" cy="11.4" r="1.6" fill={c.star} opacity="0.8" />
+    <path data-smoke class={aroma.wisp} d="M6 11 Q3 7 6 4 Q9 1 6 -2" stroke={c.cream} stroke-width="0.9" fill="none" opacity="0.8" stroke-linecap="round" />
+    <path class={aroma.late} d="M4.6 10.6 Q2.4 7.6 4.2 5 Q6 2.6 4 0" stroke={c.cream} stroke-width="0.7" fill="none" opacity="0.6" stroke-linecap="round" />
+    <path class={aroma.later} d="M7.4 10.6 Q9.6 7.6 7.8 5 Q6 2.6 8 0" stroke={c.cream} stroke-width="0.7" fill="none" opacity="0.6" stroke-linecap="round" />
   </symbol>
   <symbol id="nv-myrrh" viewBox="0 0 10 14" overflow="visible">
     <path d="M3 0 H7 V3 Q10 5 10 9 Q10 14 5 14 Q0 14 0 9 Q0 5 3 3 Z" fill={c.herodRed} />
     <path d="M3 3 Q5 4 7 3" stroke={c.star} stroke-width="0.6" fill="none" />
     <path d="M2 8 Q3 5.6 4.6 5" stroke={c.cream} stroke-opacity="0.35" stroke-width="0.7" fill="none" stroke-linecap="round" />
     <rect x="3.4" y="-1.4" width="3.2" height="1.8" rx="0.6" fill={c.wood} />
-    <!-- Its scent, rising in three wisps. -->
-    <path class={aroma.wisp} d="M5 -2 Q3 -4.5 5 -7 Q7 -9.5 5 -12" stroke={c.goldLight} stroke-width="0.6" fill="none" stroke-linecap="round" />
-    <path class={aroma.late} d="M3.4 -2 Q1.6 -4 3 -6.4 Q4.4 -8.6 2.8 -10.4" stroke={c.goldLight} stroke-width="0.5" fill="none" stroke-linecap="round" />
-    <path class={aroma.later} d="M6.6 -2 Q8.4 -4 7 -6.4 Q5.6 -8.6 7.2 -10.4" stroke={c.goldLight} stroke-width="0.5" fill="none" stroke-linecap="round" />
   </symbol>
 </defs>
