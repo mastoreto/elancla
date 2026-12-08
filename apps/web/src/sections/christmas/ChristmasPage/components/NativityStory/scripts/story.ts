@@ -1,33 +1,44 @@
+import type { gsap as Gsap } from 'gsap';
 import { buildStoryTimeline } from './buildStoryTimeline';
 import { enterLandscape, leaveFullscreen, portraitPhone } from './landscape';
 import type { Timeline } from './sceneTweens';
 
-/** Anchor of the invitation; arriving with it skips straight to the end. */
+/** Anchor of the invitation; arriving with it goes straight to the invitation. */
 const INVITATION_HASH = '#invitacion';
+/** The last frame stays a moment before the story fades away. */
+const FINAL_HOLD = 1.5;
+const REVEAL = { ended: 1.4, skipped: 0.5 };
+const SCROLL_LOCK = 'overflow-hidden';
 
 interface StoryElements {
   root: HTMLElement;
   stage: SVGSVGElement;
   skip: HTMLElement;
-  replay: HTMLElement;
   hint: HTMLElement;
   start: HTMLElement;
   hintSkip: HTMLElement;
+  replay: HTMLElement;
+  invitation: HTMLElement;
+  invitationTitle: HTMLElement;
 }
 
 function findElements(): StoryElements | null {
   const root = document.querySelector<HTMLElement>('[data-nativity-story]');
   if (!root) return null;
-  const pick = <T extends Element>(selector: string) =>
+  const inStory = <T extends Element>(selector: string) =>
     root.querySelector<T>(selector);
+  const inPage = <T extends Element>(selector: string) =>
+    document.querySelector<T>(selector);
   const elements = {
     root,
-    stage: pick<SVGSVGElement>('svg'),
-    skip: pick<HTMLElement>('[data-story-skip]'),
-    replay: pick<HTMLElement>('[data-story-replay]'),
-    hint: pick<HTMLElement>('[data-rotate-hint]'),
-    start: pick<HTMLElement>('[data-rotate-start]'),
-    hintSkip: pick<HTMLElement>('[data-rotate-skip]'),
+    stage: inStory<SVGSVGElement>('svg'),
+    skip: inStory<HTMLElement>('[data-story-skip]'),
+    hint: inStory<HTMLElement>('[data-rotate-hint]'),
+    start: inStory<HTMLElement>('[data-rotate-start]'),
+    hintSkip: inStory<HTMLElement>('[data-rotate-skip]'),
+    replay: inPage<HTMLElement>('[data-story-replay]'),
+    invitation: inPage<HTMLElement>('[data-invitation]'),
+    invitationTitle: inPage<HTMLElement>('[data-invitation] h1'),
   };
   return Object.values(elements).every(Boolean)
     ? (elements as StoryElements)
@@ -42,67 +53,81 @@ function fitStage(stage: SVGSVGElement, upright: boolean): void {
   );
 }
 
-/** Brings the invitation into view after the story, unless the visitor already scrolled. */
-function revealInvitation(scrollAtStart: number): void {
-  if (window.scrollY !== scrollAtStart) return;
-  document
-    .querySelector(INVITATION_HASH)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 /**
- * Plays the nativity story once on arrival, with Skip while it runs and Watch again after.
- * A phone held upright first sees the rotate hint; turning it (or "Start") begins the story.
- * With reduced motion it only fits the frame: the page already rests on the last scene.
+ * The story as a presentation: a fixed, full-screen layer that plays once on arrival and then
+ * fades away to reveal the invitation behind it. The page does not scroll while it is on.
+ * A phone held upright first sees the rotate hint. With reduced motion it never shows.
  */
 export async function mountStory(): Promise<void> {
   const els = findElements();
   if (!els) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const upright = portraitPhone();
   const fit = () => fitStage(els.stage, upright.matches);
   fit();
   upright.addEventListener('change', fit);
+
+  const { gsap, whenUnlocked } = await import('src/scripts/lenis');
+  const tl = buildStoryTimeline(gsap, els.root);
+  const story = bindStory({ els, tl, gsap, upright });
+  els.replay.hidden = false;
   document.addEventListener(
     'astro:before-swap',
-    () => upright.removeEventListener('change', fit),
+    () => {
+      story.destroy();
+      upright.removeEventListener('change', fit);
+    },
     { once: true }
   );
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    els.stage.dataset.ready = '';
-    return;
-  }
-  const { gsap, whenUnlocked } = await import('src/scripts/lenis');
-  const tl = buildStoryTimeline(gsap, els.root);
-  els.stage.dataset.ready = '';
-  const story = bindStory(els, tl, upright);
-  document.addEventListener('astro:before-swap', story.destroy, { once: true });
-
-  if (window.location.hash === INVITATION_HASH) story.finish();
-  else whenUnlocked(story.begin);
+  if (window.location.hash === INVITATION_HASH) return;
+  story.present();
+  whenUnlocked(story.begin);
 }
 
 interface StoryHandle {
+  present: () => void;
   begin: () => void;
-  finish: () => void;
   destroy: () => void;
 }
 
-/** Wires play, skip, replay and the rotate hint to the timeline. */
-function bindStory(
-  els: StoryElements,
-  tl: Timeline,
-  upright: MediaQueryList
-): StoryHandle {
-  let scrollAtStart = window.scrollY;
-  const setPlaying = (playing: boolean): void => {
-    els.skip.hidden = !playing;
-    els.replay.hidden = playing;
+interface StoryParts {
+  els: StoryElements;
+  tl: Timeline;
+  gsap: typeof Gsap;
+  upright: MediaQueryList;
+}
+
+/** Wires the layer, the timeline, Skip, the rotate hint and Watch again together. */
+function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
+  const setOnScreen = (onScreen: boolean): void => {
+    els.root.hidden = !onScreen;
+    els.invitation.inert = onScreen;
+    document.documentElement.classList.toggle(SCROLL_LOCK, onScreen);
+  };
+  const present = (): void => {
+    window.scrollTo(0, 0);
+    gsap.set(els.root, { autoAlpha: 1, scale: 1 });
+    setOnScreen(true);
+  };
+  const reveal = async (duration: number, delay = 0): Promise<void> => {
+    await leaveFullscreen();
+    gsap.to(els.root, {
+      autoAlpha: 0,
+      scale: 1.04,
+      duration,
+      delay,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        setOnScreen(false);
+        els.invitationTitle.focus({ preventScroll: true });
+      },
+    });
   };
   const play = (): void => {
     els.hint.hidden = true;
-    scrollAtStart = window.scrollY;
-    setPlaying(true);
+    els.skip.hidden = false;
     tl.restart();
   };
   const begin = (): void => {
@@ -112,15 +137,16 @@ function bindStory(
     }
     tl.pause(0);
     els.skip.hidden = true;
-    els.replay.hidden = true;
     els.hint.hidden = false;
   };
-  const finish = (): void => {
-    // Skipping is not the story ending on its own: never scroll the visitor away.
-    scrollAtStart = Number.NaN;
-    els.hint.hidden = true;
-    tl.progress(1);
-    setPlaying(false);
+  const skip = (): void => {
+    tl.pause();
+    els.skip.hidden = true;
+    reveal(REVEAL.skipped);
+  };
+  const replay = (): void => {
+    present();
+    begin();
   };
   const onRotate = (): void => {
     if (!upright.matches && !els.hint.hidden) play();
@@ -130,20 +156,24 @@ function bindStory(
     if (!els.hint.hidden) play();
   };
 
-  tl.eventCallback('onComplete', async () => {
-    setPlaying(false);
-    await leaveFullscreen();
-    revealInvitation(scrollAtStart);
+  tl.eventCallback('onComplete', () => {
+    els.skip.hidden = true;
+    reveal(REVEAL.ended, FINAL_HOLD);
   });
-  els.skip.addEventListener('click', finish);
-  els.replay.addEventListener('click', begin);
+  els.skip.addEventListener('click', skip);
+  els.hintSkip.addEventListener('click', (event) => {
+    event.preventDefault();
+    skip();
+  });
   els.start.addEventListener('click', onStart);
-  els.hintSkip.addEventListener('click', finish);
+  els.replay.addEventListener('click', replay);
   upright.addEventListener('change', onRotate);
 
   const destroy = (): void => {
     tl.kill();
+    gsap.killTweensOf(els.root);
     upright.removeEventListener('change', onRotate);
+    document.documentElement.classList.remove(SCROLL_LOCK);
   };
-  return { begin, finish, destroy };
+  return { present, begin, destroy };
 }

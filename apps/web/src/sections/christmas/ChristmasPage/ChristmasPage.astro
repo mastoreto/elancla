@@ -1,9 +1,11 @@
 ---
-// Christmas invitation (/navidad): the animated nativity fills the first screen and the
-// invitation follows below. No site nav or footer: it is meant to be opened from a shared link.
+// Christmas invitation (/navidad): the animated nativity plays as a full-screen layer, like a
+// presentation, and fades away to reveal the invitation behind it. No site nav or footer: it is
+// meant to be opened from a shared link.
 import type { SiteConfig } from '@ancla/content';
 import LogoText from '@ancla/site-ui/LogoText';
 import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, localizePath } from 'src/i18n/utils';
@@ -47,8 +49,13 @@ const jsonLd = [
 ];
 
 const christmasPage = {
+  // The invitation sits behind the story layer and fills the screen it reveals.
   container: cn(
-    'w-full bg-christmas-night px-gutter pt-16 pb-20 text-obra-cream md:pt-24'
+    'grid min-h-svh w-full content-center gap-12 bg-christmas-night text-obra-cream',
+    'px-gutter pt-10 pb-16 md:gap-16'
+  ),
+  topBar: cn(
+    'mx-auto flex w-full max-w-5xl items-center justify-between gap-4'
   ),
   logo: cn('text-[1.1rem] text-obra-cream no-underline md:text-[1.5rem]'),
   invitation: cn('mx-auto grid w-full max-w-5xl scroll-mt-8 gap-10'),
@@ -56,7 +63,9 @@ const christmasPage = {
   eyebrow: cn(
     'font-obra-sans-bold text-sm tracking-[0.16em] text-christmas-gold uppercase'
   ),
-  title: cn('font-obra-serif text-4xl leading-tight text-balance md:text-6xl'),
+  title: cn(
+    'font-obra-serif text-4xl leading-tight text-balance outline-none md:text-6xl'
+  ),
 };
 ---
 
@@ -75,7 +84,6 @@ const christmasPage = {
     verse={copy.verse}
     verseReference={copy.verseReference}
     skipLabel={copy.story.skip}
-    replayLabel={copy.story.replay}
     rotate={copy.story.rotate}
     invitationHref="#invitacion"
   >
@@ -84,11 +92,17 @@ const christmasPage = {
     </a>
   </NativityStory>
 
-  <div class={christmasPage.container}>
+  <div class={christmasPage.container} data-invitation>
+    <div class={christmasPage.topBar}>
+      <a href={homePath} class={christmasPage.logo}>
+        <LogoText label={nav.brandLabel} name={nav.brandName} />
+      </a>
+      <Button variant="light" arrow arrowGlyph="↻" data-story-replay hidden>{copy.story.replay}</Button>
+    </div>
     <section id="invitacion" class={christmasPage.invitation} aria-labelledby="christmas-title">
       <div class={christmasPage.heading}>
         <p class={christmasPage.eyebrow}>{copy.eyebrow}</p>
-        <h1 id="christmas-title" class={christmasPage.title}>{copy.title}</h1>
+        <h1 id="christmas-title" class={christmasPage.title} tabindex="-1">{copy.title}</h1>
       </div>
       <InvitationDetails
         facts={facts}

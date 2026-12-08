@@ -1,9 +1,8 @@
 ---
 // The animated nativity, full screen: nine SVG scenes on one 45 s GSAP timeline (scripts/story.ts),
 // with Isaiah 9:6 as subtitles. On a phone held upright it first asks to rotate it (RotateHint).
-// Without JavaScript or with reduced motion it rests on the last frame.
+// When it ends (or is skipped) it fades away and reveals the invitation behind it.
 import { cn } from '@ancla/utils';
-import Button from 'src/components/ui/Button';
 import AerialScene from './components/AerialScene';
 import CityScene from './components/CityScene';
 import GazeScene from './components/GazeScene';
@@ -21,7 +20,6 @@ interface Props {
   verse: readonly string[];
   verseReference: string;
   skipLabel: string;
-  replayLabel: string;
   rotate: {
     title: string;
     body: string;
@@ -37,7 +35,6 @@ const {
   verse,
   verseReference,
   skipLabel,
-  replayLabel,
   rotate,
   invitationHref,
   class: className,
@@ -45,17 +42,15 @@ const {
 const lastLine = verse.length - 1;
 
 const nativityStoryChristmasPage = {
+  // A fixed, full-screen layer over the invitation, like a presentation. Hidden in the markup:
+  // the script shows it once the first frame is set (no JS or reduced motion: invitation only).
   container: cn(
-    'relative h-svh w-full overflow-hidden',
+    'fixed inset-0 z-50 m-0 overflow-hidden overscroll-none',
     'bg-linear-to-b from-christmas-night from-45% to-christmas-dusk',
     className
   ),
   // `slice` fills the screen in landscape; the script switches to `meet` when held upright.
-  // Hidden until the script sets the first frame, so the last scene does not flash first.
-  stage: cn(
-    'absolute inset-0 size-full',
-    'opacity-0 data-ready:opacity-100 [@media(scripting:none)]:opacity-100'
-  ),
+  stage: cn('absolute inset-0 size-full'),
   topBar: cn(
     'absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4',
     'px-[max(1rem,env(safe-area-inset-left))] pt-[max(1rem,env(safe-area-inset-top))]'
@@ -82,7 +77,7 @@ const nativityStoryChristmasPage = {
 };
 ---
 
-<figure class={nativityStoryChristmasPage.container} data-nativity-story>
+<figure class={nativityStoryChristmasPage.container} data-nativity-story hidden>
   <svg
     viewBox="0 0 360 200"
     preserveAspectRatio="xMidYMid slice"
@@ -106,7 +101,6 @@ const nativityStoryChristmasPage = {
     <slot name="brand" />
     <div class={nativityStoryChristmasPage.controls}>
       <button type="button" class={nativityStoryChristmasPage.skip} data-story-skip hidden>{skipLabel}</button>
-      <Button variant="light" arrow arrowGlyph="↻" data-story-replay hidden>{replayLabel}</Button>
     </div>
   </div>
 
