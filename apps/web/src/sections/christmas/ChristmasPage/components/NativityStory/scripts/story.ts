@@ -3,6 +3,7 @@ import { STORY_END_EVENT, STORY_START_EVENT } from '../../../data/storyEvents';
 import { buildStoryTimeline } from './buildStoryTimeline';
 import { enterLandscape, leaveFullscreen, portraitPhone } from './landscape';
 import type { Timeline } from './sceneTweens';
+import { hasSeenStory, rememberStorySeen } from './storySeen';
 
 /** Anchor of the invitation; arriving with it goes straight to the invitation. */
 const INVITATION_HASH = '#invitacion';
@@ -55,9 +56,11 @@ function fitStage(stage: SVGSVGElement, upright: boolean): void {
 }
 
 /**
- * The story as a presentation: a fixed, full-screen layer that plays once on arrival and then
- * fades away to reveal the invitation behind it. The page does not scroll while it is on.
- * A phone held upright first sees the rotate hint. With reduced motion it never shows.
+ * The story as a presentation: a fixed, full-screen layer that fades away to reveal the
+ * invitation behind it. The page does not scroll while it is on. On a first visit it waits on
+ * a start screen: that tap puts it full screen and in landscape. Once watched (or skipped) a
+ * cookie remembers it, and later visits go straight to the invitation, with "Watch again" to
+ * play it on demand. With reduced motion it never shows.
  */
 export async function mountStory(): Promise<void> {
   const els = findElements();
@@ -71,7 +74,7 @@ export async function mountStory(): Promise<void> {
 
   const { gsap, whenUnlocked } = await import('src/scripts/lenis');
   const tl = buildStoryTimeline(gsap, els.root);
-  const story = bindStory({ els, tl, gsap, upright });
+  const story = bindStory({ els, tl, gsap });
   els.replay.hidden = false;
   document.addEventListener(
     'astro:before-swap',
@@ -82,7 +85,7 @@ export async function mountStory(): Promise<void> {
     { once: true }
   );
 
-  if (window.location.hash === INVITATION_HASH) return;
+  if (window.location.hash === INVITATION_HASH || hasSeenStory()) return;
   story.present();
   whenUnlocked(story.begin);
 }
@@ -97,11 +100,10 @@ interface StoryParts {
   els: StoryElements;
   tl: Timeline;
   gsap: typeof Gsap;
-  upright: MediaQueryList;
 }
 
 /** Wires the layer, the timeline, Skip, the rotate hint and Watch again together. */
-function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
+function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
   const setOnScreen = (onScreen: boolean): void => {
     els.root.hidden = !onScreen;
     els.invitation.inert = onScreen;
@@ -113,6 +115,7 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     setOnScreen(true);
   };
   const reveal = async (duration: number, delay = 0): Promise<void> => {
+    rememberStorySeen();
     await leaveFullscreen();
     gsap.to(els.root, {
       autoAlpha: 0,
@@ -134,11 +137,8 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     els.root.dataset.started = '';
     document.dispatchEvent(new CustomEvent(STORY_START_EVENT));
   };
+  // Full screen needs a tap, so the story always opens on the start screen.
   const begin = (): void => {
-    if (!upright.matches) {
-      play();
-      return;
-    }
     tl.pause(0);
     els.skip.hidden = true;
     els.hint.hidden = false;
@@ -148,12 +148,11 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     els.skip.hidden = true;
     reveal(REVEAL.skipped);
   };
-  const replay = (): void => {
+  // "Watch again" is itself a tap: go full screen and play right away.
+  const replay = async (): Promise<void> => {
     present();
-    begin();
-  };
-  const onRotate = (): void => {
-    if (!upright.matches && !els.hint.hidden) play();
+    await enterLandscape(els.root);
+    play();
   };
   const onStart = async (): Promise<void> => {
     await enterLandscape(els.root);
@@ -171,12 +170,10 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
   });
   els.start.addEventListener('click', onStart);
   els.replay.addEventListener('click', replay);
-  upright.addEventListener('change', onRotate);
 
   const destroy = (): void => {
     tl.kill();
     gsap.killTweensOf(els.root);
-    upright.removeEventListener('change', onRotate);
     document.documentElement.classList.remove(SCROLL_LOCK);
   };
   return { present, begin, destroy };

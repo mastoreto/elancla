@@ -2,7 +2,7 @@
 const PORTRAIT_PHONE = '(orientation: portrait) and (pointer: coarse)';
 
 type LockableOrientation = ScreenOrientation & {
-  lock?: (orientation: 'landscape') => Promise<void>;
+  lock?: (orientation: 'landscape' | 'portrait') => Promise<void>;
 };
 
 export const portraitPhone = (): MediaQueryList =>
@@ -21,9 +21,18 @@ export async function enterLandscape(element: HTMLElement): Promise<void> {
   }
 }
 
-/** Back to the page (and the phone's own orientation) once the story is over. */
+/**
+ * Back to the page once the story is over: turn the screen upright for the invitation (only
+ * possible while still full screen, on Android), then leave full screen. Afterwards the phone
+ * follows how it is held again; iOS never allows forcing it.
+ */
 export async function leaveFullscreen(): Promise<void> {
   if (!document.fullscreenElement) return;
+  try {
+    await (screen.orientation as LockableOrientation).lock?.('portrait');
+  } catch {
+    // Orientation lock not available: leaving full screen is enough.
+  }
   try {
     await document.exitFullscreen();
   } catch {

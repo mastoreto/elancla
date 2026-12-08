@@ -27,9 +27,9 @@
     "skip": "Skip",
     "replay": "Watch again",
     "rotate": {
-      "title": "Turn your phone",
-      "body": "The story looks best in landscape, full screen.",
-      "start": "Start",
+      "title": "The Christmas story",
+      "body": "Watch it full screen and, on a phone, in landscape.",
+      "start": "Watch the story",
       "onlyInvitation": "Just show the invitation"
     }
   },

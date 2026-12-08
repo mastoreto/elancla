@@ -27,9 +27,9 @@
     "skip": "Saltar",
     "replay": "Ver de nuevo",
     "rotate": {
-      "title": "Gira tu celular",
-      "body": "La historia se ve mejor en horizontal y a pantalla completa.",
-      "start": "Comenzar",
+      "title": "La historia de Navidad",
+      "body": "Mírala en pantalla completa y, en el celular, en horizontal.",
+      "start": "Ver la historia",
       "onlyInvitation": "Ver solo la invitación"
     }
   },
