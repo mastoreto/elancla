@@ -1,6 +1,7 @@
 ---
 import type { SiteConfig, VisitContent } from '@ancla/content';
 import { cn } from '@ancla/utils';
+import ShareLinks from 'src/components/ShareLinks';
 import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
@@ -21,7 +22,8 @@ interface Props {
 }
 const { locale, site, visit } = Astro.props;
 const tokens = buildSiteTokens(site, locale);
-const copy = interpolateDeep(getMessages(locale).visit, tokens);
+const messages = getMessages(locale);
+const copy = interpolateDeep(messages.visit, tokens);
 const sundayRows = buildSundayRows(
   site.homeActivities,
   getMessages(locale).landing.sunday,
@@ -153,6 +155,7 @@ const visitPage = {
       <div class={visitPage.heroActions}>
         <Button href={directionsUrl} arrow target="_blank" rel="noopener">{copy.hero.cta}</Button>
       </div>
+      <ShareLinks url={new URL(path, site.url).toString()} title={copy.seo.title} copy={messages.share} />
     </section>
 
     <section class={visitPage.when} aria-labelledby="vs-when">
