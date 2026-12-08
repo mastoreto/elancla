@@ -43,7 +43,7 @@ export const palette = {
   kingPurple: '#3a2a66',
   faceShadow: '#3a2424',
   skinDark: '#8a5a3e',
-  beardGrey: '#b8b0a8',
+  beardGrey: '#e4ddd2',
   headcloth: '#d9cdb6',
   bodyLit: '#7a4a26',
   floor: '#3a2818',

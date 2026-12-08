@@ -1,26 +1,105 @@
 ---
-// Scene 4: Herod on his throne, plotting: his crown beside the star, crossed out. No verse here.
+// Scene 4: Herod on his throne in his palace hall, plotting: his crown beside the star, crossed
+// out. The hall (columns, a draped valance, oil lamps, an arched window on the night, a tiled
+// floor and a dais) stays dim so Herod and his thought keep the eye. No verse here.
 import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
+
+/** Columns along the back wall: x of each shaft. */
+const COLUMNS = [18, 176, 326];
+/** Hanging oil lamps: x and the height they hang to. */
+const LAMPS = [
+  { x: 52, y: 92 },
+  { x: 204, y: 104 },
+];
+/** Swags of the valance across the top, as [start x, end x]. */
+const SWAGS = [
+  [0, 60],
+  [60, 120],
+  [120, 180],
+  [180, 240],
+  [240, 300],
+  [300, 360],
+];
+/** Floor tile lines converging on the back wall. */
+const TILE_RAYS = [-200, -80, 40, 120, 200, 280, 400, 560];
 ---
 
 <g data-scene="herod" opacity="0">
   <rect width="360" height="200" fill="url(#nv-palace-glow)" />
-  <rect x="20" y="20" width="10" height="180" fill={c.throne} opacity="0.6" />
-  <rect x="330" y="20" width="10" height="180" fill={c.throne} opacity="0.6" />
+
+  <!-- Arched windows on the night, a star in one. -->
+  <path d="M36 140 V78 Q52 56 68 78 V140 Z" fill={c.night} stroke={c.star} stroke-opacity="0.45" stroke-width="1.6" />
+  <circle cx="46" cy="94" r="0.9" fill={c.cream} /><circle cx="60" cy="108" r="0.7" fill={c.cream} />
+  <path d="M276 162 V122 Q300 100 324 122 V162 Z" fill={c.night} stroke={c.star} stroke-opacity="0.45" stroke-width="1.6" />
+  <circle cx="290" cy="134" r="0.8" fill={c.cream} /><circle cx="312" cy="128" r="0.7" fill={c.cream} />
+  <use href="#nv-star" x="296" y="138" width="10" height="10" opacity="0.8" />
+
+  {COLUMNS.map((x) => (
+    <g opacity="0.85">
+      <rect x={x} y="26" width="14" height="142" fill={c.throne} />
+      <rect x={x + 3} y="30" width="2" height="134" fill={c.palaceLight} opacity="0.6" />
+      <rect x={x - 3} y="22" width="20" height="6" rx="1" fill={c.star} opacity="0.55" />
+      <rect x={x - 3} y="164" width="20" height="6" rx="1" fill={c.star} opacity="0.55" />
+    </g>
+  ))}
+
+  <!-- Tiled floor. -->
+  <rect y="168" width="360" height="32" fill={c.throne} opacity="0.75" />
+  <path d="M0 168 H360" stroke={c.star} stroke-opacity="0.5" stroke-width="1.2" />
+  {TILE_RAYS.map((x) => <path d={`M${180 + (x - 180) * 0.2} 168 L${x} 200`} stroke={c.star} stroke-opacity="0.18" stroke-width="0.8" />)}
+  <path d="M0 178 H360 M0 190 H360" stroke={c.star} stroke-opacity="0.14" stroke-width="0.8" />
+
+  <!-- Draped valance with gold tassels. -->
+  <rect width="360" height="8" fill={c.herodRedDark} />
+  {SWAGS.map(([from, to]) => (
+    <>
+      <path d={`M${from} 6 Q${(from + to) / 2} 30 ${to} 6 Z`} fill={c.herodRed} />
+      <path d={`M${from + 4} 9 Q${(from + to) / 2} 26 ${to - 4} 9`} stroke={c.herodRedDark} stroke-width="1.2" fill="none" />
+      <path d={`M${to} 6 V16`} stroke={c.star} stroke-width="1" />
+      <circle cx={to} cy="17.5" r="2" fill={c.star} />
+    </>
+  ))}
+
+  {LAMPS.map(({ x, y }) => (
+    <g>
+      <path d={`M${x} 8 V${y - 6}`} stroke={c.star} stroke-opacity="0.5" stroke-width="0.8" />
+      <circle cx={x} cy={y - 3} r="14" fill={c.star} opacity="0.12" />
+      <path d={`M${x - 7} ${y - 4} Q${x} ${y + 4} ${x + 7} ${y - 4} Z`} fill={c.star} opacity="0.85" />
+      <path d={`M${x} ${y - 12} Q${x + 3} ${y - 7} ${x} ${y - 4} Q${x - 3} ${y - 7} ${x} ${y - 12} Z`} fill={c.starCore} />
+    </g>
+  ))}
+
   <g data-figure>
-    <rect x="80" y="64" width="80" height="128" rx="5" fill={c.throne} />
-    <rect x="80" y="64" width="80" height="7" fill={c.star} opacity="0.6" />
+    <!-- Dais and throne: arched back with gold trim and finials, armrests. -->
+    <rect x="64" y="184" width="112" height="8" rx="1" fill={c.throne} />
+    <rect x="64" y="184" width="112" height="1.6" fill={c.star} opacity="0.7" />
+    <rect x="72" y="176" width="96" height="8" rx="1" fill={c.throne} />
+    <rect x="72" y="176" width="96" height="1.6" fill={c.star} opacity="0.7" />
+    <path d="M80 176 V78 Q120 48 160 78 V176 Z" fill={c.throne} />
+    <path d="M84 176 V80 Q120 54 156 80 V176" stroke={c.star} stroke-opacity="0.65" stroke-width="1.6" fill="none" />
+    <circle cx="120" cy="58" r="3.6" fill={c.star} />
+    <circle cx="80" cy="78" r="3" fill={c.star} /><circle cx="160" cy="78" r="3" fill={c.star} />
+    <rect x="72" y="142" width="16" height="34" rx="2" fill={c.throne} stroke={c.star} stroke-opacity="0.5" />
+    <rect x="152" y="142" width="16" height="34" rx="2" fill={c.throne} stroke={c.star} stroke-opacity="0.5" />
+
     <circle cx="120" cy="110" r="11" fill={c.skinHerod} />
+    <path d="M114.5 109 q2.2 1.4 4.4 0 M121.1 109 q2.2 1.4 4.4 0" stroke={c.faceShadow} stroke-width="0.9" fill="none" stroke-linecap="round" />
+    <!-- His beard, drawn like the others' (see GazeFigure), scaled to his face. -->
+    <g transform="translate(120 110) scale(0.846) translate(-30 -30)">
+      <path d="M17 29 Q16 46 30 50.5 Q44 46 43 29 Q42 35.5 37.5 37.6 Q34 39.6 30 39.6 Q26 39.6 22.5 37.6 Q18 35.5 17 29 Z" fill={c.hair} />
+      <path d="M23.4 36.3 Q26.4 33 30 34.7 Q33.6 33 36.6 36.3 Q33.2 35.6 30 36.5 Q26.8 35.6 23.4 36.3 Z" fill={c.hair} />
+      <path d="M27.4 37.9 q2.6 -1.2 5.2 0" stroke={c.faceShadow} stroke-width="0.9" fill="none" stroke-linecap="round" />
+    </g>
     <path d="M105 104 L107 90 L114 98 L120 86 L126 98 L133 90 L135 104 Q120 101 105 104 Z" fill={c.star} />
-    <path d="M110 114 Q120 132 130 114 Z" fill={c.throne} />
-    <path d="M96 192 L100 136 Q120 122 140 136 L144 192 Z" fill={c.herodRed} />
-    <path d="M104 192 L106 144 L112 144 L112 192 Z" fill={c.herodRedDark} />
+    <path d="M96 176 L100 136 Q120 124 140 136 L144 176 Z" fill={c.herodRed} />
+    <path d="M104 176 L106 144 L112 144 L112 176 Z" fill={c.herodRedDark} />
+    <path d="M100 136 Q120 128 140 136 L139 141 Q120 133 101 141 Z" fill={c.star} opacity="0.8" />
     <path d="M132 140 L126 122" stroke={c.herodRed} stroke-width="6.8" stroke-linecap="round" />
   </g>
   <circle data-bubble cx="156" cy="96" r="4" fill={c.cream} opacity="0.5" />
   <circle data-bubble cx="176" cy="78" r="6" fill={c.cream} opacity="0.5" />
   <g data-thought>
-    <ellipse cx="250" cy="60" rx="70" ry="40" fill={c.cream} fill-opacity="0.12" stroke={c.cream} stroke-opacity="0.4" />
+    <ellipse cx="250" cy="60" rx="70" ry="40" fill={c.night} fill-opacity="0.85" stroke={c.cream} stroke-opacity="0.5" />
     <path d="M222 68 L225 50 L232 59 L237 46 L242 59 L249 50 L252 68 Z" fill={c.star} />
     <use href="#nv-star" x="262" y="44" width="26" height="26" />
     <path data-cross d="M256 48 L294 74" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke={c.herodRed} stroke-width="3.4" stroke-linecap="round" fill="none" />

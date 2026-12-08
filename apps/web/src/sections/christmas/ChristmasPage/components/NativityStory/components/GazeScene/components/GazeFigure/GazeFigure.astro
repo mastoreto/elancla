@@ -28,6 +28,12 @@ const {
   beard,
 } = Astro.props;
 const scale = width / 60;
+
+/** Beard and moustache over the 13-radius face centred on (30, 30). */
+const BEARD =
+  'M17 29 Q16 46 30 50.5 Q44 46 43 29 Q42 35.5 37.5 37.6 Q34 39.6 30 39.6 Q26 39.6 22.5 37.6 Q18 35.5 17 29 Z';
+const MOUSTACHE =
+  'M23.4 36.3 Q26.4 33 30 34.7 Q33.6 33 36.6 36.3 Q33.2 35.6 30 36.5 Q26.8 35.6 23.4 36.3 Z';
 ---
 
 <g transform={`translate(${x} ${y}) scale(${scale})`}>
@@ -42,7 +48,13 @@ const scale = width / 60;
   <circle cx="30" cy="30" r="13" fill="url(#nv-shade)" />
   <path d="M22 29 q3 2 6 0 M32 29 q3 2 6 0" stroke={c.faceShadow} stroke-width="1" fill="none" stroke-linecap="round" />
   {beard ? (
-    <path d="M18 32 Q30 52 42 32 Q37 39 30 39 Q23 39 18 32 Z" fill={beard} />
+    <>
+      <!-- Full beard from cheek to cheek and a moustache, leaving the lips between them, so it
+           reads as hair and not as an open mouth. A thin outline keeps light beards on light skin. -->
+      <path d={BEARD} fill={beard} stroke={c.faceShadow} stroke-opacity="0.45" stroke-width="0.6" />
+      <path d={MOUSTACHE} fill={beard} stroke={c.faceShadow} stroke-opacity="0.45" stroke-width="0.5" />
+      <path d="M27.4 37.4 q2.6 1.5 5.2 0" stroke={c.faceShadow} stroke-width="0.9" fill="none" stroke-linecap="round" />
+    </>
   ) : (
     <path d="M26 36 q4 3 8 0" stroke={c.faceShadow} stroke-width="1" fill="none" stroke-linecap="round" />
   )}
