@@ -114,15 +114,19 @@ function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
     gsap.set(els.root, { autoAlpha: 1, scale: 1 });
     setOnScreen(true);
   };
-  const reveal = async (duration: number, delay = 0): Promise<void> => {
+  // The last frame holds (still full screen), then the story leaves full screen and fades out
+  // together, and the invitation takes the screen. Hiding never waits on the browser.
+  const reveal = (duration: number, delay = 0): void => {
     rememberStorySeen();
-    await leaveFullscreen();
     gsap.to(els.root, {
       autoAlpha: 0,
       scale: 1.04,
       duration,
       delay,
       ease: 'power2.inOut',
+      onStart: () => {
+        void leaveFullscreen();
+      },
       onComplete: () => {
         setOnScreen(false);
         document.dispatchEvent(new CustomEvent(STORY_END_EVENT));

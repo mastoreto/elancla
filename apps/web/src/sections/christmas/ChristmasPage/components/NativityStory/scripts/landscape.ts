@@ -28,14 +28,23 @@ export async function enterLandscape(element: HTMLElement): Promise<void> {
  */
 export async function leaveFullscreen(): Promise<void> {
   if (!document.fullscreenElement) return;
-  try {
-    await (screen.orientation as LockableOrientation).lock?.('portrait');
-  } catch {
+  // Not awaited: some browsers only settle the lock once the phone has turned, or never.
+  (screen.orientation as LockableOrientation).lock?.('portrait')?.catch(() => {
     // Orientation lock not available: leaving full screen is enough.
-  }
+  });
   try {
-    await document.exitFullscreen();
+    await withTimeout(document.exitFullscreen(), EXIT_TIMEOUT_MS);
   } catch {
-    // Already left (the visitor pressed back): nothing to undo.
+    // Already left (the visitor pressed back) or the browser is slow: the story hides anyway.
   }
+}
+
+/** How long leaving full screen may take before the story hides regardless. */
+const EXIT_TIMEOUT_MS = 800;
+
+function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
+  return Promise.race([
+    promise,
+    new Promise<void>((resolve) => setTimeout(resolve, ms)),
+  ]);
 }
