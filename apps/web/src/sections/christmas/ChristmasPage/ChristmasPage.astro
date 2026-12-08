@@ -1,9 +1,9 @@
 ---
 // Christmas invitation (/navidad): the animated nativity plays as a full-screen layer, like a
 // presentation, and fades away to reveal the invitation behind it. No site nav or footer: it is
-// meant to be opened from a shared link.
+// meant to be opened from a shared link. The invitation follows the landing's closing section
+// (kicker, serif title, map card) on a night sky with gold stars.
 import type { SiteConfig } from '@ancla/content';
-import LogoText from '@ancla/site-ui/LogoText';
 import { cn } from '@ancla/utils';
 import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
@@ -11,8 +11,11 @@ import { getMessages } from 'src/i18n/messages';
 import { getHtmlLang, localizePath } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
 import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
+import ChristmasBrand from './components/ChristmasBrand';
 import InvitationDetails from './components/InvitationDetails';
+import InvitationMap from './components/InvitationMap';
 import NativityStory from './components/NativityStory';
+import StarMark from './components/StarMark';
 import { christmasEvent } from './data/christmasEvent';
 import { buildChristmasEventLd } from './utils/buildChristmasEventLd';
 import { formatEventDate } from './utils/formatEventDate';
@@ -48,23 +51,39 @@ const jsonLd = [
   }),
 ];
 
+const SKY_STARS = [
+  { x: 8, y: 14, size: 10 },
+  { x: 22, y: 70, size: 6 },
+  { x: 46, y: 8, size: 7 },
+  { x: 64, y: 82, size: 8 },
+  { x: 88, y: 22, size: 14 },
+  { x: 94, y: 60, size: 6 },
+];
+
 const christmasPage = {
   // The invitation sits behind the story layer and fills the screen it reveals.
   container: cn(
-    'grid min-h-svh w-full content-center gap-12 bg-christmas-night text-obra-cream',
-    'px-gutter pt-10 pb-16 md:gap-16'
+    'relative isolate grid min-h-svh w-full content-center gap-12 overflow-hidden',
+    'bg-christmas-night px-gutter pt-10 pb-16 text-obra-cream md:gap-16',
+    'bg-[radial-gradient(circle_at_85%_0%,rgb(231_178_76/0.16),transparent_45%)]'
   ),
-  topBar: cn(
-    'mx-auto flex w-full max-w-5xl items-center justify-between gap-4'
+  sky: cn('pointer-events-none absolute inset-0 -z-10 size-full'),
+  skyStar: cn('text-christmas-gold opacity-40'),
+  topBar: cn('mx-auto flex w-full max-w-6xl items-start justify-between gap-4'),
+  invitation: cn(
+    'mx-auto grid w-full max-w-6xl scroll-mt-8 items-center',
+    'grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] gap-[clamp(2rem,5vw,5rem)]',
+    'max-lg:grid-cols-1'
   ),
-  logo: cn('text-[1.1rem] text-obra-cream no-underline md:text-[1.5rem]'),
-  invitation: cn('mx-auto grid w-full max-w-5xl scroll-mt-8 gap-10'),
-  heading: cn('grid gap-3 text-center md:text-left'),
+  copy: cn('grid gap-7'),
+  intro: cn('flex items-center gap-3'),
+  introStar: cn('size-5 text-christmas-gold'),
   eyebrow: cn(
-    'font-obra-sans-bold text-sm tracking-[0.16em] text-christmas-gold uppercase'
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-christmas-gold uppercase'
   ),
   title: cn(
-    'font-obra-serif text-4xl leading-tight text-balance outline-none md:text-6xl'
+    'ln-h text-balance text-[clamp(2.6rem,5.2vw,4.75rem)] leading-[0.96] outline-none',
+    'max-sm:text-[2.75rem]'
   ),
 };
 ---
@@ -87,29 +106,40 @@ const christmasPage = {
     rotate={copy.story.rotate}
     invitationHref="#invitacion"
   >
-    <a slot="brand" href={homePath} class={christmasPage.logo}>
-      <LogoText label={nav.brandLabel} name={nav.brandName} />
-    </a>
+    <ChristmasBrand slot="brand" id="christmas-story-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />
   </NativityStory>
 
   <div class={christmasPage.container} data-invitation>
+    <svg class={christmasPage.sky} aria-hidden="true">
+      {SKY_STARS.map((star) => (
+        <StarMark x={`${star.x}%`} y={`${star.y}%`} width={star.size} height={star.size} class={christmasPage.skyStar} />
+      ))}
+    </svg>
+
     <div class={christmasPage.topBar}>
-      <a href={homePath} class={christmasPage.logo}>
-        <LogoText label={nav.brandLabel} name={nav.brandName} />
-      </a>
+      <ChristmasBrand id="christmas-page-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />
       <Button variant="light" arrow arrowGlyph="↻" data-story-replay hidden>{copy.story.replay}</Button>
     </div>
+
     <section id="invitacion" class={christmasPage.invitation} aria-labelledby="christmas-title">
-      <div class={christmasPage.heading}>
-        <p class={christmasPage.eyebrow}>{copy.eyebrow}</p>
+      <div class={christmasPage.copy}>
+        <div class={christmasPage.intro}>
+          <StarMark class={christmasPage.introStar} />
+          <span class={christmasPage.eyebrow}>{copy.eyebrow}</span>
+        </div>
         <h1 id="christmas-title" class={christmasPage.title} tabindex="-1">{copy.title}</h1>
+        <InvitationDetails
+          facts={facts}
+          activitiesTitle={copy.details.activitiesTitle}
+          activities={copy.details.activities}
+        />
       </div>
-      <InvitationDetails
-        facts={facts}
-        activitiesTitle={copy.details.activitiesTitle}
-        activities={copy.details.activities}
+      <InvitationMap
+        street={site.address.street}
+        where={`${site.address.city} · ${day}`}
+        mapTitle={copy.details.mapTitle}
+        embedUrl={buildMapEmbedUrl(site.geo)}
         directions={{ label: copy.details.directions, href: buildDirectionsUrl(site.geo) }}
-        map={{ title: copy.details.mapTitle, src: buildMapEmbedUrl(site.geo) }}
       />
     </section>
   </div>

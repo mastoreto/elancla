@@ -5,6 +5,11 @@ import { cn } from '@ancla/utils';
 import { palette as c } from '../../data/palette';
 
 // The flames flicker from their base (the global reduced-motion rule stops them).
+const starLife = {
+  halo: cn('origin-center animate-star-pulse [transform-box:fill-box]'),
+  rays: cn('origin-center animate-star-rays [transform-box:fill-box]'),
+  shine: cn('origin-center animate-star-shine [transform-box:fill-box]'),
+};
 const flame = {
   outer: cn('origin-bottom animate-flicker [transform-box:fill-box]'),
   inner: cn(
@@ -48,10 +53,24 @@ const flame = {
       <circle data-twinkle cx="12" cy="60" r="0.5" />
     </g>
   </symbol>
-  <!-- Thin four-pointed star (the first storyboard design). -->
-  <symbol id="nv-star" viewBox="-12 -12 24 24">
-    <circle r="11" fill={c.star} opacity="0.25" />
+  <!-- Thin four-pointed star (the first storyboard design), alive: a breathing halo and long
+       rays that turn and shimmer, reaching past its box (overflow visible). -->
+  <radialGradient id="nv-ray" cx="0" cy="0" r="24" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color={c.starCore} stop-opacity="0.95" />
+    <stop offset="0.35" stop-color={c.star} stop-opacity="0.6" />
+    <stop offset="1" stop-color={c.star} stop-opacity="0" />
+  </radialGradient>
+  <symbol id="nv-star" viewBox="-12 -12 24 24" overflow="visible">
+    <circle class={starLife.halo} r="16" fill="url(#nv-flare)" />
+    <g class={starLife.rays}>
+      <g class={starLife.shine} stroke="url(#nv-ray)" stroke-linecap="round">
+        <path d="M0 -24 V24 M-24 0 H24" stroke-width="0.7" />
+        <path d="M-15 -15 L15 15 M15 -15 L-15 15" stroke-width="0.45" />
+        <path d="M-7 -19 L7 19 M7 -19 L-7 19 M-19 -7 L19 7 M19 -7 L-19 7" stroke-width="0.3" />
+      </g>
+    </g>
     <path d="M0 -10 L2.2 -2.2 L10 0 L2.2 2.2 L0 10 L-2.2 2.2 L-10 0 L-2.2 -2.2 Z" fill={c.star} />
+    <circle r="1.4" fill={c.starCore} />
   </symbol>
 
   <symbol id="nv-shepherd" viewBox="0 0 26 46">
@@ -74,23 +93,23 @@ const flame = {
   </symbol>
 
   <symbol id="nv-king" viewBox="0 0 20 44">
-    <path d="M5 9 L6 3 L8.5 6 L10 2 L11.5 6 L14 3 L15 9 Z" fill={c.star} />
     <circle cx="10" cy="13" r="4" fill={c.skinKing} />
+    <path d="M5.2 11.5 L6 5.5 L8.5 8.5 L10 4.5 L11.5 8.5 L14 5.5 L14.8 11.5 Q10 10.6 5.2 11.5 Z" fill={c.star} />
     <path d="M3 44 L6 19 Q10 16 14 19 L17 44 Z" fill="currentColor" />
     <path d="M3.4 41 L16.6 41 L17 44 L3 44 Z" fill={c.star} opacity="0.8" />
     <rect x="6" y="27" width="8" height="1.6" fill={c.star} opacity="0.8" />
     <rect x="14" y="24" width="5" height="4" rx="1" fill={c.star} />
   </symbol>
   <symbol id="nv-king-back" viewBox="0 0 26 48">
-    <path d="M7 10 L8 4 L10.5 7 L12 3 L13.5 7 L16 4 L17 10 Z" fill={c.star} />
     <circle cx="12" cy="14" r="4.2" fill={c.hair} />
+    <path d="M7.2 12.6 L8 6.6 L10.5 9.6 L12 5.6 L13.5 9.6 L16 6.6 L16.8 12.6 Q12 11.7 7.2 12.6 Z" fill={c.star} />
     <path d="M3 48 L6 20 Q12 15 18 20 L21 48 Z" fill="currentColor" />
     <path d="M3.5 45 L20.5 45 L21 48 L3 48 Z" fill={c.star} opacity="0.8" />
     <path d="M16 23 L24 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
   </symbol>
   <symbol id="nv-king-kneel" viewBox="0 0 30 36">
-    <path d="M5 8 L6 2 L8.5 5 L10 1 L11.5 5 L14 2 L15 8 Z" fill={c.star} />
     <circle cx="11" cy="12" r="4" fill={c.skinKing} />
+    <path d="M6.2 10.5 L7 4.5 L9.5 7.5 L11 3.5 L12.5 7.5 L15 4.5 L15.8 10.5 Q11 9.6 6.2 10.5 Z" fill={c.star} />
     <path d="M2 36 L5 18 Q10 15 14 18 L17 28 L24 28 L24 36 Z" fill="currentColor" />
     <path d="M2.3 34 L24 34 L24 36 L2 36 Z" fill={c.star} opacity="0.8" />
   </symbol>

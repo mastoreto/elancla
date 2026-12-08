@@ -113,8 +113,13 @@ const herod: SceneTween = (tl, scene, { start }) => {
     )
     .fromTo(
       all(scene, '[data-cross]'),
-      { strokeDasharray: 1, strokeDashoffset: 1 },
-      { strokeDashoffset: 0, duration: 0.8, ease: 'power1.in' },
+      { attr: { 'stroke-dashoffset': 1 } },
+      {
+        attr: { 'stroke-dashoffset': 0 },
+        duration: 0.45,
+        stagger: 0.35,
+        ease: 'power1.inOut',
+      },
       start + 2.8
     );
 };

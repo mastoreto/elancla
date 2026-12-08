@@ -214,6 +214,10 @@
   --animate-rotate-hint: rotate-hint 2.8s var(--ease-obra) infinite;
   /* Christmas story: the shepherds' fire never stands still. */
   --animate-flicker: flicker 0.7s ease-in-out infinite alternate;
+  /* Christmas star: a breathing halo, rays that turn slowly and shimmer. */
+  --animate-star-pulse: star-pulse 2.4s ease-in-out infinite;
+  --animate-star-rays: spin 24s linear infinite;
+  --animate-star-shine: star-shine 1.6s ease-in-out infinite alternate;
   --animate-seal-spin: spin 36s linear infinite;
   /* 404 anchor: the outline draws itself, then the fill rises and the mark floats. */
   --animate-anchor-draw: anchor-draw 2.4s 0.4s cubic-bezier(0.65, 0, 0.35, 1)
@@ -254,6 +258,27 @@
     to {
       opacity: 1;
       translate: none;
+    }
+  }
+  @keyframes star-pulse {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(1.35);
+    }
+  }
+  @keyframes star-shine {
+    from {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.15);
     }
   }
   @keyframes flicker {

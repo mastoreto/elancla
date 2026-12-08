@@ -1,0 +1,13 @@
+---
+// The thin four-pointed Christmas star as a small decorative mark (gold through `currentColor`).
+interface Props {
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<svg class={className} viewBox="-10 -10 20 20" overflow="visible" aria-hidden="true" {...rest}>
+  <path d="M0 -10 L2.2 -2.2 L10 0 L2.2 2.2 L0 10 L-2.2 2.2 L-10 0 L-2.2 -2.2 Z" fill="currentColor" />
+</svg>
