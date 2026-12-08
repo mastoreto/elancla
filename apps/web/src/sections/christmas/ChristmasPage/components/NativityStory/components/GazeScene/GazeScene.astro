@@ -1,5 +1,6 @@
 ---
-// Scene 7b: seen from the manger, at the child's height: everyone leans over him, lit from below.
+// Scene 7b: seen from the manger, at the child's height (a reverse shot of him, feet first, in the
+// straw): everyone leans over him, hands joined, lit from below.
 // Mary in the middle with her veil, Joseph beside her, the wise men crowned, shepherds at the edges.
 import {
   palette as c,
@@ -80,8 +81,27 @@ const FIGURES = [
   <rect width="360" height="200" fill="url(#nv-manger-light)" />
   <use href="#nv-sky" width="360" height="120" opacity="0.5" />
   <use href="#nv-star" x="168" y="16" width="24" height="24" />
-  {FIGURES.map((figure) => <GazeFigure {...figure} />)}
+  <!-- Farther (smaller) figures first, so the nearer ones at the edges stand in front. -->
+  {[...FIGURES].sort((a, b) => a.width - b.width).map((figure) => <GazeFigure {...figure} />)}
   <ellipse data-light cx="180" cy="210" rx="190" ry="40" fill="url(#nv-flare)" />
   <rect x="0" y="186" width="360" height="14" fill={c.wood} />
   <path d="M20 186 l6 -6 M60 186 l4 -7 M120 186 l-5 -6 M200 186 l5 -7 M260 186 l-4 -6 M320 186 l6 -5" stroke={c.star} stroke-width="1.4" />
+
+  <!-- The child in the straw, seen from his head: his feet point to everyone around him. -->
+  <g>
+    <path d="M112 200 Q120 178 150 172 Q180 166 210 172 Q240 178 248 200 Z" fill={c.sand} />
+    <path d="M124 192 l10 -7 M138 180 l11 -3 M236 192 l-10 -7 M222 180 l-11 -3" stroke={c.goldLight} stroke-width="1.3" stroke-linecap="round" />
+    <circle cx="180" cy="186" r="40" fill="url(#nv-flare)" opacity="0.6" />
+    <!-- Swaddled body running away from us, the feet at the far end. -->
+    <path d="M160 192 Q158 174 167 163 Q173 157 180 157 Q187 157 193 163 Q202 174 200 192 Z" fill={c.cream} />
+    <path d="M162 182 Q180 175 198 182 M165 170 Q180 164 195 170" stroke={c.woolShade} stroke-width="1.2" fill="none" />
+    <path d="M174 158 q-1 -4 3 -3 M183 155 q4 -1 3 3" stroke={c.woolShade} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    <!-- His head, nearest to us: crown of dark hair, ears, a glimpse of the forehead. -->
+    <circle cx="180" cy="198" r="22" fill="none" stroke={c.star} stroke-width="1.1" opacity="0.85" />
+    <ellipse cx="162.5" cy="194" rx="2.6" ry="3.6" fill={c.skinBaby} />
+    <ellipse cx="197.5" cy="194" rx="2.6" ry="3.6" fill={c.skinBaby} />
+    <circle cx="180" cy="198" r="17" fill={c.skinBaby} />
+    <path d="M163 198 Q166 186 180 185 Q194 186 197 198 Q197 210 180 215 Q163 210 163 198 Z" fill={c.hair} />
+    <path d="M176 191 q4 -3 8 0" stroke={c.wood} stroke-width="1" fill="none" stroke-linecap="round" />
+  </g>
 </g>
