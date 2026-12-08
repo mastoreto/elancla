@@ -1,9 +1,11 @@
 ---
-// First screen of the tour: the child in the manger on the left, the invitation on the right,
-// and a cue to scroll. The guide star starts over the manger.
+// First screen of the tour: the child in the manger seen from above (the story's last frame),
+// upright in an arch on the left, the invitation on the right, and a cue to scroll. The guide
+// star starts over the stable at the end of the road behind.
 import { cn } from '@ancla/utils';
 import Button from 'src/components/ui/Button';
 import { TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
+import AerialScene from '../AerialScene';
 
 interface Props {
   eyebrow: string;
@@ -18,10 +20,21 @@ const tourHeroChristmasPage = {
   container: cn(TOUR_SECTION, 'gap-10 pt-8 md:pt-10'),
   topBar: cn('flex items-start justify-between gap-4'),
   body: cn('grid items-center gap-10 md:grid-cols-2 md:gap-16'),
+  artFrame: cn('relative isolate mx-auto aspect-[3/4] w-[min(64vw,22rem)]'),
+  // The manger's living light: slow rays turning behind it and a warm aura that breathes.
+  rays: cn(
+    'pointer-events-none absolute -inset-[35%] -z-10 rounded-full animate-star-rays',
+    'bg-[repeating-conic-gradient(rgb(231_178_76/0.16)_0deg_5deg,transparent_5deg_22deg)]',
+    '[mask-image:radial-gradient(closest-side,black_35%,transparent)]',
+    'motion-reduce:animate-none'
+  ),
+  aura: cn(
+    'pointer-events-none absolute -inset-6 -z-10 rounded-t-full rounded-b-[3rem]',
+    'bg-christmas-gold/40 blur-3xl animate-aura-breathe motion-reduce:animate-none'
+  ),
   art: cn(
-    'relative mx-auto aspect-square w-[min(78vw,26rem)] overflow-hidden rounded-full',
-    'border-2 border-christmas-gold/40 bg-christmas-dusk',
-    'shadow-[0_0_120px_10px_rgb(231_178_76/0.25)]'
+    'relative size-full overflow-hidden rounded-t-full rounded-b-[2rem]',
+    'border-2 border-christmas-gold/50 bg-christmas-dusk'
   ),
   artSvg: cn('size-full'),
   copy: cn('grid gap-5 text-center md:text-left'),
@@ -42,11 +55,15 @@ const tourHeroChristmasPage = {
   </div>
 
   <div class={tourHeroChristmasPage.body}>
-    <div class={tourHeroChristmasPage.art} data-star-anchor="above">
-      <!-- The stable's manger, cropped on the child (he lies at 101, 107 of the nativity). -->
-      <svg class={tourHeroChristmasPage.artSvg} viewBox="80 85 42 42" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <use href="#nv-nativity" width="200" height="140" />
+    <div class={tourHeroChristmasPage.artFrame} data-star-anchor="above" data-star-target="#christmas-road-stable">
+      <span class={tourHeroChristmasPage.rays} aria-hidden="true"></span>
+      <span class={tourHeroChristmasPage.aura} aria-hidden="true"></span>
+      <div class={tourHeroChristmasPage.art}>
+      <!-- Turned upright (head up) and cropped on the child (180, 100), Mary and Joseph beside him. -->
+      <svg class={tourHeroChristmasPage.artSvg} viewBox="135 40 90 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g transform="rotate(-90 180 100)"><AerialScene /></g>
       </svg>
+      </div>
     </div>
     <div class={tourHeroChristmasPage.copy} data-reveal>
       <p class={tourHeroChristmasPage.eyebrow}>{eyebrow}</p>

@@ -218,6 +218,8 @@
   --animate-star-pulse: star-pulse 2.4s ease-in-out infinite;
   --animate-star-rays: spin 24s linear infinite;
   --animate-star-shine: star-shine 1.6s ease-in-out infinite alternate;
+  --animate-aura-breathe: aura-breathe 3.2s ease-in-out infinite;
+  --animate-twinkle: twinkle 2.8s ease-in-out infinite;
   --animate-seal-spin: spin 36s linear infinite;
   /* 404 anchor: the outline draws itself, then the fill rises and the mark floats. */
   --animate-anchor-draw: anchor-draw 2.4s 0.4s cubic-bezier(0.65, 0, 0.35, 1)
@@ -269,6 +271,28 @@
     50% {
       opacity: 0.55;
       transform: scale(1.35);
+    }
+  }
+  /* Christmas sky: each star dims and shines on its own beat (delay set per star). */
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* Christmas manger's aura: a slow, warm breath of light. */
+  @keyframes aura-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.06);
     }
   }
   @keyframes star-shine {

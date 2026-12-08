@@ -1,3 +1,4 @@
+import { ANCHOR_PATH } from '@ancla/site-ui/AnchorMark/data';
 import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
 import { wrapText } from '../utils/wrapText';
 
@@ -5,10 +6,11 @@ import { wrapText } from '../utils/wrapText';
 export interface ShareImageContent {
   eyebrow: string;
   title: string;
+  /** A value may span lines, split by `\n` (the place: street, then corner). */
   facts: { label: string; value: string }[];
   activities: string;
-  address: string;
-  brand: string;
+  /** The wordmark's two lines, as LogoText prints them. */
+  logo: { label: string; name: string };
   site: string;
 }
 
@@ -17,13 +19,29 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const CENTER = WIDTH / 2;
 const TEXT_WIDTH = 900;
+/** Vertical rhythm of the facts: each value line, then the space before the next label. */
+const VALUE_LINE = 70;
+const FACT_GAP = 100;
 
 const FONTS = {
   title: '88px "Boston Angel Bold", Georgia, serif',
   value: '58px "Boston Angel Regular", Georgia, serif',
   kicker: '30px "Futura No2 D OT Medium", system-ui, sans-serif',
   body: '38px "Futura No2 D OT Medium", system-ui, sans-serif',
+  logoName: 'bold 64px "FuturaNo2D", system-ui, sans-serif',
+  logoLabel: '26px "Futura No2 D OT Medium", system-ui, sans-serif',
 };
+
+/** The site nav's lockup scaled up: anchor 120 px tall, then the wordmark, centred. */
+const LOGO = {
+  baseline: HEIGHT - 150,
+  anchorHeight: 120,
+  gap: 44,
+  labelRise: 64,
+  labelAlpha: 0.65,
+};
+/** AnchorMark's path box (it is drawn flipped, from a 2514-unit-tall glyph). */
+const ANCHOR_BOX = { width: 200, height: 254, scale: 0.10101 };
 
 /** Fixed sprinkle of small stars (x, y, radius) so every image looks the same. */
 const SKY: [number, number, number][] = [
@@ -113,7 +131,7 @@ function drawText(
 ): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  drawCentered(ctx, content.eyebrow.toUpperCase(), 690, FONTS.kicker, c.star);
+  drawCentered(ctx, content.eyebrow.toUpperCase(), 560, FONTS.kicker, c.star);
 
   ctx.font = FONTS.title;
   const titleLines = wrapText(
@@ -121,7 +139,7 @@ function drawText(
     TEXT_WIDTH,
     (line) => ctx.measureText(line).width
   );
-  let y = 800;
+  let y = 660;
   for (const line of titleLines) {
     drawCentered(ctx, line, y, FONTS.title, c.cream);
     y += 100;
@@ -130,19 +148,71 @@ function drawText(
   y += 70;
   for (const fact of content.facts) {
     drawCentered(ctx, fact.label.toUpperCase(), y, FONTS.kicker, c.star);
-    drawCentered(ctx, fact.value, y + 70, FONTS.value, c.cream);
-    y += 170;
+    for (const line of fact.value.split('\n')) {
+      y += VALUE_LINE;
+      drawCentered(ctx, line, y, FONTS.value, c.cream);
+    }
+    y += FACT_GAP;
   }
   drawCentered(ctx, content.activities, y + 20, FONTS.body, c.cream);
-  drawCentered(ctx, content.address, y + 80, FONTS.body, c.woolShade);
-  drawCentered(
-    ctx,
-    content.brand.toUpperCase(),
-    HEIGHT - 130,
-    FONTS.kicker,
-    c.star
+  drawCentered(ctx, content.site, HEIGHT - 60, FONTS.kicker, c.woolShade);
+}
+
+/** Draws `text` letter by letter so it spans exactly `width` (LogoText's justified label). */
+function drawJustified(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  start: { x: number; y: number },
+  width: number
+): void {
+  const letters = [...text];
+  const lettersWidth = letters.reduce(
+    (sum, letter) => sum + ctx.measureText(letter).width,
+    0
   );
-  drawCentered(ctx, content.site, HEIGHT - 80, FONTS.kicker, c.woolShade);
+  const spacing = (width - lettersWidth) / Math.max(letters.length - 1, 1);
+  let x = start.x;
+  for (const letter of letters) {
+    ctx.fillText(letter, x, start.y);
+    x += ctx.measureText(letter).width + spacing;
+  }
+}
+
+/** The church logo as the site nav shows it: gold anchor beside "IGLESIA BAUTISTA / EL ANCLA". */
+function drawLogo(
+  ctx: CanvasRenderingContext2D,
+  logo: ShareImageContent['logo']
+): void {
+  const name = logo.name.toUpperCase();
+  ctx.font = FONTS.logoName;
+  const nameWidth = ctx.measureText(name).width;
+  const anchorScale = LOGO.anchorHeight / ANCHOR_BOX.height;
+  const anchorWidth = ANCHOR_BOX.width * anchorScale;
+  const left = CENTER - (anchorWidth + LOGO.gap + nameWidth) / 2;
+  const textLeft = left + anchorWidth + LOGO.gap;
+
+  ctx.save();
+  ctx.translate(left, LOGO.baseline - LOGO.anchorHeight + 18);
+  ctx.scale(anchorScale, anchorScale);
+  ctx.translate(0, ANCHOR_BOX.height);
+  ctx.scale(ANCHOR_BOX.scale, -ANCHOR_BOX.scale);
+  ctx.fillStyle = c.star;
+  ctx.fill(new Path2D(ANCHOR_PATH));
+  ctx.restore();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = c.cream;
+  ctx.fillText(name, textLeft, LOGO.baseline);
+  ctx.font = FONTS.logoLabel;
+  ctx.globalAlpha = LOGO.labelAlpha;
+  drawJustified(
+    ctx,
+    logo.label.toUpperCase(),
+    { x: textLeft, y: LOGO.baseline - LOGO.labelRise },
+    nameWidth
+  );
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
 }
 
 /** The invitation as a 1080×1920 PNG, drawn with the brand fonts once they are loaded. */
@@ -158,8 +228,9 @@ export async function buildShareImage(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not available');
   drawBackground(ctx);
-  drawStar(ctx, CENTER, 380, 90);
+  drawStar(ctx, CENTER, 300, 80);
   drawText(ctx, content);
+  drawLogo(ctx, content.logo);
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) =>

@@ -27,12 +27,17 @@ function activeAnchor(anchors: HTMLElement[]): HTMLElement | null {
   return best;
 }
 
-/** `left`: beside the element's first line; `above`: over its top-right corner. */
+/** `left`: beside the element's first line; `above`: centred over its top, like the star over
+ * the stable. */
 function targetFor(anchor: HTMLElement, size: number): Point {
-  const rect = anchor.getBoundingClientRect();
+  // `data-star-target` lets a section send the star elsewhere (the hero sends it to the stable
+  // at the end of the road); the section itself still decides when it is the active one.
+  const target = anchor.dataset.starTarget;
+  const box = (target && document.querySelector(target)) || anchor;
+  const rect = box.getBoundingClientRect();
   const raw =
     anchor.dataset.starAnchor === 'above'
-      ? { x: rect.right - size * 1.2, y: rect.top - size * 0.3 }
+      ? { x: rect.left + (rect.width - size) / 2, y: rect.top - size * 0.8 }
       : { x: rect.left - size - GAP, y: rect.top + 4 };
   return {
     x: Math.min(Math.max(raw.x, EDGE), window.innerWidth - size - EDGE),

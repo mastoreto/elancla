@@ -2,7 +2,7 @@
 // Christmas invitation (/navidad). The animated nativity plays first as a full-screen layer, like
 // a presentation, and fades away to reveal the invitation: a scroll tour (the child in the
 // manger, then day, time and place, the choir and the nativity, and "we'll be waiting for you"
-// with sharing) guided by a living star. No site nav or footer: it is opened from a shared link.
+// with sharing) guided by a living star, along a road the camera travels as the page scrolls. No site nav or footer: it is opened from a shared link.
 import type { SiteConfig } from '@ancla/content';
 import { cn } from '@ancla/utils';
 import type { Locale } from 'src/i18n/config';
@@ -21,6 +21,7 @@ import TourDetails from './components/TourDetails';
 import TourFinale from './components/TourFinale';
 import TourHero from './components/TourHero';
 import TourNight from './components/TourNight';
+import TourPath from './components/TourPath';
 import { christmasEvent } from './data/christmasEvent';
 import { buildChristmasEventLd } from './utils/buildChristmasEventLd';
 import { formatEventDate } from './utils/formatEventDate';
@@ -42,12 +43,12 @@ const { day, time } = formatEventDate(christmasEvent.startsAt, {
 const homePath = localizePath('/', locale);
 const pageUrl = new URL(localizePath('/navidad', locale), site.url).toString();
 const { host, pathname } = new URL(pageUrl);
-const brand = `${nav.brandLabel} ${nav.brandName}`;
 
 const facts = [
   { label: copy.details.day, value: day },
   { label: copy.details.time, value: time },
-  { label: copy.details.place, value: site.address.street },
+  // Street on one line, the corner on the next ("Av. …  3101" / "esq. …").
+  { label: copy.details.place, value: site.address.street.replace(', ', '\n') },
 ];
 
 const jsonLd = [
@@ -119,6 +120,7 @@ const christmasPage = {
   <GuideStar />
 
   <div id="invitacion" class={christmasPage.container} data-invitation>
+    <TourPath />
     <svg class={christmasPage.sky} aria-hidden="true">
       {SKY_STARS.map((star) => (
         <StarMark x={`${star.x}%`} y={`${star.y}%`} width={star.size} height={star.size} class={christmasPage.skyStar} />
@@ -152,16 +154,13 @@ const christmasPage = {
           title: copy.title,
           facts,
           activities: copy.details.activities.join(' · '),
-          address: `${site.address.street}, ${site.address.city}`,
-          brand,
+          logo: { label: nav.brandLabel, name: nav.brandName },
           site: `${host}${pathname}`,
         },
       }}
     >
       <InvitationMap
         slot="map"
-        street={site.address.street}
-        where={`${site.address.city} · ${day}, ${time}`}
         mapTitle={copy.details.mapTitle}
         embedUrl={buildMapEmbedUrl(site.geo)}
         directions={{ label: copy.details.directions, href: buildDirectionsUrl(site.geo) }}

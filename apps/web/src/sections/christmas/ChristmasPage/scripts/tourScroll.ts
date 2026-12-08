@@ -1,9 +1,43 @@
 import { STORY_END_EVENT } from '../data/storyEvents';
 
 /**
- * Scroll life of the invitation: each `[data-reveal]` block rises in as it enters, and the
- * shepherds and wise men walk towards the star while their band crosses the screen.
- * With reduced motion everything stays in place.
+ * Camera shots over TourPath's 800×700 scene (its viewBox), in scroll order: the whole road,
+ * then ever closer windows that follow the road's bends (left, right, centre) up to the stable.
+ * The scene never moves; only the window looking at it does.
+ */
+const CAMERA_SHOTS = [
+  '0 0 800 700',
+  '100 152.5 520 455',
+  '270 220 320 280',
+  '305 256.25 180 157.5',
+  '350 276.25 100 87.5',
+];
+
+/** The camera walks the road to the stable from the top to the bottom of the tour. */
+function travelRoad(
+  gsap: typeof import('gsap').gsap,
+  invitation: HTMLElement
+): void {
+  const scene = invitation.querySelector('[data-tour-path]');
+  if (!scene) return;
+  const camera = gsap.timeline({
+    defaults: { ease: 'sine.inOut' },
+    scrollTrigger: {
+      trigger: invitation,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1,
+    },
+  });
+  for (const viewBox of CAMERA_SHOTS.slice(1)) {
+    camera.to(scene, { attr: { viewBox }, duration: 1 });
+  }
+}
+
+/**
+ * Scroll life of the invitation: the camera travels the road, each `[data-reveal]` block rises
+ * in as it enters, and the shepherds and wise men walk towards the star while their band
+ * crosses the screen. With reduced motion everything stays in place.
  */
 export async function mountTourScroll(): Promise<void> {
   const invitation = document.querySelector<HTMLElement>('[data-invitation]');
@@ -12,6 +46,7 @@ export async function mountTourScroll(): Promise<void> {
 
   const { gsap, ScrollTrigger } = await import('src/scripts/lenis');
   const context = gsap.context(() => {
+    travelRoad(gsap, invitation);
     for (const block of invitation.querySelectorAll('[data-reveal]')) {
       gsap.from(block, {
         autoAlpha: 0,
