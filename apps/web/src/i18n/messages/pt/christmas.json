@@ -1,0 +1,42 @@
+{
+  "seo": {
+    "title": "Natal no El Ancla: você está convidado",
+    "description": "Celebre conosco o nascimento de Jesus. Uma noite de Natal com coral e presépio na Igreja Batista El Ancla, Montevidéu.",
+    "keywords": [
+      "natal montevidéu",
+      "presépio",
+      "coral de natal",
+      "igreja batista El Ancla"
+    ]
+  },
+  "eyebrow": "Natal no El Ancla",
+  "title": "Venha celebrar conosco o nascimento de Jesus",
+  "verse": [
+    "Porque um menino nos nasceu,",
+    "um filho se nos deu;",
+    "o governo está sobre os seus ombros;",
+    "e o seu nome será:",
+    "Maravilhoso Conselheiro, Deus Forte,",
+    "Pai da Eternidade,",
+    "Príncipe da Paz."
+  ],
+  "verseReference": "Isaías 9:6",
+  "story": {
+    "label": "Animação do nascimento de Jesus: a estrela sobre os pastores, os magos que a seguem, Herodes em seu palácio, o encontro na manjedoura e Jesus visto de cima.",
+    "skip": "Pular",
+    "replay": "Ver de novo"
+  },
+  "details": {
+    "day": "Dia",
+    "time": "Hora",
+    "place": "Local",
+    "activitiesTitle": "Nessa noite",
+    "activities": ["Coral de Natal", "Presépio"],
+    "directions": "Como chegar",
+    "mapTitle": "Mapa com a localização da igreja"
+  },
+  "schema": {
+    "eventName": "Natal no El Ancla",
+    "eventDescription": "Noite de Natal com coral e presépio para celebrar o nascimento de Jesus."
+  }
+}

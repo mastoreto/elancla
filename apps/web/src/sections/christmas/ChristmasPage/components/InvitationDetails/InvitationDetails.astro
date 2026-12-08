@@ -1,0 +1,82 @@
+---
+// The invitation itself: day, time, place, the night's activities and the church on the map.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+
+interface Fact {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  facts: Fact[];
+  activitiesTitle: string;
+  activities: readonly string[];
+  directions: { label: string; href: string };
+  map: { title: string; src: string };
+  class?: string;
+}
+
+const {
+  facts,
+  activitiesTitle,
+  activities,
+  directions,
+  map,
+  class: className,
+} = Astro.props;
+
+const invitationDetailsChristmasPage = {
+  container: cn(
+    'mx-auto grid w-full max-w-5xl gap-10 md:grid-cols-2 md:items-center',
+    className
+  ),
+  info: cn('grid gap-8'),
+  facts: cn('grid gap-6 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3'),
+  fact: cn('grid gap-1'),
+  label: cn(
+    'font-obra-sans-bold text-xs tracking-[0.16em] text-christmas-sand uppercase'
+  ),
+  value: cn('font-obra-serif-regular text-2xl text-obra-cream'),
+  activities: cn('grid gap-3'),
+  activityList: cn('flex flex-wrap gap-2'),
+  activity: cn(
+    'rounded-full border border-christmas-gold px-4 py-1.5',
+    'font-obra-sans text-christmas-gold'
+  ),
+  map: cn('aspect-4/3 w-full rounded-3xl border-0 bg-christmas-dusk'),
+};
+---
+
+<div class={invitationDetailsChristmasPage.container}>
+  <div class={invitationDetailsChristmasPage.info}>
+    <dl class={invitationDetailsChristmasPage.facts}>
+      {facts.map((fact) => (
+        <div class={invitationDetailsChristmasPage.fact}>
+          <dt class={invitationDetailsChristmasPage.label}>{fact.label}</dt>
+          <dd class={invitationDetailsChristmasPage.value}>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class={invitationDetailsChristmasPage.activities}>
+      <h2 class={invitationDetailsChristmasPage.label}>{activitiesTitle}</h2>
+      <ul class={invitationDetailsChristmasPage.activityList}>
+        {activities.map((activity) => (
+          <li class={invitationDetailsChristmasPage.activity}>{activity}</li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <Button href={directions.href} variant="primary" arrow target="_blank" rel="noopener">
+        {directions.label}
+      </Button>
+    </div>
+  </div>
+  <iframe
+    class={invitationDetailsChristmasPage.map}
+    src={map.src}
+    title={map.title}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+</div>

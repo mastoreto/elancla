@@ -1,0 +1,94 @@
+---
+// The animated nativity: nine SVG scenes on one 45 s GSAP timeline (scripts/story.ts), with
+// Isaiah 9:6 as subtitles. Without JavaScript or with reduced motion it rests on the last frame.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import AerialScene from './components/AerialScene';
+import CityScene from './components/CityScene';
+import GazeScene from './components/GazeScene';
+import GiftsScene from './components/GiftsScene';
+import HerodScene from './components/HerodScene';
+import KingsScene from './components/KingsScene';
+import MeetingScene from './components/MeetingScene';
+import NativityDefs from './components/NativityDefs';
+import RoadScene from './components/RoadScene';
+import StarScene from './components/StarScene';
+
+interface Props {
+  label: string;
+  verse: readonly string[];
+  verseReference: string;
+  skipLabel: string;
+  replayLabel: string;
+  class?: string;
+}
+
+const {
+  label,
+  verse,
+  verseReference,
+  skipLabel,
+  replayLabel,
+  class: className,
+} = Astro.props;
+const lastLine = verse.length - 1;
+
+const nativityStoryChristmasPage = {
+  container: cn('mx-auto grid w-full max-w-5xl gap-5', className),
+  // Hidden until the script sets the first frame, so the last scene does not flash first.
+  stage: cn(
+    'block h-auto w-full overflow-hidden rounded-3xl',
+    'bg-linear-to-b from-christmas-night from-45% to-christmas-dusk',
+    'opacity-0 data-ready:opacity-100 [@media(scripting:none)]:opacity-100'
+  ),
+  caption: cn('grid min-h-[3.5em] place-items-center text-center'),
+  verse: cn(
+    '[grid-area:1/1] max-w-[32ch] text-balance',
+    'font-obra-serif-regular text-xl text-obra-cream md:text-3xl'
+  ),
+  hidden: cn('opacity-0'),
+  reference: cn(
+    'mt-1 block font-obra-sans text-sm not-italic text-christmas-gold'
+  ),
+  controls: cn('flex min-h-13 items-center justify-center gap-4'),
+  skip: cn(
+    'rounded-full px-4 py-2 font-obra-sans text-sm text-obra-cream/80 underline',
+    'underline-offset-4 hover:text-obra-cream focus-visible:outline-2 focus-visible:outline-christmas-gold'
+  ),
+};
+---
+
+<figure class={nativityStoryChristmasPage.container} data-nativity-story>
+  <svg viewBox="0 0 360 200" class={nativityStoryChristmasPage.stage} role="img" aria-label={label}>
+    <NativityDefs />
+    <StarScene />
+    <KingsScene />
+    <CityScene />
+    <HerodScene />
+    <RoadScene />
+    <MeetingScene />
+    <GiftsScene />
+    <GazeScene />
+    <AerialScene />
+  </svg>
+
+  <figcaption class={nativityStoryChristmasPage.caption}>
+    {verse.map((line, index) => (
+      <p data-verse class={cn(nativityStoryChristmasPage.verse, index !== lastLine && nativityStoryChristmasPage.hidden)}>
+        {line}
+        {index === lastLine && <cite class={nativityStoryChristmasPage.reference}>{verseReference}</cite>}
+      </p>
+    ))}
+  </figcaption>
+
+  <div class={nativityStoryChristmasPage.controls}>
+    <button type="button" class={nativityStoryChristmasPage.skip} data-story-skip hidden>{skipLabel}</button>
+    <Button variant="light" arrow arrowGlyph="↻" data-story-replay hidden>{replayLabel}</Button>
+  </div>
+</figure>
+
+<script>
+  import { mountStory } from './scripts/story';
+
+  document.addEventListener('astro:page-load', mountStory);
+</script>

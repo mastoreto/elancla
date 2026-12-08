@@ -1,0 +1,13 @@
+---
+import { getSiteConfig } from '@ancla/content';
+import { defaultLocale, isLocale } from 'src/i18n/config';
+import ChristmasPage from 'src/sections/christmas/ChristmasPage';
+
+const { locale } = Astro.params;
+if (!isLocale(locale) || locale === defaultLocale) {
+  return Astro.rewrite('/404');
+}
+const site = Astro.locals.site ?? (await getSiteConfig());
+---
+
+<ChristmasPage locale={locale} {site} />

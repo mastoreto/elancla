@@ -43,6 +43,7 @@ const STATIC_PATHS = [
   '/podcasts',
   '/calendario-anual',
   '/blog',
+  '/navidad',
 ];
 
 /**

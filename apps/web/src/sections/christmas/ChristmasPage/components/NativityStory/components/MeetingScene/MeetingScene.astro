@@ -1,0 +1,27 @@
+---
+// Scene 6: shepherds from the left, wise men from the right; both arrive at the manger.
+import { palette as c, KING_ROBES } from '../../data/palette';
+
+const KINGS = [
+  { x: 256, y: 124, width: 20, height: 44 },
+  { x: 282, y: 120, width: 22, height: 48 },
+  { x: 308, y: 126, width: 19, height: 42 },
+];
+---
+
+<g data-scene="meeting" opacity="0">
+  <use href="#nv-sky" width="360" height="200" />
+  <use data-star href="#nv-star" x="167" y="14" width="26" height="26" />
+  <use href="#nv-nativity" x="115" y="77" width="130" height="91" />
+  <rect x="0" y="168" width="360" height="32" fill={c.silhouette} />
+  <g data-from-left>
+    <use data-bob href="#nv-shepherd" x="30" y="122" width="26" height="46" color={c.shepherdBrown} />
+    <use data-bob href="#nv-shepherd" x="62" y="126" width="23" height="42" color={c.shepherdGreen} />
+    <use href="#nv-sheep" x="88" y="154" width="20" height="14" />
+  </g>
+  <g data-from-right>
+    {KINGS.map((king, index) => (
+      <use data-bob href="#nv-king" {...king} color={KING_ROBES[index]} />
+    ))}
+  </g>
+</g>

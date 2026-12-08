@@ -1,0 +1,106 @@
+---
+// Christmas invitation (/navidad): a full-screen night page with the animated nativity on top and
+// the invitation below. No site nav or footer: it is meant to be opened from a shared link.
+import type { SiteConfig } from '@ancla/content';
+import LogoText from '@ancla/site-ui/LogoText';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
+import InvitationDetails from './components/InvitationDetails';
+import NativityStory from './components/NativityStory';
+import { christmasEvent } from './data/christmasEvent';
+import { buildChristmasEventLd } from './utils/buildChristmasEventLd';
+import { formatEventDate } from './utils/formatEventDate';
+
+interface Props {
+  locale: Locale;
+  site: SiteConfig;
+}
+
+const { locale, site } = Astro.props;
+const { christmas: copy, nav } = getMessages(locale);
+const language = getHtmlLang(locale);
+const { day, time } = formatEventDate(christmasEvent.startsAt, {
+  language,
+  timeZone: site.timezone,
+});
+const homePath = localizePath('/', locale);
+
+const facts = [
+  { label: copy.details.day, value: day },
+  { label: copy.details.time, value: time },
+  { label: copy.details.place, value: site.address.street },
+];
+
+const jsonLd = [
+  buildChristmasEventLd({
+    name: copy.schema.eventName,
+    description: copy.schema.eventDescription,
+    url: new URL(localizePath('/navidad', locale), site.url).toString(),
+    startsAt: christmasEvent.startsAt,
+    language,
+    site,
+  }),
+];
+
+const christmasPage = {
+  container: cn(
+    'min-h-svh w-full bg-christmas-night text-obra-cream',
+    'px-gutter pt-8 pb-20 md:pt-12'
+  ),
+  header: cn('mx-auto mb-8 flex w-full max-w-5xl justify-center'),
+  logo: cn('text-[1.6rem] text-obra-cream no-underline'),
+  invitation: cn(
+    'mx-auto mt-16 grid w-full max-w-5xl scroll-mt-8 gap-10 md:mt-24'
+  ),
+  heading: cn('grid gap-3 text-center md:text-left'),
+  eyebrow: cn(
+    'font-obra-sans-bold text-sm tracking-[0.16em] text-christmas-gold uppercase'
+  ),
+  title: cn('font-obra-serif text-4xl leading-tight text-balance md:text-6xl'),
+};
+---
+
+<Layout
+  title={copy.seo.title}
+  description={copy.seo.description}
+  keywords={copy.seo.keywords}
+  jsonLd={jsonLd}
+  locale={locale}
+  nav={false}
+  footer={false}
+  announcements={false}
+>
+  <div class={christmasPage.container}>
+    <header class={christmasPage.header}>
+      <a href={homePath} class={christmasPage.logo}>
+        <LogoText label={nav.brandLabel} name={nav.brandName} />
+      </a>
+    </header>
+
+    <NativityStory
+      label={copy.story.label}
+      verse={copy.verse}
+      verseReference={copy.verseReference}
+      skipLabel={copy.story.skip}
+      replayLabel={copy.story.replay}
+    />
+
+    <section id="invitacion" class={christmasPage.invitation} aria-labelledby="christmas-title">
+      <div class={christmasPage.heading}>
+        <p class={christmasPage.eyebrow}>{copy.eyebrow}</p>
+        <h1 id="christmas-title" class={christmasPage.title}>{copy.title}</h1>
+      </div>
+      <InvitationDetails
+        facts={facts}
+        activitiesTitle={copy.details.activitiesTitle}
+        activities={copy.details.activities}
+        directions={{ label: copy.details.directions, href: buildDirectionsUrl(site.geo) }}
+        map={{ title: copy.details.mapTitle, src: buildMapEmbedUrl(site.geo) }}
+      />
+    </section>
+  </div>
+</Layout>

@@ -1,0 +1,27 @@
+---
+// Scene 3: the wise men cross the city on their way to Herod's palace.
+import { palette as c, KING_ROBES } from '../../data/palette';
+
+const WALKERS = [
+  { x: 110, y: 132, width: 20, height: 44 },
+  { x: 134, y: 128, width: 22, height: 48 },
+  { x: 160, y: 134, width: 19, height: 42 },
+];
+---
+
+<g data-scene="city" opacity="0">
+  <use href="#nv-sky" width="360" height="200" />
+  <use href="#nv-palace" x="250" y="96" width="100" height="78" color={c.silhouette} />
+  <g data-parallax>
+    <use href="#nv-palm" x="226" y="124" width="30" height="50" color={c.silhouette} />
+    <use href="#nv-house" x="10" y="124" width="44" height="50" color={c.silhouette} />
+    <use href="#nv-house" x="58" y="136" width="36" height="38" color={c.silhouette} />
+    <use href="#nv-house" x="190" y="130" width="40" height="44" color={c.silhouette} />
+  </g>
+  <rect x="0" y="174" width="360" height="26" fill={c.silhouette} />
+  <g data-walkers>
+    {WALKERS.map((king, index) => (
+      <use data-bob href="#nv-king" {...king} color={KING_ROBES[index]} />
+    ))}
+  </g>
+</g>

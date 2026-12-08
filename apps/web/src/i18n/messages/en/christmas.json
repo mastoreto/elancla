@@ -1,0 +1,42 @@
+{
+  "seo": {
+    "title": "Christmas at El Ancla: you are invited",
+    "description": "Celebrate the birth of Jesus with us. A Christmas night with choir and nativity scene at El Ancla Baptist Church, Montevideo.",
+    "keywords": [
+      "christmas montevideo",
+      "nativity scene",
+      "christmas choir",
+      "El Ancla baptist church"
+    ]
+  },
+  "eyebrow": "Christmas at El Ancla",
+  "title": "Join us to celebrate the birth of Jesus",
+  "verse": [
+    "For unto us a child is born,",
+    "unto us a son is given:",
+    "and the government shall be upon his shoulder:",
+    "and his name shall be called",
+    "Wonderful, Counsellor, The mighty God,",
+    "The everlasting Father,",
+    "The Prince of Peace."
+  ],
+  "verseReference": "Isaiah 9:6",
+  "story": {
+    "label": "Animation of the birth of Jesus: the star over the shepherds, the wise men who follow it, Herod in his palace, the meeting at the manger and Jesus seen from above.",
+    "skip": "Skip",
+    "replay": "Watch again"
+  },
+  "details": {
+    "day": "Day",
+    "time": "Time",
+    "place": "Place",
+    "activitiesTitle": "That night",
+    "activities": ["Christmas choir", "Nativity scene"],
+    "directions": "Get directions",
+    "mapTitle": "Map with the church location"
+  },
+  "schema": {
+    "eventName": "Christmas at El Ancla",
+    "eventDescription": "Christmas night with choir and nativity scene to celebrate the birth of Jesus."
+  }
+}

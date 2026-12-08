@@ -1,0 +1,83 @@
+---
+// Scene 7b: seen from the manger, at the child's height: everyone leans over him, lit from below.
+import { palette as c } from '../../data/palette';
+
+type Headwear = { kind: 'hood'; color: string } | { kind: 'crown' };
+
+const BUSTS: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  headwear: Headwear;
+}[] = [
+  {
+    x: -6,
+    y: 96,
+    width: 78,
+    height: 104,
+    headwear: { kind: 'hood', color: c.shepherdBrown },
+  },
+  { x: 52, y: 84, width: 66, height: 88, headwear: { kind: 'crown' } },
+  {
+    x: 104,
+    y: 70,
+    width: 58,
+    height: 78,
+    headwear: { kind: 'hood', color: c.mary },
+  },
+  { x: 152, y: 64, width: 56, height: 76, headwear: { kind: 'crown' } },
+  {
+    x: 198,
+    y: 70,
+    width: 58,
+    height: 78,
+    headwear: { kind: 'hood', color: c.hood },
+  },
+  { x: 242, y: 84, width: 66, height: 88, headwear: { kind: 'crown' } },
+  {
+    x: 288,
+    y: 96,
+    width: 78,
+    height: 104,
+    headwear: { kind: 'hood', color: c.shepherdGreen },
+  },
+];
+
+// Hood and crown sit on the bust's head, scaled with it (bust viewBox is 60×80).
+const headwear = (bust: (typeof BUSTS)[number]) => {
+  const scale = bust.width / 60;
+  if (bust.headwear.kind === 'crown') {
+    return {
+      href: '#nv-crown',
+      x: bust.x + 18 * scale,
+      y: bust.y + 3 * scale,
+      width: 24 * scale,
+      height: 11 * scale,
+    };
+  }
+  return {
+    href: '#nv-hood',
+    x: bust.x + 13 * scale,
+    y: bust.y + 8 * scale,
+    width: 34 * scale,
+    height: 40 * scale,
+    color: bust.headwear.color,
+  };
+};
+---
+
+<g data-scene="gaze" opacity="0">
+  <rect width="360" height="200" fill="url(#nv-manger-light)" />
+  <use href="#nv-sky" width="360" height="120" opacity="0.5" />
+  <use href="#nv-star" x="168" y="6" width="24" height="24" />
+  {BUSTS.map((bust) => (
+    <g>
+      <use href="#nv-bust" x={bust.x} y={bust.y} width={bust.width} height={bust.height} />
+      <use {...headwear(bust)} />
+    </g>
+  ))}
+  <ellipse data-light cx="180" cy="210" rx="190" ry="40" fill="url(#nv-flare)" />
+  <rect x="0" y="186" width="360" height="14" fill={c.wood} />
+  <path d="M20 186 l6 -6 M60 186 l4 -7 M120 186 l-5 -6 M200 186 l5 -7 M260 186 l-4 -6 M320 186 l6 -5" stroke={c.star} stroke-width="1.4" />
+</g>
