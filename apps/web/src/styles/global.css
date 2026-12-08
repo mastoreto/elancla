@@ -212,6 +212,8 @@
   --animate-marquee: marquee 34s linear infinite;
   /* Christmas invitation: the phone in the "rotate your phone" hint turns to landscape and back. */
   --animate-rotate-hint: rotate-hint 2.8s var(--ease-obra) infinite;
+  /* Christmas story: the shepherds' fire never stands still. */
+  --animate-flicker: flicker 0.7s ease-in-out infinite alternate;
   --animate-seal-spin: spin 36s linear infinite;
   /* 404 anchor: the outline draws itself, then the fill rises and the mark floats. */
   --animate-anchor-draw: anchor-draw 2.4s 0.4s cubic-bezier(0.65, 0, 0.35, 1)
@@ -252,6 +254,20 @@
     to {
       opacity: 1;
       translate: none;
+    }
+  }
+  @keyframes flicker {
+    0% {
+      transform: scale(1, 1) skewX(0deg);
+    }
+    35% {
+      transform: scale(0.92, 1.08) skewX(-4deg);
+    }
+    70% {
+      transform: scale(1.04, 0.94) skewX(3deg);
+    }
+    100% {
+      transform: scale(0.96, 1.1) skewX(-2deg);
     }
   }
   @keyframes rotate-hint {

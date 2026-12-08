@@ -1,7 +1,16 @@
 ---
 // Shared shapes of the nativity story: every scene draws with these `<use href="#nv-…">` symbols.
 // Figures paint their robe with `currentColor`, so each `<use color=…>` tints its own.
+import { cn } from '@ancla/utils';
 import { palette as c } from '../../data/palette';
+
+// The flames flicker from their base (the global reduced-motion rule stops them).
+const flame = {
+  outer: cn('origin-bottom animate-flicker [transform-box:fill-box]'),
+  inner: cn(
+    'origin-bottom animate-flicker [animation-delay:-0.35s] [transform-box:fill-box]'
+  ),
+};
 ---
 
 <defs>
@@ -10,13 +19,10 @@ import { palette as c } from '../../data/palette';
     <stop offset="0.25" stop-color={c.star} stop-opacity="0.7" />
     <stop offset="1" stop-color={c.star} stop-opacity="0" />
   </radialGradient>
-  <linearGradient id="nv-face-lit" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color={c.faceShadow} />
-    <stop offset="1" stop-color={c.faceLit} />
-  </linearGradient>
-  <linearGradient id="nv-body-lit" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color={c.bodyLit} />
-    <stop offset="0.6" stop-color={c.hair} />
+  <!-- Shade over the faces and robes in the view from the manger: lit from below. -->
+  <linearGradient id="nv-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color={c.hair} stop-opacity="0.7" />
+    <stop offset="0.75" stop-color={c.hair} stop-opacity="0" />
   </linearGradient>
   <radialGradient id="nv-palace-glow" cx="0.5" cy="0.4" r="0.7">
     <stop offset="0" stop-color={c.palaceLight} />
@@ -63,8 +69,8 @@ import { palette as c } from '../../data/palette';
   </symbol>
   <symbol id="nv-fire" viewBox="0 0 20 16">
     <path d="M2 16 L18 12 M2 12 L18 16" stroke={c.wood} stroke-width="2" />
-    <path data-flame d="M10 1 Q15 7 13 12 Q10 14 7 12 Q5 7 10 1 Z" fill={c.star} />
-    <path d="M10 6 Q12 9 11 12 L9 12 Q8 9 10 6 Z" fill={c.herodRed} />
+    <path class={flame.outer} d="M10 1 Q15 7 13 12 Q10 14 7 12 Q5 7 10 1 Z" fill={c.star} />
+    <path class={flame.inner} d="M10 6 Q12 9 11 12 L9 12 Q8 9 10 6 Z" fill={c.herodRed} />
   </symbol>
 
   <symbol id="nv-king" viewBox="0 0 20 44">
@@ -131,12 +137,31 @@ import { palette as c } from '../../data/palette';
     <path d="M140 20 V40" stroke={c.woodDark} stroke-width="1" />
     <circle cx="140" cy="45" r="9" fill={c.star} opacity="0.25" />
     <rect x="136" y="40" width="8" height="10" rx="1" fill={c.star} />
-    <ellipse cx="46" cy="114" rx="20" ry="12" fill={c.ox} />
-    <ellipse cx="62" cy="104" rx="8" ry="6" fill={c.ox} />
-    <path d="M57 99 Q54 92 58 90 M67 99 Q70 92 66 90" stroke={c.woolShade} stroke-width="1.4" fill="none" />
-    <ellipse cx="160" cy="116" rx="18" ry="11" fill={c.donkey} />
-    <ellipse cx="146" cy="104" rx="6" ry="7" fill={c.donkey} />
-    <path d="M143 98 L140 88 L145 96 M149 98 L150 88 L151 97" stroke={c.donkey} stroke-width="2.2" fill="none" />
+    <!-- Ox (left, facing the manger) -->
+    <path d="M10 106 Q6 116 8 126" stroke={c.oxHide} stroke-width="2" fill="none" stroke-linecap="round" />
+    <rect x="14" y="114" width="4" height="26" fill={c.oxHide} />
+    <rect x="20" y="116" width="4" height="24" fill={c.oxHide} />
+    <rect x="34" y="114" width="4" height="26" fill={c.oxHide} />
+    <rect x="40" y="116" width="4" height="24" fill={c.oxHide} />
+    <path d="M10 112 Q10 98 26 98 L40 98 Q50 100 50 110 Q50 122 38 122 L20 122 Q10 122 10 112 Z" fill={c.oxHide} />
+    <path d="M44 100 Q50 92 56 94 L60 104 Q58 110 52 110 Q46 108 44 104 Z" fill={c.oxHide} />
+    <ellipse cx="58" cy="105" rx="4" ry="3.4" fill={c.oxMuzzle} />
+    <circle cx="53" cy="99" r="0.9" fill={c.hair} />
+    <ellipse cx="47" cy="97" rx="3" ry="1.6" fill={c.oxHide} />
+    <path d="M50 95 Q46 88 50 86 M55 93 Q58 86 62 87" stroke={c.cream} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    <!-- Donkey (right, facing the manger) -->
+    <path d="M190 104 Q194 112 192 122" stroke={c.donkeyCoat} stroke-width="1.8" fill="none" stroke-linecap="round" />
+    <rect x="162" y="112" width="3" height="28" fill={c.donkeyCoat} />
+    <rect x="167" y="114" width="3" height="26" fill={c.donkeyCoat} />
+    <rect x="180" y="112" width="3" height="28" fill={c.donkeyCoat} />
+    <rect x="185" y="114" width="3" height="26" fill={c.donkeyCoat} />
+    <path d="M158 106 Q158 96 170 96 L180 96 Q190 98 190 106 Q190 116 180 116 L166 116 Q158 116 158 106 Z" fill={c.donkeyCoat} />
+    <path d="M160 102 L152 84 L158 82 L166 100 Z" fill={c.donkeyCoat} />
+    <path d="M158 82 L166 99" stroke={c.donkeyMane} stroke-width="2" />
+    <path d="M152 82 Q146 84 144 94 Q144 98 148 98 Q152 96 158 86 Z" fill={c.donkeyCoat} />
+    <ellipse cx="146" cy="95" rx="3" ry="3" fill={c.donkeyMuzzle} />
+    <circle cx="152" cy="87" r="0.8" fill={c.hair} />
+    <path d="M154 84 L151 70 L156 82 Z M157 84 L158 70 L160 84 Z" fill={c.donkeyCoat} />
     <path d="M56 140 L62 110 Q70 96 80 106 L90 140 Z" fill={c.mary} />
     <path d="M66 110 Q64 92 75 91 Q86 92 84 110 Z" fill={c.mary} />
     <circle cx="76" cy="100" r="5" fill={c.skinMary} />
@@ -156,19 +181,6 @@ import { palette as c } from '../../data/palette';
     <circle cx="108.6" cy="107" r="3.6" fill={c.skinBaby} />
     <path d="M107.2 106.6 q.6 .5 1.2 0 M109.4 106.6 q.6 .5 1.2 0" stroke={c.wood} stroke-width="0.35" fill="none" />
     <circle cx="108.6" cy="107" r="5.6" fill="none" stroke={c.star} stroke-width="0.5" opacity="0.8" />
-  </symbol>
-
-  <!-- Front-facing busts lit from below, for the view from the manger. -->
-  <symbol id="nv-bust" viewBox="0 0 60 80">
-    <path d="M2 80 Q4 48 30 44 Q56 48 58 80 Z" fill="url(#nv-body-lit)" />
-    <circle cx="30" cy="30" r="13" fill="url(#nv-face-lit)" />
-    <path d="M24 34 Q30 38 36 34" stroke={c.faceShadow} stroke-width="1" fill="none" opacity="0.5" />
-  </symbol>
-  <symbol id="nv-crown" viewBox="0 0 26 12">
-    <path d="M1 12 L2 2 L7 7 L13 0 L19 7 L24 2 L25 12 Z" fill={c.star} />
-  </symbol>
-  <symbol id="nv-hood" viewBox="0 0 34 40">
-    <path d="M2 40 Q-1 2 17 2 Q35 2 32 40 L28 40 Q30 10 17 10 Q4 10 6 40 Z" fill="currentColor" />
   </symbol>
 
   <symbol id="nv-gold" viewBox="0 0 12 10">
