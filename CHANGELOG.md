@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.6](https://github.com/mastoreto/elancla/compare/v0.2.5...v0.2.6) (2026-12-08)
+
+### Features
+
+* **web:** add the share bar to the visit page ([7af02bc](https://github.com/mastoreto/elancla/commit/7af02bcffba50d8fdd21caa0a5dd8b409cd7eab6))
+
 ## [0.2.5](https://github.com/mastoreto/elancla/compare/v0.2.4...v0.2.5) (2026-12-07)
 
 ### Features
