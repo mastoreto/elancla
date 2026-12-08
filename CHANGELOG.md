@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.7](https://github.com/mastoreto/elancla/compare/v0.2.6...v0.2.7) (2026-12-08)
+
+### Features
+
+* **web:** add the animated Christmas invitation page at /navidad ([8a4def2](https://github.com/mastoreto/elancla/commit/8a4def230fed4e1a4906986e97e5735d153c706d))
+* **web:** add the Christmas background song with a play/pause button ([e72e925](https://github.com/mastoreto/elancla/commit/e72e925cf501f8d915a9efd71038c4151d6c61ff))
+* **web:** bow the ox and donkey towards the manger ([5bd9bc4](https://github.com/mastoreto/elancla/commit/5bd9bc459584cb1b9ed4a010c4b66c8da5610581))
+* **web:** give the Christmas page a share card with the star over the stable ([c7f0c0c](https://github.com/mastoreto/elancla/commit/c7f0c0c0bc8c833ddfe9637dfdcc608260318966))
+* **web:** living star, drawn cross, landing-style invitation with the gold anchor ([239d4e8](https://github.com/mastoreto/elancla/commit/239d4e8f1c7a08f4c1f7d7e0371eaea5a89e4a7b))
+* **web:** play the Christmas story full screen and ask phones to rotate first ([7e6f77b](https://github.com/mastoreto/elancla/commit/7e6f77b814c4c20316c19b20ee7ff8288d861ba2))
+* **web:** present the Christmas story as a fixed layer that reveals the invitation ([fc9e20f](https://github.com/mastoreto/elancla/commit/fc9e20feb7c7fa050a6014f5106f8d5d91dd4954))
+* **web:** turn the Christmas invitation into a star-guided scroll tour with a share image ([70071d2](https://github.com/mastoreto/elancla/commit/70071d26feac22da8353dfc3249a18fd4c9fddbd))
+* **web:** walk the Christmas tour along a road to the stable ([d2a8d86](https://github.com/mastoreto/elancla/commit/d2a8d86b46eab0254baf7b6e769dc21c1340da61))
+
+### Bug Fixes
+
+* **web:** ground the Christmas scenes and give the nativity figures their own look ([7f41a4a](https://github.com/mastoreto/elancla/commit/7f41a4a5d52cce73160d6998995bce88b6d28efa))
+
+### Refactors
+
+* **web:** share the Google Maps directions and embed URLs ([2c30e91](https://github.com/mastoreto/elancla/commit/2c30e91040ce8623ed12b1c94343032304d0f6b8))
+
 ## [0.2.6](https://github.com/mastoreto/elancla/compare/v0.2.5...v0.2.6) (2026-12-08)
 
 ### Features
