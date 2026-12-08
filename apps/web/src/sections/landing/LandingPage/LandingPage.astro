@@ -14,6 +14,7 @@ import Together from 'src/sections/landing/Together';
 import { buildChallengeLink } from 'src/utils/buildChallengeLink';
 import { buildSundayRows } from 'src/utils/buildSundayRows';
 import cn from 'src/utils/cn';
+import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
 import { buildSiteTokens } from 'src/utils/siteTokens';
 
 interface Props {
@@ -35,10 +36,9 @@ const sundayRows = buildSundayRows(
   locale
 );
 const street = site.address.street;
-const coords = `${site.geo.latitude},${site.geo.longitude}`;
 // Directions open Google Maps with the church as destination, ready to start the trip.
-const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${coords}`;
-const embedUrl = `https://www.google.com/maps?ll=${coords}&z=17&output=embed`;
+const mapsUrl = buildDirectionsUrl(site.geo);
+const embedUrl = buildMapEmbedUrl(site.geo);
 
 const landingPage = {
   container: cn('ln'),

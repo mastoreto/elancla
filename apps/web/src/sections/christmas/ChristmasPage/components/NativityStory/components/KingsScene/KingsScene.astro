@@ -1,0 +1,26 @@
+---
+// Scene 2: far away, the wise men see the same star and point at it.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+
+const KINGS = [
+  { x: 120, y: 104, width: 34, height: 62 },
+  { x: 160, y: 96, width: 38, height: 70 },
+  { x: 204, y: 108, width: 32, height: 58 },
+];
+---
+
+<g data-scene="kings" opacity="0">
+  <g data-camera>
+    <use href="#nv-sky" width="360" height="200" />
+    <use data-star href="#nv-star" x="234" y="24" width="30" height="30" />
+    <path d="M0 170 Q180 156 360 170 V200 H0 Z" fill={c.sand} opacity="0.55" />
+    <use href="#nv-camel" x="20" y="120" width="64" height="50" color={c.silhouette} />
+    <use href="#nv-camel" x="270" y="124" width="58" height="46" color={c.silhouette} />
+    {KINGS.map((king, index) => (
+      <use data-figure href="#nv-king-back" {...king} color={KING_ROBES[index]} />
+    ))}
+  </g>
+</g>

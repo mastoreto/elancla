@@ -1,0 +1,177 @@
+---
+// Christmas invitation (/navidad). The animated nativity plays first as a full-screen layer, like
+// a presentation, and fades away to reveal the invitation: a scroll tour (the child in the
+// manger, then day, time and place, the choir and the nativity, and "we'll be waiting for you"
+// with sharing) guided by a living star. No site nav or footer: it is opened from a shared link.
+import type { SiteConfig } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import type { Locale } from 'src/i18n/config';
+import { getMessages } from 'src/i18n/messages';
+import { getHtmlLang, localizePath } from 'src/i18n/utils';
+import Layout from 'src/layouts/Layout';
+import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
+import BackgroundMusic from './components/BackgroundMusic';
+import ChristmasBrand from './components/ChristmasBrand';
+import GuideStar from './components/GuideStar';
+import InvitationMap from './components/InvitationMap';
+import NativityDefs from './components/NativityDefs';
+import NativityStory from './components/NativityStory';
+import StarMark from './components/StarMark';
+import TourDetails from './components/TourDetails';
+import TourFinale from './components/TourFinale';
+import TourHero from './components/TourHero';
+import TourNight from './components/TourNight';
+import { christmasEvent } from './data/christmasEvent';
+import { buildChristmasEventLd } from './utils/buildChristmasEventLd';
+import { formatEventDate } from './utils/formatEventDate';
+
+interface Props {
+  locale: Locale;
+  site: SiteConfig;
+}
+
+const { locale, site } = Astro.props;
+const messages = getMessages(locale);
+const { christmas: copy, nav } = messages;
+const tour = copy.tour;
+const language = getHtmlLang(locale);
+const { day, time } = formatEventDate(christmasEvent.startsAt, {
+  language,
+  timeZone: site.timezone,
+});
+const homePath = localizePath('/', locale);
+const pageUrl = new URL(localizePath('/navidad', locale), site.url).toString();
+const { host, pathname } = new URL(pageUrl);
+const brand = `${nav.brandLabel} ${nav.brandName}`;
+
+const facts = [
+  { label: copy.details.day, value: day },
+  { label: copy.details.time, value: time },
+  { label: copy.details.place, value: site.address.street },
+];
+
+const jsonLd = [
+  buildChristmasEventLd({
+    name: copy.schema.eventName,
+    description: copy.schema.eventDescription,
+    url: pageUrl,
+    startsAt: christmasEvent.startsAt,
+    language,
+    site,
+  }),
+];
+
+/** Background song (public/). */
+const CHRISTMAS_SONG = '/assets/music/back.mp3';
+
+/** Faint gold stars over the whole tour, in % of its box. */
+const SKY_STARS = [
+  { x: 8, y: 4, size: 10 },
+  { x: 86, y: 9, size: 14 },
+  { x: 22, y: 21, size: 6 },
+  { x: 70, y: 33, size: 8 },
+  { x: 92, y: 46, size: 6 },
+  { x: 12, y: 58, size: 9 },
+  { x: 60, y: 71, size: 7 },
+  { x: 30, y: 88, size: 10 },
+  { x: 84, y: 94, size: 6 },
+];
+
+const christmasPage = {
+  // Hidden sprite with every illustration shape; not display:none, so gradients keep working.
+  defs: cn('pointer-events-none absolute size-0 overflow-hidden'),
+  // The invitation sits behind the story layer and scrolls once it is revealed.
+  container: cn(
+    'relative isolate w-full overflow-hidden bg-christmas-night text-obra-cream',
+    'bg-[radial-gradient(circle_at_85%_0%,rgb(231_178_76/0.16),transparent_35%)]'
+  ),
+  sky: cn('pointer-events-none absolute inset-0 -z-10 size-full'),
+  skyStar: cn('text-christmas-gold opacity-40'),
+};
+---
+
+<Layout
+  title={copy.seo.title}
+  description={copy.seo.description}
+  keywords={copy.seo.keywords}
+  jsonLd={jsonLd}
+  locale={locale}
+  nav={false}
+  footer={false}
+  announcements={false}
+>
+  <svg class={christmasPage.defs} aria-hidden="true" focusable="false">
+    <NativityDefs />
+  </svg>
+
+  <NativityStory
+    label={copy.story.label}
+    verse={copy.verse}
+    verseReference={copy.verseReference}
+    skipLabel={copy.story.skip}
+    rotate={copy.story.rotate}
+    invitationHref="#invitacion"
+  >
+    <ChristmasBrand slot="brand" id="christmas-story-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />
+  </NativityStory>
+
+  <BackgroundMusic src={CHRISTMAS_SONG} playLabel={copy.music.play} pauseLabel={copy.music.pause} />
+  <GuideStar />
+
+  <div id="invitacion" class={christmasPage.container} data-invitation>
+    <svg class={christmasPage.sky} aria-hidden="true">
+      {SKY_STARS.map((star) => (
+        <StarMark x={`${star.x}%`} y={`${star.y}%`} width={star.size} height={star.size} class={christmasPage.skyStar} />
+      ))}
+    </svg>
+
+    <TourHero eyebrow={copy.eyebrow} title={copy.title} scrollCue={tour.scrollCue} replayLabel={copy.story.replay}>
+      <ChristmasBrand slot="brand" id="christmas-page-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />
+    </TourHero>
+
+    <TourDetails eyebrow={tour.detailsEyebrow} title={tour.detailsTitle} facts={facts} />
+
+    <TourNight eyebrow={tour.nightEyebrow} title={tour.nightTitle} choir={tour.choir} nativity={tour.nativity} />
+
+    <TourFinale
+      eyebrow={tour.finaleEyebrow}
+      title={tour.finaleTitle}
+      body={tour.finaleBody}
+      facts={facts}
+      activities={copy.details.activities}
+      share={{
+        title: tour.share.title,
+        shareImageLabel: tour.share.shareImage,
+        downloadLabel: tour.share.download,
+        fileName: tour.share.fileName,
+        text: tour.share.text,
+        url: pageUrl,
+        linksCopy: messages.share,
+        image: {
+          eyebrow: copy.eyebrow,
+          title: copy.title,
+          facts,
+          activities: copy.details.activities.join(' · '),
+          address: `${site.address.street}, ${site.address.city}`,
+          brand,
+          site: `${host}${pathname}`,
+        },
+      }}
+    >
+      <InvitationMap
+        slot="map"
+        street={site.address.street}
+        where={`${site.address.city} · ${day}, ${time}`}
+        mapTitle={copy.details.mapTitle}
+        embedUrl={buildMapEmbedUrl(site.geo)}
+        directions={{ label: copy.details.directions, href: buildDirectionsUrl(site.geo) }}
+      />
+    </TourFinale>
+  </div>
+</Layout>
+
+<script>
+  import { mountTourScroll } from './scripts/tourScroll';
+
+  document.addEventListener('astro:page-load', mountTourScroll);
+</script>

@@ -1,0 +1,87 @@
+---
+// Scene 7b: seen from the manger, at the child's height: everyone leans over him, lit from below.
+// Mary in the middle with her veil, Joseph beside her, the wise men crowned, shepherds at the edges.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+import GazeFigure from './components/GazeFigure';
+
+const [kingWine, kingGreen, kingPurple] = KING_ROBES;
+
+const FIGURES = [
+  {
+    x: -6,
+    y: 96,
+    width: 78,
+    robe: c.shepherdBrown,
+    skin: c.skin,
+    headwear: 'headcloth',
+    headwearColor: c.headcloth,
+    beard: c.hair,
+  },
+  {
+    x: 52,
+    y: 84,
+    width: 66,
+    robe: kingWine,
+    skin: c.skinKing,
+    headwear: 'crown',
+  },
+  {
+    x: 104,
+    y: 70,
+    width: 58,
+    robe: kingGreen,
+    skin: c.skinMary,
+    headwear: 'crown',
+    beard: c.beardGrey,
+  },
+  {
+    x: 152,
+    y: 64,
+    width: 56,
+    robe: c.mary,
+    skin: c.skinMary,
+    headwear: 'veil',
+    headwearColor: c.mary,
+  },
+  {
+    x: 198,
+    y: 70,
+    width: 58,
+    robe: c.joseph,
+    skin: c.skin,
+    headwear: 'hood',
+    headwearColor: c.hood,
+    beard: c.woodDark,
+  },
+  {
+    x: 242,
+    y: 84,
+    width: 66,
+    robe: kingPurple,
+    skin: c.skinDark,
+    headwear: 'crown',
+  },
+  {
+    x: 288,
+    y: 96,
+    width: 78,
+    robe: c.shepherdGreen,
+    skin: c.skin,
+    headwear: 'headcloth',
+    headwearColor: c.headcloth,
+  },
+] as const;
+---
+
+<g data-scene="gaze" opacity="0">
+  <rect width="360" height="200" fill="url(#nv-manger-light)" />
+  <use href="#nv-sky" width="360" height="120" opacity="0.5" />
+  <use href="#nv-star" x="168" y="16" width="24" height="24" />
+  {FIGURES.map((figure) => <GazeFigure {...figure} />)}
+  <ellipse data-light cx="180" cy="210" rx="190" ry="40" fill="url(#nv-flare)" />
+  <rect x="0" y="186" width="360" height="14" fill={c.wood} />
+  <path d="M20 186 l6 -6 M60 186 l4 -7 M120 186 l-5 -6 M200 186 l5 -7 M260 186 l-4 -6 M320 186 l6 -5" stroke={c.star} stroke-width="1.4" />
+</g>

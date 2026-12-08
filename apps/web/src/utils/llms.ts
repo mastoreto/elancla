@@ -68,6 +68,7 @@ function sections(entries: SiteIndexEntry[], site: SiteConfig) {
         '/calendario-anual',
         `- [Calendario anual](${site.url}/calendario-anual): actividades y eventos del año`
       ),
+      `- [Navidad](${site.url}/navidad): invitación a la noche de Navidad, con coro y pesebre`,
     ]),
     ...block('Quiénes somos y qué creemos', [
       ...pick(['/nosotros']).map((e) => link(e, site, 'Nosotros')),

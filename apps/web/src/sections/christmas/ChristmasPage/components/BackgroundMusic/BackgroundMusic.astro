@@ -1,0 +1,54 @@
+---
+// Background song for the Christmas page, with a play/pause button always at hand (above the
+// story layer). It starts with the story; the browser may hold it until the first tap.
+import { cn } from '@ancla/utils';
+
+interface Props {
+  src: string;
+  playLabel: string;
+  pauseLabel: string;
+}
+
+const { src, playLabel, pauseLabel } = Astro.props;
+
+const backgroundMusicChristmasPage = {
+  toggle: cn(
+    'group fixed z-60 inline-flex size-12 items-center justify-center rounded-full',
+    'right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))]',
+    'border border-christmas-gold/50 bg-christmas-night/80 text-christmas-gold backdrop-blur',
+    'hover:bg-christmas-night focus-visible:outline-2 focus-visible:outline-christmas-gold'
+  ),
+  icon: cn('size-5'),
+  // aria-pressed="true" means the music is playing: show the pause icon.
+  playIcon: cn('group-aria-pressed:hidden'),
+  pauseIcon: cn('hidden group-aria-pressed:block'),
+};
+---
+
+<button
+  type="button"
+  class={backgroundMusicChristmasPage.toggle}
+  data-music-toggle
+  data-src={src}
+  data-label-play={playLabel}
+  data-label-pause={pauseLabel}
+  aria-pressed="false"
+  aria-label={playLabel}
+  hidden
+>
+  <svg class={cn(backgroundMusicChristmasPage.icon, backgroundMusicChristmasPage.playIcon)} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="6" cy="18" r="3" fill="currentColor" />
+    <circle cx="17" cy="16" r="3" fill="currentColor" />
+  </svg>
+  <svg class={cn(backgroundMusicChristmasPage.icon, backgroundMusicChristmasPage.pauseIcon)} viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" />
+    <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" />
+  </svg>
+</button>
+
+<script>
+  import { mountMusic } from './scripts/music';
+
+  document.addEventListener('astro:page-load', mountMusic);
+</script>

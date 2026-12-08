@@ -1,0 +1,76 @@
+{
+  "seo": {
+    "title": "Christmas at El Ancla: you are invited",
+    "description": "Celebrate the birth of Jesus with us. A Christmas night with choir and nativity scene at El Ancla Baptist Church, Montevideo.",
+    "keywords": [
+      "christmas montevideo",
+      "nativity scene",
+      "christmas choir",
+      "El Ancla baptist church"
+    ]
+  },
+  "eyebrow": "Christmas at El Ancla",
+  "title": "Join us to celebrate the birth of Jesus",
+  "verse": [
+    "For unto us a child is born,",
+    "unto us a son is given:",
+    "and the government shall be upon his shoulder:",
+    "and his name shall be called",
+    "Wonderful, Counsellor, The mighty God,",
+    "The everlasting Father,",
+    "The Prince of Peace."
+  ],
+  "verseReference": "Isaiah 9:6",
+  "story": {
+    "label": "Animation of the birth of Jesus: the star over the shepherds, the wise men who follow it, Herod in his palace, the meeting at the manger and Jesus seen from above.",
+    "skip": "Skip",
+    "replay": "Watch again",
+    "rotate": {
+      "title": "Turn your phone",
+      "body": "The story looks best in landscape, full screen.",
+      "start": "Start",
+      "onlyInvitation": "Just show the invitation"
+    }
+  },
+  "details": {
+    "day": "Day",
+    "time": "Time",
+    "place": "Place",
+    "activities": ["Christmas choir", "Nativity scene"],
+    "directions": "Get directions",
+    "mapTitle": "Map with the church location"
+  },
+  "schema": {
+    "eventName": "Christmas at El Ancla",
+    "eventDescription": "Christmas night with choir and nativity scene to celebrate the birth of Jesus."
+  },
+  "music": {
+    "play": "Play music",
+    "pause": "Pause music"
+  },
+  "tour": {
+    "scrollCue": "Scroll",
+    "detailsEyebrow": "When and where",
+    "detailsTitle": "Follow the star",
+    "nightEyebrow": "That night",
+    "nightTitle": "We sing and we gaze",
+    "choir": {
+      "title": "Christmas choir",
+      "body": "The church's voices sing the coming of Jesus."
+    },
+    "nativity": {
+      "title": "Nativity scene",
+      "body": "The story of that night, to see up close with the whole family."
+    },
+    "finaleEyebrow": "Christmas at El Ancla",
+    "finaleTitle": "We'll be waiting for you",
+    "finaleBody": "Bring your family and friends. Everyone is welcome.",
+    "share": {
+      "title": "Share the invitation",
+      "shareImage": "Share image",
+      "download": "Download image",
+      "fileName": "christmas-invitation-el-ancla.png",
+      "text": "Join me for Christmas at El Ancla"
+    }
+  }
+}

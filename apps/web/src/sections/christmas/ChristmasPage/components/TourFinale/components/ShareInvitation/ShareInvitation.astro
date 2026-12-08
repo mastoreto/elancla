@@ -1,0 +1,55 @@
+---
+// Share the invitation: an image with every detail (drawn on demand, 1080×1920) through the
+// phone's share sheet or as a download, plus the site's usual link buttons.
+import { cn } from '@ancla/utils';
+import ShareLinks, { type ShareLinksCopy } from 'src/components/ShareLinks';
+import Button from 'src/components/ui/Button';
+import type { ShareImageContent } from './scripts/shareImage';
+
+export interface Props {
+  title: string;
+  shareImageLabel: string;
+  downloadLabel: string;
+  fileName: string;
+  text: string;
+  url: string;
+  image: ShareImageContent;
+  linksCopy: ShareLinksCopy;
+}
+
+const {
+  title,
+  shareImageLabel,
+  downloadLabel,
+  fileName,
+  text,
+  url,
+  image,
+  linksCopy,
+} = Astro.props;
+const settings = JSON.stringify({ content: image, fileName, text, url });
+
+const shareInvitationTourFinale = {
+  container: cn('grid gap-5'),
+  title: cn(
+    'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-christmas-gold uppercase'
+  ),
+  buttons: cn('flex flex-wrap gap-3'),
+  links: cn('text-obra-cream'),
+};
+---
+
+<div class={shareInvitationTourFinale.container} data-share-invitation data-settings={settings}>
+  <p class={shareInvitationTourFinale.title}>{title}</p>
+  <div class={shareInvitationTourFinale.buttons}>
+    <Button arrow arrowGlyph="↗" data-share-image>{shareImageLabel}</Button>
+    <Button variant="light" arrow arrowGlyph="↓" data-share-download>{downloadLabel}</Button>
+  </div>
+  <ShareLinks url={url} title={text} copy={linksCopy} class={shareInvitationTourFinale.links} />
+</div>
+
+<script>
+  import { mountShareInvitation } from './scripts/shareInvitation';
+
+  document.addEventListener('astro:page-load', mountShareInvitation);
+</script>

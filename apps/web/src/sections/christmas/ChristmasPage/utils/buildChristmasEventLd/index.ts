@@ -1,0 +1,1 @@
+export { buildChristmasEventLd } from './buildChristmasEventLd';

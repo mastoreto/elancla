@@ -1,0 +1,29 @@
+---
+// Scene 4: Herod on his throne, plotting: his crown beside the star, crossed out. No verse here.
+import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
+---
+
+<g data-scene="herod" opacity="0">
+  <rect width="360" height="200" fill="url(#nv-palace-glow)" />
+  <rect x="20" y="20" width="10" height="180" fill={c.throne} opacity="0.6" />
+  <rect x="330" y="20" width="10" height="180" fill={c.throne} opacity="0.6" />
+  <g data-figure>
+    <rect x="80" y="64" width="80" height="128" rx="5" fill={c.throne} />
+    <rect x="80" y="64" width="80" height="7" fill={c.star} opacity="0.6" />
+    <circle cx="120" cy="110" r="11" fill={c.skinHerod} />
+    <path d="M105 104 L107 90 L114 98 L120 86 L126 98 L133 90 L135 104 Q120 101 105 104 Z" fill={c.star} />
+    <path d="M110 114 Q120 132 130 114 Z" fill={c.throne} />
+    <path d="M96 192 L100 136 Q120 122 140 136 L144 192 Z" fill={c.herodRed} />
+    <path d="M104 192 L106 144 L112 144 L112 192 Z" fill={c.herodRedDark} />
+    <path d="M132 140 L126 122" stroke={c.herodRed} stroke-width="6.8" stroke-linecap="round" />
+  </g>
+  <circle data-bubble cx="156" cy="96" r="4" fill={c.cream} opacity="0.5" />
+  <circle data-bubble cx="176" cy="78" r="6" fill={c.cream} opacity="0.5" />
+  <g data-thought>
+    <ellipse cx="250" cy="60" rx="70" ry="40" fill={c.cream} fill-opacity="0.12" stroke={c.cream} stroke-opacity="0.4" />
+    <path d="M222 68 L225 50 L232 59 L237 46 L242 59 L249 50 L252 68 Z" fill={c.star} />
+    <use href="#nv-star" x="262" y="44" width="26" height="26" />
+    <path data-cross d="M256 48 L294 74" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke={c.herodRed} stroke-width="3.4" stroke-linecap="round" fill="none" />
+    <path data-cross d="M294 48 L256 74" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke={c.herodRed} stroke-width="3.4" stroke-linecap="round" fill="none" />
+  </g>
+</g>

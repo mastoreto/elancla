@@ -1,0 +1,27 @@
+---
+// Scene 5: they leave the palace and follow the star down another road, so Herod never learns where Jesus is.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+
+const WALKERS = [
+  { x: 206, y: 130, width: 20, height: 44 },
+  { x: 230, y: 126, width: 22, height: 48 },
+  { x: 256, y: 132, width: 19, height: 42 },
+];
+---
+
+<g data-scene="road" opacity="0">
+  <use href="#nv-sky" width="360" height="200" />
+  <use href="#nv-palace" x="10" y="108" width="80" height="62" color={c.silhouette} opacity="0.55" />
+  <use data-star href="#nv-star" x="280" y="26" width="24" height="24" />
+  <path d="M0 172 Q180 160 360 172 V200 H0 Z" fill={c.sand} opacity="0.55" />
+  <use href="#nv-sign" x="150" y="124" width="40" height="50" color={c.silhouette} />
+  <g data-walkers>
+    {WALKERS.map((king, index) => (
+      <use data-bob href="#nv-king" {...king} color={KING_ROBES[index]} />
+    ))}
+    <use href="#nv-camel" x="290" y="132" width="52" height="40" color={c.silhouette} />
+  </g>
+</g>

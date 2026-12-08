@@ -9,6 +9,7 @@ import { getHtmlLang, interpolateDeep, localizePath } from 'src/i18n/utils';
 import Layout from 'src/layouts/Layout';
 import { buildSundayRows } from 'src/utils/buildSundayRows';
 import { buildVisitFaqs } from 'src/utils/buildVisitFaqs';
+import { buildDirectionsUrl, buildMapEmbedUrl } from 'src/utils/mapUrls';
 import { buildFaqLd, buildServiceEventLd, mapLink } from 'src/utils/seo';
 import { buildSiteTokens } from 'src/utils/siteTokens';
 import { withoutOutOfService } from 'src/utils/withoutOutOfService';
@@ -30,9 +31,8 @@ const sundayRows = buildSundayRows(
   locale
 );
 const path = localizePath('/visitanos', locale);
-const coords = `${site.geo.latitude},${site.geo.longitude}`;
-const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${coords}`;
-const embedUrl = `https://www.google.com/maps?ll=${coords}&z=17&output=embed`;
+const directionsUrl = buildDirectionsUrl(site.geo);
+const embedUrl = buildMapEmbedUrl(site.geo);
 
 const directionItems = buildDirectionItems(visit.directions, {
   parking: copy.directions.parking,

@@ -1,0 +1,127 @@
+---
+// The animated nativity, full screen: nine SVG scenes on one 45 s GSAP timeline (scripts/story.ts),
+// with Isaiah 9:6 as subtitles. On a phone held upright it first asks to rotate it (RotateHint).
+// When it ends (or is skipped) it fades away and reveals the invitation behind it.
+import { cn } from '@ancla/utils';
+import AerialScene from './components/AerialScene';
+import CityScene from './components/CityScene';
+import GazeScene from './components/GazeScene';
+import GiftsScene from './components/GiftsScene';
+import HerodScene from './components/HerodScene';
+import KingsScene from './components/KingsScene';
+import MeetingScene from './components/MeetingScene';
+import RoadScene from './components/RoadScene';
+import RotateHint from './components/RotateHint';
+import StarScene from './components/StarScene';
+
+interface Props {
+  label: string;
+  verse: readonly string[];
+  verseReference: string;
+  skipLabel: string;
+  rotate: {
+    title: string;
+    body: string;
+    start: string;
+    onlyInvitation: string;
+  };
+  invitationHref: string;
+  class?: string;
+}
+
+const {
+  label,
+  verse,
+  verseReference,
+  skipLabel,
+  rotate,
+  invitationHref,
+  class: className,
+} = Astro.props;
+const lastLine = verse.length - 1;
+
+const nativityStoryChristmasPage = {
+  // A fixed, full-screen layer over the invitation, like a presentation. Hidden in the markup:
+  // the script shows it once the first frame is set (no JS or reduced motion: invitation only).
+  container: cn(
+    'fixed inset-0 z-50 m-0 overflow-hidden overscroll-none',
+    'bg-linear-to-b from-christmas-night from-45% to-christmas-dusk',
+    className
+  ),
+  // `slice` fills the screen in landscape; the script switches to `meet` when held upright.
+  stage: cn('absolute inset-0 size-full'),
+  topBar: cn(
+    'absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4',
+    'px-[max(1rem,env(safe-area-inset-left))] pt-[max(1rem,env(safe-area-inset-top))]'
+  ),
+  controls: cn('flex items-center gap-3'),
+  skip: cn(
+    'rounded-full bg-christmas-night/60 px-4 py-2 font-obra-sans text-sm text-obra-cream',
+    'hover:bg-christmas-night focus-visible:outline-2 focus-visible:outline-christmas-gold'
+  ),
+  caption: cn(
+    'absolute inset-x-0 bottom-0 grid place-items-center px-6 pt-16 text-center',
+    'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+    'bg-linear-to-t from-christmas-night/85 to-transparent'
+  ),
+  verse: cn(
+    '[grid-area:1/1] max-w-[34ch] text-balance [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]',
+    'font-obra-serif-regular text-lg text-obra-cream',
+    '[@media(min-height:32rem)]:text-2xl lg:[@media(min-height:40rem)]:text-4xl'
+  ),
+  hidden: cn('opacity-0'),
+  reference: cn(
+    'mt-1 block font-obra-sans text-sm not-italic text-christmas-gold'
+  ),
+};
+---
+
+<figure class={nativityStoryChristmasPage.container} data-nativity-story hidden>
+  <svg
+    viewBox="0 0 360 200"
+    preserveAspectRatio="xMidYMid slice"
+    class={nativityStoryChristmasPage.stage}
+    role="img"
+    aria-label={label}
+  >
+    <StarScene />
+    <KingsScene />
+    <CityScene />
+    <HerodScene />
+    <RoadScene />
+    <MeetingScene />
+    <GiftsScene />
+    <GazeScene />
+    <AerialScene />
+  </svg>
+
+  <div class={nativityStoryChristmasPage.topBar}>
+    <slot name="brand" />
+    <div class={nativityStoryChristmasPage.controls}>
+      <button type="button" class={nativityStoryChristmasPage.skip} data-story-skip hidden>{skipLabel}</button>
+    </div>
+  </div>
+
+  <figcaption class={nativityStoryChristmasPage.caption}>
+    {verse.map((line, index) => (
+      <p data-verse class={cn(nativityStoryChristmasPage.verse, index !== lastLine && nativityStoryChristmasPage.hidden)}>
+        {line}
+        {index === lastLine && <cite class={nativityStoryChristmasPage.reference}>{verseReference}</cite>}
+      </p>
+    ))}
+  </figcaption>
+
+  <RotateHint
+    title={rotate.title}
+    body={rotate.body}
+    startLabel={rotate.start}
+    invitationLabel={rotate.onlyInvitation}
+    invitationHref={invitationHref}
+  />
+</figure>
+
+<script>
+  import { mountStory } from './scripts/story';
+
+  document.addEventListener('astro:page-load', mountStory);
+</script>

@@ -1,0 +1,9 @@
+---
+import { getSiteConfig } from '@ancla/content';
+import { defaultLocale } from 'src/i18n/config';
+import ChristmasPage from 'src/sections/christmas/ChristmasPage';
+
+const site = Astro.locals.site ?? (await getSiteConfig());
+---
+
+<ChristmasPage locale={defaultLocale} {site} />

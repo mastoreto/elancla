@@ -1,0 +1,76 @@
+{
+  "seo": {
+    "title": "Navidad en El Ancla: estás invitado",
+    "description": "Celebra con nosotros el nacimiento de Jesús. Una noche de Navidad con coro y pesebre en Iglesia Bautista El Ancla, Montevideo.",
+    "keywords": [
+      "navidad montevideo",
+      "pesebre viviente",
+      "coro de navidad",
+      "iglesia bautista El Ancla"
+    ]
+  },
+  "eyebrow": "Navidad en El Ancla",
+  "title": "Te invitamos a celebrar el nacimiento de Jesús",
+  "verse": [
+    "Porque nos ha nacido un niño,",
+    "se nos ha concedido un hijo;",
+    "la soberanía reposará sobre sus hombros,",
+    "y se le darán estos nombres:",
+    "Consejero admirable, Dios fuerte,",
+    "Padre eterno,",
+    "Príncipe de paz."
+  ],
+  "verseReference": "Isaías 9:6",
+  "story": {
+    "label": "Animación del nacimiento de Jesús: la estrella sobre los pastores, los reyes que la siguen, Herodes en su palacio, el encuentro en el pesebre y Jesús visto desde arriba.",
+    "skip": "Saltar",
+    "replay": "Ver de nuevo",
+    "rotate": {
+      "title": "Gira tu celular",
+      "body": "La historia se ve mejor en horizontal y a pantalla completa.",
+      "start": "Comenzar",
+      "onlyInvitation": "Ver solo la invitación"
+    }
+  },
+  "details": {
+    "day": "Día",
+    "time": "Hora",
+    "place": "Lugar",
+    "activities": ["Coro de Navidad", "Pesebre"],
+    "directions": "Cómo llegar",
+    "mapTitle": "Mapa con la ubicación de la iglesia"
+  },
+  "schema": {
+    "eventName": "Navidad en El Ancla",
+    "eventDescription": "Noche de Navidad con coro y pesebre para celebrar el nacimiento de Jesús."
+  },
+  "music": {
+    "play": "Reproducir música",
+    "pause": "Pausar música"
+  },
+  "tour": {
+    "scrollCue": "Desliza",
+    "detailsEyebrow": "Cuándo y dónde",
+    "detailsTitle": "Sigue la estrella",
+    "nightEyebrow": "Esa noche",
+    "nightTitle": "Cantamos y contemplamos",
+    "choir": {
+      "title": "Coro de Navidad",
+      "body": "Las voces de la iglesia cantan la llegada de Jesús."
+    },
+    "nativity": {
+      "title": "Pesebre",
+      "body": "La historia de esa noche, para verla de cerca con toda la familia."
+    },
+    "finaleEyebrow": "Navidad en El Ancla",
+    "finaleTitle": "Te esperamos",
+    "finaleBody": "Ven con tu familia y tus amigos. La entrada es libre.",
+    "share": {
+      "title": "Comparte la invitación",
+      "shareImage": "Compartir imagen",
+      "download": "Descargar imagen",
+      "fileName": "invitacion-navidad-el-ancla.png",
+      "text": "Te invito a la Navidad en El Ancla"
+    }
+  }
+}

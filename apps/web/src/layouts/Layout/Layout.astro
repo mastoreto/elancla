@@ -71,6 +71,8 @@ interface Props {
   footer?: boolean | 'dark';
   /** Show the announcements modal; off on pages that must stay quiet (404, newsletter links). */
   announcements?: boolean;
+  /** Render the site nav; off on standalone, full-screen pages (the Christmas invitation). */
+  nav?: boolean;
 }
 
 const {
@@ -89,6 +91,7 @@ const {
   languageAlternates: languageAlternatesProp,
   footer = true,
   announcements: showAnnouncements = true,
+  nav = true,
 } = Astro.props;
 
 const locale = localeProp ?? getLocaleFromUrl(Astro.url);
@@ -394,13 +397,15 @@ const layout = {
     <GoogleTagManager part="body" enabled={analyticsEnabled} />
     <LoadingOverlay />
     <div id="readprog" class={layout.readprog}></div>
-    <Nav
-      locale={locale}
-      status={site.status}
-      sections={site.sections}
-      liveLabel={liveLabel}
-      challenge={site.challenge}
-    />
+    {nav && (
+      <Nav
+        locale={locale}
+        status={site.status}
+        sections={site.sections}
+        liveLabel={liveLabel}
+        challenge={site.challenge}
+      />
+    )}
     {
       site.status === 'online' && !sectionMaintenance ? (
         <>

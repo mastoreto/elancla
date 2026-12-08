@@ -1,0 +1,86 @@
+---
+// Last stop: "We'll be waiting for you", every detail at once, the church on the map and the
+// buttons to share the invitation. The guide star settles over the title.
+import { cn } from '@ancla/utils';
+import { TOUR_BODY, TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
+import StarMark from '../StarMark';
+import ShareInvitation, {
+  type ShareInvitationProps,
+} from './components/ShareInvitation';
+
+interface Fact {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  body: string;
+  facts: Fact[];
+  activities: readonly string[];
+  share: ShareInvitationProps;
+}
+
+const { eyebrow, title, body, facts, activities, share } = Astro.props;
+
+const tourFinaleChristmasPage = {
+  container: cn(TOUR_SECTION, 'gap-12 pb-28'),
+  grid: cn(
+    'grid items-start gap-[clamp(2rem,5vw,5rem)]',
+    'grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] max-lg:grid-cols-1'
+  ),
+  copy: cn('grid gap-8'),
+  heading: cn('grid gap-3'),
+  eyebrow: cn(TOUR_KICKER),
+  title: cn(TOUR_TITLE),
+  body: cn(TOUR_BODY),
+  facts: cn(
+    'grid grid-cols-3 gap-6 border-t border-obra-cream/20 pt-7 max-sm:grid-cols-1'
+  ),
+  fact: cn('grid content-start gap-1.5'),
+  label: cn(TOUR_KICKER),
+  value: cn(
+    'font-obra-serif-regular text-[1.375rem] leading-tight text-obra-cream'
+  ),
+  activities: cn('flex flex-wrap gap-2.5'),
+  activity: cn(
+    'inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-christmas-gold/70',
+    'px-5 font-obra-sans-bold text-obra-cream'
+  ),
+  activityStar: cn('size-3 text-christmas-gold'),
+  aside: cn('grid gap-8'),
+};
+---
+
+<section class={tourFinaleChristmasPage.container}>
+  <div class={tourFinaleChristmasPage.grid}>
+    <div class={tourFinaleChristmasPage.copy}>
+      <div class={tourFinaleChristmasPage.heading} data-reveal data-star-anchor="left">
+        <p class={tourFinaleChristmasPage.eyebrow}>{eyebrow}</p>
+        <h2 class={tourFinaleChristmasPage.title}>{title}</h2>
+        <p class={tourFinaleChristmasPage.body}>{body}</p>
+      </div>
+      <dl class={tourFinaleChristmasPage.facts} data-reveal>
+        {facts.map((fact) => (
+          <div class={tourFinaleChristmasPage.fact}>
+            <dt class={tourFinaleChristmasPage.label}>{fact.label}</dt>
+            <dd class={tourFinaleChristmasPage.value}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul class={tourFinaleChristmasPage.activities} data-reveal>
+        {activities.map((activity) => (
+          <li class={tourFinaleChristmasPage.activity}>
+            <StarMark class={tourFinaleChristmasPage.activityStar} />
+            {activity}
+          </li>
+        ))}
+      </ul>
+      <div data-reveal><ShareInvitation {...share} /></div>
+    </div>
+    <div class={tourFinaleChristmasPage.aside} data-reveal>
+      <slot name="map" />
+    </div>
+  </div>
+</section>
