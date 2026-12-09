@@ -28,7 +28,8 @@
     "replay": "Ver de nuevo",
     "rotate": {
       "title": "La historia de Navidad",
-      "body": "Mírala en pantalla completa y, en el celular, en horizontal.",
+      "body": "Gira el celular y toca «Ver la historia»: se verá en pantalla completa y con música.",
+      "bodyReady": "Toca la pantalla para comenzar: se verá en pantalla completa y con música.",
       "start": "Ver la historia",
       "resume": "Gira tu celular para seguir viendo la historia.",
       "onlyInvitation": "Ver solo la invitación"

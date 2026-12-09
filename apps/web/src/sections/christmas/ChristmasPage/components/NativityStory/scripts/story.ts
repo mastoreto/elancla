@@ -21,7 +21,6 @@ interface StoryElements {
   stage: SVGSVGElement;
   skip: HTMLElement;
   hint: HTMLElement;
-  start: HTMLElement;
   pause: HTMLElement;
   hintSkip: HTMLElement;
   replay: HTMLElement;
@@ -41,7 +40,6 @@ function findElements(): StoryElements | null {
     stage: inStory<SVGSVGElement>('svg'),
     skip: inStory<HTMLElement>('[data-story-skip]'),
     hint: inStory<HTMLElement>('[data-rotate-hint]'),
-    start: inStory<HTMLElement>('[data-rotate-start]'),
     pause: inStory<HTMLElement>('[data-rotate-pause]'),
     hintSkip: inStory<HTMLElement>('[data-rotate-skip]'),
     replay: inPage<HTMLElement>('[data-story-replay]'),
@@ -170,7 +168,8 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     els.root.dataset.started = '';
     document.dispatchEvent(new CustomEvent(STORY_START_EVENT));
   };
-  // Full screen needs a tap, so the story always opens on the start screen.
+  // The story only starts on a tap ("Watch the story"): browsers allow sound and full screen
+  // only after one, so turning the phone alone never starts it.
   const begin = (): void => {
     tl.pause(WAITING_FRAME);
     els.skip.hidden = true;
@@ -192,16 +191,6 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     await enterLandscape(els.root);
     if (!playing) play(WAITING_FRAME);
   };
-  // Turning the phone sideways on the start screen also starts the story (what the screen asks
-  // for, and the only way on iPhone, where a tap cannot go full screen anyway). Without a tap
-  // the browser keeps the page as it is: no full screen.
-  const onOrientation = (): void => {
-    if (!playing && !els.hint.hidden && !upright.matches) {
-      play(WAITING_FRAME);
-      return;
-    }
-    guardOrientation();
-  };
 
   tl.eventCallback('onComplete', () => {
     els.skip.hidden = true;
@@ -212,14 +201,19 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     event.preventDefault();
     skip();
   });
-  els.start.addEventListener('click', onStart);
+  // The whole start screen takes the tap (the button included), except "only the invitation".
+  const onHintTap = (event: Event): void => {
+    if ((event.target as Element).closest('[data-rotate-skip]')) return;
+    onStart();
+  };
+  els.hint.addEventListener('click', onHintTap);
   els.replay.addEventListener('click', replay);
-  upright.addEventListener('change', onOrientation);
+  upright.addEventListener('change', guardOrientation);
 
   const destroy = (): void => {
     tl.kill();
     gsap.killTweensOf(els.root);
-    upright.removeEventListener('change', onOrientation);
+    upright.removeEventListener('change', guardOrientation);
     document.documentElement.classList.remove(SCROLL_LOCK);
   };
   return { present, begin, destroy };
