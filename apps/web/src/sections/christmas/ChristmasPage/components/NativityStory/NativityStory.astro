@@ -22,6 +22,7 @@ interface Props {
   verseReference: string;
   skipLabel: string;
   rotate: {
+    eyebrow: string;
     title: string;
     body: string;
     start: string;
@@ -115,6 +116,7 @@ const nativityStoryChristmasPage = {
   </figcaption>
 
   <RotateHint
+    eyebrow={rotate.eyebrow}
     title={rotate.title}
     body={rotate.body}
     startLabel={rotate.start}

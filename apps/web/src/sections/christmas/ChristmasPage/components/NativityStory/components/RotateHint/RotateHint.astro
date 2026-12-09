@@ -1,10 +1,13 @@
 ---
-// Shown before the story: the tap on "Watch the story" is what lets the browser go full screen
-// and lock landscape (Android). On a phone it also shows the turning phone.
+// The story's opening frame, waiting: the starry sky of the first scene shows through, with the
+// title and "Watch the story" over it. The tap goes full screen in landscape (Android) and the
+// story carries on from this very frame, so the start screen is already part of it. On a phone
+// it also shows the turning phone; turning it starts the story too.
 import { cn } from '@ancla/utils';
 import Button from 'src/components/ui/Button';
 
 interface Props {
+  eyebrow: string;
   title: string;
   body: string;
   startLabel: string;
@@ -12,21 +15,32 @@ interface Props {
   invitationHref: string;
 }
 
-const { title, body, startLabel, invitationLabel, invitationHref } =
+const { eyebrow, title, body, startLabel, invitationLabel, invitationHref } =
   Astro.props;
 
 const rotateHintNativityStory = {
   container: cn(
-    'absolute inset-0 z-20 grid place-content-center justify-items-center gap-5',
-    'bg-christmas-night/95 px-8 text-center text-obra-cream'
+    'absolute inset-0 z-20 grid place-content-center justify-items-center gap-4 px-8 text-center',
+    'bg-[radial-gradient(ellipse_at_center,rgb(22_33_63/0.7),rgb(22_33_63/0.35)_55%,transparent_80%)]',
+    'text-obra-cream [text-shadow:0_2px_12px_rgb(0_0_0/0.5)]'
   ),
   phone: cn(
-    'hidden h-20 w-12 animate-rotate-hint text-christmas-gold pointer-coarse:block'
+    'hidden h-16 w-10 animate-rotate-hint text-christmas-gold pointer-coarse:block'
   ),
-  title: cn('font-obra-serif text-3xl text-balance'),
-  body: cn('max-w-[28ch] font-obra-sans text-base text-obra-cream/80'),
+  eyebrow: cn(
+    'font-obra-sans-bold text-xs tracking-[0.2em] text-christmas-gold uppercase md:text-sm'
+  ),
+  title: cn(
+    'font-obra-serif text-4xl leading-none text-balance md:text-6xl',
+    // The display face's "ri" ligature reads as a stray accent at this size.
+    '[font-variant-ligatures:none]'
+  ),
+  body: cn(
+    'max-w-[30ch] font-obra-sans text-base text-obra-cream/85 md:text-lg'
+  ),
+  start: cn('mt-2 animate-pulse motion-reduce:animate-none'),
   link: cn(
-    'font-obra-sans text-sm text-obra-cream/80 underline underline-offset-4'
+    'font-obra-sans text-sm text-obra-cream/75 underline underline-offset-4'
   ),
 };
 ---
@@ -36,8 +50,9 @@ const rotateHintNativityStory = {
     <rect x="1" y="1" width="22" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
     <rect x="9" y="34" width="6" height="2" rx="1" fill="currentColor" />
   </svg>
+  <p class={rotateHintNativityStory.eyebrow}>{eyebrow}</p>
   <p class={rotateHintNativityStory.title}>{title}</p>
   <p class={rotateHintNativityStory.body}>{body}</p>
-  <Button variant="primary" arrow data-rotate-start>{startLabel}</Button>
+  <Button variant="primary" arrow arrowGlyph="▶" class={rotateHintNativityStory.start} data-rotate-start>{startLabel}</Button>
   <a href={invitationHref} class={rotateHintNativityStory.link} data-rotate-skip>{invitationLabel}</a>
 </div>

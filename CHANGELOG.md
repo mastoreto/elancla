@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.8](https://github.com/mastoreto/elancla/compare/v0.2.7...v0.2.8) (2026-12-09)
+
+### Features
+
+* **web:** a gentler face for the child and walking animals in the story video ([a3b198e](https://github.com/mastoreto/elancla/commit/a3b198e50ed4c9ecf3f7529448411ef0b1a37564))
+* **web:** animate the camels' and sheep's legs while they walk ([2c8b0c6](https://github.com/mastoreto/elancla/commit/2c8b0c6a444bb4bb74db66ccfe3d7d2a1b59b6bc))
+* **web:** animate the myrrh's scent and give the camels a long muzzle ([f9aad9a](https://github.com/mastoreto/elancla/commit/f9aad9ad97d8285a20e37e6d784b391d1c03006a))
+* **web:** draw the desert, the wise men, the shepherds and the stable on the share image ([c160ce3](https://github.com/mastoreto/elancla/commit/c160ce3eac80633afb43d0754496e364116745e2))
+* **web:** let visitors download the Christmas story video ([0ac707d](https://github.com/mastoreto/elancla/commit/0ac707d867c232b0e696bb283f44bb027f911343))
+* **web:** raise every Christmas scene to the gaze and palace quality bar ([146edbd](https://github.com/mastoreto/elancla/commit/146edbdaae0b4f24fa0de56f89743b05b9d8908f))
+* **web:** refresh the Christmas story video with the new figures and desert ([917053a](https://github.com/mastoreto/elancla/commit/917053ad8a1f8bd17fb2ca97960d54a5b064efd4))
+* **web:** richer aerial nativity and a story video that ends at the stable ([825b04f](https://github.com/mastoreto/elancla/commit/825b04fae7a2ab664a30fed2f0b5ac51f71bfda5))
+* **web:** show the child feet first in the gaze scene and complete the figures ([5bd60c8](https://github.com/mastoreto/elancla/commit/5bd60c874a0a5bd363d726c5bb26a46439eeeb97))
+* **web:** start the Christmas story full screen, end it upright and remember it was seen ([5a748e2](https://github.com/mastoreto/elancla/commit/5a748e290ece2e07bedb9232d9f9d2d944dc9ea8))
+* **web:** story video shows how to watch the animated invitation ([f87ea39](https://github.com/mastoreto/elancla/commit/f87ea397b1ad9ec0591e91013fed42a06178194f))
+
+### Bug Fixes
+
+* **web:** always leave full screen and hide the story when it ends ([2ee6ced](https://github.com/mastoreto/elancla/commit/2ee6ced31fb1f6f5dc9f5aa433024e5e13636e1f))
+* **web:** compact replay button on phones and restart the song with the story ([294f735](https://github.com/mastoreto/elancla/commit/294f7352a5f9646ef0a97990ee209a92f563490a))
+* **web:** draw real beards and give Herod a palace hall ([ddbefc0](https://github.com/mastoreto/elancla/commit/ddbefc0505c1ec733668e4d95ca0df70848c24e3))
+* **web:** draw the camels as real dromedaries ([f942b84](https://github.com/mastoreto/elancla/commit/f942b84af724f0dfa74fda34beee8f625aaf0282))
+* **web:** draw the child as a newborn boy ([2d70f41](https://github.com/mastoreto/elancla/commit/2d70f413a8dd50ce4d922e34603e89132521acc5))
+* **web:** give the camels a muzzle and every figure both eyes ([3ab7259](https://github.com/mastoreto/elancla/commit/3ab7259b5be43897025e4ddb0a452b3c08f7f3f3))
+* **web:** move the rising scent from the myrrh to the frankincense ([acb05ee](https://github.com/mastoreto/elancla/commit/acb05ee6f4a8963bfb5713cbc7a630c3b4d3f897))
+* **web:** replay the story reliably and keep it in landscape while it plays ([0297ed5](https://github.com/mastoreto/elancla/commit/0297ed5a80cf072e922155fc5e5c03ce5ee76887))
+* **web:** start the story when the phone is turned sideways on the start screen ([f15e46e](https://github.com/mastoreto/elancla/commit/f15e46e8551cdfee3b49c827d30721399ae19c1c))
+
 ## [0.2.7](https://github.com/mastoreto/elancla/compare/v0.2.6...v0.2.7) (2026-12-08)
 
 ### Features

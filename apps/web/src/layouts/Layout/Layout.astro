@@ -73,6 +73,8 @@ interface Props {
   announcements?: boolean;
   /** Render the site nav; off on standalone, full-screen pages (the Christmas invitation). */
   nav?: boolean;
+  /** Themes the loading screen for a page with its own identity (the Christmas invitation). */
+  loaderTheme?: 'christmas';
 }
 
 const {
@@ -92,6 +94,7 @@ const {
   footer = true,
   announcements: showAnnouncements = true,
   nav = true,
+  loaderTheme,
 } = Astro.props;
 
 const locale = localeProp ?? getLocaleFromUrl(Astro.url);
@@ -176,7 +179,7 @@ const layout = {
 ---
 
 <!doctype html>
-<html lang={getHtmlLang(locale)}>
+<html lang={getHtmlLang(locale)} data-loader-theme={loaderTheme}>
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />

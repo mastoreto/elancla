@@ -12,8 +12,18 @@ const LOADER_WIDTH = '[--ldr-w:clamp(130px,21vw,300px)]';
 const loadingOverlay = {
   container: cn(
     'pointer-events-none fixed inset-0 z-9999 bg-obra-warm',
+    // The Christmas invitation themes the loader: night ground, gold anchor, a star over it.
+    'in-[[data-loader-theme=christmas]]:bg-christmas-night',
+    'in-[[data-loader-theme=christmas]]:bg-[radial-gradient(circle_at_50%_30%,rgb(231_178_76/0.22),transparent_45%)]',
     SHOWN_WHEN_ACTIVE
   ),
+  star: cn(
+    'absolute top-[calc(50%-clamp(130px,21vw,300px)*0.635-clamp(70px,9vw,120px))] left-1/2',
+    'hidden size-[clamp(48px,6vw,80px)] -translate-x-1/2 text-christmas-gold',
+    'in-[[data-loader-theme=christmas]]:block'
+  ),
+  starGlow: cn('origin-center animate-star-pulse [transform-box:fill-box]'),
+  starRays: cn('origin-center animate-star-shine [transform-box:fill-box]'),
   ldrCap: cn(
     'absolute inset-x-0 top-[calc(50%+clamp(130px,21vw,300px)*0.635+24px)] flex flex-col',
     'items-center font-obra-sans-bold font-bold text-obra-cream opacity-0'
@@ -22,6 +32,7 @@ const loadingOverlay = {
   ldrAnchor: cn(
     'pointer-events-none fixed top-[calc(50%-var(--ldr-w)*0.635-10px)]',
     'left-[calc(50%-var(--ldr-w)/2)] z-10000 w-(--ldr-w) text-obra-cream opacity-0',
+    'in-[[data-loader-theme=christmas]]:text-christmas-gold',
     '[filter:drop-shadow(0_22px_36px_rgba(21,21,21,0.25))]',
     LOADER_WIDTH,
     SHOWN_WHEN_ACTIVE
@@ -45,6 +56,19 @@ const loadingOverlay = {
   data-site-loader
   transition:persist
 >
+  <!-- Christmas only: the star shining over the anchor while it is drawn. -->
+  <svg class={loadingOverlay.star} viewBox="-12 -12 24 24" overflow="visible" aria-hidden="true">
+    <defs>
+      <radialGradient id="ldr-star-glow">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.55" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle class={loadingOverlay.starGlow} r="12" fill="url(#ldr-star-glow)" />
+    <path class={loadingOverlay.starRays} d="M0 -12 V12 M-12 0 H12" stroke="currentColor" stroke-width="0.5" opacity="0.7" />
+    <path d="M0 -8 L1.8 -1.8 L8 0 L1.8 1.8 L0 8 L-1.8 1.8 L-8 0 L-1.8 -1.8 Z" fill="currentColor" />
+    <circle r="1.2" fill="#fff6dc" />
+  </svg>
   <div
     class={loadingOverlay.ldrCap}
     data-ldr-cap
