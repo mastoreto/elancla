@@ -52,8 +52,14 @@ export async function mountMusic(): Promise<void> {
     setPressed(toggle, false);
     fadeOut(sound);
   };
+  let storyStarts = 0;
+  // Each time the story starts, the song starts with it (from the offset), so a replay keeps the
+  // lyrics in step with the scenes. A visitor who paused it keeps it paused.
   const onStoryStart = (): void => {
-    if (!pausedByVisitor && !wanted) play();
+    storyStarts += 1;
+    if (pausedByVisitor) return;
+    if (storyStarts > 1) sound.seek(SONG_OFFSET_S);
+    if (!wanted) play();
   };
 
   toggle.addEventListener('click', () => {

@@ -18,7 +18,13 @@ const { eyebrow, title, scrollCue, replayLabel } = Astro.props;
 
 const tourHeroChristmasPage = {
   container: cn(TOUR_SECTION, 'gap-10 pt-8 md:pt-10'),
-  topBar: cn('flex items-start justify-between gap-4'),
+  topBar: cn('flex items-center justify-between gap-4'),
+  // On a phone the replay pill stays on one line and compact beside the logo.
+  replay: cn(
+    'shrink-0 whitespace-nowrap',
+    'max-sm:min-h-10 max-sm:gap-1.5 max-sm:pr-1.5 max-sm:pl-4 max-sm:text-sm'
+  ),
+  replayDot: cn('max-sm:size-7'),
   body: cn('grid items-center gap-10 md:grid-cols-2 md:gap-16'),
   artFrame: cn('relative isolate mx-auto aspect-[3/4] w-[min(64vw,22rem)]'),
   // The manger's living light: slow rays turning behind it and a warm aura that breathes.
@@ -51,7 +57,17 @@ const tourHeroChristmasPage = {
 <section class={tourHeroChristmasPage.container} aria-labelledby="christmas-title">
   <div class={tourHeroChristmasPage.topBar}>
     <slot name="brand" />
-    <Button variant="light" arrow arrowGlyph="↻" data-story-replay hidden>{replayLabel}</Button>
+    <Button
+      variant="light"
+      arrow
+      arrowGlyph="↻"
+      class={tourHeroChristmasPage.replay}
+      dotClass={tourHeroChristmasPage.replayDot}
+      data-story-replay
+      hidden
+    >
+      {replayLabel}
+    </Button>
   </div>
 
   <div class={tourHeroChristmasPage.body}>
