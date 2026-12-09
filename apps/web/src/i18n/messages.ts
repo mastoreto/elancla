@@ -3,6 +3,7 @@ import { defaultLocale, type Locale } from './config';
 import enAnnouncements from './messages/en/announcements.json';
 import enBlog from './messages/en/blog.json';
 import enCalendar from './messages/en/calendar.json';
+import enChristmas from './messages/en/christmas.json';
 import enConfession from './messages/en/confession.json';
 import enContentPages from './messages/en/content-pages.json';
 import enFooter from './messages/en/footer.json';
@@ -21,6 +22,7 @@ import enVisit from './messages/en/visit.json';
 import esAnnouncements from './messages/es/announcements.json';
 import esBlog from './messages/es/blog.json';
 import esCalendar from './messages/es/calendar.json';
+import esChristmas from './messages/es/christmas.json';
 import esConfession from './messages/es/confession.json';
 import esContentPages from './messages/es/content-pages.json';
 import esFooter from './messages/es/footer.json';
@@ -39,6 +41,7 @@ import esVisit from './messages/es/visit.json';
 import ptAnnouncements from './messages/pt/announcements.json';
 import ptBlog from './messages/pt/blog.json';
 import ptCalendar from './messages/pt/calendar.json';
+import ptChristmas from './messages/pt/christmas.json';
 import ptConfession from './messages/pt/confession.json';
 import ptContentPages from './messages/pt/content-pages.json';
 import ptFooter from './messages/pt/footer.json';
@@ -61,6 +64,7 @@ export const messages = {
     bibleBooks: BIBLE_BOOK_NAMES.es,
     blog: esBlog,
     calendar: esCalendar,
+    christmas: esChristmas,
     confession: esConfession,
     contentPages: esContentPages,
     footer: esFooter,
@@ -82,6 +86,7 @@ export const messages = {
     bibleBooks: BIBLE_BOOK_NAMES.pt,
     blog: ptBlog,
     calendar: ptCalendar,
+    christmas: ptChristmas,
     confession: ptConfession,
     contentPages: ptContentPages,
     footer: ptFooter,
@@ -103,6 +108,7 @@ export const messages = {
     bibleBooks: BIBLE_BOOK_NAMES.en,
     blog: enBlog,
     calendar: enCalendar,
+    christmas: enChristmas,
     confession: enConfession,
     contentPages: enContentPages,
     footer: enFooter,

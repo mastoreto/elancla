@@ -1,0 +1,27 @@
+---
+// Scene 1: the sky lights up, the star dazzles, then the camera pulls back to the shepherds.
+import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
+---
+
+<g data-scene="star" opacity="0">
+  <g data-camera>
+    <use href="#nv-sky" width="360" height="200" />
+    <use href="#nv-sky" x="40" y="60" width="300" height="160" opacity="0.5" />
+    <rect width="360" height="200" fill="url(#nv-horizon)" />
+    <circle data-flare cx="241" cy="31" r="90" fill="url(#nv-flare)" />
+    <use data-star href="#nv-star" x="229" y="19" width="24" height="24" />
+    <!-- Far hills, then the shepherds' hill with grass tufts, lit by their fire. -->
+    <path d="M0 140 Q90 112 180 132 T360 118 V200 H0 Z" fill={c.dusk} opacity="0.55" />
+    <path d="M0 160 Q120 120 240 150 T360 140 V200 H0 Z" fill="url(#nv-ground)" />
+    <path d="M30 152 l2 -4 l1 4 M128 138 l2 -4 l1 4 M214 143 l2 -4 l1 4 M300 146 l2 -4 l1 4 M60 146 l2 -3 l1 3" stroke={c.dusk} stroke-width="0.9" fill="none" />
+    <circle cx="161" cy="136" r="46" fill="url(#nv-window)" />
+    <use href="#nv-fire" x="150" y="123" width="22" height="18" />
+    <use href="#nv-shepherd" x="70" y="97" width="26" height="46" color={c.shepherdBrown} />
+    <use href="#nv-shepherd" x="104" y="100" width="22" height="40" color={c.shepherdGreen} />
+    <use href="#nv-shepherd" x="186" y="104" width="22" height="40" color={c.shepherdRust} />
+    <use href="#nv-sheep" x="226" y="135" width="24" height="16" />
+    <use href="#nv-sheep" x="252" y="143" width="20" height="14" />
+    <use href="#nv-sheep" x="40" y="133" width="22" height="15" />
+    <use href="#nv-sheep" x="276" y="149" width="18" height="12" />
+  </g>
+</g>

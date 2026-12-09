@@ -1,0 +1,43 @@
+---
+// Shown before the story: the tap on "Watch the story" is what lets the browser go full screen
+// and lock landscape (Android). On a phone it also shows the turning phone.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+
+interface Props {
+  title: string;
+  body: string;
+  startLabel: string;
+  invitationLabel: string;
+  invitationHref: string;
+}
+
+const { title, body, startLabel, invitationLabel, invitationHref } =
+  Astro.props;
+
+const rotateHintNativityStory = {
+  container: cn(
+    'absolute inset-0 z-20 grid place-content-center justify-items-center gap-5',
+    'bg-christmas-night/95 px-8 text-center text-obra-cream'
+  ),
+  phone: cn(
+    'hidden h-20 w-12 animate-rotate-hint text-christmas-gold pointer-coarse:block'
+  ),
+  title: cn('font-obra-serif text-3xl text-balance'),
+  body: cn('max-w-[28ch] font-obra-sans text-base text-obra-cream/80'),
+  link: cn(
+    'font-obra-sans text-sm text-obra-cream/80 underline underline-offset-4'
+  ),
+};
+---
+
+<div class={rotateHintNativityStory.container} data-rotate-hint hidden>
+  <svg class={rotateHintNativityStory.phone} viewBox="0 0 24 40" aria-hidden="true">
+    <rect x="1" y="1" width="22" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+    <rect x="9" y="34" width="6" height="2" rx="1" fill="currentColor" />
+  </svg>
+  <p class={rotateHintNativityStory.title}>{title}</p>
+  <p class={rotateHintNativityStory.body}>{body}</p>
+  <Button variant="primary" arrow data-rotate-start>{startLabel}</Button>
+  <a href={invitationHref} class={rotateHintNativityStory.link} data-rotate-skip>{invitationLabel}</a>
+</div>

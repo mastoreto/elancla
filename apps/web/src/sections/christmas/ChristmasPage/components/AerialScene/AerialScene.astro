@@ -1,0 +1,159 @@
+---
+// The stable seen from above, as the star sees it: scene 7c of the story and the tour opening.
+// In the story it opens on the child (180, 100), pulls back to everyone around him and stays as
+// the resting frame, visible without JavaScript.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+
+const KINGS = [
+  {
+    robe: { cx: 262, cy: 74 },
+    gift: { href: '#nv-gold', x: 234, y: 68, width: 12, height: 10 },
+  },
+  {
+    robe: { cx: 270, cy: 102 },
+    gift: { href: '#nv-incense', x: 234, y: 94, width: 12, height: 20 },
+  },
+  {
+    robe: { cx: 262, cy: 130 },
+    gift: { href: '#nv-myrrh', x: 236, y: 124, width: 9, height: 12 },
+  },
+];
+const SHEPHERDS = [
+  { cx: 106, cy: 76, robe: c.shepherdBrown },
+  { cx: 100, cy: 118, robe: c.shepherdGreen },
+];
+const SHEEP = [
+  { cx: 62, cy: 100 },
+  { cx: 66, cy: 140 },
+  { cx: 128, cy: 168 },
+];
+---
+
+<g data-scene="aerial">
+  <g data-camera>
+    <rect width="360" height="200" fill={c.floor} />
+    <rect width="360" height="200" fill="url(#nv-straw)" />
+    <circle cx="180" cy="100" r="150" fill="url(#nv-flare)" opacity="0.55" />
+    <circle cx="180" cy="100" r="62" fill="url(#nv-window)" />
+
+    <!-- Ox lying on the left, its head turned to the manger: hide, spine light, horns, muzzle. -->
+    <ellipse cx="114" cy="42" rx="28" ry="14" fill="url(#nv-contact)" />
+    <ellipse cx="100" cy="30" rx="6" ry="3" fill={c.oxHide} /><ellipse cx="100" cy="48" rx="6" ry="3" fill={c.oxHide} />
+    <ellipse cx="112" cy="38" rx="24" ry="11" fill={c.oxHide} />
+    <path d="M92 38 Q112 34 132 38" stroke={c.oxMuzzle} stroke-opacity="0.35" stroke-width="2.4" fill="none" stroke-linecap="round" />
+    <path d="M88 38 Q82 40 80 46" stroke={c.oxHide} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    <ellipse cx="140" cy="37" rx="8.5" ry="6.4" fill={c.oxHide} />
+    <ellipse cx="146.5" cy="37" rx="3.6" ry="4.2" fill={c.oxMuzzle} />
+    <path d="M138 31 Q142 24 148 26 M138 43 Q142 50 148 48" stroke={c.cream} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    <ellipse cx="134.6" cy="30.6" rx="2.4" ry="1.4" fill={c.oxHide} /><ellipse cx="134.6" cy="43.4" rx="2.4" ry="1.4" fill={c.oxHide} />
+
+    <!-- Donkey lying on the right, facing the manger: grey coat, dark mane, long ears. -->
+    <ellipse cx="250" cy="40" rx="26" ry="13" fill="url(#nv-contact)" />
+    <ellipse cx="262" cy="28" rx="5" ry="2.6" fill={c.donkeyCoat} /><ellipse cx="262" cy="45" rx="5" ry="2.6" fill={c.donkeyCoat} />
+    <ellipse cx="252" cy="36" rx="22" ry="10" fill={c.donkeyCoat} />
+    <path d="M234 36 H270" stroke={c.donkeyMane} stroke-width="2.2" stroke-linecap="round" />
+    <path d="M274 36 Q280 38 281 44" stroke={c.donkeyCoat} stroke-width="1.4" fill="none" stroke-linecap="round" />
+    <ellipse cx="226" cy="36" rx="7.4" ry="5.4" fill={c.donkeyCoat} />
+    <ellipse cx="220.6" cy="36" rx="3.4" ry="3.6" fill={c.donkeyMuzzle} />
+    <path d="M229 32 L223 22 L231 30 Z M229 40 L223 50 L231 42 Z" fill={c.donkeyCoat} />
+    <path d="M228.4 31 L225 25.6 M228.4 41 L225 46.4" stroke={c.donkeyMane} stroke-width="0.8" />
+
+    <!-- Joseph at the head of the manger, hooded, leaning on his staff. -->
+    <ellipse cx="192" cy="70" rx="20" ry="13" fill="url(#nv-contact)" />
+    <path d="M214 48 V90" stroke={c.woodDark} stroke-width="2.2" stroke-linecap="round" />
+    <path d="M214 48 Q214 43 210 44" stroke={c.woodDark} stroke-width="2.2" fill="none" stroke-linecap="round" />
+    <ellipse cx="190" cy="66" rx="17" ry="10" fill={c.joseph} />
+    <path d="M176 66 Q190 60 204 66" stroke={c.silhouette} stroke-opacity="0.25" stroke-width="1.4" fill="none" />
+    <ellipse cx="207" cy="70" rx="3" ry="2.2" fill={c.joseph} /><circle cx="211.6" cy="70.6" r="2" fill={c.skin} />
+    <circle cx="190" cy="68" r="7.4" fill={c.hood} />
+    <circle cx="190" cy="68" r="7.4" fill="none" stroke={c.goldLight} stroke-opacity="0.45" stroke-width="0.8" />
+    <ellipse cx="190" cy="66" rx="17" ry="10" fill="none" stroke={c.goldLight} stroke-opacity="0.3" stroke-width="0.8" />
+    <path d="M184 64 Q190 61 196 64" stroke={c.joseph} stroke-width="1" fill="none" />
+
+    <!-- Mary at the foot, her veil edged in cream, hands joined towards the child. -->
+    <ellipse cx="170" cy="142" rx="21" ry="14" fill="url(#nv-contact)" />
+    <ellipse cx="168" cy="138" rx="17" ry="11" fill={c.mary} />
+    <circle cx="168" cy="132" r="8" fill={c.mary} />
+    <circle cx="168" cy="132" r="8" fill="none" stroke={c.maryTrim} stroke-width="1" />
+    <circle cx="168" cy="132" r="4.4" fill={c.maryLight} />
+    <path d="M166 124 L168 120.6 L170 124 Z" fill={c.skinMary} />
+
+    <path d="M82 58 L98 98" stroke={c.woodDark} stroke-width="1.8" stroke-linecap="round" />
+    <path d="M82 58 Q79 54 82 52" stroke={c.woodDark} stroke-width="1.8" fill="none" stroke-linecap="round" />
+    {SHEPHERDS.map(({ cx, cy, robe }) => (
+      <g>
+        <ellipse cx={cx + 2} cy={cy + 3} rx="12" ry="16" fill="url(#nv-contact)" />
+        <ellipse cx={cx} cy={cy} rx="10" ry="15" fill={robe} />
+        <path d={`M${cx - 7} ${cy + 6} Q${cx} ${cy + 3} ${cx + 7} ${cy + 6}`} stroke={c.sand} stroke-width="1.6" fill="none" opacity="0.8" />
+        <ellipse cx={cx + 9} cy={cy - 5} rx="3" ry="2" fill={robe} /><circle cx={cx + 12} cy={cy - 5} r="1.8" fill={c.skin} />
+        <!-- Headcloth from above, with its band. -->
+        <circle cx={cx + 2} cy={cy} r="6.5" fill={c.headcloth} />
+        <circle cx={cx + 2} cy={cy} r="4.4" fill="none" stroke={c.wood} stroke-width="1.2" />
+      </g>
+    ))}
+    {SHEEP.map(({ cx, cy }) => (
+      <g>
+        <ellipse cx={cx + 1} cy={cy + 2} rx="13" ry="8" fill="url(#nv-contact)" />
+        <ellipse cx={cx} cy={cy} rx="11" ry="7" fill={c.woolShade} />
+        <circle cx={cx - 5} cy={cy - 2.4} r="3.6" fill={c.wool} /><circle cx={cx + 1} cy={cy - 3} r="3.8" fill={c.wool} />
+        <circle cx={cx + 6} cy={cy - 1} r="3.4" fill={c.wool} /><circle cx={cx - 2} cy={cy + 2.6} r="3.6" fill={c.wool} />
+        <circle cx={cx + 5} cy={cy + 3} r="3.2" fill={c.wool} />
+        <ellipse cx={cx - 11.6} cy={cy} rx="3.6" ry="3" fill={c.ox} />
+        <ellipse cx={cx - 10} cy={cy - 3.6} rx="1.8" ry="0.9" fill={c.ox} /><ellipse cx={cx - 10} cy={cy + 3.6} rx="1.8" ry="0.9" fill={c.ox} />
+      </g>
+    ))}
+
+    {KINGS.map(({ robe, gift }, index) => (
+      <g>
+        <ellipse cx={robe.cx + 2} cy={robe.cy + 3} rx="12" ry="16" fill="url(#nv-contact)" />
+        <ellipse cx={robe.cx} cy={robe.cy} rx="10" ry="15" fill={KING_ROBES[index]} />
+        <ellipse cx={robe.cx} cy={robe.cy} rx="10" ry="15" fill="none" stroke={c.star} stroke-opacity="0.6" stroke-width="1" />
+        <path d={`M${robe.cx - 6} ${robe.cy - 10} Q${robe.cx - 2} ${robe.cy - 13} ${robe.cx + 2} ${robe.cy - 10}`} stroke={c.star} stroke-width="1.4" fill="none" opacity="0.85" />
+        <ellipse cx={robe.cx - 9} cy={robe.cy + 2} rx="3" ry="2" fill={KING_ROBES[index]} /><circle cx={robe.cx - 12} cy={robe.cy + 2} r="1.8" fill={c.skinKing} />
+        <circle cx={robe.cx - 2} cy={robe.cy} r="6" fill={c.hair} />
+        <!-- Crown from above: a gold ring with its points and a jewel. -->
+        <circle cx={robe.cx - 2} cy={robe.cy} r="5.2" fill="none" stroke={c.star} stroke-width="1.8" />
+        {[0, 72, 144, 216, 288].map((angle) => (
+          <circle cx={robe.cx - 2 + 5.2 * Math.cos((angle * Math.PI) / 180)} cy={robe.cy + 5.2 * Math.sin((angle * Math.PI) / 180)} r="1.1" fill={c.goldLight} />
+        ))}
+        <circle cx={robe.cx - 2} cy={robe.cy} r="1" fill={c.herodRed} />
+        <use {...gift} />
+      </g>
+    ))}
+
+    <!-- The manger: planks, the ends of its trestles, straw spilling over. -->
+    <rect x="144" y="84" width="72" height="36" rx="3" fill="url(#nv-contact)" />
+    <rect x="146" y="82" width="68" height="36" rx="3" fill={c.wood} />
+    <path d="M146 88 H214 M146 112 H214" stroke={c.woodDark} stroke-width="0.8" opacity="0.7" />
+    <rect x="142" y="80" width="6" height="40" rx="1.5" fill={c.woodDark} /><rect x="212" y="80" width="6" height="40" rx="1.5" fill={c.woodDark} />
+    <rect x="150" y="86" width="60" height="28" rx="2" fill={c.sand} />
+    <path d="M152 90 l6 2 M160 110 l7 -2 M200 90 l6 3 M204 108 l5 -3 M154 100 l4 1 M148 84 l-4 -4 M212 116 l5 4 M160 118 l-2 5 M198 82 l3 -5" stroke={c.goldLight} stroke-width="0.9" stroke-linecap="round" />
+
+    <!-- The child: swaddling bands, a hand out, closed eyes, a little hair, the halo. -->
+    <circle data-halo cx="180" cy="100" r="20" fill={c.star} opacity="0.25" />
+    <ellipse cx="174" cy="100" rx="16" ry="8.5" fill={c.cream} />
+    <path d="M166 92.5 Q164 100 166 107.5 M174 91.6 Q172 100 174 108.4 M182 92.6 Q180.6 100 182 107.4" stroke={c.woolShade} stroke-width="0.9" fill="none" />
+    <ellipse cx="185.6" cy="94" rx="2.2" ry="1.6" fill={c.skinBaby} />
+    <!-- His face, drawn upright and turned so the forehead points away from the body: a newborn
+         boy, short dark hair, ears, plain closed eyes, a nose and a quiet mouth (no lashes,
+         blush or red lips). -->
+    <g transform="translate(194 100) rotate(90)">
+      <ellipse cx="-7" cy="0.6" rx="1.3" ry="1.9" fill={c.skinBaby} />
+      <ellipse cx="7" cy="0.6" rx="1.3" ry="1.9" fill={c.skinBaby} />
+      <circle r="7" fill={c.skinBaby} />
+      <path d="M-6.4 -2.6 Q-5.6 -7.4 0 -7.6 Q5.6 -7.4 6.4 -2.6 Q4.6 -4.6 2 -4.4 L1.2 -5.6 L0 -4.2 L-1.4 -5.4 L-2.4 -4.2 Q-5 -4.6 -6.4 -2.6 Z" fill={c.hair} />
+      <path d="M-4.4 0.6 Q-3.1 1.6 -1.8 0.6 M1.8 0.6 Q3.1 1.6 4.4 0.6" stroke={c.faceShadow} stroke-width="0.6" fill="none" stroke-linecap="round" />
+      <path d="M-0.6 2.4 Q0 3.2 0.6 2.4" stroke={c.faceShadow} stroke-opacity="0.55" stroke-width="0.45" fill="none" stroke-linecap="round" />
+      <circle cx="-4" cy="3.2" r="1.2" fill={c.faceShadow} opacity="0.07" />
+      <circle cx="4" cy="3.2" r="1.2" fill={c.faceShadow} opacity="0.07" />
+      <path d="M-1 4.3 Q0 5 1 4.3" fill="none" stroke={c.faceShadow} stroke-opacity="0.6" stroke-width="0.5" stroke-linecap="round" />
+    </g>
+    <circle cx="194" cy="100" r="10" fill="none" stroke={c.star} stroke-width="0.7" opacity="0.85" />
+
+    <path d="M0 0 H360 V10 H0 Z M0 190 H360 V200 H0 Z" fill={c.beam} opacity="0.9" />
+    <path d="M0 0 L40 0 L0 40 Z M360 0 L320 0 L360 40 Z M0 200 L40 200 L0 160 Z M360 200 L320 200 L360 160 Z" fill={c.beam} opacity="0.9" />
+  </g>
+</g>

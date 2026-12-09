@@ -1,0 +1,73 @@
+---
+// Day, time and place, one at a time as the visitor scrolls (the guide star lands on each),
+// over shepherds and wise men walking towards the star from both sides.
+import { cn } from '@ancla/utils';
+import { palette as c, KING_ROBES } from '../../data/palette';
+import { TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
+
+interface Fact {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  facts: Fact[];
+}
+
+const { eyebrow, title, facts } = Astro.props;
+
+const KINGS = [
+  { x: 250, y: 74, width: 20, height: 44 },
+  { x: 274, y: 70, width: 22, height: 48 },
+  { x: 300, y: 76, width: 19, height: 42 },
+];
+
+const tourDetailsChristmasPage = {
+  container: cn(TOUR_SECTION, 'gap-14'),
+  heading: cn('grid gap-3'),
+  eyebrow: cn(TOUR_KICKER),
+  title: cn(TOUR_TITLE),
+  facts: cn('grid gap-12 md:gap-16'),
+  fact: cn('grid gap-2 pl-14 md:pl-20'),
+  label: cn(TOUR_KICKER),
+  value: cn(
+    'whitespace-pre-line font-obra-serif text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.05] text-obra-cream'
+  ),
+  band: cn('w-full'),
+};
+---
+
+<section id="cuando-y-donde" class={tourDetailsChristmasPage.container}>
+  <div class={tourDetailsChristmasPage.heading} data-reveal>
+    <p class={tourDetailsChristmasPage.eyebrow}>{eyebrow}</p>
+    <h2 class={tourDetailsChristmasPage.title}>{title}</h2>
+  </div>
+
+  <dl class={tourDetailsChristmasPage.facts}>
+    {facts.map((fact) => (
+      <div class={tourDetailsChristmasPage.fact} data-reveal data-star-anchor="left">
+        <dt class={tourDetailsChristmasPage.label}>{fact.label}</dt>
+        <dd class={tourDetailsChristmasPage.value}>{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <svg class={tourDetailsChristmasPage.band} viewBox="0 0 360 130" aria-hidden="true" data-walk-band>
+    <path d="M0 118 Q180 104 360 118 V130 H0 Z" fill={c.sand} opacity="0.35" />
+    <g data-walk="left">
+      <use data-bob href="#nv-shepherd" x="30" y="72" width="26" height="46" color={c.shepherdBrown} />
+      <use data-bob href="#nv-shepherd" x="60" y="76" width="23" height="42" color={c.shepherdGreen} />
+      <use href="#nv-sheep" x="88" y="104" width="20" height="14" style="--walk: running" />
+      <use href="#nv-sheep" x="8" y="106" width="18" height="12" style="--walk: running" />
+    </g>
+    <g data-walk="right">
+      <!-- Mirrored so the wise men face left, towards the star. -->
+      <g transform="matrix(-1 0 0 1 610 0)">
+        {KINGS.map((king, index) => <use data-bob href="#nv-king" {...king} color={KING_ROBES[index]} />)}
+        <use href="#nv-camel" x="316" y="78.3" width="44" height="30.7" color={c.silhouette} style="--walk: running" />
+      </g>
+    </g>
+  </svg>
+</section>

@@ -1,0 +1,55 @@
+---
+// The church on the map, as the landing's closing card: map with the anchor pin and "Get
+// directions" (the pin is the landing's, coloured for the night). The address is already in the
+// facts beside it, so it is not repeated here.
+import { ANCHOR_PATH } from '@ancla/site-ui/AnchorMark';
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+
+interface Props {
+  mapTitle: string;
+  embedUrl: string;
+  directions: { label: string; href: string };
+  class?: string;
+}
+
+const { mapTitle, embedUrl, directions, class: className } = Astro.props;
+
+const invitationMapChristmasPage = {
+  container: cn(
+    'flex flex-col overflow-hidden rounded-[40px] bg-obra-cream text-obra-ink',
+    'shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] max-lg:rounded-[32px]',
+    className
+  ),
+  frame: cn('relative aspect-[580/396]'),
+  embed: cn('absolute inset-0 block size-full border-0'),
+  pinSvg: cn(
+    'pointer-events-none absolute top-1/2 left-1/2 h-25 w-21 -translate-x-1/2',
+    '-translate-y-[84%] overflow-visible'
+  ),
+  pinHalo: cn(
+    'origin-center opacity-0 transform-fill animate-halo motion-reduce:hidden'
+  ),
+  actions: cn('flex justify-end py-5 pr-6 pl-7 max-sm:px-5.5'),
+};
+---
+
+<div class={invitationMapChristmasPage.container}>
+  <div class={invitationMapChristmasPage.frame}>
+    <iframe
+      class={invitationMapChristmasPage.embed}
+      src={embedUrl}
+      title={mapTitle}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+    <svg class={invitationMapChristmasPage.pinSvg} viewBox="247 130 84 100" aria-hidden="true">
+      <circle class={invitationMapChristmasPage.pinHalo} cx="289" cy="214" r="14" fill="var(--color-obra-red)" />
+      <path d="M289 214 C271 190 261 176 261 162 A28 28 0 1 1 317 162 C317 176 307 190 289 214 Z" fill="var(--color-obra-red)" />
+      <path d={ANCHOR_PATH} transform="translate(276,178) scale(0.013,-0.013)" fill="var(--color-christmas-gold)" />
+    </svg>
+  </div>
+  <div class={invitationMapChristmasPage.actions}>
+    <Button href={directions.href} arrow target="_blank" rel="noopener">{directions.label}</Button>
+  </div>
+</div>

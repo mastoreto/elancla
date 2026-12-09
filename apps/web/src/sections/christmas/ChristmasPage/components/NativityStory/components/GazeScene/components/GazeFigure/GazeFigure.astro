@@ -1,0 +1,80 @@
+---
+// One person leaning over the manger, seen from the child: head and shoulders in a 60×80 box,
+// lit from below,
+// down to the manger's edge (the body runs past the box and the scene crops it). What they wear on the head (and a beard) tells who they are.
+import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
+
+export type Headwear = 'crown' | 'veil' | 'hood' | 'headcloth';
+
+interface Props {
+  x: number;
+  y: number;
+  /** Box width; the 60×80 drawing scales to it. */
+  width: number;
+  robe: string;
+  skin: string;
+  headwear: Headwear;
+  headwearColor?: string;
+  beard?: string;
+}
+
+const {
+  x,
+  y,
+  width,
+  robe,
+  skin,
+  headwear,
+  headwearColor = robe,
+  beard,
+} = Astro.props;
+const scale = width / 60;
+
+/** Shoulders and body, long enough to reach the manger's edge from any height. */
+const BODY = 'M-2 200 L2 80 Q4 48 30 44 Q56 48 58 80 L62 200 Z';
+
+/** Beard and moustache over the 13-radius face centred on (30, 30). */
+const BEARD =
+  'M17 29 Q16 46 30 50.5 Q44 46 43 29 Q42 35.5 37.5 37.6 Q34 39.6 30 39.6 Q26 39.6 22.5 37.6 Q18 35.5 17 29 Z';
+const MOUSTACHE =
+  'M23.4 36.3 Q26.4 33 30 34.7 Q33.6 33 36.6 36.3 Q33.2 35.6 30 36.5 Q26.8 35.6 23.4 36.3 Z';
+---
+
+<g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <path d={BODY} fill={robe} />
+  <!-- Hands joined in prayer over the manger. -->
+  <path d="M26 82 Q25 70 29.4 66 L30 82 Z M34 82 Q35 70 30.6 66 L30 82 Z" fill={skin} />
+  {headwear === 'crown' && <path d="M16 54 Q30 46 44 54 L44 58 Q30 50 16 58 Z" fill={c.star} />}
+  <path d={BODY} fill="url(#nv-shade)" />
+
+  {(headwear === 'veil' || headwear === 'hood') && (
+    <path d="M13 52 Q11 12 30 12 Q49 12 47 52 L42 52 Q44 20 30 19 Q16 20 18 52 Z" fill={headwearColor} />
+  )}
+  <circle cx="30" cy="30" r="13" fill={skin} />
+  <circle cx="30" cy="30" r="13" fill="url(#nv-shade)" />
+  <path d="M22 29 q3 2 6 0 M32 29 q3 2 6 0" stroke={c.faceShadow} stroke-width="1" fill="none" stroke-linecap="round" />
+  {beard ? (
+    <>
+      <!-- Full beard from cheek to cheek and a moustache, leaving the lips between them, so it
+           reads as hair and not as an open mouth. A thin outline keeps light beards on light skin. -->
+      <path d={BEARD} fill={beard} stroke={c.faceShadow} stroke-opacity="0.45" stroke-width="0.6" />
+      <path d={MOUSTACHE} fill={beard} stroke={c.faceShadow} stroke-opacity="0.45" stroke-width="0.5" />
+      <path d="M27.4 37.4 q2.6 1.5 5.2 0" stroke={c.faceShadow} stroke-width="0.9" fill="none" stroke-linecap="round" />
+    </>
+  ) : (
+    <path d="M26 36 q4 3 8 0" stroke={c.faceShadow} stroke-width="1" fill="none" stroke-linecap="round" />
+  )}
+
+  {headwear === 'veil' && (
+    <path d="M18 52 Q16 20 30 19 Q44 20 42 52" stroke={c.cream} stroke-width="1.4" fill="none" />
+  )}
+  {headwear === 'crown' && (
+    <path d="M17.5 24 L18.5 12 L24 17 L30 9 L36 17 L41.5 12 L42.5 24 Q30 21.5 17.5 24 Z" fill={c.star} />
+  )}
+  {headwear === 'headcloth' && (
+    <>
+      <path d="M15 34 Q14 14 30 14 Q46 14 45 34 L47 48 L42 46 Q44 23 30 22 Q16 23 18 46 L13 48 Z" fill={headwearColor} />
+      <path d="M16 24 Q30 17 44 24 L44 27 Q30 20 16 27 Z" fill={robe} />
+    </>
+  )}
+</g>

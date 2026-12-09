@@ -1,0 +1,38 @@
+---
+// Scene 7a: kneeling before the child, the wise men give gold, frankincense and myrrh.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+
+const OFFERINGS = [
+  {
+    kingX: 30,
+    gift: { href: '#nv-gold', x: 64, y: 159, width: 14, height: 12 },
+  },
+  {
+    kingX: 86,
+    gift: { href: '#nv-incense', x: 120, y: 151, width: 14, height: 22 },
+  },
+  {
+    kingX: 142,
+    gift: { href: '#nv-myrrh', x: 176, y: 155, width: 12, height: 17 },
+  },
+];
+---
+
+<g data-scene="gifts" opacity="0">
+  <use href="#nv-sky" width="360" height="200" />
+  <rect width="360" height="200" fill="url(#nv-horizon)" />
+  <path d="M0 150 Q90 132 180 146 T360 138 V200 H0 Z" fill={c.dusk} opacity="0.45" />
+  <use href="#nv-nativity" x="170" y="40" width="190" height="133" />
+  <rect x="0" y="173" width="360" height="27" fill="url(#nv-ground)" />
+  <ellipse cx="200" cy="175" rx="150" ry="14" fill="url(#nv-window)" />
+  <path d="M30 182 l8 -3 M80 186 l9 -2 M140 181 l8 -3 M250 185 l9 -2 M310 182 l8 -3" stroke={c.sand} stroke-opacity="0.35" stroke-width="1" />
+  {OFFERINGS.map(({ kingX, gift }, index) => (
+    <g data-offering>
+      <use href="#nv-king-kneel" x={kingX} y="131" width="36" height="42" color={KING_ROBES[index]} />
+      <use data-gift {...gift} />
+    </g>
+  ))}
+</g>

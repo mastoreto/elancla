@@ -1,0 +1,366 @@
+---
+// Shared shapes of the nativity story: every scene draws with these `<use href="#nv-…">` symbols.
+// Figures paint their robe with `currentColor`, so each `<use color=…>` tints its own.
+import { cn } from '@ancla/utils';
+import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
+
+// The flames flicker from their base (the global reduced-motion rule stops them).
+const starLife = {
+  halo: cn('origin-center animate-star-pulse [transform-box:fill-box]'),
+  rays: cn('origin-center animate-star-rays [transform-box:fill-box]'),
+  shine: cn('origin-center animate-star-shine [transform-box:fill-box]'),
+};
+// Smoke rising from the frankincense, each wisp on its own beat.
+const aroma = {
+  wisp: cn(
+    'origin-bottom animate-aroma [transform-box:fill-box] motion-reduce:animate-none'
+  ),
+  late: cn(
+    'origin-bottom animate-aroma [animation-delay:-1s] [transform-box:fill-box] motion-reduce:animate-none'
+  ),
+  later: cn(
+    'origin-bottom animate-aroma [animation-delay:-2s] [transform-box:fill-box] motion-reduce:animate-none'
+  ),
+};
+// Animal legs: they only walk where the `<use>` sets `--walk: running` (the animal moves across
+// the scene); everywhere else the animation stays paused on its straight first frame.
+const LEG = cn(
+  'origin-top animate-leg-swing [animation-play-state:var(--walk,paused)] [transform-box:fill-box]',
+  'motion-reduce:animate-none'
+);
+const leg = {
+  lead: LEG,
+  trail: cn(LEG, '[animation-delay:-0.4s]'),
+};
+const flame = {
+  outer: cn('origin-bottom animate-flicker [transform-box:fill-box]'),
+  inner: cn(
+    'origin-bottom animate-flicker [animation-delay:-0.35s] [transform-box:fill-box]'
+  ),
+};
+---
+
+<defs>
+  <radialGradient id="nv-flare">
+    <stop offset="0" stop-color={c.starCore} />
+    <stop offset="0.25" stop-color={c.star} stop-opacity="0.7" />
+    <stop offset="1" stop-color={c.star} stop-opacity="0" />
+  </radialGradient>
+  <!-- Shade over the faces and robes in the view from the manger: lit from below. -->
+  <linearGradient id="nv-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color={c.hair} stop-opacity="0.7" />
+    <stop offset="0.75" stop-color={c.hair} stop-opacity="0" />
+  </linearGradient>
+  <radialGradient id="nv-palace-glow" cx="0.5" cy="0.4" r="0.7">
+    <stop offset="0" stop-color={c.palaceLight} />
+    <stop offset="0.7" stop-color={c.palaceDark} />
+  </radialGradient>
+  <radialGradient id="nv-manger-light" cx="0.5" cy="1.1" r="0.9">
+    <stop offset="0" stop-color={c.bodyLit} />
+    <stop offset="0.7" stop-color={c.gazeDark} />
+  </radialGradient>
+  <!-- Robes lit from the sky: darker towards the feet. -->
+  <linearGradient id="nv-robe-shade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0.3" stop-color={c.silhouette} stop-opacity="0" />
+    <stop offset="1" stop-color={c.silhouette} stop-opacity="0.5" />
+  </linearGradient>
+  <!-- Soft shadow where a figure meets the ground. -->
+  <radialGradient id="nv-contact">
+    <stop offset="0" stop-color={c.silhouette} stop-opacity="0.6" />
+    <stop offset="1" stop-color={c.silhouette} stop-opacity="0" />
+  </radialGradient>
+  <!-- Night ground and desert sand, lighter at the horizon. -->
+  <linearGradient id="nv-ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color={c.backWall} />
+    <stop offset="1" stop-color={c.silhouette} />
+  </linearGradient>
+  <linearGradient id="nv-sand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color={c.sand} stop-opacity="0.75" />
+    <stop offset="1" stop-color={c.wood} stop-opacity="0.9" />
+  </linearGradient>
+  <!-- Warm glow low in the sky, under the star. -->
+  <linearGradient id="nv-horizon" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0.35" stop-color={c.star} stop-opacity="0" />
+    <stop offset="1" stop-color={c.star} stop-opacity="0.16" />
+  </linearGradient>
+  <!-- Lamplight spilling out of a window or a door. -->
+  <radialGradient id="nv-window">
+    <stop offset="0" stop-color={c.star} stop-opacity="0.55" />
+    <stop offset="1" stop-color={c.star} stop-opacity="0" />
+  </radialGradient>
+  <pattern id="nv-straw" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M4 6 l8 2 M22 4 l6 5 M30 20 l8 -2 M10 24 l7 4 M2 34 l6 -3 M24 32 l8 3 M16 14 l3 6" stroke={c.sand} stroke-width="1" opacity="0.35" />
+  </pattern>
+
+  <symbol id="nv-sky" viewBox="0 0 360 200">
+    <g fill={c.cream}>
+      <circle data-twinkle cx="24" cy="22" r="0.9" /><circle data-twinkle cx="70" cy="48" r="0.6" />
+      <circle data-twinkle cx="112" cy="16" r="0.8" /><circle data-twinkle cx="150" cy="70" r="0.5" />
+      <circle data-twinkle cx="205" cy="30" r="0.7" /><circle data-twinkle cx="240" cy="62" r="0.5" />
+      <circle data-twinkle cx="276" cy="14" r="0.9" /><circle data-twinkle cx="318" cy="40" r="0.6" />
+      <circle data-twinkle cx="344" cy="84" r="0.5" /><circle data-twinkle cx="40" cy="96" r="0.5" />
+      <circle data-twinkle cx="96" cy="110" r="0.4" /><circle data-twinkle cx="300" cy="104" r="0.4" />
+      <circle data-twinkle cx="180" cy="10" r="0.6" /><circle data-twinkle cx="330" cy="12" r="0.5" />
+      <circle data-twinkle cx="12" cy="60" r="0.5" />
+    </g>
+  </symbol>
+  <!-- Thin four-pointed star (the first storyboard design), alive: a breathing halo and long
+       rays that turn and shimmer, reaching past its box (overflow visible). -->
+  <radialGradient id="nv-ray" cx="0" cy="0" r="24" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color={c.starCore} stop-opacity="0.95" />
+    <stop offset="0.35" stop-color={c.star} stop-opacity="0.6" />
+    <stop offset="1" stop-color={c.star} stop-opacity="0" />
+  </radialGradient>
+  <symbol id="nv-star" viewBox="-12 -12 24 24" overflow="visible">
+    <circle class={starLife.halo} r="16" fill="url(#nv-flare)" />
+    <g class={starLife.rays}>
+      <g class={starLife.shine} stroke="url(#nv-ray)" stroke-linecap="round">
+        <path d="M0 -24 V24 M-24 0 H24" stroke-width="0.7" />
+        <path d="M-15 -15 L15 15 M15 -15 L-15 15" stroke-width="0.45" />
+        <path d="M-7 -19 L7 19 M7 -19 L-7 19 M-19 -7 L19 7 M19 -7 L-19 7" stroke-width="0.3" />
+      </g>
+    </g>
+    <path d="M0 -10 L2.2 -2.2 L10 0 L2.2 2.2 L0 10 L-2.2 2.2 L-10 0 L-2.2 -2.2 Z" fill={c.star} />
+    <circle r="1.4" fill={c.starCore} />
+  </symbol>
+
+  <symbol id="nv-shepherd" viewBox="0 0 26 46">
+    <ellipse cx="12" cy="45" rx="10" ry="1.8" fill="url(#nv-contact)" />
+    <path d="M4 45 L7 18 Q12 12 17 18 L20 45 Z" fill="currentColor" />
+    <path d="M4 45 L7 18 Q12 12 17 18 L20 45 Z" fill="url(#nv-robe-shade)" />
+    <path d="M11.6 19 L10.6 44" stroke={c.silhouette} stroke-opacity="0.3" stroke-width="0.7" />
+    <path d="M4.3 42.4 L19.7 42.4 L20 45 L4 45 Z" fill={c.sand} opacity="0.35" />
+    <path d="M6 30 L18 28 L18 31 L6 33 Z" fill={c.sand} opacity="0.8" />
+    <path d="M22 46 L22 8 Q22 3 18 4" stroke={c.wood} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    <path d="M15.6 22 Q19.6 23.4 21.2 20.6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" />
+    <circle cx="21.6" cy="20.2" r="1.3" fill={c.skin} />
+    <circle cx="12" cy="13" r="3.6" fill={c.skin} />
+    <path d="M8.7 13.8 Q8.9 18.2 12 18.7 Q15.1 18.2 15.3 13.8 Q14 15.8 12 15.8 Q10 15.8 8.7 13.8 Z" fill={c.hair} />
+    <circle cx="10.8" cy="12.3" r="0.5" fill={c.faceShadow} /><circle cx="13.6" cy="12.3" r="0.5" fill={c.faceShadow} />
+    <path d="M7.5 17 Q6 6 12 6 Q18 6 16.5 17 L15 12 Q12 9 9 12 Z" fill={c.headcloth} />
+    <path d="M8.3 10.6 Q12 8.2 15.7 10.6 L15.5 11.8 Q12 9.6 8.5 11.8 Z" fill={c.wood} />
+  </symbol>
+  <symbol id="nv-sheep" viewBox="0 0 24 16">
+    <ellipse cx="11.5" cy="15.4" rx="10" ry="1.3" fill="url(#nv-contact)" />
+    <rect class={leg.lead} x="5" y="10" width="1.6" height="5.6" rx="0.6" fill={c.ox} />
+    <rect class={leg.trail} x="15" y="10" width="1.6" height="5.6" rx="0.6" fill={c.ox} />
+    <ellipse cx="11" cy="8" rx="9" ry="5.5" fill={c.woolShade} />
+    <circle cx="5" cy="8.4" r="2.8" fill={c.wool} /><circle cx="7" cy="5" r="3" fill={c.wool} />
+    <circle cx="11.6" cy="4.2" r="3.4" fill={c.wool} /><circle cx="15.6" cy="5.4" r="2.8" fill={c.wool} />
+    <ellipse cx="20.5" cy="7.4" rx="3" ry="2.4" fill={c.ox} />
+    <ellipse cx="18.6" cy="5.6" rx="1.7" ry="0.8" transform="rotate(-30 18.6 5.6)" fill={c.ox} />
+    <circle cx="21.4" cy="6.8" r="0.5" fill={c.cream} />
+  </symbol>
+  <symbol id="nv-fire" viewBox="0 0 20 16">
+    <path d="M2 16 L18 12 M2 12 L18 16" stroke={c.wood} stroke-width="2" />
+    <path class={flame.outer} d="M10 1 Q15 7 13 12 Q10 14 7 12 Q5 7 10 1 Z" fill={c.star} />
+    <path class={flame.inner} d="M10 6 Q12 9 11 12 L9 12 Q8 9 10 6 Z" fill={c.herodRed} />
+  </symbol>
+
+  <symbol id="nv-king" viewBox="0 0 20 44">
+    <ellipse cx="10" cy="43.3" rx="9" ry="1.6" fill="url(#nv-contact)" />
+    <path d="M3 44 L6 19 Q10 16 14 19 L17 44 Z" fill="currentColor" />
+    <path d="M3 44 L6 19 Q8 17.6 10 17.4 L7.4 44 Z" fill={c.silhouette} opacity="0.25" />
+    <path d="M3 44 L6 19 Q10 16 14 19 L17 44 Z" fill="url(#nv-robe-shade)" />
+    <path d="M3.4 41 L16.6 41 L17 44 L3 44 Z" fill={c.star} opacity="0.8" />
+    <rect x="6" y="27" width="8" height="1.6" fill={c.star} opacity="0.8" />
+    <path d="M6.6 19.6 Q10 17.6 13.4 19.6 L13.2 21 Q10 19.4 6.8 21 Z" fill={c.star} opacity="0.85" />
+    <circle cx="14.4" cy="26.6" r="1.1" fill={c.skinKing} />
+    <rect x="14" y="23.6" width="5" height="4" rx="1" fill={c.star} />
+    <path d="M16.5 23.6 V27.6" stroke={c.herodRed} stroke-width="0.7" />
+    <circle cx="10" cy="13" r="4" fill={c.skinKing} />
+    <path d="M6.6 14 Q7 19 10.4 19.4 Q13.6 19 13.8 14.6 Q12.4 16.4 10.4 16.4 Q8.2 16.2 6.6 14 Z" fill={c.hair} />
+    <circle cx="9" cy="12.4" r="0.5" fill={c.faceShadow} /><circle cx="11.9" cy="12.4" r="0.5" fill={c.faceShadow} />
+    <path d="M5.2 11.5 L6 5.5 L8.5 8.5 L10 4.5 L11.5 8.5 L14 5.5 L14.8 11.5 Q10 10.6 5.2 11.5 Z" fill={c.star} />
+    <circle cx="10" cy="9.4" r="0.7" fill={c.herodRed} />
+  </symbol>
+  <symbol id="nv-king-back" viewBox="0 0 26 48">
+    <ellipse cx="12" cy="47.3" rx="10" ry="1.6" fill="url(#nv-contact)" />
+    <path d="M3 48 L6 20 Q12 15 18 20 L21 48 Z" fill="currentColor" />
+    <path d="M9 20 L7.4 47 M15 20 L16.8 47" stroke={c.silhouette} stroke-opacity="0.3" stroke-width="0.8" />
+    <path d="M3 48 L6 20 Q12 15 18 20 L21 48 Z" fill="url(#nv-robe-shade)" />
+    <path d="M3.5 45 L20.5 45 L21 48 L3 48 Z" fill={c.star} opacity="0.8" />
+    <path d="M6.6 21 Q12 17.6 17.4 21 L17.2 22.6 Q12 19.4 6.8 22.6 Z" fill={c.star} opacity="0.8" />
+    <path d="M16 23 L24 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    <circle cx="24" cy="5.6" r="1.5" fill={c.skinKing} />
+    <circle cx="12" cy="14" r="4.2" fill={c.hair} />
+    <path d="M7.2 12.6 L8 6.6 L10.5 9.6 L12 5.6 L13.5 9.6 L16 6.6 L16.8 12.6 Q12 11.7 7.2 12.6 Z" fill={c.star} />
+    <circle cx="12" cy="10.6" r="0.7" fill={c.herodRed} />
+  </symbol>
+  <symbol id="nv-king-kneel" viewBox="0 0 30 36">
+    <ellipse cx="13" cy="35.6" rx="12.5" ry="1.6" fill="url(#nv-contact)" />
+    <path d="M2 36 L5 18 Q10 15 14 18 L17 28 L24 28 L24 36 Z" fill="currentColor" />
+    <path d="M2 36 L5 18 Q10 15 14 18 L17 28 L24 28 L24 36 Z" fill="url(#nv-robe-shade)" />
+    <path d="M2.3 34 L24 34 L24 36 L2 36 Z" fill={c.star} opacity="0.8" />
+    <path d="M5.6 18.6 Q9.5 16.4 13.4 18.6 L13.2 20 Q9.5 18 5.8 20 Z" fill={c.star} opacity="0.85" />
+    <path d="M12.4 21 Q17 23.6 20.6 22.4" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" />
+    <circle cx="21.2" cy="22.2" r="1.3" fill={c.skinKing} />
+    <circle cx="11" cy="12" r="4" fill={c.skinKing} />
+    <path d="M7.6 13 Q8 18 11.4 18.4 Q14.6 18 14.8 13.6 Q13.4 15.4 11.4 15.4 Q9.2 15.2 7.6 13 Z" fill={c.hair} />
+    <path d="M8.8 11.6 q0.9 0.6 1.8 0 M11.8 11.6 q0.9 0.6 1.8 0" stroke={c.faceShadow} stroke-width="0.5" fill="none" stroke-linecap="round" />
+    <path d="M6.2 10.5 L7 4.5 L9.5 7.5 L11 3.5 L12.5 7.5 L15 4.5 L15.8 10.5 Q11 9.6 6.2 10.5 Z" fill={c.star} />
+    <circle cx="11" cy="8.4" r="0.7" fill={c.herodRed} />
+  </symbol>
+  <!-- Dromedary facing right: one hump, the neck dipping from the withers and rising to a small
+       head, long legs with knees and padded feet; far legs dimmer for depth. -->
+  <symbol id="nv-camel" viewBox="0 0 66 46">
+    <ellipse cx="29" cy="45.2" rx="22" ry="1.8" fill="url(#nv-contact)" />
+    <!-- Legs swing in diagonal pairs (near hind with far fore), like a walking gait. -->
+    <g fill="currentColor" opacity="0.72">
+      <path class={leg.trail} d="M15.2 29 H18.4 L18 37.4 L17.6 44.6 L19 46 H15.4 L15.8 37.4 Z" />
+      <path class={leg.lead} d="M36.4 29 H39.6 L39.2 37.4 L38.8 44.6 L40.2 46 H36.6 L37 37.4 Z" />
+    </g>
+    <g fill="currentColor">
+      <g class={leg.lead}>
+        <path d="M19.6 28 Q24.6 29 24 33.6 L22.4 37.6 L22.2 44.6 L23.8 46 H20 L20.2 37.6 Z" />
+        <circle cx="21.3" cy="37.8" r="1.4" />
+      </g>
+      <g class={leg.trail}>
+        <path d="M40.4 28 Q45 29 44.2 33 L43 37.6 L42.8 44.6 L44.4 46 H40.6 L40.8 37.6 Z" />
+        <circle cx="41.9" cy="37.8" r="1.4" />
+      </g>
+      <path d="M10 26 Q8.6 18.6 15.6 15.4 Q20 5.4 26.4 5.6 Q32.4 6 35 13 Q37 12.6 38.4 13 Q44.4 15 46.6 21 Q48 13.4 50 10 Q52.4 7.2 56 7.4 Q60 7.6 63.2 9 Q65 10 64.8 11.8 Q64.6 13.2 63.2 13.2 L61.6 13.4 Q62.4 14.4 61.4 14.9 Q58.6 15.2 55.6 14.8 L54.4 15.2 Q53 22 51 27.4 Q48 30.8 43 30.4 L14.6 31 Q10.4 30.8 10 26 Z" />
+      <path d="M51 8.8 L50.4 5.8 L52.8 7.8 Z" />
+    </g>
+    <path d="M10.6 22 Q7.4 26 8.4 32" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" />
+    <path d="M15.6 15.4 Q20 5.4 26.4 5.6 Q32.4 6 35 13 Q44.4 15 46.6 21" stroke={c.star} stroke-opacity="0.25" stroke-width="0.7" fill="none" />
+    <circle cx="54.4" cy="9.8" r="0.65" fill={c.cream} opacity="0.85" />
+    <path d="M63 10 Q63.8 10.2 64.1 10.9" stroke={c.cream} stroke-opacity="0.5" stroke-width="0.45" fill="none" stroke-linecap="round" />
+    <path d="M64.4 13 Q63 13.7 61.6 13.4" stroke={c.cream} stroke-opacity="0.45" stroke-width="0.5" fill="none" stroke-linecap="round" />
+    <path d="M52.4 7.8 Q58 7.2 63.2 9" stroke={c.star} stroke-opacity="0.25" stroke-width="0.5" fill="none" />
+    <!-- Saddle blanket over the hump, gold trim and fringe; the rein runs to the muzzle. -->
+    <path d="M16.4 15.2 Q22 4.8 28 6.4 Q33.4 8 35.4 14 L36 22.4 Q26 20 15.6 22.6 Z" fill={c.herodRed} />
+    <path d="M18 14 Q23 7.4 28 8.4 Q32.4 9.4 34 14" stroke={c.star} stroke-width="0.9" opacity="0.85" fill="none" />
+    <path d="M15.6 22.8 Q26 20.2 36 22.6" stroke={c.star} stroke-width="1.4" stroke-dasharray="1 1" fill="none" />
+    <path d="M62.2 12.6 Q48 16 35 14.6" stroke={c.star} stroke-width="0.55" opacity="0.6" fill="none" />
+  </symbol>
+
+  <symbol id="nv-house" viewBox="0 0 40 40">
+    <rect x="2" y="10" width="36" height="30" fill="currentColor" />
+    <rect x="0" y="8" width="40" height="3" fill="currentColor" />
+    <rect x="0" y="8" width="40" height="0.8" fill={c.star} opacity="0.2" />
+    <path d="M4 18 H14 M20 16 H36 M6 26 H20 M26 34 H37 M3 36 H12" stroke={c.cream} stroke-opacity="0.07" stroke-width="0.8" />
+    <circle cx="10.5" cy="21" r="8" fill="url(#nv-window)" />
+    <path d="M8 24 V19.5 Q10.5 16.5 13 19.5 V24 Z" fill={c.star} opacity="0.85" />
+    <path d="M24 40 V30 Q27 26 30 30 V40 Z" fill={c.night} />
+    <path d="M23 40 H31" stroke={c.star} stroke-opacity="0.2" stroke-width="1" />
+  </symbol>
+  <symbol id="nv-palm" viewBox="0 0 30 50">
+    <path d="M14 50 Q16 30 15 12" stroke="currentColor" stroke-width="2.4" fill="none" />
+    <path d="M15 12 Q6 6 0 12 M15 12 Q24 6 30 12 M15 12 Q8 14 4 22 M15 12 Q22 14 26 22 M15 12 Q14 4 18 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+  </symbol>
+  <symbol id="nv-palace" viewBox="0 0 90 70">
+    <rect x="8" y="28" width="74" height="42" fill="currentColor" />
+    <rect x="2" y="16" width="12" height="54" fill="currentColor" />
+    <rect x="76" y="16" width="12" height="54" fill="currentColor" />
+    <path d="M30 28 Q45 6 60 28 Z" fill="currentColor" />
+    <path d="M30 28 Q45 6 60 28" stroke={c.star} stroke-opacity="0.35" stroke-width="1" fill="none" />
+    <path d="M2 16 L8 10 L14 16 Z M76 16 L82 10 L88 16 Z" fill="currentColor" />
+    <path d="M8 30 H82 M2 18 H14 M76 18 H88" stroke={c.star} stroke-opacity="0.35" stroke-width="1" />
+    <path d="M20 34 V66 M32 34 V66 M58 34 V66 M70 34 V66" stroke={c.cream} stroke-opacity="0.08" stroke-width="2" />
+    <circle cx="25.5" cy="43" r="9" fill="url(#nv-window)" />
+    <circle cx="64.5" cy="43" r="9" fill="url(#nv-window)" />
+    <path d="M23 47 V40 Q25.5 37 28 40 V47 Z M62 47 V40 Q64.5 37 67 40 V47 Z" fill={c.star} opacity="0.75" />
+    <path d="M6 30 V26 Q8 24 10 26 V30 Z M80 30 V26 Q82 24 84 26 V30 Z" fill={c.star} opacity="0.5" />
+    <path d="M39 70 V58 Q45 51 51 58 V70 Z" fill={c.night} />
+    <path d="M39 70 V58 Q45 51 51 58 V70" stroke={c.star} stroke-opacity="0.4" stroke-width="1" fill="none" />
+    <rect x="44" y="4" width="2" height="8" fill="currentColor" />
+    <path d="M46 4 L52 6 L46 8 Z" fill={c.herodRed} />
+  </symbol>
+  <symbol id="nv-sign" viewBox="0 0 40 50">
+    <ellipse cx="19.5" cy="49.4" rx="8" ry="1.2" fill="url(#nv-contact)" />
+    <rect x="18" y="6" width="3" height="44" fill={c.woodDark} />
+    <path d="M21 8 L36 8 L40 12 L36 16 L21 16 Z" fill={c.wood} />
+    <path d="M23 12 H34" stroke={c.woodDark} stroke-width="0.8" />
+    <path d="M18 20 L4 20 L0 24 L4 28 L18 28 Z" fill={c.wood} opacity="0.55" />
+    <path d="M6 24 H16" stroke={c.woodDark} stroke-width="0.8" opacity="0.6" />
+  </symbol>
+
+  <!-- The stable seen from the side. The baby lies at (101, 107) of this viewBox. -->
+  <symbol id="nv-nativity" viewBox="0 0 200 140">
+    <rect x="22" y="40" width="156" height="100" fill={c.backWall} />
+    <path d="M6 44 L100 6 L194 44 L184 44 L100 16 L16 44 Z" fill={c.woodDark} />
+    <path d="M30 38 L170 38" stroke={c.woodDark} stroke-width="3" />
+    <rect x="18" y="40" width="6" height="100" fill={c.woodDark} />
+    <rect x="176" y="40" width="6" height="100" fill={c.woodDark} />
+    <path d="M140 20 V40" stroke={c.woodDark} stroke-width="1" />
+    <circle cx="140" cy="45" r="20" fill="url(#nv-window)" />
+    <circle cx="101" cy="112" r="40" fill="url(#nv-window)" />
+    <path d="M26 138 l6 -3 M40 139 l7 -2 M150 138 l6 -3 M164 139 l7 -2 M60 139 l5 -3" stroke={c.sand} stroke-width="1" opacity="0.5" />
+    <rect x="136" y="40" width="8" height="10" rx="1" fill={c.star} />
+    <!-- Ox (left) and donkey (right), heads bowed towards the manger. -->
+    <path d="M10 106 Q6 116 8 126" stroke={c.oxHide} stroke-width="2" fill="none" stroke-linecap="round" />
+    <rect x="14" y="114" width="4" height="26" fill={c.oxHide} />
+    <rect x="20" y="116" width="4" height="24" fill={c.oxHide} />
+    <rect x="34" y="114" width="4" height="26" fill={c.oxHide} />
+    <rect x="40" y="116" width="4" height="24" fill={c.oxHide} />
+    <path d="M10 112 Q10 98 26 98 L40 98 Q50 100 50 110 Q50 122 38 122 L20 122 Q10 122 10 112 Z" fill={c.oxHide} />
+    <!-- Head lowered towards the child: the animals gaze at the manger. -->
+    <g transform="rotate(25 46 102)">
+      <path d="M44 100 Q50 92 56 94 L60 104 Q58 110 52 110 Q46 108 44 104 Z" fill={c.oxHide} />
+      <ellipse cx="58" cy="105" rx="4" ry="3.4" fill={c.oxMuzzle} />
+      <circle cx="53" cy="99" r="0.9" fill={c.hair} />
+      <ellipse cx="47" cy="97" rx="3" ry="1.6" fill={c.oxHide} />
+      <path d="M50 95 Q46 88 50 86 M55 93 Q58 86 62 87" stroke={c.cream} stroke-width="1.6" fill="none" stroke-linecap="round" />
+    </g>
+    <path d="M190 104 Q194 112 192 122" stroke={c.donkeyCoat} stroke-width="1.8" fill="none" stroke-linecap="round" />
+    <rect x="162" y="112" width="3" height="28" fill={c.donkeyCoat} />
+    <rect x="167" y="114" width="3" height="26" fill={c.donkeyCoat} />
+    <rect x="180" y="112" width="3" height="28" fill={c.donkeyCoat} />
+    <rect x="185" y="114" width="3" height="26" fill={c.donkeyCoat} />
+    <path d="M158 106 Q158 96 170 96 L180 96 Q190 98 190 106 Q190 116 180 116 L166 116 Q158 116 158 106 Z" fill={c.donkeyCoat} />
+    <g transform="rotate(-20 162 102)">
+      <path d="M160 102 L152 84 L158 82 L166 100 Z" fill={c.donkeyCoat} />
+      <path d="M158 82 L166 99" stroke={c.donkeyMane} stroke-width="2" />
+      <path d="M152 82 Q146 84 144 94 Q144 98 148 98 Q152 96 158 86 Z" fill={c.donkeyCoat} />
+      <ellipse cx="146" cy="95" rx="3" ry="3" fill={c.donkeyMuzzle} />
+      <circle cx="152" cy="87" r="0.8" fill={c.hair} />
+      <path d="M154 84 L151 70 L156 82 Z M157 84 L158 70 L160 84 Z" fill={c.donkeyCoat} />
+    </g>
+    <path d="M56 140 L62 110 Q70 96 80 106 L90 140 Z" fill={c.mary} />
+    <path d="M66 110 Q64 92 75 91 Q86 92 84 110 Z" fill={c.mary} />
+    <circle cx="76" cy="100" r="5" fill={c.skinMary} />
+    <path d="M73.4 99.6 q0.9 0.6 1.8 0 M76.6 99.6 q0.9 0.6 1.8 0 M75.1 102.2 q0.9 0.6 1.8 0" stroke={c.faceShadow} stroke-width="0.45" fill="none" stroke-linecap="round" />
+    <path d="M68 114 Q76 110 84 114" stroke={c.maryTrim} stroke-width="1" fill="none" />
+    <path d="M120 140 L124 92 Q132 82 140 92 L144 140 Z" fill={c.joseph} />
+    <path d="M124 96 L140 96 L139 100 L125 100 Z" fill={c.sand} opacity="0.7" />
+    <path d="M125 86 Q124 72 132 72 Q140 72 139 86 Z" fill={c.hood} />
+    <circle cx="132" cy="80" r="5" fill={c.skin} />
+    <path d="M129.6 79.4 q0.9 0.6 1.8 0 M132.6 79.4 q0.9 0.6 1.8 0" stroke={c.faceShadow} stroke-width="0.45" fill="none" stroke-linecap="round" />
+    <!-- Joseph's beard, drawn like the gaze scene's (GazeFigure), scaled to his face. -->
+    <g transform="translate(132 80) scale(0.385) translate(-30 -30)" fill={c.woodDark}>
+      <path d="M17 29 Q16 46 30 50.5 Q44 46 43 29 Q42 35.5 37.5 37.6 Q34 39.6 30 39.6 Q26 39.6 22.5 37.6 Q18 35.5 17 29 Z" />
+      <path d="M23.4 36.3 Q26.4 33 30 34.7 Q33.6 33 36.6 36.3 Q33.2 35.6 30 36.5 Q26.8 35.6 23.4 36.3 Z" />
+    </g>
+    <path d="M148 66 V140" stroke={c.hood} stroke-width="1.8" />
+    <circle cx="101" cy="106" r="16" fill={c.star} opacity="0.3" />
+    <path d="M88 140 L98 120 M114 140 L104 120" stroke={c.wood} stroke-width="2.4" />
+    <path d="M84 112 L118 112 L113 124 L89 124 Z" fill={c.wood} />
+    <path d="M86 112 l3 -3 M92 112 l2 -4 M110 112 l3 -3 M115 112 l2 -3 M88 111 l-2 -3" stroke={c.star} stroke-width="0.8" />
+    <ellipse cx="98" cy="108.5" rx="9.5" ry="4.2" fill={c.cream} />
+    <path d="M94 105 Q93 108.5 94 112 M99 104.5 Q98 108.5 99 112.5" stroke={c.woolShade} stroke-width="0.7" fill="none" />
+    <circle cx="108.6" cy="107" r="3.6" fill={c.skinBaby} />
+    <path d="M107.2 106.6 q.6 .5 1.2 0 M109.4 106.6 q.6 .5 1.2 0" stroke={c.wood} stroke-width="0.35" fill="none" />
+    <circle cx="108.6" cy="107" r="5.6" fill="none" stroke={c.star} stroke-width="0.5" opacity="0.8" />
+  </symbol>
+
+  <symbol id="nv-gold" viewBox="0 0 12 10">
+    <rect x="1" y="3" width="10" height="7" rx="1" fill={c.star} />
+    <rect x="0" y="1" width="12" height="3" rx="1" fill={c.goldLight} />
+  </symbol>
+  <!-- Frankincense burning in its bowl: three wisps of smoke rise, sway and fade. -->
+  <symbol id="nv-incense" viewBox="0 -2 12 20" overflow="visible">
+    <path d="M1 12 Q6 18 11 12 Z" fill={c.sand} />
+    <path d="M1 12 H11" stroke={c.goldLight} stroke-width="0.6" />
+    <circle cx="6" cy="11.4" r="1.6" fill={c.star} opacity="0.8" />
+    <path data-smoke class={aroma.wisp} d="M6 11 Q3 7 6 4 Q9 1 6 -2" stroke={c.cream} stroke-width="0.9" fill="none" opacity="0.8" stroke-linecap="round" />
+    <path class={aroma.late} d="M4.6 10.6 Q2.4 7.6 4.2 5 Q6 2.6 4 0" stroke={c.cream} stroke-width="0.7" fill="none" opacity="0.6" stroke-linecap="round" />
+    <path class={aroma.later} d="M7.4 10.6 Q9.6 7.6 7.8 5 Q6 2.6 8 0" stroke={c.cream} stroke-width="0.7" fill="none" opacity="0.6" stroke-linecap="round" />
+  </symbol>
+  <symbol id="nv-myrrh" viewBox="0 0 10 14" overflow="visible">
+    <path d="M3 0 H7 V3 Q10 5 10 9 Q10 14 5 14 Q0 14 0 9 Q0 5 3 3 Z" fill={c.herodRed} />
+    <path d="M3 3 Q5 4 7 3" stroke={c.star} stroke-width="0.6" fill="none" />
+    <path d="M2 8 Q3 5.6 4.6 5" stroke={c.cream} stroke-opacity="0.35" stroke-width="0.7" fill="none" stroke-linecap="round" />
+    <rect x="3.4" y="-1.4" width="3.2" height="1.8" rx="0.6" fill={c.wood} />
+  </symbol>
+</defs>

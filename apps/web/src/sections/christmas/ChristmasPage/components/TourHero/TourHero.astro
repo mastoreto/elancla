@@ -1,0 +1,96 @@
+---
+// First screen of the tour: the child in the manger seen from above (the story's last frame),
+// upright in an arch on the left, the invitation on the right, and a cue to scroll. The guide
+// star starts over the stable at the end of the road behind.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import { TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
+import AerialScene from '../AerialScene';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  scrollCue: string;
+  replayLabel: string;
+}
+
+const { eyebrow, title, scrollCue, replayLabel } = Astro.props;
+
+const tourHeroChristmasPage = {
+  container: cn(TOUR_SECTION, 'gap-10 pt-8 md:pt-10'),
+  topBar: cn('flex items-center justify-between gap-4'),
+  // On a phone the replay pill stays on one line and compact beside the logo.
+  replay: cn(
+    'shrink-0 whitespace-nowrap',
+    'max-sm:min-h-10 max-sm:gap-1.5 max-sm:pr-1.5 max-sm:pl-4 max-sm:text-sm'
+  ),
+  replayDot: cn('max-sm:size-7'),
+  body: cn('grid items-center gap-10 md:grid-cols-2 md:gap-16'),
+  artFrame: cn('relative isolate mx-auto aspect-[3/4] w-[min(64vw,22rem)]'),
+  // The manger's living light: slow rays turning behind it and a warm aura that breathes.
+  rays: cn(
+    'pointer-events-none absolute -inset-[35%] -z-10 rounded-full animate-star-rays',
+    'bg-[repeating-conic-gradient(rgb(231_178_76/0.16)_0deg_5deg,transparent_5deg_22deg)]',
+    '[mask-image:radial-gradient(closest-side,black_35%,transparent)]',
+    'motion-reduce:animate-none'
+  ),
+  aura: cn(
+    'pointer-events-none absolute -inset-6 -z-10 rounded-t-full rounded-b-[3rem]',
+    'bg-christmas-gold/40 blur-3xl animate-aura-breathe motion-reduce:animate-none'
+  ),
+  art: cn(
+    'relative size-full overflow-hidden rounded-t-full rounded-b-[2rem]',
+    'border-2 border-christmas-gold/50 bg-christmas-dusk'
+  ),
+  artSvg: cn('size-full'),
+  copy: cn('grid gap-5 text-center md:text-left'),
+  eyebrow: cn(TOUR_KICKER),
+  title: cn(TOUR_TITLE, 'outline-none'),
+  cue: cn(
+    'mx-auto flex flex-col items-center gap-2 font-obra-sans text-sm text-obra-cream/70',
+    'no-underline'
+  ),
+  cueArrow: cn('size-5 animate-bounce text-christmas-gold'),
+};
+---
+
+<section class={tourHeroChristmasPage.container} aria-labelledby="christmas-title">
+  <div class={tourHeroChristmasPage.topBar}>
+    <slot name="brand" />
+    <Button
+      variant="light"
+      arrow
+      arrowGlyph="↻"
+      class={tourHeroChristmasPage.replay}
+      dotClass={tourHeroChristmasPage.replayDot}
+      data-story-replay
+      hidden
+    >
+      {replayLabel}
+    </Button>
+  </div>
+
+  <div class={tourHeroChristmasPage.body}>
+    <div class={tourHeroChristmasPage.artFrame} data-star-anchor="above" data-star-target="#christmas-road-stable">
+      <span class={tourHeroChristmasPage.rays} aria-hidden="true"></span>
+      <span class={tourHeroChristmasPage.aura} aria-hidden="true"></span>
+      <div class={tourHeroChristmasPage.art}>
+      <!-- Turned upright (head up) and cropped on the child (180, 100), Mary and Joseph beside him. -->
+      <svg class={tourHeroChristmasPage.artSvg} viewBox="135 40 90 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g transform="rotate(-90 180 100)"><AerialScene /></g>
+      </svg>
+      </div>
+    </div>
+    <div class={tourHeroChristmasPage.copy} data-reveal>
+      <p class={tourHeroChristmasPage.eyebrow}>{eyebrow}</p>
+      <h1 id="christmas-title" class={tourHeroChristmasPage.title} tabindex="-1">{title}</h1>
+    </div>
+  </div>
+
+  <a href="#cuando-y-donde" class={tourHeroChristmasPage.cue}>
+    {scrollCue}
+    <svg class={tourHeroChristmasPage.cueArrow} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</section>

@@ -172,6 +172,11 @@
   --color-obra-red-live: #ff2e34;
   /* Same red lifted just enough for 4.5:1 on the dark obra-warm ground (small text). */
   --color-obra-red-on-dark: #ff3b3f;
+  /* Christmas invitation (/navidad): night sky, star gold and desert sand. */
+  --color-christmas-night: #16213f;
+  --color-christmas-dusk: #2a3a63;
+  --color-christmas-gold: #e7b24c;
+  --color-christmas-sand: #c9a26b;
   /* Blog design covers: the four tones of the editorial seeds (`BLOG_COVER_TINTS` keys). */
   --color-cover-paper: #efebe3;
   --color-cover-cream: #f0e9dd;
@@ -205,6 +210,18 @@
   /* Load entrance ("rise"); `--d` staggers each element. */
   --animate-rise: rise 1.2s var(--ease-obra) var(--d, 0s) forwards;
   --animate-marquee: marquee 34s linear infinite;
+  /* Christmas invitation: the phone in the "rotate your phone" hint turns to landscape and back. */
+  --animate-rotate-hint: rotate-hint 2.8s var(--ease-obra) infinite;
+  /* Christmas story: the shepherds' fire never stands still. */
+  --animate-flicker: flicker 0.7s ease-in-out infinite alternate;
+  --animate-aroma: aroma 3s ease-out infinite;
+  --animate-leg-swing: leg-swing 0.8s ease-in-out infinite;
+  /* Christmas star: a breathing halo, rays that turn slowly and shimmer. */
+  --animate-star-pulse: star-pulse 2.4s ease-in-out infinite;
+  --animate-star-rays: spin 24s linear infinite;
+  --animate-star-shine: star-shine 1.6s ease-in-out infinite alternate;
+  --animate-aura-breathe: aura-breathe 3.2s ease-in-out infinite;
+  --animate-twinkle: twinkle 2.8s ease-in-out infinite;
   --animate-seal-spin: spin 36s linear infinite;
   /* 404 anchor: the outline draws itself, then the fill rises and the mark floats. */
   --animate-anchor-draw: anchor-draw 2.4s 0.4s cubic-bezier(0.65, 0, 0.35, 1)
@@ -245,6 +262,103 @@
     to {
       opacity: 1;
       translate: none;
+    }
+  }
+  @keyframes star-pulse {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(1.35);
+    }
+  }
+  /* Christmas sky: each star dims and shines on its own beat (delay set per star). */
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* Christmas manger's aura: a slow, warm breath of light. */
+  @keyframes aura-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes star-shine {
+    from {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+  }
+  /* Christmas gifts: a wisp of scent (myrrh, frankincense) rising, swaying and fading. */
+  @keyframes aroma {
+    0% {
+      opacity: 0;
+      transform: translate(0, 2px) scale(0.8);
+    }
+    30% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(1.5px, -7px) scale(1.15);
+    }
+  }
+  /* Christmas animals: a leg swings from the hip; at rest (paused at 0%) it stands straight. */
+  @keyframes leg-swing {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(14deg);
+    }
+    75% {
+      transform: rotate(-14deg);
+    }
+  }
+  @keyframes flicker {
+    0% {
+      transform: scale(1, 1) skewX(0deg);
+    }
+    35% {
+      transform: scale(0.92, 1.08) skewX(-4deg);
+    }
+    70% {
+      transform: scale(1.04, 0.94) skewX(3deg);
+    }
+    100% {
+      transform: scale(0.96, 1.1) skewX(-2deg);
+    }
+  }
+  @keyframes rotate-hint {
+    0%,
+    20% {
+      transform: rotate(0deg);
+    }
+    50%,
+    80% {
+      transform: rotate(-90deg);
+    }
+    100% {
+      transform: rotate(0deg);
     }
   }
   @keyframes marquee {

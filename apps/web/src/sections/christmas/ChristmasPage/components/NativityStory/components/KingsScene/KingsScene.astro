@@ -1,0 +1,30 @@
+---
+// Scene 2: far away, the wise men see the same star and point at it.
+import {
+  palette as c,
+  KING_ROBES,
+} from 'src/sections/christmas/ChristmasPage/data/palette';
+
+const KINGS = [
+  { x: 120, y: 104, width: 34, height: 62 },
+  { x: 160, y: 96, width: 38, height: 70 },
+  { x: 204, y: 108, width: 32, height: 58 },
+];
+---
+
+<g data-scene="kings" opacity="0">
+  <g data-camera>
+    <use href="#nv-sky" width="360" height="200" />
+    <use data-star href="#nv-star" x="234" y="24" width="30" height="30" />
+    <rect width="360" height="200" fill="url(#nv-horizon)" />
+    <!-- Far dunes, then the near dune with wind ripples. -->
+    <path d="M0 160 Q90 146 200 158 T360 150 V200 H0 Z" fill={c.sand} opacity="0.22" />
+    <path d="M0 170 Q180 156 360 170 V200 H0 Z" fill="url(#nv-sand)" />
+    <path d="M30 182 Q60 178 90 182 M150 188 Q190 183 230 188 M270 180 Q300 176 330 180 M90 194 Q120 190 150 194" stroke={c.wood} stroke-opacity="0.45" stroke-width="0.9" fill="none" />
+    <use href="#nv-camel" x="16" y="121.2" width="70" height="48.8" color={c.silhouette} />
+    <use href="#nv-camel" x="266" y="125.4" width="64" height="44.6" color={c.silhouette} />
+    {KINGS.map((king, index) => (
+      <use data-figure href="#nv-king-back" {...king} color={KING_ROBES[index]} />
+    ))}
+  </g>
+</g>

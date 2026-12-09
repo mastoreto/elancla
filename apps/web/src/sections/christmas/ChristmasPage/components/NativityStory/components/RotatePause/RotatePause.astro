@@ -1,0 +1,28 @@
+---
+// Covers the story while a phone is held upright mid-way (where the landscape lock is not
+// available, as on iOS): the story waits, paused, until the phone is turned back.
+import { cn } from '@ancla/utils';
+
+interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+
+const rotatePauseNativityStory = {
+  container: cn(
+    'absolute inset-0 z-20 grid place-content-center justify-items-center gap-5',
+    'bg-christmas-night/95 px-8 text-center text-obra-cream'
+  ),
+  phone: cn('h-20 w-12 animate-rotate-hint text-christmas-gold'),
+  message: cn('max-w-[24ch] font-obra-serif text-2xl text-balance'),
+};
+---
+
+<div class={rotatePauseNativityStory.container} data-rotate-pause role="status" hidden>
+  <svg class={rotatePauseNativityStory.phone} viewBox="0 0 24 40" aria-hidden="true">
+    <rect x="1" y="1" width="22" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+    <rect x="9" y="34" width="6" height="2" rx="1" fill="currentColor" />
+  </svg>
+  <p class={rotatePauseNativityStory.message}>{message}</p>
+</div>
