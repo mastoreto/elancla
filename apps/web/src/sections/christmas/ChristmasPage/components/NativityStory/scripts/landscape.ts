@@ -1,24 +1,42 @@
-/** A phone (touch screen) held upright: the story asks to rotate it before playing. */
+/** A phone (touch screen) held upright: the story waits for it to be turned. */
 const PORTRAIT_PHONE = '(orientation: portrait) and (pointer: coarse)';
 
 type LockableOrientation = ScreenOrientation & {
   lock?: (orientation: 'landscape' | 'portrait') => Promise<void>;
 };
 
+/** How long entering or leaving full screen may take before the story goes on regardless. */
+const FULLSCREEN_TIMEOUT_MS = 800;
+
+function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
+  return Promise.race([
+    promise,
+    new Promise<void>((resolve) => setTimeout(resolve, ms)),
+  ]);
+}
+
 export const portraitPhone = (): MediaQueryList =>
   window.matchMedia(PORTRAIT_PHONE);
 
 /**
  * Full screen on `element`, then lock to landscape. Must run inside a tap. Android honours both;
- * iOS refuses them, and the visitor rotates by hand (or watches upright).
+ * iOS refuses them, and the story pauses while the phone is held upright.
  */
 export async function enterLandscape(element: HTMLElement): Promise<void> {
   try {
-    await element.requestFullscreen?.();
-    await (screen.orientation as LockableOrientation).lock?.('landscape');
+    await withTimeout(
+      element.requestFullscreen?.() ?? Promise.resolve(),
+      FULLSCREEN_TIMEOUT_MS
+    );
   } catch {
     // Not supported or not allowed: the story still plays in the current orientation.
+    return;
   }
+  // Not awaited: some browsers only settle the lock once the phone has turned, or never, and the
+  // story must not wait for it.
+  (screen.orientation as LockableOrientation).lock?.('landscape')?.catch(() => {
+    // No lock (iOS): the story pauses whenever the phone is held upright instead.
+  });
 }
 
 /**
@@ -33,18 +51,8 @@ export async function leaveFullscreen(): Promise<void> {
     // Orientation lock not available: leaving full screen is enough.
   });
   try {
-    await withTimeout(document.exitFullscreen(), EXIT_TIMEOUT_MS);
+    await withTimeout(document.exitFullscreen(), FULLSCREEN_TIMEOUT_MS);
   } catch {
     // Already left (the visitor pressed back) or the browser is slow: the story hides anyway.
   }
-}
-
-/** How long leaving full screen may take before the story hides regardless. */
-const EXIT_TIMEOUT_MS = 800;
-
-function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
-  return Promise.race([
-    promise,
-    new Promise<void>((resolve) => setTimeout(resolve, ms)),
-  ]);
 }

@@ -1,6 +1,7 @@
 ---
 // The animated nativity, full screen: nine SVG scenes on one 45 s GSAP timeline (scripts/story.ts),
-// with Isaiah 9:6 as subtitles. On a phone held upright it first asks to rotate it (RotateHint).
+// with Isaiah 9:6 as subtitles. It opens on a start screen (RotateHint) whose tap goes full screen
+// in landscape; turned upright mid-way it pauses until turned back (RotatePause).
 // When it ends (or is skipped) it fades away and reveals the invitation behind it.
 import { cn } from '@ancla/utils';
 import AerialScene from '../AerialScene';
@@ -12,6 +13,7 @@ import KingsScene from './components/KingsScene';
 import MeetingScene from './components/MeetingScene';
 import RoadScene from './components/RoadScene';
 import RotateHint from './components/RotateHint';
+import RotatePause from './components/RotatePause';
 import StarScene from './components/StarScene';
 
 interface Props {
@@ -23,6 +25,7 @@ interface Props {
     title: string;
     body: string;
     start: string;
+    resume: string;
     onlyInvitation: string;
   };
   invitationHref: string;
@@ -118,6 +121,7 @@ const nativityStoryChristmasPage = {
     invitationLabel={rotate.onlyInvitation}
     invitationHref={invitationHref}
   />
+  <RotatePause message={rotate.resume} />
 </figure>
 
 <script>

@@ -18,6 +18,7 @@ interface StoryElements {
   skip: HTMLElement;
   hint: HTMLElement;
   start: HTMLElement;
+  pause: HTMLElement;
   hintSkip: HTMLElement;
   replay: HTMLElement;
   invitation: HTMLElement;
@@ -37,6 +38,7 @@ function findElements(): StoryElements | null {
     skip: inStory<HTMLElement>('[data-story-skip]'),
     hint: inStory<HTMLElement>('[data-rotate-hint]'),
     start: inStory<HTMLElement>('[data-rotate-start]'),
+    pause: inStory<HTMLElement>('[data-rotate-pause]'),
     hintSkip: inStory<HTMLElement>('[data-rotate-skip]'),
     replay: inPage<HTMLElement>('[data-story-replay]'),
     invitation: inPage<HTMLElement>('[data-invitation]'),
@@ -74,7 +76,7 @@ export async function mountStory(): Promise<void> {
 
   const { gsap, whenUnlocked } = await import('src/scripts/lenis');
   const tl = buildStoryTimeline(gsap, els.root);
-  const story = bindStory({ els, tl, gsap });
+  const story = bindStory({ els, tl, gsap, upright });
   els.replay.hidden = false;
   document.addEventListener(
     'astro:before-swap',
@@ -100,10 +102,11 @@ interface StoryParts {
   els: StoryElements;
   tl: Timeline;
   gsap: typeof Gsap;
+  upright: MediaQueryList;
 }
 
 /** Wires the layer, the timeline, Skip, the rotate hint and Watch again together. */
-function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
+function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
   const setOnScreen = (onScreen: boolean): void => {
     els.root.hidden = !onScreen;
     els.invitation.inert = onScreen;
@@ -111,12 +114,16 @@ function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
   };
   const present = (): void => {
     window.scrollTo(0, 0);
+    // A fade-out still running (a quick replay) must not hide the story again.
+    gsap.killTweensOf(els.root);
     gsap.set(els.root, { autoAlpha: 1, scale: 1 });
     setOnScreen(true);
   };
   // The last frame holds (still full screen), then the story leaves full screen and fades out
   // together, and the invitation takes the screen. Hiding never waits on the browser.
   const reveal = (duration: number, delay = 0): void => {
+    playing = false;
+    els.pause.hidden = true;
     rememberStorySeen();
     gsap.to(els.root, {
       autoAlpha: 0,
@@ -134,10 +141,21 @@ function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
       },
     });
   };
+  let playing = false;
+  // Held upright while playing (no landscape lock, as on iOS): wait until it is turned back.
+  const guardOrientation = (): void => {
+    if (!playing) return;
+    const paused = upright.matches;
+    els.pause.hidden = !paused;
+    if (paused) tl.pause();
+    else tl.resume();
+  };
   const play = (): void => {
     els.hint.hidden = true;
     els.skip.hidden = false;
+    playing = true;
     tl.restart();
+    guardOrientation();
     els.root.dataset.started = '';
     document.dispatchEvent(new CustomEvent(STORY_START_EVENT));
   };
@@ -174,10 +192,12 @@ function bindStory({ els, tl, gsap }: StoryParts): StoryHandle {
   });
   els.start.addEventListener('click', onStart);
   els.replay.addEventListener('click', replay);
+  upright.addEventListener('change', guardOrientation);
 
   const destroy = (): void => {
     tl.kill();
     gsap.killTweensOf(els.root);
+    upright.removeEventListener('change', guardOrientation);
     document.documentElement.classList.remove(SCROLL_LOCK);
   };
   return { present, begin, destroy };
