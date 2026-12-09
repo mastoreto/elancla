@@ -30,7 +30,7 @@ export const palette = {
   joseph: '#5a3f28',
   hood: '#8a6a3e',
   skin: '#c48d62',
-  skinBaby: '#e9c39b',
+  skinBaby: '#dcaa82',
   skinMary: '#d9a878',
   skinKing: '#b07a52',
   skinHerod: '#8a5a3e',
