@@ -11,22 +11,34 @@ interface Props {
   eyebrow: string;
   title: string;
   body: string;
+  /** Shown once the phone is sideways (and on a computer): only the tap is left to do. */
+  bodyReady: string;
   startLabel: string;
   invitationLabel: string;
   invitationHref: string;
 }
 
-const { eyebrow, title, body, startLabel, invitationLabel, invitationHref } =
-  Astro.props;
+const {
+  eyebrow,
+  title,
+  body,
+  bodyReady,
+  startLabel,
+  invitationLabel,
+  invitationHref,
+} = Astro.props;
 
 const rotateHintNativityStory = {
+  // The whole screen is the start button: one tap anywhere (but the link) starts the story.
   container: cn(
-    'absolute inset-0 z-20 grid place-content-center justify-items-center gap-4 px-8 text-center',
+    'absolute inset-0 z-20 grid cursor-pointer place-content-center justify-items-center gap-4',
+    'px-8 text-center',
     'bg-[radial-gradient(ellipse_at_center,rgb(22_33_63/0.7),rgb(22_33_63/0.35)_55%,transparent_80%)]',
     'text-obra-cream [text-shadow:0_2px_12px_rgb(0_0_0/0.5)]'
   ),
   phone: cn(
-    'hidden h-16 w-10 animate-rotate-hint text-christmas-gold pointer-coarse:block'
+    'hidden h-16 w-10 animate-rotate-hint text-christmas-gold',
+    'pointer-coarse:portrait:block'
   ),
   eyebrow: cn(
     'font-obra-sans-bold text-xs tracking-[0.2em] text-christmas-gold uppercase md:text-sm'
@@ -39,6 +51,9 @@ const rotateHintNativityStory = {
   body: cn(
     'max-w-[30ch] font-obra-sans text-base text-obra-cream/85 md:text-lg'
   ),
+  // Upright phone: "turn it and tap"; sideways (or a computer): "tap to start".
+  bodyUpright: cn('hidden pointer-coarse:portrait:block'),
+  bodyReady: cn('pointer-coarse:portrait:hidden'),
   start: cn('mt-2 animate-pulse motion-reduce:animate-none'),
   link: cn(
     'font-obra-sans text-sm text-obra-cream/75 underline underline-offset-4'
@@ -53,7 +68,8 @@ const rotateHintNativityStory = {
   </svg>
   <p class={rotateHintNativityStory.eyebrow}>{eyebrow}</p>
   <p class={rotateHintNativityStory.title}>{title}</p>
-  <p class={rotateHintNativityStory.body}>{body}</p>
+  <p class={cn(rotateHintNativityStory.body, rotateHintNativityStory.bodyUpright)}>{body}</p>
+  <p class={cn(rotateHintNativityStory.body, rotateHintNativityStory.bodyReady)}>{bodyReady}</p>
   <Button variant="primary" arrow arrowGlyph="▶" class={rotateHintNativityStory.start} data-rotate-start>{startLabel}</Button>
   <a href={invitationHref} class={rotateHintNativityStory.link} data-rotate-skip>{invitationLabel}</a>
 </div>

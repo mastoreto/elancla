@@ -29,6 +29,7 @@
     "rotate": {
       "title": "The Christmas story",
       "body": "Turn your phone sideways and tap «Watch the story» to see it full screen, with music.",
+      "bodyReady": "Tap the screen to start: it plays full screen, with music.",
       "start": "Watch the story",
       "resume": "Turn your phone sideways to keep watching.",
       "onlyInvitation": "Just show the invitation"

@@ -21,7 +21,6 @@ interface StoryElements {
   stage: SVGSVGElement;
   skip: HTMLElement;
   hint: HTMLElement;
-  start: HTMLElement;
   pause: HTMLElement;
   hintSkip: HTMLElement;
   replay: HTMLElement;
@@ -41,7 +40,6 @@ function findElements(): StoryElements | null {
     stage: inStory<SVGSVGElement>('svg'),
     skip: inStory<HTMLElement>('[data-story-skip]'),
     hint: inStory<HTMLElement>('[data-rotate-hint]'),
-    start: inStory<HTMLElement>('[data-rotate-start]'),
     pause: inStory<HTMLElement>('[data-rotate-pause]'),
     hintSkip: inStory<HTMLElement>('[data-rotate-skip]'),
     replay: inPage<HTMLElement>('[data-story-replay]'),
@@ -203,7 +201,12 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     event.preventDefault();
     skip();
   });
-  els.start.addEventListener('click', onStart);
+  // The whole start screen takes the tap (the button included), except "only the invitation".
+  const onHintTap = (event: Event): void => {
+    if ((event.target as Element).closest('[data-rotate-skip]')) return;
+    onStart();
+  };
+  els.hint.addEventListener('click', onHintTap);
   els.replay.addEventListener('click', replay);
   upright.addEventListener('change', guardOrientation);
 
