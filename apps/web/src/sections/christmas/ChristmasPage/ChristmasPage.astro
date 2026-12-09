@@ -120,7 +120,7 @@ const christmasPage = {
     verse={copy.verse}
     verseReference={copy.verseReference}
     skipLabel={copy.story.skip}
-    rotate={copy.story.rotate}
+    rotate={{ ...copy.story.rotate, eyebrow: copy.eyebrow }}
     invitationHref="#invitacion"
   >
     <ChristmasBrand slot="brand" id="christmas-story-anchor" href={homePath} label={nav.brandLabel} name={nav.brandName} />

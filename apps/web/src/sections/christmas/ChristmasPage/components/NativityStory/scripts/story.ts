@@ -11,6 +11,10 @@ const INVITATION_HASH = '#invitacion';
 const FINAL_HOLD = 1.5;
 const REVEAL = { ended: 1.4, skipped: 0.5 };
 const SCROLL_LOCK = 'overflow-hidden';
+/** The frame the start screen waits on: the first scene's sky is up, the star not yet. */
+const WAITING_FRAME = 0.55;
+/** How long the start screen takes to fade into the story. */
+const HINT_FADE = 0.6;
 
 interface StoryElements {
   root: HTMLElement;
@@ -150,20 +154,28 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
     if (paused) tl.pause();
     else tl.resume();
   };
-  const play = (): void => {
-    els.hint.hidden = true;
+  /** Plays from `from` (the waiting frame when leaving the start screen, 0 on "Watch again"). */
+  const play = (from = 0): void => {
+    gsap.to(els.hint, {
+      autoAlpha: 0,
+      duration: HINT_FADE,
+      onComplete: () => {
+        els.hint.hidden = true;
+      },
+    });
     els.skip.hidden = false;
     playing = true;
-    tl.restart();
+    tl.play(from);
     guardOrientation();
     els.root.dataset.started = '';
     document.dispatchEvent(new CustomEvent(STORY_START_EVENT));
   };
   // Full screen needs a tap, so the story always opens on the start screen.
   const begin = (): void => {
-    tl.pause(0);
+    tl.pause(WAITING_FRAME);
     els.skip.hidden = true;
     els.hint.hidden = false;
+    gsap.set(els.hint, { autoAlpha: 1 });
   };
   const skip = (): void => {
     tl.pause();
@@ -178,14 +190,14 @@ function bindStory({ els, tl, gsap, upright }: StoryParts): StoryHandle {
   };
   const onStart = async (): Promise<void> => {
     await enterLandscape(els.root);
-    if (!els.hint.hidden) play();
+    if (!playing) play(WAITING_FRAME);
   };
   // Turning the phone sideways on the start screen also starts the story (what the screen asks
   // for, and the only way on iPhone, where a tap cannot go full screen anyway). Without a tap
   // the browser keeps the page as it is: no full screen.
   const onOrientation = (): void => {
     if (!playing && !els.hint.hidden && !upright.matches) {
-      play();
+      play(WAITING_FRAME);
       return;
     }
     guardOrientation();
