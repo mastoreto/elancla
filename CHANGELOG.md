@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.9](https://github.com/mastoreto/elancla/compare/v0.2.8...v0.2.9) (2026-12-09)
+
+### Features
+
+* **web:** Christmas theme for the loading screen on /navidad ([ecdcaf4](https://github.com/mastoreto/elancla/commit/ecdcaf4a31f6d64eb49a4d7ad61867137068ad22))
+* **web:** friendlier invite line in the story video ([468fb89](https://github.com/mastoreto/elancla/commit/468fb891a7b717387c2c4e6ad3492859d3bc6c5c))
+* **web:** the start screen is the story's waiting frame and carries on into it ([c796723](https://github.com/mastoreto/elancla/commit/c7967237ac7267fcd76a47ce334d7e4464361d93))
+
+### Bug Fixes
+
+* **web:** sideways the start screen asks for a tap anywhere, and only a tap starts the story ([60090ca](https://github.com/mastoreto/elancla/commit/60090caf2e3039621bfe2f04121fb0c4184565d0))
+* **web:** the Christmas story starts only on a tap, full screen and with music ([43e1fbc](https://github.com/mastoreto/elancla/commit/43e1fbcbe8aee21c24d040f2e5d017723c54d39d))
+
 ## [0.2.8](https://github.com/mastoreto/elancla/compare/v0.2.7...v0.2.8) (2026-12-09)
 
 ### Features

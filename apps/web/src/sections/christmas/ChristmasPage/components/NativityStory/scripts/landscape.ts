@@ -7,6 +7,8 @@ type LockableOrientation = ScreenOrientation & {
 
 /** How long entering or leaving full screen may take before the story goes on regardless. */
 const FULLSCREEN_TIMEOUT_MS = 800;
+/** How long the end waits for the phone to turn upright before leaving full screen. */
+const PORTRAIT_TURN_MS = 600;
 
 function withTimeout(promise: Promise<void>, ms: number): Promise<void> {
   return Promise.race([
@@ -46,10 +48,14 @@ export async function enterLandscape(element: HTMLElement): Promise<void> {
  */
 export async function leaveFullscreen(): Promise<void> {
   if (!document.fullscreenElement) return;
-  // Not awaited: some browsers only settle the lock once the phone has turned, or never.
-  (screen.orientation as LockableOrientation).lock?.('portrait')?.catch(() => {
-    // Orientation lock not available: leaving full screen is enough.
-  });
+  // Turn upright while still full screen (the lock only works there), giving the phone a moment
+  // to turn but never waiting on a lock that some browsers settle late or never.
+  const upright = (screen.orientation as LockableOrientation)
+    .lock?.('portrait')
+    ?.catch(() => {
+      // Orientation lock not available: leaving full screen is enough.
+    });
+  await withTimeout(upright ?? Promise.resolve(), PORTRAIT_TURN_MS);
   try {
     await withTimeout(document.exitFullscreen(), FULLSCREEN_TIMEOUT_MS);
   } catch {

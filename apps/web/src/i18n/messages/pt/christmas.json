@@ -28,7 +28,8 @@
     "replay": "Ver de novo",
     "rotate": {
       "title": "A história do Natal",
-      "body": "Assista em tela cheia e, no celular, na horizontal.",
+      "body": "Gire o celular e toque em «Ver a história» para assistir em tela cheia e com música.",
+      "bodyReady": "Toque na tela para começar: em tela cheia e com música.",
       "start": "Ver a história",
       "resume": "Gire o celular para continuar assistindo.",
       "onlyInvitation": "Ver só o convite"
