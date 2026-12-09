@@ -3,6 +3,10 @@ import { gsap, ScrollTrigger } from 'src/scripts/lenis';
 const STORAGE_KEY = 'elancla:loader-seen';
 const CREAM = '#f4efe6';
 const RED = '#a8141b';
+const GOLD = '#e7b24c';
+/** The anchor's final colour: brand red, or star gold on the Christmas invitation. */
+const anchorColor = (): string =>
+  document.documentElement.dataset.loaderTheme === 'christmas' ? GOLD : RED;
 const ROUTE_TIMEOUT_MS = 6000;
 
 type WindowWithLoader = typeof window & { __elanclaLoader?: boolean };
@@ -141,7 +145,11 @@ export function initLoadingOverlay(): void {
     tl.call(() => logo && isHome() && gsap.set(logo, { opacity: 0 }), [], at)
       .call(release, [], at)
       .to(els.ground, { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, at)
-      .to(els.anchor, { color: RED, duration: 0.9, ease: 'power2.inOut' }, at)
+      .to(
+        els.anchor,
+        { color: anchorColor(), duration: 0.9, ease: 'power2.inOut' },
+        at
+      )
       .add(() => armFlight(logo), at + 0.9)
       .set({}, {}, at + 2.2);
   };
@@ -258,7 +266,7 @@ export function initLoadingOverlay(): void {
         y: 0,
         scale: 1,
         opacity: 1,
-        color: RED,
+        color: anchorColor(),
         transformOrigin: '0 0',
       });
       armFlight(navLogo(), true);
