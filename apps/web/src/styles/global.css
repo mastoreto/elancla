@@ -215,6 +215,7 @@
   /* Christmas story: the shepherds' fire never stands still. */
   --animate-flicker: flicker 0.7s ease-in-out infinite alternate;
   --animate-aroma: aroma 3s ease-out infinite;
+  --animate-leg-swing: leg-swing 0.8s ease-in-out infinite;
   /* Christmas star: a breathing halo, rays that turn slowly and shimmer. */
   --animate-star-pulse: star-pulse 2.4s ease-in-out infinite;
   --animate-star-rays: spin 24s linear infinite;
@@ -318,6 +319,19 @@
     100% {
       opacity: 0;
       transform: translate(1.5px, -7px) scale(1.15);
+    }
+  }
+  /* Christmas animals: a leg swings from the hip; at rest (paused at 0%) it stands straight. */
+  @keyframes leg-swing {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(14deg);
+    }
+    75% {
+      transform: rotate(-14deg);
     }
   }
   @keyframes flicker {
