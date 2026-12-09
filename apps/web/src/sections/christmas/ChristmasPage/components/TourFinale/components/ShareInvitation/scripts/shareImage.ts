@@ -1,6 +1,7 @@
 import { ANCHOR_PATH } from '@ancla/site-ui/AnchorMark/data';
 import { palette as c } from 'src/sections/christmas/ChristmasPage/data/palette';
 import { wrapText } from '../utils/wrapText';
+import { drawNativityScene } from './shareScene';
 
 /** Everything printed on the shared image. */
 export interface ShareImageContent {
@@ -20,12 +21,12 @@ const HEIGHT = 1920;
 const CENTER = WIDTH / 2;
 const TEXT_WIDTH = 900;
 /** Vertical rhythm of the facts: each value line, then the space before the next label. */
-const VALUE_LINE = 70;
-const FACT_GAP = 100;
+const VALUE_LINE = 62;
+const FACT_GAP = 72;
 
 const FONTS = {
-  title: '88px "Boston Angel Bold", Georgia, serif',
-  value: '58px "Boston Angel Regular", Georgia, serif',
+  title: '84px "Boston Angel Bold", Georgia, serif',
+  value: '54px "Boston Angel Regular", Georgia, serif',
   kicker: '30px "Futura No2 D OT Medium", system-ui, sans-serif',
   body: '38px "Futura No2 D OT Medium", system-ui, sans-serif',
   logoName: 'bold 64px "FuturaNo2D", system-ui, sans-serif',
@@ -131,7 +132,7 @@ function drawText(
 ): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  drawCentered(ctx, content.eyebrow.toUpperCase(), 560, FONTS.kicker, c.star);
+  drawCentered(ctx, content.eyebrow.toUpperCase(), 470, FONTS.kicker, c.star);
 
   ctx.font = FONTS.title;
   const titleLines = wrapText(
@@ -139,13 +140,13 @@ function drawText(
     TEXT_WIDTH,
     (line) => ctx.measureText(line).width
   );
-  let y = 660;
+  let y = 560;
   for (const line of titleLines) {
     drawCentered(ctx, line, y, FONTS.title, c.cream);
-    y += 100;
+    y += 96;
   }
 
-  y += 70;
+  y += 20;
   for (const fact of content.facts) {
     drawCentered(ctx, fact.label.toUpperCase(), y, FONTS.kicker, c.star);
     for (const line of fact.value.split('\n')) {
@@ -154,7 +155,7 @@ function drawText(
     }
     y += FACT_GAP;
   }
-  drawCentered(ctx, content.activities, y + 20, FONTS.body, c.cream);
+  drawCentered(ctx, content.activities, y + 10, FONTS.body, c.cream);
   drawCentered(ctx, content.site, HEIGHT - 60, FONTS.kicker, c.woolShade);
 }
 
@@ -228,7 +229,8 @@ export async function buildShareImage(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D is not available');
   drawBackground(ctx);
-  drawStar(ctx, CENTER, 300, 80);
+  drawStar(ctx, CENTER, 240, 72);
+  await drawNativityScene(ctx);
   drawText(ctx, content);
   drawLogo(ctx, content.logo);
   return new Promise((resolve, reject) => {
