@@ -1,5 +1,10 @@
 ---
 import LogoText from '@ancla/site-ui/LogoText';
+import {
+  announcementLink,
+  EVENT_SHORTCUTS,
+  type EventShortcut,
+} from 'src/components/AnnouncementDialog';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
 import { localizePath } from 'src/i18n/utils';
@@ -29,6 +34,8 @@ interface Props {
   liveLabel?: string;
   /** The summer challenge home while an edition is active (D-61). */
   challengeHref?: string | null;
+  /** The event of a current themed announcement: first in the menu. */
+  eventShortcut?: EventShortcut | null;
 }
 
 const {
@@ -37,8 +44,13 @@ const {
   localeLinks,
   liveLabel,
   challengeHref = null,
+  eventShortcut = null,
 } = Astro.props;
 const copy = getMessages(locale).nav;
+const eventLink = eventShortcut
+  ? announcementLink(eventShortcut.button, locale)
+  : null;
+const EventPill = eventShortcut ? EVENT_SHORTCUTS[eventShortcut.theme] : null;
 
 // The panel fades and drops in while the script toggles `is-open`.
 const PANEL =
@@ -69,6 +81,8 @@ const mobileMenu = {
   nav: cn('flex-1 py-2'),
   links: cn('flex flex-col'),
   navItem: cn('border-b border-ink/8'),
+  eventItem: cn('border-b border-ink/8 py-4'),
+  eventPill: cn('menu-close-trigger px-4 py-2.5 text-[15px]'),
   navLink: cn(NAV_LINK, 'menu-close-trigger font-ui font-medium text-ink/80'),
   challengeLink: cn(
     NAV_LINK,
@@ -152,6 +166,11 @@ const mobileMenu = {
     <!-- Links de navegación -->
     <nav class={mobileMenu.nav}>
       <ul class={mobileMenu.links}>
+        {EventPill && eventLink && (
+          <li class={mobileMenu.eventItem}>
+            <EventPill href={eventLink.href} target={eventLink.target} rel={eventLink.rel} locale={locale} class={mobileMenu.eventPill} />
+          </li>
+        )}
         {copy.links.map((item) => (
           <li class={mobileMenu.navItem}>
             <a href={localizePath(item.href, locale)} class={mobileMenu.navLink}>

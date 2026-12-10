@@ -3,10 +3,12 @@
   "close": "Close",
   "closeAria": "Close notice",
   "christmas": {
-    "kicker": "Christmas at El Ancla"
+    "kicker": "Christmas at El Ancla",
+    "shortcut": "Christmas"
   },
   "challenge": {
     "wordmarkTop": "summer",
-    "wordmarkBottom": "challenge"
+    "wordmarkBottom": "challenge",
+    "shortcut": "Challenge"
   }
 }

@@ -3,10 +3,12 @@
   "close": "Cerrar",
   "closeAria": "Cerrar aviso",
   "christmas": {
-    "kicker": "Navidad en El Ancla"
+    "kicker": "Navidad en El Ancla",
+    "shortcut": "Navidad"
   },
   "challenge": {
     "wordmarkTop": "desafío de",
-    "wordmarkBottom": "verano"
+    "wordmarkBottom": "verano",
+    "shortcut": "Desafío"
   }
 }

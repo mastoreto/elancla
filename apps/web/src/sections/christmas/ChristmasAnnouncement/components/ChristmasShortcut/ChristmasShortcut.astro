@@ -1,0 +1,29 @@
+---
+// The nav pill to the Christmas invitation while its announcement is current: the night of
+// /navidad with its gold star (StarMark), small enough to sit among the nav links.
+import { cn } from '@ancla/utils';
+import type { EventShortcutProps } from 'src/components/AnnouncementDialog/types';
+import { getMessages } from 'src/i18n/messages';
+import StarMark from 'src/sections/christmas/ChristmasPage/components/StarMark';
+
+type Props = EventShortcutProps;
+
+const { href, target, rel, locale, class: className } = Astro.props;
+const label = getMessages(locale).announcements.christmas.shortcut;
+
+const christmasShortcut = {
+  container: cn(
+    'inline-flex items-center gap-1.5 rounded-full bg-christmas-night px-3 py-1.5',
+    'font-ui text-[12px] font-semibold text-obra-cream no-underline',
+    'shadow-[inset_0_0_0_1px_rgba(231,178,76,0.45)] transition-colors hover:bg-christmas-dusk',
+    className
+  ),
+  star: cn(
+    'size-3 text-christmas-gold animate-twinkle motion-reduce:animate-none'
+  ),
+};
+---
+
+<a href={href} target={target} rel={rel} class={christmasShortcut.container} data-event-shortcut="christmas">
+  <StarMark class={christmasShortcut.star} />{label}
+</a>
