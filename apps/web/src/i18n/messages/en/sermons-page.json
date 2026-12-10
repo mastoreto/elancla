@@ -28,6 +28,7 @@
       "titleEmphasis": "whenever",
       "titleAfter": " you need it.",
       "body": "Every Sunday sermon, organized by series. Listen at home, on the road, or when a week calls for hearing the gospel again.",
+      "emptyBody": "Our Sunday sermons will be published here very soon. Meanwhile, subscribe on YouTube so you never miss the live service.",
       "primaryCta": "Browse sermons",
       "secondaryCta": "Subscribe on YouTube"
     }
@@ -49,7 +50,9 @@
     "searchLabel": "Search sermons",
     "searchPlaceholder": "Search by title, preacher or passage",
     "all": "All",
-    "empty": "There are no sermons to show yet.",
+    "emptyTitle": "Coming soon: ",
+    "emptyEmphasis": "our sermons.",
+    "empty": "We are preparing the sermon archive. Very soon you will find them here, organized by series, preacher and passage.",
     "noResults": "No sermons match those filters. Try another search.",
     "more": "Load more",
     "view": "View sermon",

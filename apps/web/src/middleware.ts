@@ -1,8 +1,9 @@
 import { defineMiddleware } from 'astro:middleware';
-import { checkPreview, getSiteConfig } from '@ancla/content';
+import { checkPreview, getPodcasts, getSiteConfig } from '@ancla/content';
 import { isProductionRequest } from '@ancla/utils';
 import type { APIContext, MiddlewareNext } from 'astro';
 import { getLocaleFromUrl, localizePath } from 'src/i18n/utils';
+import { hideEmptySections } from 'src/utils/hideEmptySections';
 import {
   asPreviewSite,
   needsPreview,
@@ -39,7 +40,11 @@ async function routeRequest(
 ): Promise<Response> {
   const locale = getLocaleFromUrl(context.url);
   try {
-    context.locals.site = await getSiteConfig(locale);
+    // Sections with nothing public (no podcasts yet) are treated as out of service.
+    context.locals.site = await hideEmptySections(
+      await getSiteConfig(locale),
+      async () => (await getPodcasts(locale)).shows.length
+    );
   } catch {
     // getSiteConfig ya cae a SITE_FALLBACK; si algo falla, no bloqueamos el render.
   }
