@@ -2,6 +2,11 @@
 import type { SiteChallengeLink, SiteConfig, SiteStatus } from '@ancla/content';
 import AnchorMark from '@ancla/site-ui/AnchorMark';
 import LogoText from '@ancla/site-ui/LogoText';
+import {
+  announcementLink,
+  EVENT_SHORTCUTS,
+  type EventShortcut,
+} from 'src/components/AnnouncementDialog';
 import MobileMenu from 'src/components/Nav/components/MobileMenu';
 import type { Locale } from 'src/i18n/config';
 import { getMessages } from 'src/i18n/messages';
@@ -27,6 +32,8 @@ interface Props {
   liveLabel?: string;
   /** The summer challenge while an edition is active (D-61): a pill beside the links. */
   challenge?: SiteChallengeLink | null;
+  /** The event of a current themed announcement: its pill beside the links. */
+  eventShortcut?: EventShortcut | null;
 }
 
 const {
@@ -35,6 +42,7 @@ const {
   sections,
   liveLabel,
   challenge = null,
+  eventShortcut = null,
 } = Astro.props;
 // Fuera de línea (mantenimiento/cerrado) solo dejamos idioma y tema.
 const isOnline = status === 'online';
@@ -44,6 +52,13 @@ const showLive = isOnline && isSectionActive(sections, 'sermons');
 const copy = getMessages(locale).nav;
 const localeLinks = getLocaleSwitcherLinks(Astro.url.pathname, locale);
 const challengeHref = challenge ? buildChallengeLink(challenge, locale) : null;
+const eventLink = eventShortcut
+  ? announcementLink(eventShortcut.button, locale)
+  : null;
+const EventPill = eventShortcut ? EVENT_SHORTCUTS[eventShortcut.theme] : null;
+// The challenge's own pill gives way to its event pill, so it is not shown twice.
+const showChallengePill =
+  Boolean(challengeHref) && eventShortcut?.theme !== 'challenge';
 const currentLocale =
   localeLinks.find((item) => item.current) ?? localeLinks[0];
 const recursos: ResourceItem[] = withoutOutOfService(
@@ -271,7 +286,12 @@ const nav = {
             </div>
           </div>
         </li>
-        {challengeHref && (
+        {EventPill && eventLink && (
+          <li>
+            <EventPill href={eventLink.href} target={eventLink.target} rel={eventLink.rel} locale={locale} />
+          </li>
+        )}
+        {showChallengePill && (
           <li>
             <a href={challengeHref} class={nav.challengePill} data-testid="nav-challenge">
               {copy.challenge}
@@ -399,7 +419,8 @@ const nav = {
   locale={locale}
   localeLinks={localeLinks}
   liveLabel={liveLabel}
-  challengeHref={challengeHref}
+  challengeHref={showChallengePill ? challengeHref : null}
+  eventShortcut={eventShortcut}
 />}
 
 {showLive && (

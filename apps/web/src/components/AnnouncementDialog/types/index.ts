@@ -8,3 +8,12 @@ export interface AnnouncementThemeProps {
   /** Id for the title: the <dialog> is labelled by it. */
   titleId: string;
 }
+
+/** What every event shortcut (the nav pill that outlives the modal) receives. */
+export interface EventShortcutProps {
+  href: string;
+  target?: '_blank';
+  rel?: string;
+  locale: Locale;
+  class?: string;
+}
