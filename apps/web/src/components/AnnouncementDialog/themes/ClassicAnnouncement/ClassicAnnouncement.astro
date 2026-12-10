@@ -1,0 +1,92 @@
+---
+// The church's own announcement: paper card, red kicker, optional photo on top.
+import { cn } from '@ancla/utils';
+import Button from 'src/components/ui/Button';
+import { getMessages } from 'src/i18n/messages';
+import { buildPhotoSrcSet } from 'src/utils/buildPhotoSrcSet';
+import type { AnnouncementThemeProps } from '../../types';
+import { announcementLink } from '../../utils';
+
+type Props = AnnouncementThemeProps;
+
+const { announcement, locale, titleId } = Astro.props;
+const copy = getMessages(locale).announcements;
+const photo = buildPhotoSrcSet(announcement.image ?? null);
+const largest = announcement.image?.reduce((a, b) =>
+  b.width > a.width ? b : a
+);
+const link = announcementLink(announcement.button, locale);
+
+const classicAnnouncement = {
+  surface: cn(
+    'flex min-h-0 flex-1 flex-col bg-obra-paper font-obra-sans text-obra-ink',
+    '[&_:focus-visible]:outline-obra-red'
+  ),
+  scroll: cn('flex min-h-0 flex-col overflow-y-auto overscroll-contain'),
+  media: cn('relative aspect-video shrink-0 overflow-hidden bg-obra-warm'),
+  image: cn('absolute inset-0 size-full object-cover'),
+  badge: cn(
+    'absolute top-4 left-4 z-1 inline-flex items-center rounded-full bg-obra-red px-3.5 py-2',
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.14em] text-white uppercase'
+  ),
+  close: cn(
+    'absolute top-2.5 right-2.5 z-2 size-11 cursor-pointer rounded-full border-0 bg-obra-paper/92',
+    'text-[1.5rem] leading-none text-obra-ink shadow-[0_0_0_1px_rgba(21,21,21,0.1)] [transition:background-color_0.3s] hover:bg-obra-white'
+  ),
+  body: cn(
+    'flex flex-col gap-4 px-7 pt-7 pb-7 max-sm:px-6 max-sm:pt-6 max-sm:pb-6'
+  ),
+  kicker: cn(
+    'font-obra-sans-bold text-[0.75rem] tracking-[0.14em] text-obra-red uppercase'
+  ),
+  title: cn(
+    'm-0 font-obra-serif text-[clamp(1.875rem,6vw,2.375rem)] leading-none font-bold',
+    'tracking-[-0.02em] text-balance'
+  ),
+  text: cn(
+    'm-0 text-[1.0625rem] leading-normal whitespace-pre-line text-obra-ink-soft'
+  ),
+  actions: cn('mt-2 flex flex-wrap gap-3'),
+  action: cn('flex-auto justify-center'),
+};
+---
+
+<div class={classicAnnouncement.surface}>
+  <button type="button" class={classicAnnouncement.close} data-announcement-close aria-label={copy.closeAria}>×</button>
+  <div class={classicAnnouncement.scroll}>
+    {
+      photo && largest && (
+        <div class={classicAnnouncement.media}>
+          <img
+            class={classicAnnouncement.image}
+            src={photo.src}
+            srcset={photo.srcset}
+            sizes="(min-width: 31rem) 31rem, 100vw"
+            width={largest.width}
+            height={largest.height}
+            alt={announcement.title}
+            decoding="async"
+          />
+          <span class={classicAnnouncement.badge}>{copy.label}</span>
+        </div>
+      )
+    }
+    <div class={classicAnnouncement.body}>
+      {!photo && <span class={classicAnnouncement.kicker}>{copy.label}</span>}
+      <h2 id={titleId} class={classicAnnouncement.title}>{announcement.title}</h2>
+      <p class={classicAnnouncement.text}>{announcement.body}</p>
+      <div class={classicAnnouncement.actions}>
+        {
+          link && (
+            <Button href={link.href} target={link.target} rel={link.rel} arrow class={classicAnnouncement.action} data-announcement-close autofocus>
+              {link.label}
+            </Button>
+          )
+        }
+        <Button variant="ghost" class={classicAnnouncement.action} data-announcement-close autofocus={!link}>
+          {copy.close}
+        </Button>
+      </div>
+    </div>
+  </div>
+</div>

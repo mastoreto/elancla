@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { publicBlogImageDto } from "../blog";
 import { publicLocaleQuery } from "../public/publicSiteSettingsDto";
+import { ANNOUNCEMENT_THEMES } from "./announcementConstants";
 
 /*
  * Public announcements contract (`/public/v1`). `id` is the id of the announcement: the web keeps
@@ -27,6 +28,8 @@ export const publicAnnouncementDto = z.strictObject({
   button: publicAnnouncementButtonDto.optional(),
   /** The webp variants of the image; absent when it has none or is not ready. */
   image: z.array(publicBlogImageDto).min(1).optional(),
+  /** The look on the web; absent: `classic`. */
+  theme: z.enum(ANNOUNCEMENT_THEMES).optional(),
   /** When it stops being served. */
   endsAt: z.iso.datetime({ offset: true }),
 });

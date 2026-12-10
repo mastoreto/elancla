@@ -1,0 +1,43 @@
+/*
+ * Summer identity of the challenge (D-61): its palette, PP Woodland and the wordmark's outline. It
+ * lives here so the challenge site and the church site's challenge announcement share one source:
+ * a change to the challenge's look reaches both. PP Woodland is licensed for the web. Imported from
+ * each site's global.css after `@import "tailwindcss"`.
+ */
+@theme {
+  --color-challenge-sky: #37d0ff;
+  --color-challenge-sky-muted: #65b7d0;
+  --color-challenge-sun: #ffc72e;
+  --color-challenge-amber: #ffb938;
+  --color-challenge-ember: #ff7738;
+  --color-challenge-bark: #80675c;
+  --color-challenge-ink: #1f2a30;
+  --color-challenge-paper: #fffaf0;
+
+  --font-woodland: "Woodland", var(--face-montserrat, sans-serif), sans-serif;
+}
+
+@font-face {
+  font-family: "Woodland";
+  src:
+    url("../fonts/PPWoodland-Bold.woff2") format("woff2"),
+    url("../fonts/PPWoodland-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The outlined "desafío de" over the solid "verano": Tailwind has no utility for a text stroke. */
+@layer components {
+  .challenge-wordmark-outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-challenge-sky);
+    paint-order: stroke fill;
+  }
+
+  @supports not (-webkit-text-stroke: 2px black) {
+    .challenge-wordmark-outline {
+      color: var(--color-challenge-sky);
+    }
+  }
+}

@@ -29,6 +29,7 @@ export function toPublicAnnouncementDto({
       ? { button: { label: buttonLabel, href: snapshot.linkUrl } }
       : {}),
     ...(image.length > 0 ? { image: [...image] } : {}),
+    ...(snapshot.theme ? { theme: snapshot.theme } : {}),
     endsAt: snapshot.endsAt,
   };
 }

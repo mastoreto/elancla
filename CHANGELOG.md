@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.13](https://github.com/mastoreto/elancla/compare/v0.2.12...v0.2.13) (2026-12-10)
+
+### Features
+
+* **contracts:** let an announcement pick an event theme ([36b3a9e](https://github.com/mastoreto/elancla/commit/36b3a9e9874983ed737eb0d56cbf98f8b990993c))
+* **crm:** choose the announcement style (classic or Christmas) ([0929c71](https://github.com/mastoreto/elancla/commit/0929c71c651f2b00fb5979860d2fde317e721896))
+* summer challenge announcement theme, sharing the challenge brand through site-ui ([5f006f4](https://github.com/mastoreto/elancla/commit/5f006f42c85450b280f262b8a93206fb0a9be60a))
+* **web:** draw announcements with their event's design, starting with Christmas ([85c0ac0](https://github.com/mastoreto/elancla/commit/85c0ac047e88424ddbdf4a429bec928587620bff))
+
 ## [0.2.12](https://github.com/mastoreto/elancla/compare/v0.2.11...v0.2.12) (2026-12-10)
 
 ### Bug Fixes

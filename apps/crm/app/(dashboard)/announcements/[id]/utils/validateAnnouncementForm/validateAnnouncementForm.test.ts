@@ -11,6 +11,7 @@ const valid = (overrides: Partial<AnnouncementFormValues> = {}): AnnouncementFor
   priority: "60",
   linkUrl: "",
   imageMediaId: "",
+  theme: "classic",
   ...overrides,
 });
 
