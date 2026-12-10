@@ -11,13 +11,22 @@ export function toChallengeEditionDto(row: EditionRow): ChallengeEditionDto {
     readings: row.readings as unknown as ChallengeReading[],
     coverMediaId: row.coverMediaId,
     coverAlt: row.coverAlt,
+    badgeMediaId: row.badgeMediaId,
+    reminderDefaultHour: row.reminderDefaultHour,
     isActive: row.isActive,
     version: row.version,
     translations: Object.fromEntries(
       row.translations.map(
-        ({ locale, title, subtitle, description, seoDescription }) => [
+        ({
           locale,
-          { title, subtitle, description, seoDescription },
+          title,
+          subtitle,
+          description,
+          seoDescription,
+          badgeName,
+        }) => [
+          locale,
+          { title, subtitle, description, seoDescription, badgeName },
         ],
       ),
     ),

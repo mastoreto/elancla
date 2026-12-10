@@ -1,0 +1,1 @@
+export { listRegisteredParticipants } from "./listRegisteredParticipants";

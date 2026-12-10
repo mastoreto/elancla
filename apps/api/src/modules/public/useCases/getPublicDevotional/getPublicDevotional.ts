@@ -67,6 +67,7 @@ export async function getPublicDevotional(
     slug: entry.translation.slug,
     readingMinutes: devotionalReadingMinutes(entry),
     body: toPublicBlogBody(entry.translation.body, figures),
+    quiz: entry.translation.quiz ?? null,
     seoDescription: entry.translation.seoDescription ?? null,
     author: {
       ...toPublicDevotionalAuthorDto(entry.snapshot.authorProfileId, corpus),

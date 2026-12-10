@@ -71,6 +71,7 @@ const RESOURCE_ICONS: Record<PermissionResource, LucideIcon> = {
   "content.podcasts": Podcast,
   "content.announcements": Megaphone,
   "content.challenges": Sun,
+  "content.challengeParticipants": Users,
   "content.newsletter": Mail,
   "calendar.internal": CalendarRange,
   "calendar.year": CalendarCheck,

@@ -14,6 +14,8 @@ export function toEditionFields(
     readings: body.readings as unknown as Prisma.InputJsonValue,
     coverMediaId: body.coverMediaId,
     coverAlt: body.coverAlt,
+    badgeMediaId: body.badgeMediaId,
+    reminderDefaultHour: body.reminderDefaultHour,
     translations: body.translations,
   };
 }

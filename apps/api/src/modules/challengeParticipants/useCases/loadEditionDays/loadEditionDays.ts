@@ -1,0 +1,72 @@
+import { db } from "@ancla/db";
+import { NotFoundError } from "../../../../core/errors";
+import { findActiveEditionRow, listDevotionalRows } from "../../../challenges";
+import { listLiveSnapshots } from "../../../editorial";
+import {
+  buildDevotionalEntries,
+  findOrganizationLocales,
+} from "../../../public";
+
+export interface EditionDay {
+  devotionalId: string;
+  day: number;
+  publishAt: Date;
+  /** Published already (a scheduled one cannot be marked read yet). */
+  visible: boolean;
+  quizLength: number;
+}
+
+export interface EditionDays {
+  edition: {
+    id: string;
+    year: number;
+    title: string;
+    badgeName: string | null;
+  } | null;
+  days: EditionDay[];
+  timezone: string;
+  defaultLocale: string;
+}
+
+/**
+ * The days of the active edition, in the church's default language: what progress, stats and
+ * reminders are measured against. ponytail: loaded per request; an edition has a few dozen days.
+ */
+export async function loadEditionDays(
+  organizationId: string,
+  now: Date,
+): Promise<EditionDays> {
+  const organization = await findOrganizationLocales(organizationId);
+  if (!organization) throw new NotFoundError("The church was not found");
+  const { defaultLocale, timezone } = organization;
+  const edition = await findActiveEditionRow(db, organizationId);
+  if (!edition) return { edition: null, days: [], timezone, defaultLocale };
+  const [rows, live] = await Promise.all([
+    listDevotionalRows(organizationId, edition.id),
+    listLiveSnapshots(organizationId, "CHALLENGE_DEVOTIONAL"),
+  ]);
+  const entries = buildDevotionalEntries(
+    live,
+    new Set(rows.map((row) => row.id)),
+    { locale: defaultLocale, defaultLocale },
+    now,
+  );
+  const text = edition.translations.find((row) => row.locale === defaultLocale);
+  return {
+    edition: {
+      id: edition.id,
+      year: edition.year,
+      title: text?.title ?? String(edition.year),
+      badgeName: text?.badgeName ?? null,
+    },
+    days: entries.map((entry) => ({
+      devotionalId: entry.entityId,
+      day: entry.snapshot.day,
+      publishAt: new Date(entry.snapshot.publishAt),
+      visible: entry.visible,
+      quizLength: entry.translation.quiz?.length ?? 0,
+    })),
+    timezone,
+    defaultLocale,
+  };
+}

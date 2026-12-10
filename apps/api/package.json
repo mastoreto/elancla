@@ -22,6 +22,7 @@
     "media:purge": "bun run src/scripts/purgeMedia/purgeMedia.ts",
     "blog:purge-views": "bun run src/scripts/purgeViewVisitors/purgeViewVisitors.ts",
     "newsletter:purge": "bun run src/scripts/purgePendingSubscribers/purgePendingSubscribers.ts",
+    "challenge:purge": "bun run src/scripts/purgeChallengeParticipants/purgeChallengeParticipants.ts",
     "import:devotionals": "bun run src/scripts/importSanityDevotionals/importSanityDevotionals.ts"
   },
   "dependencies": {
@@ -35,11 +36,13 @@
     "hono": "4.13.19",
     "nodemailer": "10.6.0",
     "sharp": "0.35.5",
+    "web-push": "3.6.7",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",
     "@types/nodemailer": "8.0.2",
+    "@types/web-push": "3.6.4",
     "dotenv": "^16.6.1",
     "typescript": "5.7.3"
   }

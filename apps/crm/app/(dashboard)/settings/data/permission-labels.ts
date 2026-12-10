@@ -50,6 +50,10 @@ export const PERMISSION_RESOURCE_INFO: Record<PermissionResource, { label: strin
       label: "Desafío de verano",
       hint: "Ediciones y devocionales; publicar también activa la edición del sitio",
     },
+    "content.challengeParticipants": {
+      label: "Participantes del desafío",
+      hint: "Ver a quienes se registraron (para soporte) y darlos de baja",
+    },
     "content.newsletter": {
       label: "Newsletter",
       hint: "Ver suscriptores, armar envíos y enviarlos",
