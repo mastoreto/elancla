@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.14](https://github.com/mastoreto/elancla/compare/v0.2.13...v0.2.14) (2026-12-10)
+
+### Features
+
+* **web:** keep a nav pill to the event while its themed announcement is current ([172e636](https://github.com/mastoreto/elancla/commit/172e636e6049cd958914230558bdd5df987d38c6))
+
 ## [0.2.13](https://github.com/mastoreto/elancla/compare/v0.2.12...v0.2.13) (2026-12-10)
 
 ### Features
