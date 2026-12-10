@@ -18,6 +18,7 @@ function blankForm(locales: readonly string[]): AnnouncementFormValues {
     priority: "",
     linkUrl: "",
     imageMediaId: "",
+    theme: "classic",
   };
 }
 
@@ -45,6 +46,7 @@ export function toAnnouncementFormValues(
     priority: String(stored.priority),
     linkUrl: stored.linkUrl ?? "",
     imageMediaId: stored.imageMediaId ?? "",
+    theme: stored.theme ?? "classic",
   };
 }
 
@@ -105,5 +107,7 @@ export function toAnnouncementSnapshot(
     ...(priority ? { priority: Number(priority) } : {}),
     ...(linkUrl ? { linkUrl } : {}),
     ...(values.imageMediaId ? { imageMediaId: values.imageMediaId } : {}),
+    // Classic is the absence of a theme: older announcements and this one look the same.
+    ...(values.theme === "classic" ? {} : { theme: values.theme }),
   };
 }
