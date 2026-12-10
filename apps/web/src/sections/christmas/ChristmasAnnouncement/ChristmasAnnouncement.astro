@@ -1,0 +1,88 @@
+---
+// The announcement dressed as the /navidad invitation: night sky, gold stars and the child in the
+// manger in its arch. Built from the page's own pieces (NativityArch, StarMark, the tour type
+// styles), so when the Christmas design changes the announcement follows it. Its image is ignored:
+// the art is the nativity.
+import { cn } from '@ancla/utils';
+import type { AnnouncementThemeProps } from 'src/components/AnnouncementDialog/types';
+import { announcementLink } from 'src/components/AnnouncementDialog/utils';
+import Button from 'src/components/ui/Button';
+import { getMessages } from 'src/i18n/messages';
+import NativityArch from 'src/sections/christmas/ChristmasPage/components/NativityArch';
+import NativityDefs from 'src/sections/christmas/ChristmasPage/components/NativityDefs';
+import StarMark from 'src/sections/christmas/ChristmasPage/components/StarMark';
+import {
+  TOUR_BODY,
+  TOUR_KICKER,
+  TOUR_TITLE,
+} from 'src/sections/christmas/ChristmasPage/styles';
+
+type Props = AnnouncementThemeProps;
+
+const { announcement, locale, titleId } = Astro.props;
+const copy = getMessages(locale).announcements;
+const link = announcementLink(announcement.button, locale);
+
+const TWINKLE =
+  'absolute text-christmas-gold animate-twinkle motion-reduce:animate-none';
+
+const christmasAnnouncement = {
+  surface: cn(
+    'relative flex min-h-0 flex-1 flex-col overflow-hidden text-obra-cream',
+    'bg-[radial-gradient(ellipse_at_50%_0%,var(--color-christmas-dusk),var(--color-christmas-night)_72%)]',
+    '[&_:focus-visible]:outline-christmas-gold'
+  ),
+  defs: cn('pointer-events-none absolute size-0 overflow-hidden'),
+  stars: [
+    cn(TWINKLE, 'top-7 left-8 size-3'),
+    cn(TWINKLE, 'top-16 right-14 size-2 [animation-delay:0.9s]'),
+    cn(TWINKLE, 'top-32 left-14 size-1.5 [animation-delay:1.6s]'),
+    cn(TWINKLE, 'top-28 right-9 size-2.5 [animation-delay:2.2s]'),
+  ],
+  close: cn(
+    'absolute top-2.5 right-2.5 z-2 size-11 cursor-pointer rounded-full border-0',
+    'bg-christmas-night/70 text-[1.5rem] leading-none text-obra-cream',
+    'shadow-[0_0_0_1px_rgba(231,178,76,0.35)] [transition:background-color_0.3s] hover:bg-christmas-dusk'
+  ),
+  scroll: cn('flex min-h-0 flex-col overflow-y-auto overscroll-contain'),
+  art: cn('mt-10 w-[7.5rem] shrink-0 max-sm:mt-8 max-sm:w-[6.5rem]'),
+  body: cn(
+    'flex flex-col items-center gap-4 px-7 pt-8 pb-7 text-center max-sm:px-6'
+  ),
+  kicker: cn(TOUR_KICKER, 'inline-flex items-center gap-2 text-[0.75rem]'),
+  kickerStar: cn('size-3'),
+  title: cn(TOUR_TITLE, 'm-0 text-[clamp(2rem,7vw,2.75rem)]'),
+  text: cn(TOUR_BODY, 'm-0 text-base whitespace-pre-line'),
+  actions: cn('mt-2 flex w-full flex-wrap gap-3'),
+  action: cn('flex-auto justify-center'),
+  dismiss: cn('flex-auto justify-center border-obra-cream/50 text-obra-cream'),
+};
+---
+
+<div class={christmasAnnouncement.surface}>
+  <svg class={christmasAnnouncement.defs} aria-hidden="true" focusable="false"><NativityDefs /></svg>
+  {christmasAnnouncement.stars.map((star) => <StarMark class={star} />)}
+  <button type="button" class={christmasAnnouncement.close} data-announcement-close aria-label={copy.closeAria}>×</button>
+  <div class={christmasAnnouncement.scroll}>
+    <NativityArch class={christmasAnnouncement.art} />
+    <div class={christmasAnnouncement.body}>
+      <span class={christmasAnnouncement.kicker}>
+        <StarMark class={christmasAnnouncement.kickerStar} />{copy.christmas.kicker}
+      </span>
+      <h2 id={titleId} class={christmasAnnouncement.title}>{announcement.title}</h2>
+      <p class={christmasAnnouncement.text}>{announcement.body}</p>
+      <div class={christmasAnnouncement.actions}>
+        {
+          link && (
+            <Button href={link.href} target={link.target} rel={link.rel} variant="light" arrow class={christmasAnnouncement.action} data-announcement-close autofocus>
+              {link.label}
+            </Button>
+          )
+        }
+        <Button variant="ghost" class={christmasAnnouncement.dismiss} data-announcement-close autofocus={!link}>
+          {copy.close}
+        </Button>
+      </div>
+    </div>
+  </div>
+</div>

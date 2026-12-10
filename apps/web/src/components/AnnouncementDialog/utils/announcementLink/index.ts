@@ -1,0 +1,1 @@
+export { announcementLink } from './announcementLink';

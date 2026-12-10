@@ -2,13 +2,11 @@
 import type { PublicAnnouncement } from '@ancla/content';
 // Modal of the announcements the church schedules from the CRM: one <dialog> per current
 // announcement (most important first), all hidden until scripts/announcements.ts opens the first
-// one the visitor has not closed. Presentational: the page decides the data (Layout loads it).
+// one the visitor has not closed. This is only the frame (size, entrance, backdrop blur); what is
+// inside is drawn by the announcement's theme (./themes, README.md).
 import { cn } from '@ancla/utils';
-import Button from 'src/components/ui/Button';
 import type { Locale } from 'src/i18n/config';
-import { getMessages } from 'src/i18n/messages';
-import { localizePath } from 'src/i18n/utils';
-import { buildPhotoSrcSet } from 'src/utils/buildPhotoSrcSet';
+import { ANNOUNCEMENT_THEME_VIEWS } from './themes';
 
 interface Props {
   announcements: PublicAnnouncement[];
@@ -17,117 +15,33 @@ interface Props {
 }
 
 const { announcements, locale, class: className } = Astro.props;
-const copy = getMessages(locale).announcements;
 
 const announcementDialog = {
   container: cn(
     'pointer-events-auto fixed inset-0 z-[9500] m-auto h-fit max-h-[calc(100dvh-2rem)] w-[min(31rem,calc(100vw-2rem))]',
-    'overflow-hidden rounded-[36px] border-0 bg-obra-paper p-0 font-obra-sans text-obra-ink',
+    'overflow-hidden rounded-[36px] border-0 bg-transparent p-0',
     'open:flex open:flex-col',
     'shadow-[0_40px_80px_-30px_rgba(21,21,21,0.6),0_0_0_1px_rgba(21,21,21,0.06)]',
-    'backdrop:bg-[radial-gradient(circle_at_50%_40%,rgba(168,20,27,0.28),rgba(21,21,21,0.62)_70%)] backdrop:[backdrop-filter:blur(5px)]',
+    'backdrop:[backdrop-filter:blur(5px)]',
     'open:animate-dialog-in open:backdrop:animate-fade-in motion-reduce:open:animate-none motion-reduce:open:backdrop:animate-none',
-    '[&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-obra-red',
+    '[&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2',
     className
   ),
-  scroll: cn('flex min-h-0 flex-col overflow-y-auto overscroll-contain'),
-  media: cn('relative aspect-video shrink-0 overflow-hidden bg-obra-warm'),
-  image: cn('absolute inset-0 size-full object-cover'),
-  badge: cn(
-    'absolute top-4 left-4 z-1 inline-flex items-center rounded-full bg-obra-red px-3.5 py-2',
-    'font-obra-sans-bold text-[0.75rem] tracking-[0.14em] text-white uppercase'
-  ),
-  close: cn(
-    'absolute top-2.5 right-2.5 z-2 size-11 cursor-pointer rounded-full border-0 bg-obra-paper/92',
-    'text-[1.5rem] leading-none text-obra-ink shadow-[0_0_0_1px_rgba(21,21,21,0.1)] [transition:background-color_0.3s] hover:bg-obra-white'
-  ),
-  body: cn(
-    'flex flex-col gap-4 px-7 pt-7 pb-7 max-sm:px-6 max-sm:pt-6 max-sm:pb-6'
-  ),
-  kicker: cn(
-    'font-obra-sans-bold text-[0.75rem] tracking-[0.14em] text-obra-red uppercase'
-  ),
-  title: cn(
-    'm-0 font-obra-serif text-[clamp(1.875rem,6vw,2.375rem)] leading-none font-bold',
-    'tracking-[-0.02em] text-balance'
-  ),
-  text: cn(
-    'm-0 text-[1.0625rem] leading-normal whitespace-pre-line text-obra-ink-soft'
-  ),
-  actions: cn('mt-2 flex flex-wrap gap-3'),
-  action: cn('flex-auto justify-center'),
 };
 ---
 
 {
   announcements.map((announcement) => {
-    const photo = buildPhotoSrcSet(announcement.image ?? null);
-    const largest = announcement.image?.reduce((a, b) =>
-      b.width > a.width ? b : a
-    );
+    const view = ANNOUNCEMENT_THEME_VIEWS[announcement.theme ?? 'classic'];
     const titleId = `announcement-title-${announcement.id}`;
-    const button = announcement.button;
-    const isExternal = button ? /^https:/i.test(button.href) : false;
     return (
       <dialog
-        class={announcementDialog.container}
+        class={cn(announcementDialog.container, view.backdrop)}
         data-announcement-id={announcement.id}
         aria-labelledby={titleId}
         hidden
       >
-        <button
-          type="button"
-          class={announcementDialog.close}
-          data-announcement-close
-          aria-label={copy.closeAria}
-        >
-          ×
-        </button>
-        <div class={announcementDialog.scroll}>
-          {photo && largest && (
-            <div class={announcementDialog.media}>
-              <img
-                class={announcementDialog.image}
-                src={photo.src}
-                srcset={photo.srcset}
-                sizes="(min-width: 31rem) 31rem, 100vw"
-                width={largest.width}
-                height={largest.height}
-                alt={announcement.title}
-                decoding="async"
-              />
-              <span class={announcementDialog.badge}>{copy.label}</span>
-            </div>
-          )}
-          <div class={announcementDialog.body}>
-            {!photo && <span class={announcementDialog.kicker}>{copy.label}</span>}
-            <h2 id={titleId} class={announcementDialog.title}>{announcement.title}</h2>
-            <p class={announcementDialog.text}>{announcement.body}</p>
-            <div class={announcementDialog.actions}>
-              {button && (
-                <Button
-                  href={localizePath(button.href, locale)}
-                  arrow
-                  class={announcementDialog.action}
-                  data-announcement-close
-                  autofocus
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                >
-                  {button.label}
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                class={announcementDialog.action}
-                data-announcement-close
-                autofocus={!button}
-              >
-                {copy.close}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <view.Content announcement={announcement} locale={locale} titleId={titleId} />
       </dialog>
     );
   })
