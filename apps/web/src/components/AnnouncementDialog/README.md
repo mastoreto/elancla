@@ -6,6 +6,7 @@ Los avisos se cargan en el CRM (**Avisos**). Cada aviso elige un **estilo**:
 |---|---|---|
 | `classic` (o ninguno) | Tarjeta clara de la iglesia, foto opcional | `themes/ClassicAnnouncement/` |
 | `christmas` | Cielo nocturno, estrellas doradas y el pesebre en su arco, como `/navidad` | `src/sections/christmas/ChristmasAnnouncement/` |
+| `challenge` | Papel, sol y cielo, el wordmark del Desafío y su botón, como desafio.elancla.uy | `src/sections/challenge/ChallengeAnnouncement/` |
 
 El título, el texto y el botón son siempre los del CRM (en cada idioma). Lo que cambia es el aspecto.
 
@@ -24,6 +25,13 @@ El título, el texto y el botón son siempre los del CRM (en cada idioma). Lo qu
 El tema de un evento **vive con el evento** y se arma con **sus propias piezas** (componentes, tokens
 de color, clases de tipografía). Por ejemplo, el de Navidad usa `NativityArch`, `StarMark` y
 `TOUR_KICKER`/`TOUR_TITLE` de `/navidad`. Así, cuando se rediseña el evento, el aviso cambia con él.
+
+Cuando el evento vive en **otra app** (el Desafío está en `apps/desafio`), sus piezas pasan a
+`@ancla/site-ui` y las dos apps las toman de ahí: `styles/challengeBrand.css` (paleta, PP Woodland,
+contorno del wordmark), `ChallengeWordmark` y `CHALLENGE_BUTTON`. Es la única forma de que la
+identidad del Desafío (D-61) aparezca en el sitio de la iglesia: solo dentro de su aviso.
+Las palabras del wordmark del aviso están en `announcements.json` (`challenge`); si cambian en el
+Desafío, se cambian ahí también.
 
 Si se rediseña un evento y alguna pieza del aviso no sale de la página (un color suelto, una
 ilustración propia), hay que actualizar el tema **en el mismo cambio**.

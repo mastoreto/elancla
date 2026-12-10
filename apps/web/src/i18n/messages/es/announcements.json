@@ -4,5 +4,9 @@
   "closeAria": "Cerrar aviso",
   "christmas": {
     "kicker": "Navidad en El Ancla"
+  },
+  "challenge": {
+    "wordmarkTop": "desafío de",
+    "wordmarkBottom": "verano"
   }
 }

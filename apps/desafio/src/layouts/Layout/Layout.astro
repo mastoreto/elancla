@@ -1,6 +1,6 @@
 ---
 import { Font } from 'astro:assets';
-import { BRAND_FONT_URLS } from '@ancla/site-ui/fonts';
+import { BRAND_FONT_URLS, CHALLENGE_FONT_URL } from '@ancla/site-ui/fonts';
 import GoogleTagManager from '@ancla/site-ui/GoogleTagManager';
 import { cn, isProductionRequest } from '@ancla/utils';
 import { SEO } from 'astro-seo';
@@ -72,7 +72,7 @@ const layout = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#37d0ff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/PPWoodland-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={CHALLENGE_FONT_URL} as="font" type="font/woff2" crossorigin />
     {
       BRAND_FONT_URLS.map((href) => (
         <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />

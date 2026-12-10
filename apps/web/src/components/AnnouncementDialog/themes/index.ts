@@ -1,4 +1,7 @@
 import type { PublicAnnouncement } from '@ancla/content';
+import ChallengeAnnouncement, {
+  CHALLENGE_BACKDROP,
+} from 'src/sections/challenge/ChallengeAnnouncement';
 import ChristmasAnnouncement, {
   CHRISTMAS_BACKDROP,
 } from 'src/sections/christmas/ChristmasAnnouncement';
@@ -13,4 +16,5 @@ type AnnouncementTheme = NonNullable<PublicAnnouncement['theme']>;
 export const ANNOUNCEMENT_THEME_VIEWS = {
   classic: { Content: ClassicAnnouncement, backdrop: CLASSIC_BACKDROP },
   christmas: { Content: ChristmasAnnouncement, backdrop: CHRISTMAS_BACKDROP },
+  challenge: { Content: ChallengeAnnouncement, backdrop: CHALLENGE_BACKDROP },
 } satisfies Record<AnnouncementTheme, { Content: unknown; backdrop: string }>;

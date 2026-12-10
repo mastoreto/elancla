@@ -4,5 +4,9 @@
   "closeAria": "Close notice",
   "christmas": {
     "kicker": "Christmas at El Ancla"
+  },
+  "challenge": {
+    "wordmarkTop": "summer",
+    "wordmarkBottom": "challenge"
   }
 }

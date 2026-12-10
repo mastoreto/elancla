@@ -16,6 +16,7 @@ import type { AnnouncementFormErrors, AnnouncementFormValues } from "../../types
 const THEME_OPTIONS = [
   { value: "classic", label: "Clásico (colores de la iglesia)" },
   { value: "christmas", label: "Navidad (diseño de /navidad)" },
+  { value: "challenge", label: "Desafío de verano (diseño de desafio.elancla.uy)" },
 ] as const satisfies readonly { value: AnnouncementTheme; label: string }[];
 
 interface AnnouncementButtonCardProps {
