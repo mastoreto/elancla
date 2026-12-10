@@ -21,6 +21,16 @@ describe("announcementSnapshot", () => {
     expect(announcementSnapshot.parse(base()).priority).toBe(50);
   });
 
+  test("keeps an event theme and rejects an unknown one", () => {
+    expect(announcementSnapshot.parse(base({ theme: "christmas" })).theme).toBe(
+      "christmas",
+    );
+    expect(announcementSnapshot.parse(base()).theme).toBeUndefined();
+    expect(
+      announcementSnapshot.safeParse(base({ theme: "halloween" })).success,
+    ).toBe(false);
+  });
+
   test("accepts an offset other than Z", () => {
     expect(
       announcementSnapshot.safeParse(

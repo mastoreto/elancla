@@ -6,6 +6,7 @@ import {
   ANNOUNCEMENT_PRIORITY_DEFAULT,
   ANNOUNCEMENT_PRIORITY_MAX,
   ANNOUNCEMENT_PRIORITY_MIN,
+  ANNOUNCEMENT_THEMES,
   ANNOUNCEMENT_TITLE_MAX_LENGTH,
 } from "./announcementConstants";
 
@@ -76,6 +77,8 @@ export const announcementSnapshot = z
       .min(ANNOUNCEMENT_PRIORITY_MIN)
       .max(ANNOUNCEMENT_PRIORITY_MAX)
       .default(ANNOUNCEMENT_PRIORITY_DEFAULT),
+    /** Absent: `classic`. */
+    theme: z.enum(ANNOUNCEMENT_THEMES).optional(),
     /** A `contentImage`. */
     imageMediaId: z.uuid().optional(),
     linkUrl: announcementLinkUrl.optional(),
