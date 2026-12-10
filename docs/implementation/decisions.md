@@ -915,3 +915,59 @@ al CMS como **módulo propio** con su **sitio propio** (`apps/desafio`, desafio.
 
 Desarrollo: [`phases/1-content/1.12-summer-challenge.md`](./phases/1-content/1.12-summer-challenge.md).
 
+
+## D-62 — Participantes del Desafío
+
+**Aceptada.** El Desafío pasa a ser algo que cada persona va completando: progreso, rachas, logros,
+cuestionarios y una insignia por edición.
+
+- **Anónimo por defecto**: al abrir la web o la app se crea un participante con un token de 256 bits.
+  Se guarda solo su hash (como las site keys, D-60). No se piden datos.
+- **Registro opcional** con email y un código de 6 dígitos (10 min, un uso, 5 intentos). Sirve para
+  recuperar el avance en otro dispositivo y para que el equipo dé soporte. No hay contraseña ni
+  código de vinculación entre dispositivos: quien quiere varios dispositivos, se registra.
+- **Identidad separada de Better Auth**: un participante nunca es un usuario del CRM; sus tokens no
+  valen en rutas del CRM ni al revés.
+- Los participantes **no se ven entre sí** (sin perfiles ni rankings). El CRM ve a los registrados
+  (permiso propio `challengeParticipants`, cada consulta auditada) y solo totales de los anónimos.
+- **Logros** calculados del progreso, sin guardarse. **Insignia** por edición (imagen + nombre
+  traducible) cargada en la configuración de la edición; 2027: "Desafío de Verano 2027 · Génesis".
+- **Cuestionarios** opcionales dentro del contenido del devocional: pasan por el flujo editorial
+  (D-30) y se traducen con él. Se corrigen en el cliente: no hay premios.
+- **Retención (Ley 18.331)**: los anónimos se purgan después de terminada la edición; los
+  registrados se conservan hasta que piden la baja, que borra todo.
+
+## D-63 — Acceso público del Desafío vía su sitio (BFF)
+
+**Aceptada.** La web y la app Android hablan solo con `desafio.elancla.uy`. Sus endpoints guardan la
+site key `CHALLENGE` y reenvían a la API pública (`/public/v1/{churchSlug}/challenge/...`).
+
+- La site key nunca viaja en el APK ni en el navegador.
+- El tráfico público queda aislado del despliegue del CRM.
+- La API confía en la IP del visitante (`X-Challenge-Client-Ip`) **solo** si la site key es válida;
+  esa IP es la clave del rate limit.
+- La API sigue siendo Hono dentro del CRM; darle un despliegue propio queda para después del
+  Desafío 2027.
+
+## D-64 — Recordatorios del Desafío
+
+**Aceptada.**
+
+- **Web**: solo Web Push (VAPID), con service worker en el sitio del Desafío. En iPhone funciona si
+  la persona instala el sitio en la pantalla de inicio. Sin email de recordatorio.
+- **App Android**: notificaciones locales programadas en el dispositivo, sin servidor.
+- El envío web corre cada hora (cron con `CRON_SECRET`) y avisa a quien eligió esa hora y todavía no
+  leyó la lectura del día. Las suscripciones vencidas (404/410) se borran.
+
+## D-65 — App Android del Desafío
+
+**Aceptada.**
+
+- Expo (Expo Router) en `apps/desafio-app`, id `uy.elancla.desafio`. Solo Android: iOS se cubre con
+  la PWA (D-64), sin pagar la App Store.
+- Pantallas nativas (no un WebView) con la identidad del Desafío (D-61, PP Woodland).
+- Compilación local; la clave de subida vive fuera del repo y Play App Signing guarda la final.
+- Se publica primero un teaser "Próximamente" en prueba cerrada para cumplir los 14 días que Google
+  exige a cuentas personales nuevas; la app funcional lo reemplaza como actualización.
+
+Desarrollo: [`phases/1-content/1.13-challenge-participants.md`](./phases/1-content/1.13-challenge-participants.md).

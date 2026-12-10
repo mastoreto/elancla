@@ -1,3 +1,10 @@
+export {
+  type AchievementId,
+  type AchievementInput,
+  type AchievementSummary,
+  STREAK_MILESTONES,
+  summarizeAchievements,
+} from "./challengeAchievements";
 export * from "./challengeConstants";
 export {
   type ChallengeDevotionalListDto,
@@ -30,11 +37,57 @@ export {
   challengeEditionTranslation,
   challengeReading,
   createChallengeEditionBody,
+  reminderHour,
   type SetActiveChallengeEditionBody,
   setActiveChallengeEditionBody,
   type UpdateChallengeEditionBody,
   updateChallengeEditionBody,
 } from "./challengeEditionDto";
+export {
+  type ChallengeParticipantListDto,
+  type ChallengeParticipantListItemDto,
+  type ChallengeStatsDto,
+  challengeParticipantListDto,
+  challengeParticipantListItemDto,
+  challengeParticipantsQuery,
+  challengeStatsDto,
+  challengeStatsQuery,
+} from "./challengeParticipantCrmDto";
+export {
+  type DevotionalQuiz,
+  type DevotionalQuizQuestion,
+  devotionalQuiz,
+  devotionalQuizQuestion,
+} from "./devotionalQuiz";
+export {
+  CHALLENGE_CLIENT_IP_HEADER,
+  type CreateParticipantBody,
+  createParticipantBody,
+  type EmailCodeAcceptedDto,
+  emailCodeAcceptedDto,
+  PARTICIPANT_CLIENTS,
+  PARTICIPANT_TOKEN_HEADER,
+  type ParticipantClient,
+  type ParticipantMeDto,
+  type ParticipantSessionDto,
+  participantMeDto,
+  participantSessionDto,
+  type RequestEmailCodeBody,
+  requestEmailCodeBody,
+  type UpdateParticipantBody,
+  updateParticipantBody,
+  type VerifyEmailCodeBody,
+  verifyEmailCodeBody,
+} from "./participantDto";
+export {
+  challengeDayParams,
+  type MarkDayReadBody,
+  markDayReadBody,
+  type ParticipantProgressDto,
+  type ProgressEntryDto,
+  participantProgressDto,
+  progressEntryDto,
+} from "./progressDto";
 export {
   PUBLIC_DEVOTIONAL_STATES,
   type PublicChallengeDto,
@@ -49,3 +102,11 @@ export {
   publicDevotionalDto,
   publicDevotionalSummaryDto,
 } from "./publicChallengeDto";
+export {
+  type DeletePushSubscriptionBody,
+  deletePushSubscriptionBody,
+  type PushPublicKeyDto,
+  pushPublicKeyDto,
+  type SavePushSubscriptionBody,
+  savePushSubscriptionBody,
+} from "./pushSubscriptionDto";

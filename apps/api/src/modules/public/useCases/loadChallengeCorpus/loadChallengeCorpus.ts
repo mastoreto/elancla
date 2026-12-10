@@ -85,6 +85,7 @@ export async function loadChallengeCorpus(input: {
   ];
   const mediaIds = [
     ...(edition.coverMediaId ? [edition.coverMediaId] : []),
+    ...(edition.badgeMediaId ? [edition.badgeMediaId] : []),
     ...entries.flatMap((entry) => [
       ...(entry.snapshot.cover ? [entry.snapshot.cover.mediaId] : []),
       ...figureMediaIds(entry.translation.body),

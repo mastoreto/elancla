@@ -62,5 +62,6 @@ export function toPublicDevotionalSummaryDto(
       snapshot.cover && cover.length > 0
         ? { alt: snapshot.cover.alt, image: cover }
         : null,
+    hasQuiz: visible && (translation.quiz?.length ?? 0) > 0,
   };
 }

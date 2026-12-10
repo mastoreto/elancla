@@ -2,9 +2,12 @@ import { z } from "zod";
 import { calendarDate } from "../calendar";
 import { sermonPassage } from "../sermons";
 import {
+  CHALLENGE_BADGE_NAME_MAX_LENGTH,
   CHALLENGE_COVER_ALT_MAX_LENGTH,
   CHALLENGE_DESCRIPTION_MAX_LENGTH,
   CHALLENGE_READINGS_MAX_COUNT,
+  CHALLENGE_REMINDER_DEFAULT_HOUR,
+  CHALLENGE_REMINDER_HOUR_MAX,
   CHALLENGE_SEO_DESCRIPTION_MAX_LENGTH,
   CHALLENGE_SUBTITLE_MAX_LENGTH,
   CHALLENGE_TITLE_MAX_LENGTH,
@@ -22,6 +25,12 @@ const optionalText = (max: number) =>
     .transform((value) => (value === "" ? null : value))
     .nullable()
     .default(null);
+
+export const reminderHour = z
+  .number()
+  .int()
+  .min(0)
+  .max(CHALLENGE_REMINDER_HOUR_MAX);
 
 const endsOnOrAfterStart = ({
   startsOn,
@@ -50,6 +59,8 @@ export const challengeEditionTranslation = z.strictObject({
   subtitle: optionalText(CHALLENGE_SUBTITLE_MAX_LENGTH),
   description: optionalText(CHALLENGE_DESCRIPTION_MAX_LENGTH),
   seoDescription: optionalText(CHALLENGE_SEO_DESCRIPTION_MAX_LENGTH),
+  /** The badge earned by completing the edition (D-62): "Desafío de Verano 2027 · Génesis". */
+  badgeName: optionalText(CHALLENGE_BADGE_NAME_MAX_LENGTH),
 });
 export type ChallengeEditionTranslation = z.infer<
   typeof challengeEditionTranslation
@@ -66,6 +77,10 @@ const editionFields = {
   /** A `contentImage`; without one the site shows its default summer photo. */
   coverMediaId: z.uuid().nullable().default(null),
   coverAlt: optionalText(CHALLENGE_COVER_ALT_MAX_LENGTH),
+  /** A `contentImage` with the edition's badge; without one the badge is not offered. */
+  badgeMediaId: z.uuid().nullable().default(null),
+  /** When reminders go out for people who did not pick an hour (church time zone). */
+  reminderDefaultHour: reminderHour.default(CHALLENGE_REMINDER_DEFAULT_HOUR),
   translations: z
     .record(z.string().regex(LOCALE_PATTERN), challengeEditionTranslation)
     .refine((translations) => Object.keys(translations).length > 0, {
@@ -107,6 +122,8 @@ export const challengeEditionDto = z.strictObject({
   readings: z.array(challengeReading),
   coverMediaId: z.uuid().nullable(),
   coverAlt: z.string().nullable(),
+  badgeMediaId: z.uuid().nullable(),
+  reminderDefaultHour: reminderHour,
   /** The one the challenge site shows (D-61): at most one per church. */
   isActive: z.boolean(),
   version: z.number().int(),

@@ -69,6 +69,8 @@ model Organization {
   announcements         Announcement[]
   challengeEditions     ChallengeEdition[]
   challengeDevotionals  ChallengeDevotional[]
+  challengeParticipants ChallengeParticipant[]
+  challengeEmailCodes   ChallengeEmailCode[]
   newsletterSubscribers NewsletterSubscriber[]
   newsletterIssues      NewsletterIssue[]
 
@@ -1410,24 +1412,28 @@ model NewsletterDelivery {
 /// One edition of the summer challenge per year. Edited directly (with audit); it goes public by
 /// being the active one: a partial unique index (see the migration) allows one per church.
 model ChallengeEdition {
-  id             String                        @id @default(uuid(7)) @db.Uuid
-  organizationId String                        @db.Uuid
-  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  year           Int
-  startsOn       DateTime                      @db.Date
-  endsOn         DateTime                      @db.Date
+  id                  String                        @id @default(uuid(7)) @db.Uuid
+  organizationId      String                        @db.Uuid
+  organization        Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  year                Int
+  startsOn            DateTime                      @db.Date
+  endsOn              DateTime                      @db.Date
   /// `[{ passage, startsOn, endsOn }]`, validated by the contracts.
-  readings       Json                          @default("[]")
+  readings            Json                          @default("[]")
   /// A `contentImage`; without one the site shows its default photo.
-  coverMediaId   String?                       @db.Uuid
-  coverAlt       String?
-  isActive       Boolean                       @default(false)
+  coverMediaId        String?                       @db.Uuid
+  coverAlt            String?
+  /// A `contentImage` with the badge earned by completing the edition (D-62).
+  badgeMediaId        String?                       @db.Uuid
+  /// Reminder hour (0–23, church time zone) for people who did not pick one (D-64).
+  reminderDefaultHour Int                           @default(7)
+  isActive            Boolean                       @default(false)
   /// Optimistic lock (409 stale_version).
-  version        Int                           @default(1)
-  translations   ChallengeEditionTranslation[]
-  devotionals    ChallengeDevotional[]
-  createdAt      DateTime                      @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime                      @updatedAt @db.Timestamptz(3)
+  version             Int                           @default(1)
+  translations        ChallengeEditionTranslation[]
+  devotionals         ChallengeDevotional[]
+  createdAt           DateTime                      @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                      @updatedAt @db.Timestamptz(3)
 
   @@unique([organizationId, year])
   @@map("challenge_editions")
@@ -1442,6 +1448,7 @@ model ChallengeEditionTranslation {
   subtitle       String?
   description    String?
   seoDescription String?
+  badgeName      String?
 
   @@unique([editionId, locale])
   @@map("challenge_edition_translations")
@@ -1450,17 +1457,107 @@ model ChallengeEditionTranslation {
 /// A devotional of an edition. Its content lives in the snapshots of its ContentRevision
 /// (editorial workflow, `CHALLENGE_DEVOTIONAL`).
 model ChallengeDevotional {
-  id               String           @id @default(uuid(7)) @db.Uuid
-  organizationId   String           @db.Uuid
-  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  editionId        String           @db.Uuid
-  edition          ChallengeEdition @relation(fields: [editionId], references: [id], onDelete: Restrict)
-  firstLiveAt      DateTime?        @db.Timestamptz(3)
+  id               String              @id @default(uuid(7)) @db.Uuid
+  organizationId   String              @db.Uuid
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId        String              @db.Uuid
+  edition          ChallengeEdition    @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  firstLiveAt      DateTime?           @db.Timestamptz(3)
   /// The Sanity document it was imported from: makes the import idempotent.
   sanityDocumentId String?
-  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  progress         ChallengeProgress[]
 
   @@unique([organizationId, sanityDocumentId])
   @@index([organizationId, editionId])
   @@map("challenge_devotionals")
+}
+
+enum ChallengeParticipantClient {
+  WEB
+  ANDROID
+}
+
+/// Someone doing the challenge (D-62). Anonymous until they verify an email; never a CRM user and
+/// never visible to other participants. Belongs to the church, not to an edition, so a registered
+/// person keeps their badges from year to year.
+model ChallengeParticipant {
+  id                String                      @id @default(uuid(7)) @db.Uuid
+  organizationId    String                      @db.Uuid
+  organization      Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client            ChallengeParticipantClient
+  locale            String
+  /// Lower-cased; unique per church when present (partial index, see the migration).
+  email             String?
+  emailVerifiedAt   DateTime?                   @db.Timestamptz(3)
+  displayName       String?
+  createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
+  lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
+  tokens            ChallengeParticipantToken[]
+  progress          ChallengeProgress[]
+  pushSubscriptions ChallengePushSubscription[]
+
+  @@index([organizationId, lastSeenAt])
+  @@map("challenge_participants")
+}
+
+/// One device of a participant. Only the SHA-256 of the token is kept.
+model ChallengeParticipantToken {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  participantId String               @db.Uuid
+  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  tokenHash     String               @unique
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([participantId])
+  @@map("challenge_participant_tokens")
+}
+
+/// A day read. `quizAnswers` holds the option picked for each question, when answered.
+model ChallengeProgress {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  participantId String               @db.Uuid
+  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  devotionalId  String               @db.Uuid
+  devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  readAt        DateTime             @db.Timestamptz(3)
+  quizAnswers   Json?
+
+  @@unique([participantId, devotionalId])
+  @@index([devotionalId])
+  @@map("challenge_progress")
+}
+
+/// A browser's Web Push subscription (D-64). The endpoint is opaque and carries no personal data.
+model ChallengePushSubscription {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  participantId String               @db.Uuid
+  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  endpoint      String               @unique
+  p256dh        String
+  auth          String
+  reminderHour  Int
+  timezone      String
+  lastSentAt    DateTime?            @db.Timestamptz(3)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([participantId])
+  @@map("challenge_push_subscriptions")
+}
+
+/// A pending email code (D-62): 10 minutes, one use, a few attempts. Only its hash is kept.
+model ChallengeEmailCode {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  displayName    String?
+  codeHash       String
+  attempts       Int          @default(0)
+  expiresAt      DateTime     @db.Timestamptz(3)
+  usedAt         DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, email])
+  @@map("challenge_email_codes")
 }

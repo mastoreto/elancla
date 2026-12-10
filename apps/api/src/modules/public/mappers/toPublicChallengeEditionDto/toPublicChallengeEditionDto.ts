@@ -6,7 +6,12 @@ import type {
 import { type EditionRow, toCalendarDate } from "../../../challenges";
 import { pickLocalizedValue, type ServedLocales } from "../../domain";
 
-type EditionText = "title" | "subtitle" | "description" | "seoDescription";
+type EditionText =
+  | "title"
+  | "subtitle"
+  | "description"
+  | "seoDescription"
+  | "badgeName";
 
 /** The active edition in the served language (texts missing in it come in the default one). */
 export function toPublicChallengeEditionDto(
@@ -19,9 +24,13 @@ export function toPublicChallengeEditionDto(
   const cover = edition.coverMediaId
     ? (images.get(edition.coverMediaId) ?? [])
     : [];
+  const badge = edition.badgeMediaId
+    ? (images.get(edition.badgeMediaId) ?? [])
+    : [];
+  const title = text("title") ?? String(edition.year);
   return {
     year: edition.year,
-    title: text("title") ?? String(edition.year),
+    title,
     subtitle: text("subtitle"),
     description: text("description"),
     seoDescription: text("seoDescription"),
@@ -30,5 +39,10 @@ export function toPublicChallengeEditionDto(
     readings: edition.readings as unknown as ChallengeReading[],
     cover:
       cover.length > 0 ? { alt: edition.coverAlt ?? "", image: cover } : null,
+    badge:
+      badge.length > 0
+        ? { name: text("badgeName") ?? title, image: badge }
+        : null,
+    reminderDefaultHour: edition.reminderDefaultHour,
   };
 }
