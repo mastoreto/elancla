@@ -215,3 +215,24 @@ describe("toUpsertPersonBody", () => {
     expect(toUpsertPersonBody(values, LOCALES)).toMatchObject({ photoId: null, userId: ID });
   });
 });
+
+describe("roles without a form section", () => {
+  test("the devotional author role is sent back untouched; the ministry leader one is not sent", () => {
+    const devotionalAuthor = {
+      context: "devotional-author",
+      visible: true,
+      order: 0,
+      translations: { es: { title: "Autora", stats: [] } },
+    } as const;
+    const withOthers: PersonProfileDto = {
+      ...person,
+      roles: [
+        ...person.roles,
+        devotionalAuthor,
+        { context: "ministry-leader", visible: true, order: 0, translations: {} },
+      ],
+    };
+    const body = toUpsertPersonBody(toPersonFormValues(withOthers, LOCALES), LOCALES);
+    expect(body.roles).toEqual([...person.roles, devotionalAuthor]);
+  });
+});
