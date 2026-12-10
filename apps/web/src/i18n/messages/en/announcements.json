@@ -1,5 +1,12 @@
 {
   "label": "Notice",
   "close": "Close",
-  "closeAria": "Close notice"
+  "closeAria": "Close notice",
+  "christmas": {
+    "kicker": "Christmas at El Ancla"
+  },
+  "challenge": {
+    "wordmarkTop": "summer",
+    "wordmarkBottom": "challenge"
+  }
 }

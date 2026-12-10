@@ -1,0 +1,77 @@
+---
+// The announcement dressed as the summer challenge site (D-61): paper, sun and sky, the challenge
+// wordmark and its ink pill. Palette, PP Woodland, wordmark and button come from
+// @ancla/site-ui (the same source the challenge site uses), so the announcement follows any change
+// to the challenge's look. Its image is ignored: the wordmark is the art.
+import ChallengeWordmark, {
+  CHALLENGE_BUTTON,
+} from '@ancla/site-ui/ChallengeWordmark';
+import { cn } from '@ancla/utils';
+import type { AnnouncementThemeProps } from 'src/components/AnnouncementDialog/types';
+import { announcementLink } from 'src/components/AnnouncementDialog/utils';
+import { getMessages } from 'src/i18n/messages';
+
+type Props = AnnouncementThemeProps;
+
+const { announcement, locale, titleId } = Astro.props;
+const copy = getMessages(locale).announcements;
+const link = announcementLink(announcement.button, locale);
+
+const challengeAnnouncement = {
+  surface: cn(
+    'relative isolate flex min-h-0 flex-1 flex-col overflow-hidden',
+    'bg-challenge-paper font-obra-sans text-challenge-ink',
+    '[&_:focus-visible]:outline-challenge-ember'
+  ),
+  sun: cn(
+    'pointer-events-none absolute -top-20 -right-16 -z-10 size-56 rounded-full bg-challenge-sun'
+  ),
+  sky: cn(
+    'pointer-events-none absolute -bottom-28 -left-20 -z-10 size-64 rounded-full bg-challenge-sky/25'
+  ),
+  close: cn(
+    'absolute top-2.5 right-2.5 z-2 size-11 cursor-pointer rounded-full border-0',
+    'bg-challenge-paper/90 text-[1.5rem] leading-none text-challenge-ink',
+    'shadow-[0_0_0_1px_rgba(31,42,48,0.12)] [transition:background-color_0.3s] hover:bg-challenge-paper'
+  ),
+  scroll: cn('flex min-h-0 flex-col overflow-y-auto overscroll-contain'),
+  body: cn('flex flex-col gap-4 px-7 pt-9 pb-7 max-sm:px-6 max-sm:pt-8'),
+  wordmark: cn('mb-2 text-[clamp(2.75rem,11vw,3.75rem)]'),
+  title: cn('m-0 text-2xl leading-tight font-bold text-balance'),
+  text: cn(
+    'm-0 text-[1.0625rem] leading-normal whitespace-pre-line text-challenge-ink/80'
+  ),
+  actions: cn('mt-2 flex flex-wrap gap-3'),
+  action: cn(CHALLENGE_BUTTON, 'flex-auto'),
+  dismiss: cn(
+    'inline-flex flex-auto cursor-pointer items-center justify-center rounded-full',
+    'border-2 border-challenge-ink bg-transparent px-6 py-3 font-bold text-challenge-ink',
+    'hover:bg-challenge-ink/5'
+  ),
+};
+---
+
+<div class={challengeAnnouncement.surface}>
+  <span class={challengeAnnouncement.sun} aria-hidden="true"></span>
+  <span class={challengeAnnouncement.sky} aria-hidden="true"></span>
+  <button type="button" class={challengeAnnouncement.close} data-announcement-close aria-label={copy.closeAria}>×</button>
+  <div class={challengeAnnouncement.scroll}>
+    <div class={challengeAnnouncement.body}>
+      <ChallengeWordmark top={copy.challenge.wordmarkTop} bottom={copy.challenge.wordmarkBottom} size="compact" class={challengeAnnouncement.wordmark} />
+      <h2 id={titleId} class={challengeAnnouncement.title}>{announcement.title}</h2>
+      <p class={challengeAnnouncement.text}>{announcement.body}</p>
+      <div class={challengeAnnouncement.actions}>
+        {
+          link && (
+            <a href={link.href} target={link.target} rel={link.rel} class={challengeAnnouncement.action} data-announcement-close autofocus>
+              {link.label} →
+            </a>
+          )
+        }
+        <button type="button" class={challengeAnnouncement.dismiss} data-announcement-close autofocus={!link}>
+          {copy.close}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -5,7 +5,7 @@
 import { cn } from '@ancla/utils';
 import Button from 'src/components/ui/Button';
 import { TOUR_KICKER, TOUR_SECTION, TOUR_TITLE } from '../../styles';
-import AerialScene from '../AerialScene';
+import NativityArch from '../NativityArch';
 
 interface Props {
   eyebrow: string;
@@ -26,23 +26,7 @@ const tourHeroChristmasPage = {
   ),
   replayDot: cn('max-sm:size-7'),
   body: cn('grid items-center gap-10 md:grid-cols-2 md:gap-16'),
-  artFrame: cn('relative isolate mx-auto aspect-[3/4] w-[min(64vw,22rem)]'),
-  // The manger's living light: slow rays turning behind it and a warm aura that breathes.
-  rays: cn(
-    'pointer-events-none absolute -inset-[35%] -z-10 rounded-full animate-star-rays',
-    'bg-[repeating-conic-gradient(rgb(231_178_76/0.16)_0deg_5deg,transparent_5deg_22deg)]',
-    '[mask-image:radial-gradient(closest-side,black_35%,transparent)]',
-    'motion-reduce:animate-none'
-  ),
-  aura: cn(
-    'pointer-events-none absolute -inset-6 -z-10 rounded-t-full rounded-b-[3rem]',
-    'bg-christmas-gold/40 blur-3xl animate-aura-breathe motion-reduce:animate-none'
-  ),
-  art: cn(
-    'relative size-full overflow-hidden rounded-t-full rounded-b-[2rem]',
-    'border-2 border-christmas-gold/50 bg-christmas-dusk'
-  ),
-  artSvg: cn('size-full'),
+  artFrame: cn('w-[min(64vw,22rem)]'),
   copy: cn('grid gap-5 text-center md:text-left'),
   eyebrow: cn(TOUR_KICKER),
   title: cn(TOUR_TITLE, 'outline-none'),
@@ -71,16 +55,7 @@ const tourHeroChristmasPage = {
   </div>
 
   <div class={tourHeroChristmasPage.body}>
-    <div class={tourHeroChristmasPage.artFrame} data-star-anchor="above" data-star-target="#christmas-road-stable">
-      <span class={tourHeroChristmasPage.rays} aria-hidden="true"></span>
-      <span class={tourHeroChristmasPage.aura} aria-hidden="true"></span>
-      <div class={tourHeroChristmasPage.art}>
-      <!-- Turned upright (head up) and cropped on the child (180, 100), Mary and Joseph beside him. -->
-      <svg class={tourHeroChristmasPage.artSvg} viewBox="135 40 90 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="rotate(-90 180 100)"><AerialScene /></g>
-      </svg>
-      </div>
-    </div>
+    <NativityArch class={tourHeroChristmasPage.artFrame} data-star-anchor="above" data-star-target="#christmas-road-stable" />
     <div class={tourHeroChristmasPage.copy} data-reveal>
       <p class={tourHeroChristmasPage.eyebrow}>{eyebrow}</p>
       <h1 id="christmas-title" class={tourHeroChristmasPage.title} tabindex="-1">{title}</h1>

@@ -1,3 +1,5 @@
+import type { AnnouncementTheme } from "@ancla/contracts";
+
 /** What one language of an announcement looks like while it is being edited. */
 export interface AnnouncementTranslationValues {
   title: string;
@@ -19,6 +21,8 @@ export interface AnnouncementFormValues {
   linkUrl: string;
   /** Own image (a content image); empty means the announcement has none. */
   imageMediaId: string;
+  /** The look on the web: the classic card or the design of an event. */
+  theme: AnnouncementTheme;
 }
 
 export type AnnouncementTranslationField = "title" | "body" | "buttonLabel";

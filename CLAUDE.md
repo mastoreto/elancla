@@ -47,7 +47,8 @@ Después de editar: `bun run check` y `bun run check-types`. No dejes el repo co
 - Fuentes de marca definidas en el diseño; no introducir otras.
 - Son **9 doctrinas**; las fotos con caras se conservan.
 - **Logo**: el wordmark es idéntico en todo lugar y se renderiza **solo** con `LogoText.astro` (`@ancla/site-ui`). Nunca reescribirlo a mano.
-- **Excepción de marca (D-61)**: `apps/desafio` usa su identidad de verano (PP Woodland y paleta propia) solo dentro de esa app; el resto del monorepo sigue la marca.
+- **Avisos con tema de evento**: el aviso de un evento (Navidad, Pascua, Desafío…) se arma con las piezas de la página de ese evento. Si se cambia la estética de un evento, se actualiza su tema de aviso en el mismo cambio. Ver `apps/web/src/components/AnnouncementDialog/README.md`.
+- **Excepción de marca (D-61)**: `apps/desafio` usa su identidad de verano (PP Woodland y paleta propia, en `@ancla/site-ui/styles/challengeBrand.css`) solo dentro de esa app y en el aviso con tema `challenge` del sitio de la iglesia; el resto del monorepo sigue la marca.
 
 ## 2. Estructura de carpetas
 

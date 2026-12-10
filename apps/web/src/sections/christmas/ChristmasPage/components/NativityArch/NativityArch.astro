@@ -1,0 +1,44 @@
+---
+// The child in the manger seen from above, upright in a gold arch with slow rays and a breathing
+// aura: the tour's opening art. The Christmas announcement reuses it, so both change together.
+// Needs <NativityDefs /> on the page (its symbols).
+import { cn } from '@ancla/utils';
+import AerialScene from '../AerialScene';
+
+interface Props {
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { class: className, ...rest } = Astro.props;
+
+const nativityArchChristmasPage = {
+  container: cn('relative isolate mx-auto aspect-[3/4]', className),
+  rays: cn(
+    'pointer-events-none absolute -inset-[35%] -z-10 rounded-full animate-star-rays',
+    'bg-[repeating-conic-gradient(rgb(231_178_76/0.16)_0deg_5deg,transparent_5deg_22deg)]',
+    '[mask-image:radial-gradient(closest-side,black_35%,transparent)]',
+    'motion-reduce:animate-none'
+  ),
+  aura: cn(
+    'pointer-events-none absolute -inset-6 -z-10 rounded-t-full rounded-b-[3rem]',
+    'bg-christmas-gold/40 blur-3xl animate-aura-breathe motion-reduce:animate-none'
+  ),
+  art: cn(
+    'relative size-full overflow-hidden rounded-t-full rounded-b-[2rem]',
+    'border-2 border-christmas-gold/50 bg-christmas-dusk'
+  ),
+  svg: cn('size-full'),
+};
+---
+
+<div class={nativityArchChristmasPage.container} {...rest}>
+  <span class={nativityArchChristmasPage.rays} aria-hidden="true"></span>
+  <span class={nativityArchChristmasPage.aura} aria-hidden="true"></span>
+  <div class={nativityArchChristmasPage.art}>
+    <!-- Turned upright (head up) and cropped on the child (180, 100), Mary and Joseph beside him. -->
+    <svg class={nativityArchChristmasPage.svg} viewBox="135 40 90 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="rotate(-90 180 100)"><AerialScene /></g>
+    </svg>
+  </div>
+</div>

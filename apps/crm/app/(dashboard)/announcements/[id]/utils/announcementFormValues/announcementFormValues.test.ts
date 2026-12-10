@@ -51,6 +51,13 @@ describe("toAnnouncementSnapshot", () => {
     expect(toAnnouncementSnapshot(values, "es", ZONE)).toEqual(stored);
   });
 
+  test("round-trips an event theme and leaves classic out", () => {
+    const christmas = { ...stored, theme: "christmas" };
+    const values = toAnnouncementFormValues(christmas, LOCALES, ZONE);
+    expect(toAnnouncementSnapshot(values, "es", ZONE)).toEqual(christmas);
+    expect(toAnnouncementFormValues(stored, LOCALES, ZONE).theme).toBe("classic");
+  });
+
   test("reads the dates on the zone's wall clock, so another zone gives another instant", () => {
     const values = toAnnouncementFormValues(null, LOCALES, ZONE);
     values.startsAt = "2026-12-04T09:00";
