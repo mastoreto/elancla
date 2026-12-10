@@ -3,6 +3,7 @@ import { LocalizedTextField } from "@/components/content/localized-text-field";
 import { BoardFormRow, BoardInput, BoardSwitchRow } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import type { RoleFormValues, SiteLocales } from "../../types";
+import { hasRoleTitle } from "../../utils/hasRoleTitle";
 import { RoleStatsField } from "../role-stats-field";
 
 const roleSectionWebsitePage = {
@@ -42,6 +43,8 @@ export function RoleSection({
   locales,
   defaultLocale,
 }: RoleSectionProps) {
+  // Without a title the role is not saved, so a visibility chosen here would be lost on save.
+  const roleSaved = hasRoleTitle(role.titles);
   return (
     <div className={roleSectionWebsitePage.container} data-testid={`${id}-section`}>
       <div className={roleSectionWebsitePage.heading}>
@@ -50,8 +53,12 @@ export function RoleSection({
       </div>
       <BoardSwitchRow
         checked={role.visible}
-        disabled={disabled}
-        hint="Si lo apagas, el perfil se conserva pero no se muestra en el sitio."
+        disabled={disabled || !roleSaved}
+        hint={
+          roleSaved
+            ? "Si lo apagas, el perfil se conserva pero no se muestra en el sitio."
+            : "Escribe un cargo para poder elegir si se muestra en el sitio."
+        }
         onCheckedChange={(visible) => onChange({ ...role, visible })}
         title="Mostrar en el sitio web"
       />

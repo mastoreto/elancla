@@ -7,14 +7,11 @@ import {
   PERSON_TITLE_MAX_LENGTH,
 } from "@ancla/contracts";
 import type { PersonFormErrors, PersonFormValues, RoleFormValues, SiteLocales } from "../../types";
+import { hasRoleTitle } from "../hasRoleTitle";
 import { cleanStats } from "../personFormValues";
 
 const MAX_ORDER = 9999;
 const ORDER_PATTERN = /^\d{1,4}$/;
-
-function hasAnyTitle(titles: Record<string, string>): boolean {
-  return Object.values(titles).some((title) => title.trim() !== "");
-}
 
 function roleTitleError(
   titles: Record<string, string>,
@@ -23,7 +20,7 @@ function roleTitleError(
   if (locales.some((locale) => (titles[locale] ?? "").trim().length > PERSON_TITLE_MAX_LENGTH)) {
     return `Máximo ${PERSON_TITLE_MAX_LENGTH} caracteres.`;
   }
-  if (hasAnyTitle(titles) && (titles[defaultLocale] ?? "").trim() === "") {
+  if (hasRoleTitle(titles) && (titles[defaultLocale] ?? "").trim() === "") {
     return "Escribe el cargo en el idioma obligatorio.";
   }
   return undefined;
