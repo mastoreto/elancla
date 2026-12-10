@@ -28,6 +28,7 @@
       "titleEmphasis": "quando",
       "titleAfter": " você precisar.",
       "body": "Todas as pregações de domingo, organizadas por série. Ouça em casa, no caminho ou quando a semana pedir para ouvir o evangelho de novo.",
+      "emptyBody": "Muito em breve vamos publicar aqui as pregações de domingo. Enquanto isso, inscreva-se no YouTube para não perder o culto ao vivo.",
       "primaryCta": "Ver sermões",
       "secondaryCta": "Inscrever-me no YouTube"
     }
@@ -49,7 +50,9 @@
     "searchLabel": "Buscar sermão",
     "searchPlaceholder": "Buscar por título, pregador ou passagem",
     "all": "Todos",
-    "empty": "Ainda não há sermões para mostrar.",
+    "emptyTitle": "Em breve, ",
+    "emptyEmphasis": "os sermões.",
+    "empty": "Estamos preparando o arquivo de pregações. Muito em breve você poderá vê-las aqui, organizadas por série, pregador e passagem.",
     "noResults": "Não encontramos sermões com esses filtros. Tente outra busca.",
     "more": "Carregar mais",
     "view": "Ver sermão",
