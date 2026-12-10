@@ -1,8 +1,9 @@
-import type {
-  EditablePersonContext,
-  PersonProfileDto,
-  PersonRoleDto,
-  UpsertPersonProfileBody,
+import {
+  EDITABLE_PERSON_CONTEXTS,
+  type EditablePersonContext,
+  type PersonProfileDto,
+  type PersonRoleDto,
+  type UpsertPersonProfileBody,
 } from "@ancla/contracts";
 import { toNullableText } from "@/app/(dashboard)/website/utils/toNullableText";
 import type { PersonFormValues, RoleFormValues, RoleStatFormValues } from "../../types";
@@ -13,6 +14,18 @@ export const PREACHER_CONTEXT = "preacher" as const;
 export const PODCAST_HOST_CONTEXT = "podcast-host" as const;
 
 const NEW_PERSON_ROLE_ORDER = "0";
+/** Contexts that have a section in the form; any other editable role is kept as it is. */
+const FORM_CONTEXTS: readonly string[] = [
+  TEAM_CONTEXT,
+  BLOG_AUTHOR_CONTEXT,
+  PREACHER_CONTEXT,
+  PODCAST_HOST_CONTEXT,
+];
+
+function isKeptRole(role: PersonRoleDto): boolean {
+  const editable: readonly string[] = EDITABLE_PERSON_CONTEXTS;
+  return editable.includes(role.context) && !FORM_CONTEXTS.includes(role.context);
+}
 
 function valuesByLocale(
   locales: readonly string[],
@@ -51,6 +64,8 @@ export function toPersonFormValues(
     blogAuthor: toRoleFormValues(roleOf(BLOG_AUTHOR_CONTEXT), locales),
     preacher: toRoleFormValues(roleOf(PREACHER_CONTEXT), locales),
     podcastHost: toRoleFormValues(roleOf(PODCAST_HOST_CONTEXT), locales),
+    // The API replaces every non-leader role, so the ones without a section must be sent back.
+    keptRoles: person?.roles.filter(isKeptRole) ?? [],
   };
 }
 
@@ -94,6 +109,6 @@ export function toUpsertPersonBody(
     translations: Object.fromEntries(
       locales.map((locale) => [locale, { bio: toNullableText(values.bios[locale] ?? "") }]),
     ),
-    roles: editedRoles,
+    roles: [...editedRoles, ...values.keptRoles],
   };
 }

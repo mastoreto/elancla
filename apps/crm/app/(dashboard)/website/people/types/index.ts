@@ -1,4 +1,4 @@
-import type { MediaFileDto } from "@ancla/contracts";
+import type { MediaFileDto, PersonRoleDto } from "@ancla/contracts";
 
 /** A free-form figure of a role while it is being edited. */
 export interface RoleStatFormValues {
@@ -26,6 +26,8 @@ export interface PersonFormValues {
   blogAuthor: RoleFormValues;
   preacher: RoleFormValues;
   podcastHost: RoleFormValues;
+  /** Editable roles this form has no section for (devotional author); sent back untouched. */
+  keptRoles: PersonRoleDto[];
 }
 
 export interface PersonFormErrors {
