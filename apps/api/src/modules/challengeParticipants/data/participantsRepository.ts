@@ -1,0 +1,139 @@
+import type { ParticipantClient } from "@ancla/contracts";
+import { db, type Prisma } from "@ancla/db";
+
+type Client = Prisma.TransactionClient | typeof db;
+
+const CLIENT_COLUMN = { web: "WEB", android: "ANDROID" } as const;
+/** `lastSeenAt` is refreshed at most this often, so reads do not write on every request. */
+const LAST_SEEN_PRECISION_MS = 3_600_000;
+
+export const PARTICIPANT_SELECT = {
+  id: true,
+  organizationId: true,
+  email: true,
+  emailVerifiedAt: true,
+  displayName: true,
+  locale: true,
+} as const;
+
+export type ParticipantRow = Prisma.ChallengeParticipantGetPayload<{
+  select: typeof PARTICIPANT_SELECT;
+}>;
+
+export async function createParticipantRow(
+  tx: Prisma.TransactionClient,
+  input: {
+    organizationId: string;
+    client: ParticipantClient;
+    locale: string;
+    tokenHash: string;
+  },
+): Promise<ParticipantRow> {
+  return tx.challengeParticipant.create({
+    data: {
+      organizationId: input.organizationId,
+      client: CLIENT_COLUMN[input.client],
+      locale: input.locale,
+      tokens: { create: { tokenHash: input.tokenHash } },
+    },
+    select: PARTICIPANT_SELECT,
+  });
+}
+
+export function addParticipantToken(
+  client: Client,
+  participantId: string,
+  tokenHash: string,
+): Promise<unknown> {
+  return client.challengeParticipantToken.create({
+    data: { participantId, tokenHash },
+  });
+}
+
+/** The participant a device token belongs to, only inside the church of the site key. */
+export async function findParticipantByTokenHash(
+  organizationId: string,
+  tokenHash: string,
+): Promise<ParticipantRow | null> {
+  const row = await db.challengeParticipantToken.findUnique({
+    where: { tokenHash },
+    select: { participant: { select: PARTICIPANT_SELECT } },
+  });
+  if (!row || row.participant.organizationId !== organizationId) return null;
+  return row.participant;
+}
+
+export async function touchParticipant(id: string, now: Date): Promise<void> {
+  await db.challengeParticipant.updateMany({
+    where: {
+      id,
+      lastSeenAt: { lt: new Date(now.getTime() - LAST_SEEN_PRECISION_MS) },
+    },
+    data: { lastSeenAt: now },
+  });
+}
+
+export function updateParticipantRow(
+  client: Client,
+  id: string,
+  data: Prisma.ChallengeParticipantUpdateInput,
+): Promise<ParticipantRow> {
+  return client.challengeParticipant.update({
+    where: { id },
+    data,
+    select: PARTICIPANT_SELECT,
+  });
+}
+
+export async function deleteParticipantRow(
+  client: Client,
+  organizationId: string,
+  id: string,
+): Promise<boolean> {
+  const { count } = await client.challengeParticipant.deleteMany({
+    where: { id, organizationId },
+  });
+  return count > 0;
+}
+
+export function findParticipantByEmail(
+  client: Client,
+  organizationId: string,
+  email: string,
+): Promise<ParticipantRow | null> {
+  return client.challengeParticipant.findFirst({
+    where: { organizationId, email },
+    select: PARTICIPANT_SELECT,
+  });
+}
+
+/**
+ * Moves what an anonymous device did to the participant it signs in as, then removes the
+ * anonymous one: days read already by the target keep their first reading.
+ */
+export async function mergeParticipantInto(
+  tx: Prisma.TransactionClient,
+  fromId: string,
+  intoId: string,
+): Promise<void> {
+  const moved = await tx.challengeProgress.findMany({
+    where: { participantId: fromId },
+    select: { devotionalId: true, readAt: true, quizAnswers: true },
+  });
+  if (moved.length > 0) {
+    await tx.challengeProgress.createMany({
+      data: moved.map((row) => ({
+        participantId: intoId,
+        devotionalId: row.devotionalId,
+        readAt: row.readAt,
+        quizAnswers: row.quizAnswers ?? undefined,
+      })),
+      skipDuplicates: true,
+    });
+  }
+  await tx.challengePushSubscription.updateMany({
+    where: { participantId: fromId },
+    data: { participantId: intoId },
+  });
+  await tx.challengeParticipant.delete({ where: { id: fromId } });
+}

@@ -101,7 +101,6 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.challengeDevotional.created]: "Devocional creado",
   [AUDIT_ACTIONS.challengeDevotional.deleted]: "Devocional eliminado",
   [AUDIT_ACTIONS.challengeDevotional.imported]: "Devocional importado de Sanity",
-  [AUDIT_ACTIONS.challengeParticipant.created]: "Participante del desafío creado",
   [AUDIT_ACTIONS.challengeParticipant.emailVerified]: "Participante del desafío registrado",
   [AUDIT_ACTIONS.challengeParticipant.signedIn]: "Participante del desafío inició sesión",
   [AUDIT_ACTIONS.challengeParticipant.deleted]: "Participante del desafío dado de baja",

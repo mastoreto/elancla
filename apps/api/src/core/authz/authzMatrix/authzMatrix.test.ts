@@ -1105,6 +1105,20 @@ const rows: MatrixRow[] = [
     path: "/internal/newsletter/purge",
     expected: 401,
   },
+  {
+    who: "anonymous",
+    caller: "anonymous",
+    method: "GET",
+    path: "/internal/challenge/reminders",
+    expected: 401,
+  },
+  {
+    who: "admin (a session is not the cron secret)",
+    caller: ["admin"],
+    method: "GET",
+    path: "/internal/challenge/reminders",
+    expected: 401,
+  },
 
   // editorial: each route is guarded by the permission of the content type (blog posts here).
   ...(
@@ -2084,6 +2098,77 @@ const rows: MatrixRow[] = [
           } satisfies MatrixRow,
         ]),
   ]),
+
+  // challenge participants (D-62): personal data has its own permission; the totals only need to
+  // view the challenge. A content editor (challenges) never sees who registered.
+  ...(
+    [
+      ["GET", "/challenges/participants", undefined],
+      ["DELETE", `/challenges/participants/${UNKNOWN_ID}`, undefined],
+      ["GET", "/challenges/stats", undefined],
+    ] as const
+  ).flatMap(([method, path, body]): MatrixRow[] => [
+    {
+      who: "anonymous",
+      caller: "anonymous",
+      method,
+      path,
+      body,
+      expected: 401,
+    },
+    { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+  ]),
+  ...(
+    [
+      [
+        "GET",
+        `/challenges/participants?editionId=${UNKNOWN_ID}`,
+        PERMISSIONS.challengeParticipants.view,
+        200,
+      ],
+      [
+        "DELETE",
+        `/challenges/participants/${UNKNOWN_ID}`,
+        PERMISSIONS.challengeParticipants.delete,
+        404,
+      ],
+    ] as const
+  ).flatMap(([method, path, permission, allowed]): MatrixRow[] => [
+    {
+      who: permission,
+      caller: [grant(permission)],
+      method,
+      path,
+      expected: allowed,
+    },
+    {
+      who: "every challenges permission",
+      caller: [
+        grant(PERMISSIONS.challenges.view),
+        grant(PERMISSIONS.challenges.create),
+        grant(PERMISSIONS.challenges.edit),
+        grant(PERMISSIONS.challenges.delete),
+        grant(PERMISSIONS.challenges.publish),
+      ],
+      method,
+      path,
+      expected: 403,
+    },
+  ]),
+  {
+    who: PERMISSIONS.challenges.view,
+    caller: [grant(PERMISSIONS.challenges.view)],
+    method: "GET",
+    path: `/challenges/stats?editionId=${UNKNOWN_ID}`,
+    expected: 200,
+  },
+  {
+    who: PERMISSIONS.challengeParticipants.view,
+    caller: [grant(PERMISSIONS.challengeParticipants.view)],
+    method: "GET",
+    path: `/challenges/stats?editionId=${UNKNOWN_ID}`,
+    expected: 403,
+  },
 
   // announcements: view lists, create makes one with its first draft, delete removes one that is not
   // live. The content goes through the editorial workflow.

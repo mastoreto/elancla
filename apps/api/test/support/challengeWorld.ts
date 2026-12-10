@@ -1,4 +1,4 @@
-import { db } from "@ancla/db";
+import { createDbClient, db } from "@ancla/db";
 import { getAuth } from "../../src/core/auth";
 import type { createFixtures } from "./fixtures";
 
@@ -110,9 +110,22 @@ export async function createChallengeWorld(fixtures: Fixtures) {
     return row.id;
   }
 
+  /** The trail is append-only for the app role; the owner removes this church's rows. */
+  async function cleanupAudit(): Promise<void> {
+    const owner = createDbClient(process.env.DATABASE_MIGRATION_URL as string);
+    try {
+      await owner.auditLog.deleteMany({
+        where: { organizationId: organization.id },
+      });
+    } finally {
+      await owner.$disconnect();
+    }
+  }
+
   return {
     organizationId: organization.id,
     slug: organization.slug,
+    cleanupAudit,
     challengeKey,
     mainKey,
     createEdition,

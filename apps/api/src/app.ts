@@ -14,6 +14,11 @@ import {
   scheduleSetsRoutes,
   yearsRoutes,
 } from "./modules/calendar";
+import {
+  challengeParticipantsCrmRoutes,
+  challengeParticipantsInternalRoutes,
+  challengeParticipantsPublicRoutes,
+} from "./modules/challengeParticipants";
 import { challengesRoutes } from "./modules/challenges";
 import { editorialRoutes } from "./modules/editorial";
 import { healthRoutes } from "./modules/health";
@@ -130,7 +135,10 @@ const announcementRoutes = createRouter().route("/", announcementsRoutes);
  * `routes` they push `hc<AppType>` over the instantiation depth limit. The CRM challenge pages use
  * `hc<ChallengesAppType>`.
  */
-const challengeRoutes = createRouter().route("/", challengesRoutes);
+const challengeRoutes = createRouter()
+  .route("/", challengesRoutes)
+  .route("/", challengeParticipantsCrmRoutes)
+  .route("/", challengeParticipantsInternalRoutes);
 
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
@@ -146,6 +154,9 @@ export const app = createApp()
 // instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
 app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
+// The challenge participant API (D-62, D-63), public like `/public/v1` but mounted apart for the
+// same depth limit; the challenge site calls it with plain fetch.
+app.route("/public/v1", challengeParticipantsPublicRoutes);
 
 // ponytail: the private contract is never published; the endpoint only exists outside production.
 if (process.env.NODE_ENV !== "production") {

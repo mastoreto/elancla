@@ -1,5 +1,6 @@
 import { db } from "@ancla/db";
 import type { MiddlewareHandler } from "hono";
+import type { AppEnv } from "../../context";
 import { TooManyRequestsError } from "../../errors";
 import { clientAddress } from "../clientAddress";
 
@@ -22,9 +23,12 @@ export function rateLimit({
   name,
   max,
   windowSeconds,
-}: RateLimitOptions): MiddlewareHandler {
+}: RateLimitOptions): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
-    const key = `api:${name}:${clientAddress(c.req.header("x-forwarded-for")) ?? UNKNOWN_CLIENT}`;
+    // The request context's address: a guard may replace it with one it trusts (D-63).
+    const address =
+      c.get("ctx")?.ip ?? clientAddress(c.req.header("x-forwarded-for"));
+    const key = `api:${name}:${address ?? UNKNOWN_CLIENT}`;
     const now = BigInt(Date.now());
     const windowStart = now - BigInt(windowSeconds * MILLISECONDS_PER_SECOND);
     const rows = await db.$queryRaw<{ count: number }[]>`

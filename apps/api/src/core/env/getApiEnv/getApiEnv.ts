@@ -21,6 +21,11 @@ const apiEnvSchema = z.object({
   // Key of the newsletter unsubscribe token (HMAC of the subscriber id): changing it invalidates
   // every unsubscribe link already sent.
   NEWSLETTER_TOKEN_SECRET: z.string().min(32),
+  // Web Push of the challenge (D-64). Empty turns reminders off; generate with `bunx web-push
+  // generate-vapid-keys`. The subject is a mailto: or https: contact for the push services.
+  VAPID_PUBLIC_KEY: z.string().default(""),
+  VAPID_PRIVATE_KEY: z.string().default(""),
+  VAPID_SUBJECT: z.string().default(""),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

@@ -145,7 +145,6 @@ export const AUDIT_ACTIONS = {
     imported: "challengeDevotional.imported",
   },
   challengeParticipant: {
-    created: "challengeParticipant.created",
     emailVerified: "challengeParticipant.emailVerified",
     signedIn: "challengeParticipant.signedIn",
     deleted: "challengeParticipant.deleted",
