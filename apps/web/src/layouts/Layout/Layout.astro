@@ -2,7 +2,9 @@
 import { BRAND_FONT_URLS } from '@ancla/site-ui/fonts';
 import GoogleTagManager from '@ancla/site-ui/GoogleTagManager';
 import { isProductionRequest } from '@ancla/utils';
-import AnnouncementDialog from 'src/components/AnnouncementDialog';
+import AnnouncementDialog, {
+  pickEventShortcut,
+} from 'src/components/AnnouncementDialog';
 import Footer from 'src/components/Footer';
 import LoadingOverlay from 'src/components/LoadingOverlay';
 import Nav from 'src/components/Nav';
@@ -106,10 +108,13 @@ const pages = footer ? await getPages(locale) : [];
 const { ministries } = footer
   ? await getMinistries(locale)
   : { ministries: [] };
-const announcements =
-  showAnnouncements && site.status === 'online' && !sectionMaintenance
+const currentAnnouncements =
+  site.status === 'online' && !sectionMaintenance
     ? await getAnnouncements(locale)
     : [];
+const announcements = showAnnouncements ? currentAnnouncements : [];
+// The event of a current themed announcement keeps a pill in the nav, even after the modal closes.
+const eventShortcut = pickEventShortcut(currentAnnouncements);
 // The maintenance/closed notice must not be indexed in place of the real page.
 const noindex = noindexProp || site.status !== 'online' || sectionMaintenance;
 const localeSeo = getLocaleSeo(locale);
@@ -407,6 +412,7 @@ const layout = {
         sections={site.sections}
         liveLabel={liveLabel}
         challenge={site.challenge}
+        eventShortcut={eventShortcut}
       />
     )}
     {

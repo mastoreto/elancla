@@ -20,6 +20,16 @@ El título, el texto y el botón son siempre los del CRM (en cada idioma). Lo qu
 - `themes/index.ts` une cada tema del CRM con su diseño. Si se agrega un tema a
   `ANNOUNCEMENT_THEMES` (`@ancla/contracts`) y no se dibuja aquí, falla el chequeo de tipos.
 
+## Acceso al evento en la barra
+
+Mientras un aviso con **estilo de evento** y **botón** está vigente, la barra de navegación muestra
+una pastilla con el nombre del evento (en el celular, primera en el menú) que lleva al enlace del
+botón. Sigue ahí aunque la persona cierre el aviso, y desaparece cuando el aviso vence. Si hay
+varios, gana el de mayor prioridad (`utils/pickEventShortcut`). Los avisos clásicos no generan
+pastilla. Cada tema define la suya junto a su aviso (`ChristmasShortcut`, `ChallengeShortcut`) y la
+registra en `EVENT_SHORTCUTS` (`themes/index.ts`). La pastilla del Desafío reemplaza a la pastilla
+roja que la barra ya muestra durante una edición activa, para no repetirla.
+
 ## Regla: el aviso sigue al diseño del evento
 
 El tema de un evento **vive con el evento** y se arma con **sus propias piezas** (componentes, tokens
@@ -42,7 +52,7 @@ ilustración propia), hay que actualizar el tema **en el mismo cambio**.
 2. Sumar el valor a `ANNOUNCEMENT_THEMES` en `packages/contracts/src/announcements/announcementConstants.ts`.
 3. Crear `src/sections/<evento>/<Evento>Announcement/` con el componente, `styles.ts` (`backdrop`)
    e `index.ts`, reutilizando las piezas de la página del evento.
-4. Registrarlo en `themes/index.ts`.
+4. Registrarlo en `themes/index.ts`, con su pastilla para la barra (`EVENT_SHORTCUTS`).
 5. Agregar la opción al selector del CRM
    (`apps/crm/app/(dashboard)/announcements/[id]/components/announcement-button-card`).
-6. Textos propios del tema (por ejemplo, el antetítulo) en `i18n/messages/{es,en,pt}/announcements.json`.
+6. Textos propios del tema (antetítulo, nombre corto de la pastilla) en `i18n/messages/{es,en,pt}/announcements.json`.

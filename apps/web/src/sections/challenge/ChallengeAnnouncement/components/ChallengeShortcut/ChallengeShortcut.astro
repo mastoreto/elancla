@@ -1,0 +1,26 @@
+---
+// The nav pill to the summer challenge while its announcement is current: the challenge's ink
+// pill with its sun and PP Woodland (all from @ancla/site-ui, D-61).
+import { cn } from '@ancla/utils';
+import type { EventShortcutProps } from 'src/components/AnnouncementDialog/types';
+import { getMessages } from 'src/i18n/messages';
+
+type Props = EventShortcutProps;
+
+const { href, target, rel, locale, class: className } = Astro.props;
+const label = getMessages(locale).announcements.challenge.shortcut;
+
+const challengeShortcut = {
+  container: cn(
+    'inline-flex items-center gap-1.5 rounded-full bg-challenge-ink py-1.5 pr-3.5 pl-2.5',
+    'font-woodland text-[14px] leading-none text-challenge-paper lowercase no-underline',
+    'transition-colors hover:bg-challenge-bark',
+    className
+  ),
+  sun: cn('size-3 rounded-full bg-challenge-sun'),
+};
+---
+
+<a href={href} target={target} rel={rel} class={challengeShortcut.container} data-event-shortcut="challenge">
+  <span class={challengeShortcut.sun} aria-hidden="true"></span>{label}
+</a>
