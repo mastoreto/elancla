@@ -85,7 +85,11 @@ const sermonsListStyles = {
 
 <section id="sermones" class={sermonsListStyles.container} data-sermons-list data-page-size={pageSize}>
   <span class={sermonsListStyles.eyebrow}>{copy.eyebrow}</span>
-  <h2 class={sermonsListStyles.title}>{copy.title}<em class={sermonsListStyles.titleEmphasis}>{copy.emphasis}</em></h2>
+  {/* Nothing published yet: the section announces the archive instead of promising it. */}
+  <h2 class={sermonsListStyles.title}>
+    {sermons.length > 0 ? copy.title : copy.emptyTitle}
+    <em class={sermonsListStyles.titleEmphasis}>{sermons.length > 0 ? copy.emphasis : copy.emptyEmphasis}</em>
+  </h2>
   {
     sermons.length > 0 && (
       <div class={sermonsListStyles.toolbar}>

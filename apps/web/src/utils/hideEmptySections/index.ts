@@ -1,0 +1,1 @@
+export { hideEmptySections } from './hideEmptySections';

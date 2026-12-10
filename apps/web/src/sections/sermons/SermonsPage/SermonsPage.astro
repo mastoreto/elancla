@@ -72,7 +72,7 @@ const sermonsPageStyles = {
   locale={locale}
 >
   <div class={sermonsPageStyles.container}>
-    <SermonsHero hero={copy.hero} player={copy.player} live={liveStream} featured={featured} channelUrl={channelUrl} subscribeUrl={subscribeUrl} />
+    <SermonsHero hero={copy.hero} player={copy.player} live={liveStream} featured={featured} channelUrl={channelUrl} subscribeUrl={subscribeUrl} hasSermons={cards.length > 0} />
     <SermonsList
       copy={copy.list}
       sermons={cards}

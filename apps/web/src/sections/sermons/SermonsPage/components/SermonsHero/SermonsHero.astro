@@ -17,9 +17,12 @@ interface Props {
   /** The channel page, for the live button while the stream id is still unknown. */
   channelUrl: string;
   subscribeUrl: string;
+  /** No sermon published yet: no invitation to browse them, only to follow the channel. */
+  hasSermons: boolean;
 }
 
-const { hero, player, live, featured, channelUrl, subscribeUrl } = Astro.props;
+const { hero, player, live, featured, channelUrl, subscribeUrl, hasSermons } =
+  Astro.props;
 
 const current = live ?? featured;
 const LIVE_ONLY = 'group-data-[live=false]/hero:hidden';
@@ -121,16 +124,24 @@ const sermonsHeroStyles = {
       <p class={sermonsHeroStyles.liveBody} style="--d: .3s">{hero.live.body}</p>
       <div class={sermonsHeroStyles.actions} style="--d: .45s">
         <Button href={live ? watchUrl(live.videoId) : channelUrl} arrow target="_blank" rel="noopener" data-live-link>{hero.live.primaryCta}</Button>
-        <Button href="#sermones" variant="ghost">{hero.live.secondaryCta}</Button>
+        {hasSermons && <Button href="#sermones" variant="ghost">{hero.live.secondaryCta}</Button>}
       </div>
     </div>
     <div class={sermonsHeroStyles.idleOnly} data-idle-only>
       <span class={sermonsHeroStyles.idleEyebrow}>{hero.idle.eyebrow}</span>
       <h1 class={sermonsHeroStyles.idleTitle} style="--d: .15s">{hero.idle.titleBefore}<em class={sermonsHeroStyles.emphasis}>{hero.idle.titleEmphasis}</em>{hero.idle.titleAfter}</h1>
-      <p class={sermonsHeroStyles.idleBody} style="--d: .3s">{hero.idle.body}</p>
+      <p class={sermonsHeroStyles.idleBody} style="--d: .3s">{hasSermons ? hero.idle.body : hero.idle.emptyBody}</p>
       <div class={sermonsHeroStyles.actions} style="--d: .45s">
-        <Button href="#sermones" arrow>{hero.idle.primaryCta}</Button>
-        <Button href={subscribeUrl} variant="ghost" target="_blank" rel="noopener">{hero.idle.secondaryCta}</Button>
+        {
+          hasSermons ? (
+            <>
+              <Button href="#sermones" arrow>{hero.idle.primaryCta}</Button>
+              <Button href={subscribeUrl} variant="ghost" target="_blank" rel="noopener">{hero.idle.secondaryCta}</Button>
+            </>
+          ) : (
+            <Button href={subscribeUrl} arrow target="_blank" rel="noopener">{hero.idle.secondaryCta}</Button>
+          )
+        }
       </div>
     </div>
   </div>
@@ -158,7 +169,7 @@ const sermonsHeroStyles = {
         )
       }
       <span class={sermonsHeroStyles.liveChip} data-live-only><i class={sermonsHeroStyles.liveChipDot} aria-hidden="true"></i>{player.liveChip}</span>
-      <span class={sermonsHeroStyles.featuredChip} data-idle-only>{player.featuredChip}</span>
+      {featured && <span class={sermonsHeroStyles.featuredChip} data-idle-only>{player.featuredChip}</span>}
     </div>
     {
       current && (
