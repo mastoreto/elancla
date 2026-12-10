@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.11](https://github.com/mastoreto/elancla/compare/v0.2.10...v0.2.11) (2026-12-10)
+
+### Bug Fixes
+
+* **crm:** disable the website visibility switch until the role has a title ([4e2614d](https://github.com/mastoreto/elancla/commit/4e2614d98aedaa5243dfc7019c46b6304e21940b))
+* **crm:** keep the devotional-author role when saving a person ([de5faf7](https://github.com/mastoreto/elancla/commit/de5faf7edcb4272ecebb280a13a16d7cbe1e519d))
+* **infra:** let s3-init re-run when the buckets already exist ([ec64569](https://github.com/mastoreto/elancla/commit/ec64569796a6ed7e2261048224d4f81630f6c6f4))
+
 ## [0.2.10](https://github.com/mastoreto/elancla/compare/v0.2.9...v0.2.10) (2026-12-10)
 
 ### Bug Fixes

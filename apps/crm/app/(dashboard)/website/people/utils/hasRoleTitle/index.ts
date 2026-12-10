@@ -1,0 +1,1 @@
+export { hasRoleTitle } from "./hasRoleTitle";
