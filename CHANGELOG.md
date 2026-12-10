@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.10](https://github.com/mastoreto/elancla/compare/v0.2.9...v0.2.10) (2026-12-10)
+
+### Bug Fixes
+
+* **web:** hide podcasts everywhere while no show is public ([941f388](https://github.com/mastoreto/elancla/commit/941f388a6dee5495ccf4d2ea54df8bb8858cb9e1))
+* **web:** sermons page says 'coming soon' instead of inviting to browse when there are none ([04d0512](https://github.com/mastoreto/elancla/commit/04d05126137bc3adde7e9ef1c3d0039f8b22e388))
+
 ## [0.2.9](https://github.com/mastoreto/elancla/compare/v0.2.8...v0.2.9) (2026-12-09)
 
 ### Features
