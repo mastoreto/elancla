@@ -69,15 +69,25 @@ export function validatePersonForm(values: PersonFormValues, site: SiteLocales):
   else if (name.length > PERSON_NAME_MAX_LENGTH) {
     errors.name = `Máximo ${PERSON_NAME_MAX_LENGTH} caracteres.`;
   }
-  errors.order = orderError(values.team.order);
-  errors.teamTitle = roleTitleError(values.team.titles, site);
-  errors.blogAuthorOrder = orderError(values.blogAuthor.order);
-  errors.blogAuthorTitle = roleTitleError(values.blogAuthor.titles, site);
-  errors.blogAuthorStats = roleStatsError(values.blogAuthor, site);
-  errors.preacherOrder = orderError(values.preacher.order);
-  errors.preacherTitle = roleTitleError(values.preacher.titles, site);
-  errors.podcastHostOrder = orderError(values.podcastHost.order);
-  errors.podcastHostTitle = roleTitleError(values.podcastHost.titles, site);
+  // A role switched off is not sent, so its fields cannot block the save.
+  const { team, blogAuthor, preacher, podcastHost } = values;
+  if (team.enabled) {
+    errors.order = orderError(team.order);
+    errors.teamTitle = roleTitleError(team.titles, site);
+  }
+  if (blogAuthor.enabled) {
+    errors.blogAuthorOrder = orderError(blogAuthor.order);
+    errors.blogAuthorTitle = roleTitleError(blogAuthor.titles, site);
+    errors.blogAuthorStats = roleStatsError(blogAuthor, site);
+  }
+  if (preacher.enabled) {
+    errors.preacherOrder = orderError(preacher.order);
+    errors.preacherTitle = roleTitleError(preacher.titles, site);
+  }
+  if (podcastHost.enabled) {
+    errors.podcastHostOrder = orderError(podcastHost.order);
+    errors.podcastHostTitle = roleTitleError(podcastHost.titles, site);
+  }
   if (site.locales.some((locale) => (values.bios[locale] ?? "").length > PERSON_BIO_MAX_LENGTH)) {
     errors.bio = `Máximo ${PERSON_BIO_MAX_LENGTH} caracteres por idioma.`;
   }

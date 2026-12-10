@@ -39,6 +39,7 @@ function toRoleFormValues(
   locales: readonly string[],
 ): RoleFormValues {
   return {
+    enabled: role !== undefined,
     visible: role?.visible ?? true,
     order: String(role?.order ?? NEW_PERSON_ROLE_ORDER),
     titles: valuesByLocale(locales, (locale) => role?.translations[locale]?.title),
@@ -81,13 +82,14 @@ function toRole(
   values: RoleFormValues,
   locales: readonly string[],
 ): PersonRoleDto | null {
+  // A role switched off is left out, which removes an existing one.
+  if (!values.enabled) return null;
+  // The title is optional: a role without one is saved with no translations.
   const translations: PersonRoleDto["translations"] = {};
   for (const locale of locales) {
     const title = toNullableText(values.titles[locale] ?? "");
     if (title) translations[locale] = { title, stats: cleanStats(values.stats[locale] ?? []) };
   }
-  // A role without any title is "not in that context": it is left out, which removes an existing one.
-  if (Object.keys(translations).length === 0) return null;
   return { context, visible: values.visible, order: Number(values.order), translations };
 }
 

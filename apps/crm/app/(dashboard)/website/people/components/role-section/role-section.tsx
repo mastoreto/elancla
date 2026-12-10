@@ -3,7 +3,6 @@ import { LocalizedTextField } from "@/components/content/localized-text-field";
 import { BoardFormRow, BoardInput, BoardSwitchRow } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import type { RoleFormValues, SiteLocales } from "../../types";
-import { hasRoleTitle } from "../../utils/hasRoleTitle";
 import { RoleStatsField } from "../role-stats-field";
 
 const roleSectionWebsitePage = {
@@ -18,6 +17,8 @@ interface RoleSectionProps extends SiteLocales {
   id: string;
   title: string;
   hint: string;
+  /** The switch that gives the person this role, e.g. "Firma artículos del blog". */
+  assignLabel: string;
   role: RoleFormValues;
   onChange: (role: RoleFormValues) => void;
   disabled: boolean;
@@ -28,11 +29,12 @@ interface RoleSectionProps extends SiteLocales {
   statsError?: string;
 }
 
-/** One context a person appears in (team, blog author): visibility, order, title and, if any, stats. */
+/** One context a person appears in (team, blog author): whether they have it and, if so, its fields. */
 export function RoleSection({
   id,
   title,
   hint,
+  assignLabel,
   role,
   onChange,
   disabled,
@@ -43,8 +45,6 @@ export function RoleSection({
   locales,
   defaultLocale,
 }: RoleSectionProps) {
-  // Without a title the role is not saved, so a visibility chosen here would be lost on save.
-  const roleSaved = hasRoleTitle(role.titles);
   return (
     <div className={roleSectionWebsitePage.container} data-testid={`${id}-section`}>
       <div className={roleSectionWebsitePage.heading}>
@@ -52,13 +52,51 @@ export function RoleSection({
         <span className={roleSectionWebsitePage.hint}>{hint}</span>
       </div>
       <BoardSwitchRow
+        checked={role.enabled}
+        disabled={disabled}
+        hint="El cargo es opcional."
+        onCheckedChange={(enabled) => onChange({ ...role, enabled })}
+        title={assignLabel}
+      />
+      {role.enabled ? (
+        <RoleFields
+          defaultLocale={defaultLocale}
+          disabled={disabled}
+          id={id}
+          locales={locales}
+          onChange={onChange}
+          orderError={orderError}
+          role={role}
+          statsError={statsError}
+          titleError={titleError}
+          withStats={withStats}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+type RoleFieldsProps = Omit<RoleSectionProps, "title" | "hint" | "assignLabel">;
+
+/** What can be set once the person has the role: visibility, order, title and, if any, stats. */
+function RoleFields({
+  id,
+  role,
+  onChange,
+  disabled,
+  withStats = false,
+  orderError,
+  titleError,
+  statsError,
+  locales,
+  defaultLocale,
+}: RoleFieldsProps) {
+  return (
+    <>
+      <BoardSwitchRow
         checked={role.visible}
-        disabled={disabled || !roleSaved}
-        hint={
-          roleSaved
-            ? "Si lo apagas, el perfil se conserva pero no se muestra en el sitio."
-            : "Escribe un cargo para poder elegir si se muestra en el sitio."
-        }
+        disabled={disabled}
+        hint="Si lo apagas, el perfil se conserva pero no se muestra en el sitio."
         onCheckedChange={(visible) => onChange({ ...role, visible })}
         title="Mostrar en el sitio web"
       />
@@ -100,6 +138,6 @@ export function RoleSection({
           stats={role.stats}
         />
       ) : null}
-    </div>
+    </>
   );
 }

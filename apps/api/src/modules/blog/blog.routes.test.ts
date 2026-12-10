@@ -616,6 +616,25 @@ describe("the author of a creator with a person profile", () => {
     await expectOk(await editorial(publisher, id, "publish"));
   });
 
+  test("a person whose blog author role has no title is offered as an author", async () => {
+    const profile = await db.personProfile.create({
+      data: {
+        organizationId,
+        name: `Sin cargo ${suffix}`,
+        roles: { create: { context: "BLOG_AUTHOR" } },
+      },
+    });
+    personIds.push(profile.id);
+    const id = await createPost();
+    const res = await call("GET", `/content/posts/${id}/options`, {
+      cookie: admin.cookie,
+    });
+    const { authors, authorLocked } = await jsonOf<PostOptionsDto>(res);
+    expect(authorLocked).toBe(false);
+    expect(authors).toContainEqual(expect.objectContaining({ id: profile.id }));
+    await expectOk(await saveDraft(admin, id, { authorProfileId: profile.id }));
+  });
+
   test("related options never carry someone else's unpublished post", async () => {
     const hidden = await createPost();
     await expectOk(await saveDraft(admin, hidden));

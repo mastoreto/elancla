@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/apiClient";
 import { describeApiFailure } from "@/lib/api/describeApiFailure";
+import { toNewAuthorBody } from "../../utils/toNewAuthorBody";
 
 const FALLBACK_MESSAGE = "No se pudo crear el autor.";
 
@@ -29,20 +30,7 @@ export function useCreateAuthor(
     setBusy(true);
     try {
       const response = await apiClient.content.people.$post({
-        json: {
-          name,
-          photoId: null,
-          userId: null,
-          translations: {},
-          roles: [
-            {
-              context,
-              visible: true,
-              order: 0,
-              translations: { [defaultLocale]: { title, stats: [] } },
-            },
-          ],
-        },
+        json: toNewAuthorBody({ name, title, context, defaultLocale }),
       });
       if (!response.ok) {
         toast.error(describeApiFailure(response.status, FALLBACK_MESSAGE));
