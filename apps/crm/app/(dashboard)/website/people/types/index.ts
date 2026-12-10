@@ -8,6 +8,8 @@ export interface RoleStatFormValues {
 
 /** What a role (team, blog author, preacher, podcast host) looks like while it is being edited (strings, as inputs hold them). */
 export interface RoleFormValues {
+  /** Whether the person has this role at all; the title is optional. */
+  enabled: boolean;
   visible: boolean;
   order: string;
   /** Title by locale; empty strings are dropped when saving. */

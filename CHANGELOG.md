@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.12](https://github.com/mastoreto/elancla/compare/v0.2.11...v0.2.12) (2026-12-10)
+
+### Bug Fixes
+
+* **crm:** let a person take a role without a title ([f2c2b3a](https://github.com/mastoreto/elancla/commit/f2c2b3ac00465730c7707aecfcf83cd74848a9d2))
+
 ## [0.2.11](https://github.com/mastoreto/elancla/compare/v0.2.10...v0.2.11) (2026-12-10)
 
 ### Bug Fixes

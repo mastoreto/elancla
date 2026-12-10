@@ -28,10 +28,11 @@ const person: PersonProfileDto = {
 };
 
 describe("toPersonFormValues", () => {
-  test("a blank profile starts visible, first in order and without any title", () => {
+  test("a blank profile has no role yet; each starts visible, first and without any title", () => {
     const values = toPersonFormValues(null, LOCALES);
     expect(values).toMatchObject({ name: "", photo: null, userId: null });
     expect(values.team).toEqual({
+      enabled: false,
       visible: true,
       order: "0",
       titles: { es: "", en: "", pt: "" },
@@ -46,6 +47,7 @@ describe("toPersonFormValues", () => {
     const values = toPersonFormValues(person, LOCALES);
     expect(values.bios).toEqual({ es: "Sirve desde 2010.", en: "", pt: "" });
     expect(values.team).toEqual({
+      enabled: true,
       visible: false,
       order: "3",
       titles: { es: "Pastora", en: "Pastor", pt: "" },
@@ -56,6 +58,7 @@ describe("toPersonFormValues", () => {
   test("the preacher role is edited apart from the team one", () => {
     const values = toPersonFormValues(person, LOCALES);
     expect(values.preacher).toEqual({
+      enabled: true,
       visible: true,
       order: "1",
       titles: { es: "Predicadora", en: "", pt: "" },
@@ -85,9 +88,14 @@ describe("the podcast host role", () => {
     expect(toUpsertPersonBody(values, LOCALES).roles).toEqual(withHost.roles);
   });
 
-  test("clearing its titles removes the role; a new title adds it", () => {
+  test("switching it off removes the role; switching it on adds it", () => {
     const blank = toPersonFormValues(null, LOCALES);
-    blank.podcastHost = { ...blank.podcastHost, order: "3", titles: { es: " Host " } };
+    blank.podcastHost = {
+      ...blank.podcastHost,
+      enabled: true,
+      order: "3",
+      titles: { es: " Host " },
+    };
     expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([
       {
         context: "podcast-host",
@@ -96,7 +104,7 @@ describe("the podcast host role", () => {
         translations: { es: { title: "Host", stats: [] } },
       },
     ]);
-    blank.podcastHost.titles = { es: "" };
+    blank.podcastHost.enabled = false;
     expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([]);
   });
 });
@@ -116,7 +124,7 @@ describe("toUpsertPersonBody", () => {
     const values = toPersonFormValues(null, LOCALES);
     values.name = "  Luis  ";
     values.bios.es = "   ";
-    values.team.titles = { es: " Diácono ", en: "", pt: "  " };
+    values.team = { ...values.team, enabled: true, titles: { es: " Diácono ", en: "", pt: "  " } };
     const body = toUpsertPersonBody(values, LOCALES);
     expect(body.name).toBe("Luis");
     expect(body.translations.es).toEqual({ bio: null });
@@ -130,18 +138,35 @@ describe("toUpsertPersonBody", () => {
     ]);
   });
 
-  test("without any title the team role is removed but the other roles stay", () => {
+  test("switching the team role off removes it but the other roles stay", () => {
     const values = toPersonFormValues(person, LOCALES);
-    values.team.titles = { es: "", en: "", pt: "" };
+    values.team.enabled = false;
     expect(toUpsertPersonBody(values, LOCALES).roles).toEqual([person.roles[1]]);
   });
 
-  test("clearing the preacher titles removes that role; a new title adds it", () => {
+  test("a role switched on without any title is kept, with no translations", () => {
     const values = toPersonFormValues(person, LOCALES);
-    values.preacher.titles = { es: "", en: "", pt: "" };
+    values.team.titles = { es: "", en: "", pt: "" };
+    values.blogAuthor.enabled = true;
+    expect(toUpsertPersonBody(values, LOCALES).roles).toEqual([
+      { ...person.roles[0], translations: {} },
+      { context: "blog-author", visible: true, order: 0, translations: {} },
+      person.roles[1],
+    ]);
+  });
+
+  test("switching the preacher role off removes it; switching it on adds it", () => {
+    const values = toPersonFormValues(person, LOCALES);
+    values.preacher.enabled = false;
     expect(toUpsertPersonBody(values, LOCALES).roles.map((role) => role.context)).toEqual(["team"]);
     const blank = toPersonFormValues(null, LOCALES);
-    blank.preacher = { ...blank.preacher, visible: false, order: "4", titles: { es: " Orador " } };
+    blank.preacher = {
+      ...blank.preacher,
+      enabled: true,
+      visible: false,
+      order: "4",
+      titles: { es: " Orador " },
+    };
     expect(toUpsertPersonBody(blank, LOCALES).roles).toEqual([
       {
         context: "preacher",
@@ -175,6 +200,7 @@ describe("toUpsertPersonBody", () => {
 
   test("blank stat rows are dropped, the rest trimmed; a stat-less title sends none", () => {
     const values = toPersonFormValues(null, LOCALES);
+    values.blogAuthor.enabled = true;
     values.blogAuthor.titles = { es: "Autor", en: "Author", pt: "" };
     values.blogAuthor.stats = {
       es: [
@@ -191,7 +217,7 @@ describe("toUpsertPersonBody", () => {
     expect(role?.translations.pt).toBeUndefined();
   });
 
-  test("a team role with stats keeps them on save; clearing the blog titles removes that role", () => {
+  test("a team role with stats keeps them on save; a blog role the person lacks is not sent", () => {
     const stats = [{ label: "Años", value: "12" }];
     const withStats: PersonProfileDto = {
       ...person,

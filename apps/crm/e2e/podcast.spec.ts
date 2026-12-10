@@ -44,6 +44,10 @@ async function pickOption(page: Page, trigger: string, name: string): Promise<vo
 async function createHost(page: Page): Promise<void> {
   await page.goto(PEOPLE_NEW_ROUTE);
   await page.locator("#person-name").fill(HOST_NAME);
+  await page
+    .getByTestId("person-podcast-host-section")
+    .getByRole("switch", { name: "Conduce podcasts" })
+    .click();
   await page.locator("#person-podcast-host-title-es").fill("Conductor");
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page).toHaveURL(/\/website\/people$/);

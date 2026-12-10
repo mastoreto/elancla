@@ -109,7 +109,8 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
           <RoleSection
             {...site}
             disabled={!canEdit}
-            hint="Sin cargo, la persona no pertenece al equipo y no aparece en esa sección."
+            assignLabel="Forma parte del equipo"
+            hint="Aparece en la sección de equipo del sitio."
             id="person-team"
             onChange={(team) => update({ team })}
             orderError={visibleErrors.order}
@@ -123,7 +124,8 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
           <RoleSection
             {...site}
             disabled={!canEdit}
-            hint="Sin cargo, la persona no firma artículos del blog. Las estadísticas se muestran en su tarjeta de autor."
+            assignLabel="Firma artículos del blog"
+            hint="Se puede elegir como autor de un artículo. Las estadísticas se muestran en su tarjeta de autor."
             id="person-blog-author"
             onChange={(blogAuthor) => update({ blogAuthor })}
             orderError={visibleErrors.blogAuthorOrder}
@@ -139,7 +141,8 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
           <RoleSection
             {...site}
             disabled={!canEdit}
-            hint="Sin cargo, la persona no puede ser elegida como predicadora de un sermón."
+            assignLabel="Predica sermones"
+            hint="Se puede elegir como predicador de un sermón."
             id="person-preacher"
             onChange={(preacher) => update({ preacher })}
             orderError={visibleErrors.preacherOrder}
@@ -153,7 +156,8 @@ export function PersonForm({ person, site, users }: PersonFormProps) {
           <RoleSection
             {...site}
             disabled={!canEdit}
-            hint="Sin cargo, la persona no puede ser elegida como conductora de un programa de podcast."
+            assignLabel="Conduce podcasts"
+            hint="Se puede elegir como conductor de un programa de podcast."
             id="person-podcast-host"
             onChange={(podcastHost) => update({ podcastHost })}
             orderError={visibleErrors.podcastHostOrder}

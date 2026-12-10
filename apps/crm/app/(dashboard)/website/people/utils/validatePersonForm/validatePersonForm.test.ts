@@ -4,15 +4,31 @@ import { hasFormErrors, validatePersonForm } from "./validatePersonForm";
 
 const SITE = { locales: ["es", "en"], defaultLocale: "es" };
 
+/** A new person with every role switched on, so the role rules apply. */
 function validValues() {
   const values = toPersonFormValues(null, SITE.locales);
   values.name = "Ana";
+  for (const role of [values.team, values.blogAuthor, values.preacher, values.podcastHost]) {
+    role.enabled = true;
+  }
   return values;
 }
 
 describe("validatePersonForm", () => {
   test("a name and no team title is valid", () => {
     expect(hasFormErrors(validatePersonForm(validValues(), SITE))).toBe(false);
+  });
+
+  test("a role switched on without any title is valid", () => {
+    const values = validValues();
+    values.blogAuthor.titles = { es: "", en: "" };
+    expect(hasFormErrors(validatePersonForm(values, SITE))).toBe(false);
+  });
+
+  test("a role switched off is not validated, since it is not sent", () => {
+    const values = validValues();
+    values.preacher = { ...values.preacher, enabled: false, order: "x", titles: { en: "P" } };
+    expect(hasFormErrors(validatePersonForm(values, SITE))).toBe(false);
   });
 
   test("requires a name and caps its length", () => {

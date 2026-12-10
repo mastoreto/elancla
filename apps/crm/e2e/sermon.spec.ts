@@ -44,6 +44,10 @@ async function pickOption(page: Page, trigger: string, name: string): Promise<vo
 async function createPreacher(page: Page): Promise<void> {
   await page.goto(PEOPLE_NEW_ROUTE);
   await page.locator("#person-name").fill(PREACHER_NAME);
+  await page
+    .getByTestId("person-preacher-section")
+    .getByRole("switch", { name: "Predica sermones" })
+    .click();
   await page.locator("#person-preacher-title-es").fill("Pastor");
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(page).toHaveURL(/\/website\/people$/);
