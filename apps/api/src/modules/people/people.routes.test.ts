@@ -279,6 +279,23 @@ describe("POST /content/people", () => {
     expect(stored?.stats).toEqual(stats);
   });
 
+  test("a role without any title is saved: the title is optional", async () => {
+    const created = await createOk({
+      roles: [role({ context: "blog-author", translations: {} })],
+    });
+    expect(created.roles).toEqual([
+      expect.objectContaining({
+        context: "blog-author",
+        visible: true,
+        translations: {},
+      }),
+    ]);
+    const stored = await db.personRole.findFirst({
+      where: { personProfileId: created.id, context: "BLOG_AUTHOR" },
+    });
+    expect(stored).not.toBeNull();
+  });
+
   test("more than four stats is a 400", async () => {
     const stat = { label: "L", value: "1" };
     const res = await create({

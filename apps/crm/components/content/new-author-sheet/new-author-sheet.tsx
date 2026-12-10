@@ -44,7 +44,7 @@ export function NewAuthorSheet({
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const { busy, create } = useCreateAuthor(defaultLocale, context);
-  const complete = name.trim() !== "" && title.trim() !== "";
+  const complete = name.trim() !== "";
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -81,12 +81,11 @@ export function NewAuthorSheet({
             value={name}
           />
           <BoardInput
-            hint="Por ejemplo: Pastora, Maestro invitado."
+            hint="Opcional. Por ejemplo: Pastora, Maestro invitado."
             id="new-author-title"
             label="Cargo"
             maxLength={PERSON_TITLE_MAX_LENGTH}
             onChange={(event) => setTitle(event.target.value)}
-            required={true}
             value={title}
           />
           <BoardButton disabled={busy || !complete} type="submit" variant="primary">
