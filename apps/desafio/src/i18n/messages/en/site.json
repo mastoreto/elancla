@@ -109,6 +109,21 @@
     "deleteConfirm": "Are you sure you want to delete all your Challenge progress?",
     "deleted": "Done: your data was deleted.",
     "teaserStart": "Mark each reading and follow your progress.",
-    "teaserProgress": "You've read {read} of {total} days · {streak}-day streak."
+    "teaserProgress": "You've read {read} of {total} days · {streak}-day streak.",
+    "points": "Points",
+    "rankingTitle": "Ranking",
+    "rankingText": "Reading earns 10 points, answering a quiz 5, and every correct answer another 5. Each item counts in the week of its day.",
+    "rankingWeekLabel": "Period",
+    "rankingTotal": "Total",
+    "rankingWeek": "Week {week}",
+    "rankingAnonymous": "Anonymous",
+    "rankingPoints": "{points} pts",
+    "rankingEmpty": "There are no points in this period yet.",
+    "rankingMe": "Your place: {position} · {points} pts",
+    "rankingNoPoints": "You have not earned points in this period yet.",
+    "rankingError": "We could not load the ranking.",
+    "showNameLabel": "Show my name in the ranking",
+    "showNameHelp": "If it stays off, you appear as \"Anonymous\". Only the name you entered when signing up is shown.",
+    "showNameSaved": "Done: your preference is saved."
   }
 }

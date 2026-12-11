@@ -14,6 +14,7 @@ export const PARTICIPANT_SELECT = {
   emailVerifiedAt: true,
   displayName: true,
   locale: true,
+  showNameInRanking: true,
 } as const;
 
 export type ParticipantRow = Prisma.ChallengeParticipantGetPayload<{

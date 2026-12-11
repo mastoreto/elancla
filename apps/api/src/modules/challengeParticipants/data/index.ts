@@ -1,5 +1,6 @@
 export {
   listEditionReaders,
+  listRankingParticipantRows,
   listRegisteredParticipantRows,
 } from "./crmParticipantsRepository";
 export {

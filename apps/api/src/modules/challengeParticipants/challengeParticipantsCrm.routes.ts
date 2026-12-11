@@ -1,6 +1,8 @@
 import {
   challengeParticipantListDto,
   challengeParticipantsQuery,
+  challengeRankingDto,
+  challengeRankingQuery,
   challengeStatsDto,
   challengeStatsQuery,
   PERMISSIONS,
@@ -20,6 +22,7 @@ import {
 import {
   deleteParticipant,
   getChallengeStats,
+  listChallengeRanking,
   listRegisteredParticipants,
 } from "./useCases";
 
@@ -71,6 +74,20 @@ const statsRoute = createRoute({
   },
 });
 
+const rankingRoute = createRoute({
+  method: "get",
+  path: "/challenges/ranking",
+  tags: TAGS,
+  summary:
+    "Points ranking of an edition (total or one week): every participant with a name or an email. Each read is audited.",
+  middleware: can(PERMISSIONS.challengeParticipants.view),
+  request: { query: challengeRankingQuery },
+  responses: {
+    200: jsonResponse("The ranking", challengeRankingDto),
+    ...guardedResponses,
+  },
+});
+
 export const challengeParticipantsCrmRoutes = createRouter()
   .openapi(listRoute, async (c) => {
     const ctx = asAuthenticated(c.get("ctx"));
@@ -78,6 +95,10 @@ export const challengeParticipantsCrmRoutes = createRouter()
       await listRegisteredParticipants(ctx, c.req.valid("query")),
       200,
     );
+  })
+  .openapi(rankingRoute, async (c) => {
+    const ctx = asAuthenticated(c.get("ctx"));
+    return c.json(await listChallengeRanking(ctx, c.req.valid("query")), 200);
   })
   .openapi(deleteRoute, async (c) => {
     const ctx = asAuthenticated(c.get("ctx"));

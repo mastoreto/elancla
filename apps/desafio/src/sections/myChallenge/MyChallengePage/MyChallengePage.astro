@@ -3,9 +3,12 @@ import type { PublicChallenge } from '@ancla/content';
 import { cn } from '@ancla/utils';
 import { getMessages, type Locale } from 'src/i18n';
 import { challengeDays } from 'src/utils/challengeDays';
+import { challengeWeeks } from 'src/utils/challengeWeeks';
 import AccountCard from './components/AccountCard';
 import DeleteDataCard from './components/DeleteDataCard';
 import ProgressSummary from './components/ProgressSummary';
+import RankingCard from './components/RankingCard';
+import RankingNameSwitch from './components/RankingNameSwitch';
 import RemindersCard from './components/RemindersCard';
 
 interface Props {
@@ -16,6 +19,7 @@ interface Props {
 const { challenge, locale } = Astro.props;
 const messages = getMessages(locale).participant;
 const edition = challenge.edition;
+const days = challengeDays(challenge.devotionals);
 
 const myChallengePage = {
   container: cn('mx-auto flex max-w-3xl flex-col gap-8 px-5 py-12'),
@@ -32,7 +36,15 @@ const myChallengePage = {
   </header>
   {
     edition && (
-      <ProgressSummary badge={edition.badge} days={challengeDays(challenge.devotionals)} locale={locale} />
+      <ProgressSummary badge={edition.badge} days={days} locale={locale} />
+    )
+  }
+  {
+    edition && (
+      <>
+        <RankingCard locale={locale} weeks={challengeWeeks(days)} />
+        <RankingNameSwitch locale={locale} />
+      </>
     )
   }
   <AccountCard locale={locale} />

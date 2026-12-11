@@ -1,0 +1,42 @@
+import type { ChallengeRankingRowDto } from "@ancla/contracts";
+import { BoardTableRow } from "@/components/dashboard/board/board-table";
+import { cn } from "@/lib/utils";
+import { rankingParticipantLabel } from "../../utils/rankingParticipantLabel";
+
+/** Shared by the table head and every row so the columns stay aligned. */
+export const RANKING_TABLE_COLUMNS = "64px minmax(0,2fr) 90px 110px 90px 90px";
+export const RANKING_TABLE_HEADERS = [
+  "Puesto",
+  "Participante",
+  "Lecturas",
+  "Cuestionarios",
+  "Aciertos",
+  "Puntos",
+];
+
+const rankingRowChallengesPage = {
+  position: cn("text-[15px] font-bold tabular-nums"),
+  name: cn("min-w-0 basis-full truncate text-[15px] font-semibold sm:basis-auto"),
+  number: cn("text-[13px] tabular-nums text-[var(--tinta-suave)]"),
+  points: cn("text-[15px] font-bold tabular-nums"),
+};
+
+interface RankingRowProps {
+  row: ChallengeRankingRowDto;
+}
+
+/** One participant of the ranking with what their points are made of. */
+export function RankingRow({ row }: RankingRowProps) {
+  return (
+    <BoardTableRow columns={RANKING_TABLE_COLUMNS} data-testid="challenge-ranking-row">
+      <span className={rankingRowChallengesPage.position}>{row.position}</span>
+      <span className={rankingRowChallengesPage.name}>{rankingParticipantLabel(row)}</span>
+      <span className={rankingRowChallengesPage.number}>{row.readings}</span>
+      <span className={rankingRowChallengesPage.number}>{row.quizzes}</span>
+      <span className={rankingRowChallengesPage.number}>{row.correctAnswers}</span>
+      <span className={rankingRowChallengesPage.points} data-testid="challenge-ranking-points">
+        {row.points}
+      </span>
+    </BoardTableRow>
+  );
+}

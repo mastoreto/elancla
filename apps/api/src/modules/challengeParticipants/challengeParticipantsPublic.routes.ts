@@ -7,10 +7,13 @@ import {
   participantMeDto,
   participantProgressDto,
   participantSessionDto,
+  publicChallengeRankingDto,
+  publicChallengeRankingQuery,
   pushPublicKeyDto,
   requestEmailCodeBody,
   savePushSubscriptionBody,
   updateParticipantBody,
+  updateParticipantPreferencesBody,
   verifyEmailCodeBody,
 } from "@ancla/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
@@ -22,6 +25,7 @@ import { jsonResponse, problemResponse } from "../../core/openapi";
 import { anonymousAuditSource } from "../newsletter";
 import { requireChallengeSiteKey } from "../public";
 import {
+  findOptionalParticipant,
   participantOf,
   requireParticipant,
   trustChallengeClientIp,
@@ -31,12 +35,14 @@ import {
   deleteParticipant,
   deletePushSubscription,
   getParticipantProgress,
+  getPublicChallengeRanking,
   getPushPublicKey,
   markDayRead,
   requestEmailCode,
   savePushSubscription,
   toParticipantMe,
   updateParticipant,
+  updateParticipantPreferences,
   verifyEmailCode,
 } from "./useCases";
 
@@ -70,6 +76,12 @@ const VERIFY_LIMIT = {
 const WRITE_LIMIT = {
   name: "challenge-participant-write",
   max: 300,
+  windowSeconds: TEN_MINUTES,
+};
+
+const RANKING_LIMIT = {
+  name: "challenge-ranking",
+  max: 120,
   windowSeconds: TEN_MINUTES,
 };
 
@@ -133,6 +145,37 @@ const updateMeRoute = createRoute({
     200: jsonResponse("The participant", participantMeDto),
     400: problemResponse("The body is not valid"),
     ...unauthorized,
+  },
+});
+
+const updatePreferencesRoute = createRoute({
+  method: "patch",
+  path: `${BASE}/preferences`,
+  tags: TAGS,
+  summary:
+    "Changes the opt-in preferences, such as showing the name in the ranking.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: churchParams, ...json(updateParticipantPreferencesBody) },
+  responses: {
+    200: jsonResponse("The participant", participantMeDto),
+    400: problemResponse("The body is not valid"),
+    ...unauthorized,
+  },
+});
+
+const rankingRoute = createRoute({
+  method: "get",
+  path: "/{churchSlug}/challenge/ranking",
+  tags: TAGS,
+  summary:
+    "Top 10 of the active edition (total, or one week). Names only for participants who opted in. With a valid participant token it adds the caller's own place.",
+  middleware: [...site, rateLimit(RANKING_LIMIT)],
+  request: { params: churchParams, query: publicChallengeRankingQuery },
+  responses: {
+    200: jsonResponse("The ranking", publicChallengeRankingDto),
+    400: problemResponse("The week is not valid"),
+    401: problemResponse("The site key is missing or invalid"),
+    429: problemResponse("Too many requests from that address"),
   },
 });
 
@@ -265,6 +308,23 @@ export const challengeParticipantsPublicRoutes = createRouter()
     );
     return c.json(me, 200);
   })
+  .openapi(updatePreferencesRoute, async (c) => {
+    const me = await updateParticipantPreferences(
+      participantOf(c).participant.id,
+      c.req.valid("json"),
+    );
+    return c.json(me, 200);
+  })
+  .openapi(rankingRoute, async (c) => {
+    const caller = await findOptionalParticipant(c);
+    const ranking = await getPublicChallengeRanking({
+      organizationId: orgOf(c),
+      participantId: caller?.id,
+      week: c.req.valid("query").week,
+      now: new Date(),
+    });
+    return c.json(ranking, 200);
+  })
   .openapi(deleteMeRoute, async (c) => {
     await deleteParticipant({
       organizationId: orgOf(c),
@@ -277,6 +337,7 @@ export const challengeParticipantsPublicRoutes = createRouter()
     const progress = await getParticipantProgress({
       organizationId: orgOf(c),
       participantId: participantOf(c).participant.id,
+      locale: participantOf(c).participant.locale,
       now: new Date(),
     });
     return c.json(progress, 200);
@@ -285,6 +346,7 @@ export const challengeParticipantsPublicRoutes = createRouter()
     const progress = await markDayRead({
       organizationId: orgOf(c),
       participantId: participantOf(c).participant.id,
+      locale: participantOf(c).participant.locale,
       day: c.req.valid("param").day,
       body: c.req.valid("json"),
       now: new Date(),

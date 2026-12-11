@@ -9,6 +9,7 @@ import { loadEditionDays } from "../loadEditionDays";
 export async function markDayRead(input: {
   organizationId: string;
   participantId: string;
+  locale: string;
   day: number;
   body: MarkDayReadBody;
   now: Date;

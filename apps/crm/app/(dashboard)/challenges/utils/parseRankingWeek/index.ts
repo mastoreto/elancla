@@ -1,0 +1,1 @@
+export { parseRankingWeek } from "./parseRankingWeek";

@@ -1,9 +1,12 @@
 export { createParticipant } from "./createParticipant";
 export { deleteParticipant } from "./deleteParticipant";
 export { deletePushSubscription } from "./deletePushSubscription";
+export { getChallengeRanking } from "./getChallengeRanking";
 export { getChallengeStats } from "./getChallengeStats";
 export { getParticipantProgress } from "./getParticipantProgress";
+export { getPublicChallengeRanking } from "./getPublicChallengeRanking";
 export { getPushPublicKey } from "./getPushPublicKey";
+export { listChallengeRanking } from "./listChallengeRanking";
 export { listRegisteredParticipants } from "./listRegisteredParticipants";
 export {
   type EditionDay,
@@ -24,4 +27,5 @@ export {
 } from "./sendChallengeReminders";
 export { toParticipantMe } from "./toParticipantMe";
 export { updateParticipant } from "./updateParticipant";
+export { updateParticipantPreferences } from "./updateParticipantPreferences";
 export { verifyEmailCode } from "./verifyEmailCode";

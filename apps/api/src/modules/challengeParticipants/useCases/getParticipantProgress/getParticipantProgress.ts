@@ -1,5 +1,6 @@
 import type { ParticipantProgressDto } from "@ancla/contracts";
 import { listProgressRows } from "../../data";
+import { scoreParticipantWeeks } from "../../domain";
 import { loadEditionDays } from "../loadEditionDays";
 
 const isAnswerList = (value: unknown): value is number[] =>
@@ -9,9 +10,11 @@ const isAnswerList = (value: unknown): value is number[] =>
 export async function getParticipantProgress(input: {
   organizationId: string;
   participantId: string;
+  /** The participant's language: their quiz answers are graded in it. */
+  locale: string;
   now: Date;
 }): Promise<ParticipantProgressDto> {
-  const [{ edition, days }, rows] = await Promise.all([
+  const [{ edition, days, defaultLocale }, rows] = await Promise.all([
     loadEditionDays(input.organizationId, input.now),
     listProgressRows(input.participantId),
   ]);
@@ -27,7 +30,18 @@ export async function getParticipantProgress(input: {
       },
     ];
   });
+  const weeks = scoreParticipantWeeks(
+    days.map((day) => day.scored),
+    { locale: input.locale, progress: rows },
+    defaultLocale,
+  );
   return {
+    points: {
+      total: [...weeks.values()].reduce((sum, week) => sum + week.points, 0),
+      byWeek: Object.fromEntries(
+        [...weeks].map(([week, score]) => [String(week), score.points]),
+      ),
+    },
     year: edition?.year ?? null,
     entries: entries.sort((a, b) => a.day - b.day),
   };

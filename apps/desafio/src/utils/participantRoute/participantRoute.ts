@@ -6,6 +6,8 @@
 export type ParticipantAccess =
   /** Site key only. */
   | 'none'
+  /** Public, but sends the visitor's participant when there is one (it adds their own place). */
+  | 'optional'
   /** Needs the visitor's participant; answers 401 when there is none yet. */
   | 'existing'
   /** Needs the visitor's participant and creates the anonymous one on the first write. */
@@ -58,6 +60,19 @@ const ROUTES: readonly RouteSpec[] = [
     pattern: /^progress\/(\d{1,3})$/,
     upstream: (match) => `/participants/progress/${match[1]}`,
     access: 'create',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^preferences$/,
+    upstream: () => '/participants/preferences',
+    access: 'create',
+  },
+  {
+    // `ranking` is the total of the edition, `ranking/2` the second week.
+    method: 'GET',
+    pattern: /^ranking(?:\/(\d{1,2}))?$/,
+    upstream: (match) => (match[1] ? `/ranking?week=${match[1]}` : '/ranking'),
+    access: 'optional',
   },
   {
     method: 'POST',
