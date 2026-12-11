@@ -1,0 +1,126 @@
+import { describe, expect, test } from "bun:test";
+import type { ScoredContent } from "../scoreParticipantWeeks";
+import {
+  type RankableParticipant,
+  rankChallengeParticipants,
+} from "./rankChallengeParticipants";
+
+const translation = (correctIndex: number) => ({
+  title: "t",
+  slug: "t",
+  quiz: [
+    { prompt: "p", options: ["a", "b"], correctIndex },
+    { prompt: "q", options: ["a", "b"], correctIndex },
+  ],
+});
+const contents: ScoredContent[] = [
+  {
+    devotionalId: "a1",
+    day: 1,
+    kind: "article",
+    translations: { es: translation(0) },
+  },
+  {
+    devotionalId: "q8",
+    day: 8,
+    kind: "quiz",
+    translations: { es: translation(1), en: translation(0) },
+  },
+];
+const at = (hour: number) => new Date(Date.UTC(2027, 0, 1, hour));
+const person = (
+  id: string,
+  progress: RankableParticipant["progress"],
+  extra: Partial<RankableParticipant> = {},
+): RankableParticipant => ({
+  id,
+  displayName: null,
+  email: null,
+  showNameInRanking: false,
+  locale: "es",
+  progress,
+  ...extra,
+});
+const rank = (participants: RankableParticipant[], week?: number) =>
+  rankChallengeParticipants({
+    contents,
+    participants,
+    defaultLocale: "es",
+    week,
+  });
+
+describe("rankChallengeParticipants", () => {
+  test("totals readings, quizzes, hits and points; best first", () => {
+    const rows = rank([
+      person("low", [{ devotionalId: "a1", readAt: at(1), quizAnswers: null }]),
+      person("high", [
+        { devotionalId: "a1", readAt: at(1), quizAnswers: [0, 0] },
+        { devotionalId: "q8", readAt: at(2), quizAnswers: [1, 0] },
+      ]),
+    ]);
+    expect(rows.map((row) => row.participantId)).toEqual(["high", "low"]);
+    expect(rows[0]).toMatchObject({
+      position: 1,
+      readings: 1,
+      quizzes: 2,
+      correctAnswers: 3,
+      points: 10 + 5 + 10 + 5 + 5,
+    });
+    expect(rows[1]).toMatchObject({ position: 2, points: 10 });
+  });
+
+  test("a week counts only the contents of its days, even when read late", () => {
+    const people = [
+      person("p", [
+        { devotionalId: "a1", readAt: at(20), quizAnswers: null },
+        { devotionalId: "q8", readAt: at(21), quizAnswers: [1, 1] },
+      ]),
+    ];
+    expect(rank(people, 1)[0]?.points).toBe(10);
+    expect(rank(people, 2)[0]).toMatchObject({ points: 15, readings: 0 });
+    expect(rank(people)[0]?.points).toBe(25);
+  });
+
+  test("grades in the participant's language", () => {
+    const [row] = rank([
+      person(
+        "en",
+        [{ devotionalId: "q8", readAt: at(1), quizAnswers: [0, 0] }],
+        {
+          locale: "en",
+        },
+      ),
+    ]);
+    expect(row?.correctAnswers).toBe(2);
+  });
+
+  test("ties share a position (competition ranking) and break by earlier activity, then id", () => {
+    const read = (hour: number) => [
+      { devotionalId: "a1", readAt: at(hour), quizAnswers: null },
+    ];
+    const rows = rank([
+      person("c", read(5)),
+      person("b", read(5)),
+      person("a", read(9)),
+      person("z", [{ devotionalId: "a1", readAt: at(1), quizAnswers: [0, 0] }]),
+      person("none", []),
+    ]);
+    expect(rows.map((row) => [row.participantId, row.position])).toEqual([
+      ["z", 1],
+      ["b", 2],
+      ["c", 2],
+      ["a", 2],
+      ["none", 5],
+    ]);
+  });
+
+  test("ignores progress of devotionals outside the edition", () => {
+    expect(
+      rank([
+        person("p", [
+          { devotionalId: "other", readAt: at(1), quizAnswers: null },
+        ]),
+      ])[0]?.points,
+    ).toBe(0);
+  });
+});

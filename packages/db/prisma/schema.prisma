@@ -1503,6 +1503,8 @@ model ChallengeParticipant {
   email             String?
   emailVerifiedAt   DateTime?                   @db.Timestamptz(3)
   displayName       String?
+  /// Opt-in: the public ranking shows the name only when this is true (otherwise "Anónimo").
+  showNameInRanking Boolean                     @default(false)
   createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
   tokens            ChallengeParticipantToken[]

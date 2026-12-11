@@ -6,6 +6,7 @@ import {
   buildDevotionalEntries,
   findOrganizationLocales,
 } from "../../../public";
+import type { ScoredContent } from "../../domain";
 
 export interface EditionDay {
   devotionalId: string;
@@ -15,6 +16,8 @@ export interface EditionDay {
   /** Released already (a day still to come cannot be marked read yet). */
   visible: boolean;
   quizLength: number;
+  /** What scoring needs: kind, day and the quiz in every language. */
+  scored: ScoredContent;
 }
 
 export interface EditionDays {
@@ -67,6 +70,12 @@ export async function loadEditionDays(
       releaseAt: entry.releaseAt,
       visible: entry.visible,
       quizLength: entry.translation.quiz?.length ?? 0,
+      scored: {
+        devotionalId: entry.entityId,
+        day: entry.snapshot.day,
+        kind: entry.snapshot.kind ?? "article",
+        translations: entry.snapshot.translations,
+      },
     })),
     timezone,
     defaultLocale,

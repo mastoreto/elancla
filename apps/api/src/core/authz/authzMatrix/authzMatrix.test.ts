@@ -2122,6 +2122,7 @@ const rows: MatrixRow[] = [
       ["GET", "/challenges/participants", undefined],
       ["DELETE", `/challenges/participants/${UNKNOWN_ID}`, undefined],
       ["GET", "/challenges/stats", undefined],
+      ["GET", "/challenges/ranking", undefined],
     ] as const
   ).flatMap(([method, path, body]): MatrixRow[] => [
     {
@@ -2139,6 +2140,12 @@ const rows: MatrixRow[] = [
       [
         "GET",
         `/challenges/participants?editionId=${UNKNOWN_ID}`,
+        PERMISSIONS.challengeParticipants.view,
+        200,
+      ],
+      [
+        "GET",
+        `/challenges/ranking?editionId=${UNKNOWN_ID}`,
         PERMISSIONS.challengeParticipants.view,
         200,
       ],

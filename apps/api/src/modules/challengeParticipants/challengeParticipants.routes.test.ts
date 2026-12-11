@@ -99,6 +99,7 @@ describe("challenge participants", () => {
       email: null,
       displayName: null,
       locale: "es",
+      showNameInRanking: false,
     });
   });
 
