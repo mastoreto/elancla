@@ -31,6 +31,7 @@ const YEARS = 11;
 const YEAR_TAKEN = "Ya hay una edición para ese año.";
 const EDITION_TITLE = `Génesis e2e ${RUN_ID}`;
 const DEVOTIONAL_TITLE = `En el principio e2e ${RUN_ID}`;
+const QUIZ_TITLE = `Preguntas e2e ${RUN_ID}`;
 const AUTHOR_NAME = `Autor participante ${RUN_ID}`;
 const PARTICIPANT_EMAIL = `participante-${RUN_ID}@example.test`;
 const EMAIL_CODE = /\b(\d{6})\b/;
@@ -38,6 +39,17 @@ const EMAIL_CODE = /\b(\d{6})\b/;
 const QUIZ = [
   { prompt: "¿Qué creó Dios primero?", options: ["La luz", "El mar"], correct: 0 },
   { prompt: "¿En cuántos días?", options: ["Siete", "Seis, y el séptimo descansó"], correct: 1 },
+];
+
+// A stand-alone quiz takes the day after the article; both options of each question differ from
+// the article's quiz so the answers can be told apart.
+const STANDALONE_QUIZ = [
+  { prompt: "¿Quién creó los cielos?", options: ["Dios", "Nadie"], correct: 0 },
+  {
+    prompt: "¿Cómo era la tierra al inicio?",
+    options: ["Desordenada y vacía", "Ya habitada"],
+    correct: 0,
+  },
 ];
 
 function editionRow(page: Page): Locator {
@@ -133,6 +145,26 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
 
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText(/publicad/i).first()).toBeVisible();
+
+  // A stand-alone quiz on the next day, about the article, with no body.
+  await page.goto(CONTENT_ROUTE);
+  await page.getByTestId("challenge-devotional-new").click();
+  await page.getByTestId("challenge-devotional-new-quiz").click();
+  await page.locator("#new-devotional-title").fill(QUIZ_TITLE);
+  await page.getByRole("button", { name: "Crear cuestionario" }).click();
+  await expect(page.getByTestId("devotional-title")).toHaveValue(QUIZ_TITLE);
+  await fillQuiz(page, STANDALONE_QUIZ);
+  await page.getByRole("combobox", { name: "Autor", exact: true }).click();
+  await page.getByRole("option", { name: AUTHOR_NAME }).click();
+  await page.getByRole("combobox", { name: "Libro" }).click();
+  await page.getByRole("option", { name: "Génesis" }).click();
+  await page.getByTestId("sermon-passage-chapter").fill("1");
+  await page.getByRole("combobox", { name: "Vinculado al artículo" }).click();
+  await page.getByRole("option", { name: new RegExp(DEVOTIONAL_TITLE) }).click();
+  await page.getByTestId("devotional-save-draft").click();
+  await expect(page.getByText("Borrador guardado")).toBeVisible();
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText(/publicad/i).first()).toBeVisible();
 });
 
 test("a visitor answers the quiz, follows their progress, signs up and erases their data", async ({
@@ -166,11 +198,37 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
 
   await page.goto(DESAFIO_URL);
   await expect(devotional.getByText("Leído")).toBeVisible();
-  await expect(page.getByTestId("challenge-progress-teaser")).toContainText("1 de 1");
+  await expect(page.getByTestId("challenge-progress-teaser")).toContainText("1 de 2");
+
+  // The article points at its quiz; the quiz day is in the list with its badge.
+  const quizDay = page.getByTestId("challenge-devotional").filter({ hasText: QUIZ_TITLE });
+  await expect(quizDay.getByTestId("quiz-badge")).toHaveText("Cuestionario");
+  await devotional.getByRole("link").click();
+  await page.getByTestId("linked-devotional").getByRole("link", { name: QUIZ_TITLE }).click();
+
+  // The stand-alone quiz: its title and questions, linked back to the article, no "mark as read".
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUIZ_TITLE);
+  await expect(page.getByTestId("linked-devotional")).toContainText("Sobre el artículo");
+  await expect(
+    page.getByTestId("linked-devotional").getByRole("link", { name: DEVOTIONAL_TITLE }),
+  ).toBeVisible();
+  const standalone = page.getByTestId("devotional-quiz");
+  await expect(page.getByTestId("devotional-mark-read")).toBeHidden();
+  await standalone.getByRole("button", { name: "Dios" }).click();
+  await standalone.getByRole("button", { name: "Desordenada y vacía" }).click();
+  await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 2 de 2.");
+  await expect(page.getByTestId("devotional-read-status")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("devotional-read-status")).toBeVisible();
+  await expect(standalone.getByRole("button", { name: "Dios" })).toBeDisabled();
+
+  await page.goto(DESAFIO_URL);
+  await expect(quizDay.getByText("Leído")).toBeVisible();
+  await expect(page.getByTestId("challenge-progress-teaser")).toContainText("2 de 2");
 
   await page.goto(`${DESAFIO_URL}/mi-desafio`);
-  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("1 de 1");
-  await expect(page.getByTestId("my-challenge-streak")).toHaveText("1 días");
+  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
+  await expect(page.getByTestId("my-challenge-streak")).toHaveText("2 días");
   const achievements = page.getByTestId("my-challenge-achievement");
   await expect(achievements.filter({ hasText: "Primera lectura" })).toHaveAttribute(
     "data-earned",
@@ -205,7 +263,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await expect(page.getByTestId("my-challenge-registered")).toHaveText(
     `Registrado como ${PARTICIPANT_EMAIL}.`,
   );
-  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("1 de 1");
+  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
 
   // The CRM lists the registered participant with their progress.
   const crm = await adminPage(browser);
@@ -220,7 +278,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     "Listo: borramos tus datos.",
   );
   await expect(page.getByTestId("my-challenge-registered")).toBeHidden();
-  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("0 de 1");
+  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("0 de 2");
   await openParticipants(crm);
   await expect(row).toHaveCount(0);
 });

@@ -52,7 +52,11 @@ const devotionalHeader = {
   <div class={devotionalHeader.meta}>
     <AuthorBadge author={devotional.author} />
     <span>{messages.reading}: {formatPassageIn(devotional.passage, locale)}</span>
-    <span>{interpolate(messages.readingTime, { minutes: devotional.readingMinutes })}</span>
+    {
+      devotional.readingMinutes !== null && (
+        <span>{interpolate(messages.readingTime, { minutes: devotional.readingMinutes })}</span>
+      )
+    }
     <time datetime={devotional.publishAt}>
       {interpolate(messages.publishedOn, { date: formatDay(devotional.publishAt, locale, timezone) })}
     </time>

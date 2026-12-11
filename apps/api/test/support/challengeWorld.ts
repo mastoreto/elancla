@@ -25,6 +25,12 @@ const doc = (text: string) => ({
   content: [{ type: "paragraph", content: [{ type: "text", text }] }],
 });
 
+const QUIZ_QUESTION = {
+  prompt: "¿Qué sobreabunda?",
+  options: ["La gracia", "El miedo"],
+  correctIndex: 0,
+};
+
 /**
  * A church of its own with a main-site key, a challenge-site key, an author and editions, so the
  * public challenge routes are tested without touching the seeded church (D-60, D-61).
@@ -92,7 +98,11 @@ export async function createChallengeWorld(fixtures: Fixtures) {
     slug: string;
     state?: "PUBLISHED" | "PAUSED";
     english?: boolean;
+    /** A `quiz` has no body, only questions, and may be linked to an article. */
+    kind?: "article" | "quiz";
+    linkedDevotionalId?: string;
   }): Promise<string> {
+    const isQuiz = spec.kind === "quiz";
     const row = await db.challengeDevotional.create({
       data: { organizationId: organization.id, editionId: spec.editionId },
     });
@@ -108,7 +118,9 @@ export async function createChallengeWorld(fixtures: Fixtures) {
             es: {
               title: `Devocional ${spec.slug}`,
               slug: spec.slug,
-              body: doc("Gracia sobre gracia"),
+              ...(isQuiz
+                ? { quiz: [QUIZ_QUESTION, QUIZ_QUESTION] }
+                : { body: doc("Gracia sobre gracia") }),
             },
             ...(spec.english
               ? {
@@ -120,6 +132,10 @@ export async function createChallengeWorld(fixtures: Fixtures) {
                 }
               : {}),
           },
+          ...(isQuiz ? { kind: "quiz" } : {}),
+          ...(spec.linkedDevotionalId
+            ? { linkedDevotionalId: spec.linkedDevotionalId }
+            : {}),
           day: spec.day,
           passage: { book: "Eph", chapter: spec.day },
           authorProfileId: author.id,
