@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   type ChallengeDevotionalListDto,
+  type ChallengeDevotionalListItemDto,
   type ChallengeEditionDto,
   type ChallengeEditionListDto,
   type CreateChallengeDevotionalResponse,
@@ -467,6 +468,28 @@ describe("devotionals", () => {
         })
       ).status,
     ).toBe(204);
+  });
+
+  test("one devotional comes with its edition, kind and release moment", async () => {
+    const edition = await createEdition(BASE_YEAR + 29, { releaseHour: 6 });
+    const quiz = await createDevotional(edition.id, "Preguntas", "quiz");
+    const res = await call("GET", `/challenges/devotionals/${quiz}`, {
+      cookie: editor,
+    });
+    expect(res.status).toBe(200);
+    const item = (await res.json()) as ChallengeDevotionalListItemDto;
+    expect([item.editionId, item.kind, item.day, item.releaseAt]).toEqual([
+      edition.id,
+      "quiz",
+      1,
+      `${BASE_YEAR + 29}-01-13T09:00:00.000Z`,
+    ]);
+    const missing = await call(
+      "GET",
+      `/challenges/devotionals/${crypto.randomUUID()}`,
+      { cookie: editor },
+    );
+    expect(missing.status).toBe(404);
   });
 
   test("a quiz takes a day of its own and the list says what it is and when it is released", async () => {

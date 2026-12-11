@@ -3,6 +3,7 @@ export { createEdition } from "./createEdition";
 export { deleteDevotional } from "./deleteDevotional";
 export { deleteEdition } from "./deleteEdition";
 export { extendEdition } from "./extendEdition";
+export { getDevotional } from "./getDevotional";
 export { listDevotionals } from "./listDevotionals";
 export { listEditions } from "./listEditions";
 export { setActiveEdition } from "./setActiveEdition";

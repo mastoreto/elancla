@@ -36,6 +36,8 @@ export const challengeDevotionalListItemDto = z.strictObject({
   kind: z.enum(CHALLENGE_DEVOTIONAL_KINDS),
   /** Title in the organization's default language. */
   title: z.string().nullable(),
+  /** Slug in the default language of the published revision; null while it was never published. */
+  slug: z.string().nullable(),
   /** When it becomes visible, from the edition's release mode; null before it has a day. */
   releaseAt: z.iso.datetime({ offset: true }).nullable(),
   authorProfileId: z.uuid().nullable(),

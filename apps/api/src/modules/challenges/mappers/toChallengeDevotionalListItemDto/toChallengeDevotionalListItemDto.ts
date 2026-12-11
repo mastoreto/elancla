@@ -29,12 +29,16 @@ export function toChallengeDevotionalListItemDto({
   const snapshot = current?.snapshot as
     | ChallengeDevotionalDraftSnapshot
     | undefined;
+  const liveSnapshot = live?.snapshot as
+    | ChallengeDevotionalDraftSnapshot
+    | undefined;
   return {
     id,
     editionId,
     day: snapshot?.day ?? null,
     title: snapshot?.translations?.[defaultLocale]?.title ?? null,
     kind: snapshot?.kind ?? "article",
+    slug: liveSnapshot?.translations?.[defaultLocale]?.slug ?? null,
     releaseAt: snapshot?.day
       ? releaseAt(edition, snapshot.day, timezone).toISOString()
       : null,
