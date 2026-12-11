@@ -116,6 +116,15 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
    entrega un token de otra cuenta, la cookie lo reemplaza y la respuesta no lo incluye.
 3. Las escrituras con `Origin` de otro sitio se rechazan (403); el cuerpo tiene un máximo de 8 KB; todo es `no-store`.
 4. Web Push: el service worker (`public/sw.js`) solo muestra el aviso y abre el sitio; no cachea nada.
+5. **Modo app** (D-65): la app Android habla con el mismo BFF y se identifica con `X-Desafio-Client: android`. Como no
+   tiene cookie, manda el token en `X-Participant-Token` (solo se lee si no hay cookie) y lo guarda en el almacén seguro
+   del teléfono. El BFF le devuelve el token **solo a ella**: en la cabecera `X-Participant-Token` cuando creó un
+   participante (primera escritura o reintento tras un 401) y también en el cuerpo al verificar el código de email. La
+   web nunca recibe el token. La app no manda `Origin`, así que las reglas de 403, 8 KB, timeout de 5 s y reenvío de IP
+   no cambian. Con ese header el participante nuevo se crea con `client: android`. La site key nunca viaja en el APK.
+6. **Contenido para la app**: `GET /api/challenge/content?locale=` (edición activa y días) y
+   `GET /api/challenge/devotionals/{slug}?locale=` (un día) están en la tabla cerrada como solo `GET`, sin participante,
+   con el mismo DTO público que usa Astro.
 
 **Subida de archivos** (D-06):
 
