@@ -4,6 +4,7 @@ export {
   type BibleBookCode,
   bibleBookChapters,
   bibleBookCode,
+  bibleChapterVerses,
 } from "./bibleBooks";
 export {
   type PublicLiveDto,

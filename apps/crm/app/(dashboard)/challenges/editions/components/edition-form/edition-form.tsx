@@ -234,6 +234,8 @@ export function EditionForm({ edition, site }: EditionFormProps) {
         >
           <ReadingsEditor
             disabled={!canEdit}
+            editionEndsOn={values.endsOn}
+            editionStartsOn={values.startsOn}
             error={shown.readings}
             onChange={(readings) => update({ readings })}
             readings={values.readings}

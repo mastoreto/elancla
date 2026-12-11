@@ -99,9 +99,13 @@ export function validateEditionForm(
       !isPassageAccepted(reading.passage) ||
       reading.startsOn === "" ||
       reading.endsOn === "" ||
-      reading.endsOn < reading.startsOn,
+      reading.endsOn < reading.startsOn ||
+      reading.startsOn < values.startsOn ||
+      reading.endsOn > values.endsOn,
   );
-  if (badReading) errors.readings = "Cada lectura necesita un pasaje válido y sus fechas.";
+  if (badReading) {
+    errors.readings = "Cada lectura necesita un pasaje válido y días dentro de la edición.";
+  }
   return errors;
 }
 

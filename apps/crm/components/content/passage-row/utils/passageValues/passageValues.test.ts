@@ -109,3 +109,20 @@ describe("validatePassage", () => {
     }
   });
 });
+
+describe("validatePassage verse limits", () => {
+  const genesis = (patch: Partial<PassageValues>): PassageValues =>
+    passage({ book: "Gen", chapter: "1", ...patch });
+
+  test("a verse past the end of its chapter is rejected", () => {
+    expect(validatePassage(genesis({ verseFrom: "32" })).verseFrom).toBe(
+      "El versículo debe estar entre 1 y 31.",
+    );
+    expect(validatePassage(genesis({ verseFrom: "31" })).verseFrom).toBeUndefined();
+  });
+
+  test("the final verse is checked against the final chapter", () => {
+    const across = genesis({ verseFrom: "1", chapterTo: "2", verseTo: "26" });
+    expect(validatePassage(across).verseTo).toBe("El versículo debe estar entre 1 y 25.");
+  });
+});

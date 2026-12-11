@@ -144,9 +144,7 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
   await expect(page.getByText("Autor creado")).toBeVisible();
 
   await page.getByTestId("devotional-body").locator("[contenteditable=true]").fill("Luz");
-  await page.getByRole("combobox", { name: "Libro" }).click();
-  await page.getByRole("option", { name: "Génesis" }).click();
-  await page.getByTestId("sermon-passage-chapter").fill("1");
+  await page.getByTestId("sermon-passage-text").fill("Génesis 1");
   await fillQuiz(page, QUIZ);
   await page.getByTestId("devotional-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
@@ -164,9 +162,7 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
   await fillQuiz(page, STANDALONE_QUIZ);
   await page.getByRole("combobox", { name: "Autor", exact: true }).click();
   await page.getByRole("option", { name: AUTHOR_NAME }).click();
-  await page.getByRole("combobox", { name: "Libro" }).click();
-  await page.getByRole("option", { name: "Génesis" }).click();
-  await page.getByTestId("sermon-passage-chapter").fill("1");
+  await page.getByTestId("sermon-passage-text").fill("Génesis 1");
   await page.getByRole("combobox", { name: "Vinculado al artículo" }).click();
   await page.getByRole("option", { name: new RegExp(DEVOTIONAL_TITLE) }).click();
   await page.getByTestId("devotional-save-draft").click();

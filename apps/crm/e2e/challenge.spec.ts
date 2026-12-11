@@ -90,9 +90,7 @@ test("an admin creates an edition, activates it and publishes a devotional", asy
   await expect(page.getByText("Autor creado")).toBeVisible();
 
   await page.getByTestId("devotional-body").locator("[contenteditable=true]").fill("Gracia");
-  await page.getByRole("combobox", { name: "Libro" }).click();
-  await page.getByRole("option", { name: "Efesios" }).click();
-  await page.getByTestId("sermon-passage-chapter").fill("1");
+  await page.getByTestId("sermon-passage-text").fill("Efesios 1");
   await page.getByTestId("devotional-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
 
@@ -126,9 +124,7 @@ test("an admin adds a stand-alone quiz linked to the article and publishes it", 
 
   await page.getByRole("combobox", { name: "Autor", exact: true }).click();
   await page.getByRole("option", { name: AUTHOR_NAME }).click();
-  await page.getByRole("combobox", { name: "Libro" }).click();
-  await page.getByRole("option", { name: "Efesios" }).click();
-  await page.getByTestId("sermon-passage-chapter").fill("2");
+  await page.getByTestId("sermon-passage-text").fill("Efesios 2");
   await page.getByRole("combobox", { name: "Vinculado al artículo" }).click();
   await page.getByRole("option", { name: new RegExp(DEVOTIONAL_TITLE) }).click();
   await page.getByTestId("devotional-save-draft").click();
