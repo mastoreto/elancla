@@ -1,0 +1,68 @@
+---
+import { CHALLENGE_BUTTON } from '@ancla/site-ui/ChallengeWordmark';
+import { cn } from '@ancla/utils';
+import { CHALLENGE_CONTACT_EMAIL } from 'src/data/challengeContact';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  churchUrl: string;
+}
+
+const { locale, churchUrl } = Astro.props;
+const messages = getMessages(locale).deleteAccount;
+const mailto = `mailto:${CHALLENGE_CONTACT_EMAIL}?subject=${encodeURIComponent(messages.emailSubject)}`;
+
+const deleteAccountPage = {
+  container: cn('mx-auto flex max-w-3xl flex-col gap-10 px-5 py-16'),
+  header: cn('flex flex-col gap-4'),
+  title: cn('font-woodland text-4xl lowercase text-challenge-sky md:text-5xl'),
+  lead: cn('text-lg'),
+  block: cn('flex flex-col gap-3'),
+  heading: cn('text-xl font-bold'),
+  steps: cn('flex list-decimal flex-col gap-2 pl-6 marker:font-bold'),
+  email: cn('font-bold'),
+  button: cn(CHALLENGE_BUTTON, 'self-start'),
+  link: cn('self-start underline underline-offset-4 hover:text-challenge-bark'),
+};
+---
+
+<section class={deleteAccountPage.container}>
+  <header class={deleteAccountPage.header}>
+    <h1 class={deleteAccountPage.title}>{messages.title}</h1>
+    <p class={deleteAccountPage.lead}>{messages.intro}</p>
+  </header>
+
+  <div class={deleteAccountPage.block}>
+    <h2 class={deleteAccountPage.heading}>{messages.howTitle}</h2>
+    <ol class={deleteAccountPage.steps}>
+      {
+        messages.steps.map((step) => {
+          const [before, after] = step.split('{email}');
+          return after === undefined ? (
+            <li>{step}</li>
+          ) : (
+            <li>
+              {before}
+              <span class={deleteAccountPage.email}>{CHALLENGE_CONTACT_EMAIL}</span>
+              {after}
+            </li>
+          );
+        })
+      }
+    </ol>
+    <a class={deleteAccountPage.button} href={mailto}>{messages.emailButton}</a>
+  </div>
+
+  <div class={deleteAccountPage.block}>
+    <h2 class={deleteAccountPage.heading}>{messages.deletedTitle}</h2>
+    <p>{messages.deletedText}</p>
+  </div>
+
+  <div class={deleteAccountPage.block}>
+    <h2 class={deleteAccountPage.heading}>{messages.anonymousTitle}</h2>
+    <p>{messages.anonymousText}</p>
+  </div>
+
+  <a class={deleteAccountPage.link} href={`${churchUrl}/privacidad`}>{messages.privacyLink}</a>
+</section>
