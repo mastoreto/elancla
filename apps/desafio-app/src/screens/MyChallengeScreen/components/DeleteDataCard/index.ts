@@ -1,0 +1,1 @@
+export { DeleteDataCard } from './DeleteDataCard';

@@ -1,0 +1,196 @@
+import type {
+  ParticipantMeDto,
+  ParticipantProgressDto,
+  PublicChallengeDto,
+  PublicChallengeRankingDto,
+  PublicDevotionalDto,
+} from '@ancla/contracts';
+import type { TokenStore } from '../tokenStore';
+
+/*
+ * The app's client of the challenge site's BFF (D-63, D-65). It marks itself as the Android app,
+ * sends the participant token in a header (there is no cookie jar) and keeps the token the BFF
+ * hands back: in the `x-participant-token` header when it created a participant, in the body when
+ * an email code was verified. The site key is never here.
+ */
+
+const CLIENT_HEADER = 'x-desafio-client';
+const APP_CLIENT = 'android';
+const TOKEN_HEADER = 'x-participant-token';
+const REQUEST_TIMEOUT_MS = 15_000;
+const UNAUTHORIZED = 401;
+const NO_CONTENT = 204;
+
+export class ChallengeApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null
+  ) {
+    super(`Challenge API ${status}${code ? ` (${code})` : ''}`);
+  }
+}
+
+export interface ChallengeClientOptions {
+  baseUrl: string;
+  tokenStore: TokenStore;
+  fetchImpl?: typeof fetch;
+}
+
+interface CallOptions {
+  locale?: string;
+  body?: unknown;
+}
+
+export type ChallengeClient = ReturnType<typeof createChallengeClient>;
+
+export function createChallengeClient(options: ChallengeClientOptions) {
+  const { baseUrl, tokenStore } = options;
+  const doFetch = options.fetchImpl ?? fetch;
+
+  async function call<T>(
+    method: string,
+    path: string,
+    callOptions: CallOptions = {}
+  ): Promise<T | null> {
+    const query = callOptions.locale
+      ? `?locale=${encodeURIComponent(callOptions.locale)}`
+      : '';
+    const token = await tokenStore.get();
+    const headers: Record<string, string> = {
+      [CLIENT_HEADER]: APP_CLIENT,
+      Accept: 'application/json',
+    };
+    if (token) headers[TOKEN_HEADER] = token;
+    if (callOptions.body !== undefined)
+      headers['Content-Type'] = 'application/json';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const response = await doFetch(
+        `${baseUrl}/api/challenge/${path}${query}`,
+        {
+          method,
+          headers,
+          body:
+            callOptions.body === undefined
+              ? undefined
+              : JSON.stringify(callOptions.body),
+          signal: controller.signal,
+        }
+      );
+      return await readResponse<T>(response, Boolean(token));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function readResponse<T>(
+    response: Response,
+    hadToken: boolean
+  ): Promise<T | null> {
+    const issued = response.headers.get(TOKEN_HEADER);
+    if (issued) await tokenStore.set(issued);
+    if (response.status === NO_CONTENT) return null;
+    const data = (await response.json().catch(() => null)) as
+      | (T & { code?: string })
+      | null;
+    if (!response.ok) {
+      // The server does not know this device any more (erased in the CRM): start over anonymous.
+      if (response.status === UNAUTHORIZED && hadToken && !issued)
+        await tokenStore.clear();
+      throw new ChallengeApiError(response.status, data?.code ?? null);
+    }
+    return data;
+  }
+
+  async function orNullWhenUnknown<T>(request: Promise<T | null>) {
+    try {
+      return await request;
+    } catch (error) {
+      if (error instanceof ChallengeApiError && error.status === UNAUTHORIZED)
+        return null;
+      throw error;
+    }
+  }
+
+  return {
+    /** The active edition and its days; the same DTO the site's pages render. */
+    async loadContent(locale: string): Promise<PublicChallengeDto> {
+      const data = await call<PublicChallengeDto>('GET', 'content', { locale });
+      if (!data) throw new ChallengeApiError(NO_CONTENT, null);
+      return data;
+    },
+
+    /** A published day, or `null` when it does not exist (or is not out yet). */
+    async loadDevotional(
+      slug: string,
+      locale: string
+    ): Promise<PublicDevotionalDto | null> {
+      try {
+        return await call<PublicDevotionalDto>(
+          'GET',
+          `devotionals/${encodeURIComponent(slug)}`,
+          { locale }
+        );
+      } catch (error) {
+        if (error instanceof ChallengeApiError && error.status === 404)
+          return null;
+        throw error;
+      }
+    },
+
+    /** The participant's progress, or `null` before their first reading. */
+    loadProgress: () =>
+      orNullWhenUnknown(call<ParticipantProgressDto>('GET', 'progress')),
+
+    loadMe: () => orNullWhenUnknown(call<ParticipantMeDto>('GET', 'me')),
+
+    /** The top of the edition for a week (`undefined` = the total), with the caller's place. */
+    loadRanking: (week?: number) =>
+      call<PublicChallengeRankingDto>(
+        'GET',
+        week === undefined ? 'ranking' : `ranking/${week}`
+      ),
+
+    setShowNameInRanking: (showNameInRanking: boolean) =>
+      call<ParticipantMeDto>('PATCH', 'preferences', {
+        body: { showNameInRanking },
+      }),
+
+    markDayRead: (day: number, locale: string, quizAnswers?: number[]) =>
+      call<ParticipantProgressDto>('PUT', `progress/${day}`, {
+        locale,
+        body: quizAnswers ? { quizAnswers } : {},
+      }),
+
+    requestEmailCode: (email: string, displayName: string, locale: string) =>
+      call<unknown>('POST', 'email-code', {
+        locale,
+        body: displayName ? { email, displayName } : { email },
+      }),
+
+    /** Verifies the code; the answer's token (a recovered account) replaces this device's. */
+    async verifyEmailCode(
+      email: string,
+      code: string,
+      locale: string
+    ): Promise<ParticipantMeDto | null> {
+      const data = await call<ParticipantMeDto & { token?: string }>(
+        'POST',
+        'email-code/verify',
+        { locale, body: { email, code } }
+      );
+      if (!data) return null;
+      const { token, ...participant } = data;
+      if (token) await tokenStore.set(token);
+      return participant;
+    },
+
+    /** Erases the participant on the server and forgets the token. */
+    async deleteMe(): Promise<void> {
+      // Nobody has data before their first reading: a 401 already means "deleted".
+      await orNullWhenUnknown(call<null>('DELETE', 'me'));
+      await tokenStore.clear();
+    },
+  };
+}

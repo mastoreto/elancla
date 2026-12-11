@@ -1,0 +1,1 @@
+export { LinkedDevotional } from './LinkedDevotional';
