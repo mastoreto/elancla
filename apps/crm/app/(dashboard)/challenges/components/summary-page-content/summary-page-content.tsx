@@ -3,6 +3,7 @@ import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
+import { ChallengeRankingCard } from "../challenge-ranking-card";
 import { ChallengeStats } from "../challenge-stats";
 import { EditionSummaryCard } from "../edition-summary-card";
 import { EditionYearSelect } from "../edition-year-select";
@@ -25,6 +26,8 @@ export function SummaryPageContent({
   summary,
   upcoming,
   stats,
+  ranking,
+  canViewRanking,
   canCreate,
   canEdit,
 }: SummaryPageContentProps) {
@@ -67,6 +70,13 @@ export function SummaryPageContent({
         summary={summary}
       />
       <ChallengeStats stats={stats} />
+      {canViewRanking ? (
+        <ChallengeRankingCard
+          ranking={ranking}
+          route={getChurchRoutePath("challenges")}
+          year={selected.year}
+        />
+      ) : null}
       <UpcomingDaysCard items={upcoming} timezone={site.timezone} />
     </div>
   );

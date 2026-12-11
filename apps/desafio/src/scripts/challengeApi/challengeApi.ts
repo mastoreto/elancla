@@ -1,6 +1,7 @@
 import type {
   ParticipantMeDto,
   ParticipantProgressDto,
+  PublicChallengeRankingDto,
 } from '@ancla/contracts';
 
 /*
@@ -63,6 +64,19 @@ export async function loadMe(): Promise<ParticipantMeDto | null> {
     if (error instanceof ChallengeApiError && error.status === 401) return null;
     throw error;
   }
+}
+
+/** The top of the active edition for a week (`undefined` = the total), with the caller's place. */
+export function loadRanking(
+  week?: number
+): Promise<PublicChallengeRankingDto | null> {
+  return call('GET', week === undefined ? 'ranking' : `ranking/${week}`);
+}
+
+export function updateShowNameInRanking(
+  showNameInRanking: boolean
+): Promise<ParticipantMeDto | null> {
+  return call('PATCH', 'preferences', { body: { showNameInRanking } });
 }
 
 export function markDayRead(

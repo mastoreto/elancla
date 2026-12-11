@@ -109,6 +109,21 @@
     "deleteConfirm": "¿Seguro que querés borrar todo tu avance del Desafío?",
     "deleted": "Listo: borramos tus datos.",
     "teaserStart": "Marcá cada lectura y seguí tu avance.",
-    "teaserProgress": "Llevás {read} de {total} días · racha de {streak}."
+    "teaserProgress": "Llevás {read} de {total} días · racha de {streak}.",
+    "points": "Puntos",
+    "rankingTitle": "Ranking",
+    "rankingText": "Leer suma 10 puntos, responder un cuestionario 5 y cada acierto otros 5. Cada contenido cuenta en la semana de su día.",
+    "rankingWeekLabel": "Período",
+    "rankingTotal": "Total",
+    "rankingWeek": "Semana {week}",
+    "rankingAnonymous": "Anónimo",
+    "rankingPoints": "{points} pts",
+    "rankingEmpty": "Todavía no hay puntos en este período.",
+    "rankingMe": "Tu puesto: {position} · {points} pts",
+    "rankingNoPoints": "Todavía no sumaste puntos en este período.",
+    "rankingError": "No pudimos cargar el ranking.",
+    "showNameLabel": "Mostrar mi nombre en el ranking",
+    "showNameHelp": "Si lo dejás apagado, aparecés como «Anónimo». Solo se muestra el nombre que ingresaste al registrarte.",
+    "showNameSaved": "Listo: guardamos tu preferencia."
   }
 }

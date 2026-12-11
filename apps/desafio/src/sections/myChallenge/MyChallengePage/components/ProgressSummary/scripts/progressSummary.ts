@@ -26,7 +26,8 @@ export function initProgressSummary(root: HTMLElement): void {
   };
 
   async function refresh(): Promise<void> {
-    const entries = (await loadProgress().catch(() => null))?.entries ?? [];
+    const progress = await loadProgress().catch(() => null);
+    const entries = progress?.entries ?? [];
     const summary = summarizeAchievements({
       readDays: entries.map((entry) => entry.day),
       latestAvailableDay: Number(root.dataset.latestDay),
@@ -47,6 +48,7 @@ export function initProgressSummary(root: HTMLElement): void {
       'longest',
       fill(templates.daysCount, { count: summary.longestStreak })
     );
+    setStat('points', String(progress?.points.total ?? 0));
     const earned = new Set<string>(summary.achievements);
     for (const item of root.querySelectorAll<HTMLElement>(
       '[data-achievement]'

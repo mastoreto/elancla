@@ -52,6 +52,14 @@ const STANDALONE_QUIZ = [
   },
 ];
 
+// The points rules of D-62: an article read is worth 10, a quiz answered 5 and each right answer 5.
+// The article's quiz is answered [0, 0] against [0, 1] (1 right); the stand-alone quiz [0, 0]
+// against [0, 0] (2 right), and it is a quiz day, so it has no reading.
+const ARTICLE_POINTS = 10 + 5 + 1 * 5;
+const STANDALONE_QUIZ_POINTS = 5 + 2 * 5;
+const TOTAL_POINTS = ARTICLE_POINTS + STANDALONE_QUIZ_POINTS;
+const PARTICIPANT_NAME = "Participante e2e";
+
 function editionRow(page: Page): Locator {
   return page.getByTestId("challenge-edition-row").filter({ hasText: EDITION_TITLE });
 }
@@ -243,6 +251,19 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     "true",
   );
 
+  // Points: 20 for the article and its quiz plus 15 for the stand-alone quiz, in the first week.
+  await expect(page.getByTestId("my-challenge-points")).toHaveText(String(TOTAL_POINTS));
+  const ranking = page.getByTestId("my-challenge-ranking");
+  const anonymousRow = ranking
+    .getByTestId("my-challenge-ranking-row")
+    .filter({ hasText: "Anónimo" })
+    .filter({ hasText: `${TOTAL_POINTS} pts` });
+  await expect(anonymousRow.first()).toBeVisible();
+  await expect(ranking.getByTestId("my-challenge-ranking-me")).toHaveText(
+    new RegExp(`^Tu puesto: \\d+ · ${TOTAL_POINTS} pts$`),
+  );
+  await expect(ranking.getByTestId("my-challenge-ranking-week")).toHaveValue("1");
+
   // The test environment has no VAPID keys: the reminder says so instead of failing.
   await page.getByTestId("my-challenge-reminder").click();
   await expect(page.getByTestId("my-challenge-reminder-status")).toHaveText(
@@ -251,7 +272,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
 
   // Optional sign-up with the emailed code.
   await page.getByLabel("Correo").fill(PARTICIPANT_EMAIL);
-  await page.getByLabel("Tu nombre (opcional)").fill("Participante e2e");
+  await page.getByLabel("Tu nombre (opcional)").fill(PARTICIPANT_NAME);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await expect(
     page.getByText(`Te mandamos un código de 6 dígitos a ${PARTICIPANT_EMAIL}`),
@@ -264,12 +285,35 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     `Registrado como ${PARTICIPANT_EMAIL}.`,
   );
   await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
+  await expect(page.getByTestId("my-challenge-points")).toHaveText(String(TOTAL_POINTS));
+
+  // The name is hidden until the participant opts in; then the ranking shows it.
+  const showName = page.getByTestId("my-challenge-show-name");
+  await expect(showName).not.toBeChecked();
+  await showName.click();
+  await expect(showName).toBeChecked();
+  await expect(page.getByTestId("my-challenge-show-name-status")).toHaveText(
+    "Listo: guardamos tu preferencia.",
+  );
+  const namedRow = ranking
+    .getByTestId("my-challenge-ranking-row")
+    .filter({ hasText: PARTICIPANT_NAME });
+  await expect(namedRow.first()).toContainText(`${TOTAL_POINTS} pts`);
 
   // The CRM lists the registered participant with their progress.
   const crm = await adminPage(browser);
   await openParticipants(crm);
   const row = crm.getByTestId("challenge-participant-row").filter({ hasText: PARTICIPANT_EMAIL });
   await expect(row).toContainText("Completó");
+
+  // The Resumen ranking has them too, with the total points (it opens on the active edition).
+  await crm.goto(CHALLENGES_ROUTE);
+  const rankingRow = crm
+    .getByTestId("challenge-ranking")
+    .getByTestId("challenge-ranking-row")
+    .filter({ hasText: PARTICIPANT_NAME });
+  await expect(rankingRow).toHaveCount(1);
+  await expect(rankingRow.getByTestId("challenge-ranking-points")).toHaveText(String(TOTAL_POINTS));
 
   // Erasure from the site (Ley 18.331): the CRM no longer lists them.
   page.once("dialog", (dialog) => void dialog.accept());

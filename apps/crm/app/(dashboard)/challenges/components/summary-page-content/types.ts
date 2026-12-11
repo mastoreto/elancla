@@ -1,6 +1,7 @@
 import type {
   ChallengeDevotionalListItemDto,
   ChallengeEditionDto,
+  ChallengeRankingDto,
   ChallengeStatsDto,
 } from "@ancla/contracts";
 import type { ChallengeSite } from "../../types";
@@ -14,6 +15,9 @@ export interface SummaryPageContentProps {
   /** The next contents to be released, soonest first. */
   upcoming: readonly ChallengeDevotionalListItemDto[];
   stats: ChallengeStatsDto | null;
+  /** `null` when the role may not see participants, or the API did not answer. */
+  ranking: ChallengeRankingDto | null;
+  canViewRanking: boolean;
   canCreate: boolean;
   canEdit: boolean;
 }

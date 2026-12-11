@@ -1,0 +1,78 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import type { ChallengeWeeks } from 'src/utils/challengeWeeks';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  weeks: ChallengeWeeks;
+  locale: Locale;
+}
+
+const { weeks, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const TOTAL = 'total';
+const weekValues = Array.from({ length: weeks.total }, (_, index) => index + 1);
+const scriptMessages = {
+  rankingAnonymous: messages.rankingAnonymous,
+  rankingPoints: messages.rankingPoints,
+  rankingEmpty: messages.rankingEmpty,
+  rankingMe: messages.rankingMe,
+  rankingNoPoints: messages.rankingNoPoints,
+  rankingError: messages.rankingError,
+};
+
+const rankingCard = {
+  list: cn('flex flex-col gap-1'),
+  row: cn(
+    'grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-4 py-2.5',
+    'odd:bg-challenge-sky/15'
+  ),
+  position: cn('text-lg font-bold tabular-nums'),
+  name: cn('truncate font-semibold'),
+  points: cn('font-bold tabular-nums'),
+  me: cn('rounded-2xl bg-challenge-sun px-4 py-2.5 font-bold'),
+};
+---
+
+<section
+  class={myChallengeCard.container}
+  data-current-week={weeks.current ?? TOTAL}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-ranking-card
+  data-testid="my-challenge-ranking"
+>
+  <h2 class={myChallengeCard.title}>{messages.rankingTitle}</h2>
+  <p class={myChallengeCard.text}>{messages.rankingText}</p>
+  <label class={myChallengeCard.field}>
+    <span class={myChallengeCard.label}>{messages.rankingWeekLabel}</span>
+    <select class={myChallengeCard.input} data-ranking-week data-testid="my-challenge-ranking-week">
+      <option selected={weeks.current === null} value={TOTAL}>{messages.rankingTotal}</option>
+      {
+        weekValues.map((week) => (
+          <option selected={week === weeks.current} value={week}>
+            {interpolate(messages.rankingWeek, { week })}
+          </option>
+        ))
+      }
+    </select>
+  </label>
+  <ol class={rankingCard.list} data-ranking-list data-testid="my-challenge-ranking-list"></ol>
+  <template data-ranking-row>
+    <li class={rankingCard.row} data-testid="my-challenge-ranking-row">
+      <span class={rankingCard.position} data-position></span>
+      <span class={rankingCard.name} data-name></span>
+      <span class={rankingCard.points} data-points></span>
+    </li>
+  </template>
+  <p class={myChallengeCard.text} data-ranking-status hidden role="status"></p>
+  <p class={rankingCard.me} data-ranking-me data-testid="my-challenge-ranking-me" hidden></p>
+</section>
+
+<script>
+  import { initRankingCard } from './scripts/rankingCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ranking-card]')) {
+    initRankingCard(root);
+  }
+</script>
