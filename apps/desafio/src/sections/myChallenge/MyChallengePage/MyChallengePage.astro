@@ -1,0 +1,41 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+import AccountCard from './components/AccountCard';
+import DeleteDataCard from './components/DeleteDataCard';
+import ProgressSummary from './components/ProgressSummary';
+import RemindersCard from './components/RemindersCard';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const edition = challenge.edition;
+
+const myChallengePage = {
+  container: cn('mx-auto flex max-w-3xl flex-col gap-8 px-5 py-12'),
+  header: cn('flex flex-col gap-3'),
+  title: cn('font-woodland text-5xl lowercase text-challenge-sky'),
+  intro: cn('text-lg'),
+};
+---
+
+<div class={myChallengePage.container}>
+  <header class={myChallengePage.header}>
+    <h1 class={myChallengePage.title}>{messages.title}</h1>
+    <p class={myChallengePage.intro}>{messages.intro}</p>
+  </header>
+  {
+    edition && (
+      <ProgressSummary badge={edition.badge} days={challengeDays(challenge.devotionals)} locale={locale} />
+    )
+  }
+  <AccountCard locale={locale} />
+  {edition && <RemindersCard defaultHour={edition.reminderDefaultHour} locale={locale} />}
+  <DeleteDataCard locale={locale} />
+</div>

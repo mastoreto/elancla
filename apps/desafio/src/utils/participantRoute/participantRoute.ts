@@ -1,0 +1,108 @@
+/*
+ * The participant routes the site forwards to the public API (D-63). Anything else is a 404, so
+ * the BFF can never be used to reach other API routes with the challenge key.
+ */
+
+export type ParticipantAccess =
+  /** Site key only. */
+  | 'none'
+  /** Needs the visitor's participant; answers 401 when there is none yet. */
+  | 'existing'
+  /** Needs the visitor's participant and creates the anonymous one on the first write. */
+  | 'create';
+
+export interface ParticipantRoute {
+  method: string;
+  /** Path below `/public/v1/{churchSlug}/challenge`. */
+  upstreamPath: string;
+  access: ParticipantAccess;
+  /** The answer carries a device token to keep in the cookie (and strip from the body). */
+  issuesToken?: boolean;
+  /** Success erases the participant: the cookie goes too. */
+  clearsToken?: boolean;
+}
+
+interface RouteSpec extends Omit<ParticipantRoute, 'upstreamPath'> {
+  pattern: RegExp;
+  upstream: (match: RegExpMatchArray) => string;
+}
+
+const ROUTES: readonly RouteSpec[] = [
+  {
+    method: 'GET',
+    pattern: /^me$/,
+    upstream: () => '/participants/me',
+    access: 'existing',
+  },
+  {
+    method: 'PATCH',
+    pattern: /^me$/,
+    upstream: () => '/participants/me',
+    access: 'create',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^me$/,
+    upstream: () => '/participants/me',
+    access: 'existing',
+    clearsToken: true,
+  },
+  {
+    method: 'GET',
+    pattern: /^progress$/,
+    upstream: () => '/participants/progress',
+    access: 'existing',
+  },
+  {
+    method: 'PUT',
+    pattern: /^progress\/(\d{1,3})$/,
+    upstream: (match) => `/participants/progress/${match[1]}`,
+    access: 'create',
+  },
+  {
+    method: 'POST',
+    pattern: /^email-code$/,
+    upstream: () => '/participants/email-code',
+    access: 'create',
+  },
+  {
+    method: 'POST',
+    pattern: /^email-code\/verify$/,
+    upstream: () => '/participants/email-code/verify',
+    access: 'create',
+    issuesToken: true,
+  },
+  {
+    method: 'GET',
+    pattern: /^push-public-key$/,
+    upstream: () => '/push-public-key',
+    access: 'none',
+  },
+  {
+    method: 'PUT',
+    pattern: /^push-subscription$/,
+    upstream: () => '/participants/push-subscription',
+    access: 'create',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^push-subscription$/,
+    upstream: () => '/participants/push-subscription',
+    access: 'existing',
+  },
+];
+
+/** The route for a method and a path below `/api/challenge/`, or `null` when it is not allowed. */
+export function matchParticipantRoute(
+  method: string,
+  path: string
+): ParticipantRoute | null {
+  for (const route of ROUTES) {
+    if (route.method !== method) continue;
+    const match = path.match(route.pattern);
+    if (!match) continue;
+    const { pattern: _pattern, upstream, ...rest } = route;
+    return { ...rest, upstreamPath: upstream(match) };
+  }
+  return null;
+}

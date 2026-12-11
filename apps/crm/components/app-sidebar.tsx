@@ -252,6 +252,13 @@ export const navigationSections: NavigationSection[] = [
         requires: ROUTE_PERMISSIONS.calendar,
       },
       {
+        type: "link",
+        title: "Desafío de verano",
+        url: getChurchRoutePath("challenges"),
+        icon: Sun,
+        requires: ROUTE_PERMISSIONS.challenges,
+      },
+      {
         type: "group",
         id: "contents",
         defaultOpen: true,
@@ -287,12 +294,6 @@ export const navigationSections: NavigationSection[] = [
             url: getChurchRoutePath("announcements"),
             icon: Megaphone,
             requires: ROUTE_PERMISSIONS.announcements,
-          },
-          {
-            title: "Desafío de verano",
-            url: getChurchRoutePath("challenges"),
-            icon: Sun,
-            requires: ROUTE_PERMISSIONS.challenges,
           },
           {
             title: "Galería",

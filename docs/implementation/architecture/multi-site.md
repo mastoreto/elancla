@@ -27,7 +27,7 @@ Organization (iglesia, tenant)          slug único (p. ej. "el-ancla")
 | Tipo | Rutas | Variable de la web |
 |---|---|---|
 | `MAIN` | todas las de `/public/v1/:churchSlug/...` previas a D-60 (settings, posts, sermons, newsletter…) | `SITE_API_KEY` |
-| `CHALLENGE` | `/public/v1/:churchSlug/challenge` y `/challenge/devotionals/:slug` | `CHALLENGE_SITE_API_KEY` |
+| `CHALLENGE` | `/public/v1/:churchSlug/challenge`, `/challenge/devotionals/:slug`, `/challenge/push-public-key` y `/challenge/participants/*` (D-62, a través del BFF del sitio, D-63) | `CHALLENGE_SITE_API_KEY` |
 
 El guard `requireSiteKey(kind)` valida la key, el slug **y** el tipo del sitio; cualquier falla da el
 mismo 401. Las rutas de cada tipo tienen caminos distintos, así que el CDN nunca comparte una

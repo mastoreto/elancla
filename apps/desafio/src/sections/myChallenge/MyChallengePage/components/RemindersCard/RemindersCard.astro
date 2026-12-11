@@ -1,0 +1,59 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  defaultHour: number;
+  locale: Locale;
+}
+
+const { defaultHour, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const hourLabel = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+const scriptMessages = {
+  remindersOn: messages.remindersOn,
+  remindersOff: messages.remindersOff,
+  remindersActive: messages.remindersActive,
+  remindersUnsupported: messages.remindersUnsupported,
+  remindersIos: messages.remindersIos,
+  remindersDenied: messages.remindersDenied,
+  remindersUnavailable: messages.remindersUnavailable,
+  genericError: messages.genericError,
+};
+
+const remindersCard = {
+  row: cn('flex flex-wrap items-end gap-3'),
+};
+---
+
+<section
+  class={myChallengeCard.container}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-reminders-card
+>
+  <h2 class={myChallengeCard.title}>{messages.remindersTitle}</h2>
+  <p class={myChallengeCard.text}>{messages.remindersText}</p>
+  <div class={remindersCard.row}>
+    <label class={myChallengeCard.field}>
+      <span class={myChallengeCard.label}>{messages.reminderHour}</span>
+      <select class={myChallengeCard.input} data-reminder-hour>
+        {HOURS.map((hour) => <option selected={hour === defaultHour} value={hour}>{hourLabel(hour)}</option>)}
+      </select>
+    </label>
+    <button class={myChallengeCard.button} data-reminder-toggle data-testid="my-challenge-reminder" type="button">
+      {messages.remindersOn}
+    </button>
+  </div>
+  <p class={myChallengeCard.message} data-reminder-status data-testid="my-challenge-reminder-status" hidden />
+</section>
+
+<script>
+  import { initRemindersCard } from './scripts/remindersCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reminders-card]')) {
+    initRemindersCard(root);
+  }
+</script>

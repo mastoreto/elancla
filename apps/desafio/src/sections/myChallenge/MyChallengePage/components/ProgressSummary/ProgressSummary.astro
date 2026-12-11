@@ -1,0 +1,109 @@
+---
+import type { PublicChallengeEditionDto } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+import { getMessages, type Locale } from 'src/i18n';
+import {
+  achievementLabel,
+  editionAchievements,
+} from 'src/utils/achievementLabels';
+import type { ChallengeDays } from 'src/utils/challengeDays';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  days: ChallengeDays;
+  badge: PublicChallengeEditionDto['badge'];
+  locale: Locale;
+}
+
+const { days, badge, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const templates = {
+  daysReadValue: messages.daysReadValue,
+  daysCount: messages.daysCount,
+};
+
+const progressSummary = {
+  stats: cn('grid gap-3 sm:grid-cols-3'),
+  stat: cn('flex flex-col gap-1 rounded-2xl bg-challenge-sky/15 px-4 py-3'),
+  statLabel: cn('text-sm font-semibold text-challenge-bark'),
+  statValue: cn('text-2xl font-bold'),
+  achievements: cn('flex flex-wrap gap-2'),
+  achievement: cn(
+    'rounded-full border-2 border-dashed border-challenge-amber px-4 py-1.5 text-sm font-semibold',
+    'text-challenge-bark data-[earned=true]:border-solid data-[earned=true]:bg-challenge-sun',
+    'data-[earned=true]:text-challenge-ink'
+  ),
+  badge: cn('flex items-center gap-4'),
+  badgeImage: cn(
+    'size-24 shrink-0 object-contain opacity-30 grayscale transition',
+    'data-[earned=true]:opacity-100 data-[earned=true]:grayscale-0'
+  ),
+  badgeText: cn('flex flex-col gap-1'),
+};
+---
+
+<section
+  class={myChallengeCard.container}
+  data-latest-day={days.latestAvailableDay}
+  data-progress-summary
+  data-templates={JSON.stringify(templates)}
+  data-total-days={days.totalDays}
+>
+  <div class={progressSummary.stats}>
+    <div class={progressSummary.stat}>
+      <span class={progressSummary.statLabel}>{messages.daysRead}</span>
+      <span class={progressSummary.statValue} data-stat="read" data-testid="my-challenge-days-read">—</span>
+    </div>
+    <div class={progressSummary.stat}>
+      <span class={progressSummary.statLabel}>{messages.currentStreak}</span>
+      <span class={progressSummary.statValue} data-stat="current" data-testid="my-challenge-streak">—</span>
+    </div>
+    <div class={progressSummary.stat}>
+      <span class={progressSummary.statLabel}>{messages.longestStreak}</span>
+      <span class={progressSummary.statValue} data-stat="longest">—</span>
+    </div>
+  </div>
+  <h2 class={myChallengeCard.title}>{messages.achievementsTitle}</h2>
+  <ul class={progressSummary.achievements}>
+    {
+      editionAchievements(days.totalDays).map((id) => (
+        <li
+          class={progressSummary.achievement}
+          data-achievement={id}
+          data-earned="false"
+          data-testid="my-challenge-achievement"
+        >
+          {achievementLabel(id, messages)}
+        </li>
+      ))
+    }
+  </ul>
+  {
+    badge && (
+      <div class={progressSummary.badge}>
+        <ResponsiveImage
+          alt={badge.name}
+          class={progressSummary.badgeImage}
+          image={badge.image}
+          sizes="96px"
+        />
+        <div class={progressSummary.badgeText}>
+          <h2 class={myChallengeCard.title}>{messages.badgeTitle}</h2>
+          <p class={myChallengeCard.text} data-badge-locked>{messages.badgeLocked}</p>
+          <p class={myChallengeCard.message} data-badge-earned hidden>
+            {messages.badgeEarned} {badge.name}
+          </p>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  import { initProgressSummary } from './scripts/progressSummary';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-progress-summary]')) {
+    initProgressSummary(root);
+  }
+</script>

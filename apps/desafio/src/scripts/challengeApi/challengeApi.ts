@@ -1,0 +1,131 @@
+import type {
+  ParticipantMeDto,
+  ParticipantProgressDto,
+} from '@ancla/contracts';
+
+/*
+ * The site's own participant endpoints (the BFF, D-63) as the page scripts use them. The device
+ * token never reaches the scripts: it lives in an HttpOnly cookie.
+ */
+
+const BASE = '/api/challenge';
+
+export class ChallengeApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null
+  ) {
+    super(`Challenge API ${status}${code ? ` (${code})` : ''}`);
+  }
+}
+
+async function call<T>(
+  method: string,
+  path: string,
+  options: { locale?: string; body?: unknown } = {}
+): Promise<T | null> {
+  const query = options.locale
+    ? `?locale=${encodeURIComponent(options.locale)}`
+    : '';
+  const response = await fetch(`${BASE}/${path}${query}`, {
+    method,
+    headers:
+      options.body === undefined
+        ? undefined
+        : { 'Content-Type': 'application/json' },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    credentials: 'same-origin',
+  });
+  if (response.status === 204) return null;
+  const data = (await response.json().catch(() => null)) as {
+    code?: string;
+  } | null;
+  if (!response.ok)
+    throw new ChallengeApiError(response.status, data?.code ?? null);
+  return data as T;
+}
+
+/** The visitor's progress, or `null` before their first reading (no participant yet). */
+export async function loadProgress(): Promise<ParticipantProgressDto | null> {
+  try {
+    return await call<ParticipantProgressDto>('GET', 'progress');
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+/** Who the visitor is, or `null` when they have not started. */
+export async function loadMe(): Promise<ParticipantMeDto | null> {
+  try {
+    return await call<ParticipantMeDto>('GET', 'me');
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function markDayRead(
+  day: number,
+  locale: string,
+  quizAnswers?: number[]
+): Promise<ParticipantProgressDto | null> {
+  return call('PUT', `progress/${day}`, {
+    locale,
+    body: quizAnswers ? { quizAnswers } : {},
+  });
+}
+
+export function requestEmailCode(
+  email: string,
+  displayName: string,
+  locale: string
+): Promise<unknown> {
+  return call('POST', 'email-code', {
+    locale,
+    body: displayName ? { email, displayName } : { email },
+  });
+}
+
+export function verifyEmailCode(
+  email: string,
+  code: string,
+  locale: string
+): Promise<unknown> {
+  return call('POST', 'email-code/verify', { locale, body: { email, code } });
+}
+
+export function deleteMe(): Promise<null> {
+  return call('DELETE', 'me');
+}
+
+export async function loadPushPublicKey(): Promise<string | null> {
+  try {
+    return (
+      (await call<{ publicKey: string }>('GET', 'push-public-key'))
+        ?.publicKey ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function savePushSubscription(
+  subscription: PushSubscriptionJSON,
+  reminderHour: number,
+  locale: string
+): Promise<null> {
+  return call('PUT', 'push-subscription', {
+    locale,
+    body: {
+      endpoint: subscription.endpoint,
+      keys: subscription.keys,
+      reminderHour,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+  });
+}
+
+export function deletePushSubscription(endpoint: string): Promise<null> {
+  return call('DELETE', 'push-subscription', { body: { endpoint } });
+}

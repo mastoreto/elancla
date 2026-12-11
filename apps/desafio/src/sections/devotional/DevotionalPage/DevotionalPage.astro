@@ -3,6 +3,7 @@ import { type PublicDevotional, renderBlogBody } from '@ancla/content';
 import { cn } from '@ancla/utils';
 import ReadingProgress from 'src/components/ReadingProgress';
 import type { Locale } from 'src/i18n';
+import DevotionalActions from './components/DevotionalActions';
 import DevotionalHeader from './components/DevotionalHeader';
 import DevotionalNavigator from './components/DevotionalNavigator';
 
@@ -27,5 +28,6 @@ const devotionalPage = {
 <article class={devotionalPage.container}>
   <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
   <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />
+  <DevotionalActions day={devotional.day} locale={locale} quiz={devotional.quiz} />
   <DevotionalNavigator locale={locale} next={devotional.next} previous={devotional.previous} />
 </article>

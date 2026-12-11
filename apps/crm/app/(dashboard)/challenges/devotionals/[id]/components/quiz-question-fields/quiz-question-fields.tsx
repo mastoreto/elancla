@@ -18,7 +18,7 @@ const EXPLANATION_ROWS = 2;
 
 const quizQuestionFieldsChallengesPage = {
   container: cn("flex flex-col gap-3 rounded-2xl border border-border p-4"),
-  header: cn("flex items-center justify-between gap-3"),
+  header: cn("flex w-full items-center justify-between gap-3"),
   number: cn("text-[13px] font-bold text-[var(--tinta-suave)]"),
   options: cn("flex flex-col gap-2"),
   optionsLabel: cn("text-[13px] font-bold text-[var(--tinta-suave)]"),
@@ -68,14 +68,15 @@ export function QuizQuestionFields({
 
   return (
     <fieldset className={quizQuestionFieldsChallengesPage.container} disabled={disabled}>
-      <div className={quizQuestionFieldsChallengesPage.header}>
-        <legend className={quizQuestionFieldsChallengesPage.number}>Pregunta {number}</legend>
+      {/* The legend must be the fieldset's first child to name the group. */}
+      <legend className={quizQuestionFieldsChallengesPage.header}>
+        <span className={quizQuestionFieldsChallengesPage.number}>Pregunta {number}</span>
         {disabled ? null : (
           <RowIconButton label={`Quitar la pregunta ${number}`} onClick={onRemove}>
             <Trash2 aria-hidden="true" className={quizQuestionFieldsChallengesPage.icon} />
           </RowIconButton>
         )}
-      </div>
+      </legend>
       <BoardInput
         id={`${id}-prompt`}
         label="Pregunta"

@@ -1,0 +1,66 @@
+---
+import { getMessages, type Locale } from 'src/i18n';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const scriptMessages = {
+  registeredAs: messages.registeredAs,
+  codeSent: messages.codeSent,
+  invalidCode: messages.invalidCode,
+  tooManyAttempts: messages.tooManyAttempts,
+  genericError: messages.genericError,
+};
+---
+
+<section
+  class={myChallengeCard.container}
+  data-account-card
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+>
+  <h2 class={myChallengeCard.title}>{messages.accountTitle}</h2>
+  <p class={myChallengeCard.message} data-registered data-testid="my-challenge-registered" hidden />
+  <form class={myChallengeCard.container} data-email-step>
+    <p class={myChallengeCard.text}>{messages.accountText}</p>
+    <label class={myChallengeCard.field}>
+      <span class={myChallengeCard.label}>{messages.emailLabel}</span>
+      <input autocomplete="email" class={myChallengeCard.input} name="email" required type="email" />
+    </label>
+    <label class={myChallengeCard.field}>
+      <span class={myChallengeCard.label}>{messages.nameLabel}</span>
+      <input autocomplete="name" class={myChallengeCard.input} maxlength="60" name="displayName" type="text" />
+    </label>
+    <button class={myChallengeCard.button} type="submit">{messages.sendCode}</button>
+  </form>
+  <form class={myChallengeCard.container} data-code-step hidden>
+    <p class={myChallengeCard.message} data-code-sent />
+    <label class={myChallengeCard.field}>
+      <span class={myChallengeCard.label}>{messages.codeLabel}</span>
+      <input
+        autocomplete="one-time-code"
+        class={myChallengeCard.input}
+        inputmode="numeric"
+        maxlength="6"
+        name="code"
+        pattern="[0-9]{6}"
+        required
+        type="text"
+      />
+    </label>
+    <button class={myChallengeCard.button} type="submit">{messages.verify}</button>
+  </form>
+  <p class={myChallengeCard.error} data-account-error hidden role="alert" />
+</section>
+
+<script>
+  import { initAccountCard } from './scripts/accountCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-account-card]')) {
+    initAccountCard(root);
+  }
+</script>
