@@ -15,7 +15,7 @@ export type ParticipantAccess =
 
 export interface ParticipantRoute {
   method: string;
-  /** Path below `/public/v1/{churchSlug}/challenge`. */
+  /** Path below `/public/v1/{churchSlug}/challenge` (or a query string on it). */
   upstreamPath: string;
   access: ParticipantAccess;
   /** The answer carries a device token to keep in the cookie (and strip from the body). */
@@ -26,10 +26,24 @@ export interface ParticipantRoute {
 
 interface RouteSpec extends Omit<ParticipantRoute, 'upstreamPath'> {
   pattern: RegExp;
-  upstream: (match: RegExpMatchArray) => string;
+  upstream: (match: RegExpMatchArray, locale: string) => string;
 }
 
 const ROUTES: readonly RouteSpec[] = [
+  {
+    // The active edition and its days: the same public DTO the site's pages render (read only).
+    method: 'GET',
+    pattern: /^content$/,
+    upstream: (_match, locale) => `?locale=${encodeURIComponent(locale)}`,
+    access: 'none',
+  },
+  {
+    method: 'GET',
+    pattern: /^devotionals\/([a-z0-9]+(?:-[a-z0-9]+)*)$/,
+    upstream: (match, locale) =>
+      `/devotionals/${match[1]}?locale=${encodeURIComponent(locale)}`,
+    access: 'none',
+  },
   {
     method: 'GET',
     pattern: /^me$/,
@@ -110,14 +124,15 @@ const ROUTES: readonly RouteSpec[] = [
 /** The route for a method and a path below `/api/challenge/`, or `null` when it is not allowed. */
 export function matchParticipantRoute(
   method: string,
-  path: string
+  path: string,
+  locale = 'es'
 ): ParticipantRoute | null {
   for (const route of ROUTES) {
     if (route.method !== method) continue;
     const match = path.match(route.pattern);
     if (!match) continue;
     const { pattern: _pattern, upstream, ...rest } = route;
-    return { ...rest, upstreamPath: upstream(match) };
+    return { ...rest, upstreamPath: upstream(match, locale) };
   }
   return null;
 }

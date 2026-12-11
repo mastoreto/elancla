@@ -12,7 +12,10 @@ export const PARTICIPANT_COOKIE = 'desafio_participant';
 const COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 const UPSTREAM_TIMEOUT_MS = 5000;
 const MAX_BODY_BYTES = 8 * 1024;
+// The same header name goes to the API (the token) and comes back to the app (a token it must keep).
 const PARTICIPANT_TOKEN_HEADER = 'x-participant-token';
+const CLIENT_HEADER = 'x-desafio-client';
+const APP_CLIENT = 'android';
 const CLIENT_IP_HEADER = 'x-challenge-client-ip';
 
 interface UpstreamConfig {
@@ -46,6 +49,24 @@ function json(status: number, body: unknown): Response {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+/**
+ * The Android app (D-65) has no cookie jar to trust: it keeps the token itself and sends it in a
+ * header. Only the app is handed its token back; the web keeps its HttpOnly cookie.
+ */
+export function isAppRequest(request: Request): boolean {
+  return request.headers.get(CLIENT_HEADER) === APP_CLIENT;
+}
+
+/** The participant token of the request: the cookie first, then the app's header. */
+export function readParticipantToken(
+  request: Request,
+  cookies: AstroCookies
+): string | undefined {
+  const fromCookie = cookies.get(PARTICIPANT_COOKIE)?.value;
+  if (fromCookie) return fromCookie;
+  return request.headers.get(PARTICIPANT_TOKEN_HEADER) || undefined;
 }
 
 /** A write from another site is refused: the cookie must only act for this site's own pages. */
@@ -95,11 +116,21 @@ function callUpstream(
   });
 }
 
+/** The token a request ended up with, to hand back to the app (it has no cookie). */
+interface TokenHandout {
+  issued?: string;
+}
+
 function keepToken(
-  cookies: AstroCookies,
-  request: Request,
+  input: ProxyInput,
+  handout: TokenHandout,
   token: string
 ): void {
+  const { cookies, request } = input;
+  if (isAppRequest(request)) {
+    handout.issued = token;
+    return;
+  }
   cookies.set(PARTICIPANT_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -112,17 +143,21 @@ function keepToken(
 /** The anonymous participant of this browser (D-62), created on its first write. */
 async function createParticipant(
   config: UpstreamConfig,
-  input: ProxyInput
+  input: ProxyInput,
+  handout: TokenHandout
 ): Promise<string | Response> {
   const response = await callUpstream(config, {
     method: 'POST',
     path: '/participants',
     clientIp: input.clientAddress,
-    body: JSON.stringify({ locale: input.locale, client: 'web' }),
+    body: JSON.stringify({
+      locale: input.locale,
+      client: isAppRequest(input.request) ? APP_CLIENT : 'web',
+    }),
   });
   if (!response.ok) return passThrough(response);
   const { token } = (await response.json()) as { token: string };
-  keepToken(input.cookies, input.request, token);
+  keepToken(input, handout, token);
   return token;
 }
 
@@ -140,14 +175,27 @@ async function passThrough(response: Response): Promise<Response> {
 /** Keeps a token the API hands out (sign-in on a new device) and answers only the participant. */
 async function withIssuedToken(
   response: Response,
-  input: ProxyInput
+  input: ProxyInput,
+  handout: TokenHandout
 ): Promise<Response> {
   const session = (await response.json()) as {
     token: string;
-    participant: unknown;
+    participant: object;
   };
-  keepToken(input.cookies, input.request, session.token);
-  return json(response.status, session.participant);
+  keepToken(input, handout, session.token);
+  // The app gets the token in the body too: it is the one that has to keep it.
+  return json(
+    response.status,
+    handout.issued
+      ? { ...session.participant, token: session.token }
+      : session.participant
+  );
+}
+
+function withHandout(response: Response, handout: TokenHandout): Response {
+  if (handout.issued)
+    response.headers.set(PARTICIPANT_TOKEN_HEADER, handout.issued);
+  return response;
 }
 
 async function forward(
@@ -155,12 +203,13 @@ async function forward(
   input: ProxyInput,
   body: string | null
 ): Promise<Response> {
-  const { route, cookies } = input;
-  let token = cookies.get(PARTICIPANT_COOKIE)?.value;
+  const { route, cookies, request } = input;
+  const handout: TokenHandout = {};
+  let token = readParticipantToken(request, cookies);
   if (route.access === 'existing' && !token)
     return json(401, { code: 'no_participant' });
   if (route.access === 'create' && !token) {
-    const created = await createParticipant(config, input);
+    const created = await createParticipant(config, input, handout);
     if (created instanceof Response) return created;
     token = created;
   }
@@ -176,16 +225,20 @@ async function forward(
   });
   // The participant was erased (by the CRM or another device): start a new anonymous one.
   if (response.status === 401 && route.access === 'create') {
-    const created = await createParticipant(config, input);
+    const created = await createParticipant(config, input, handout);
     if (created instanceof Response) return created;
     response = await callUpstream(config, { ...call, token: created });
   }
   if (response.status === 401 && route.access === 'existing')
     cookies.delete(PARTICIPANT_COOKIE, { path: '/' });
-  if (response.ok && route.issuesToken) return withIssuedToken(response, input);
+  if (response.ok && route.issuesToken)
+    return withHandout(
+      await withIssuedToken(response, input, handout),
+      handout
+    );
   if (response.ok && route.clearsToken)
     cookies.delete(PARTICIPANT_COOKIE, { path: '/' });
-  return passThrough(response);
+  return withHandout(await passThrough(response), handout);
 }
 
 /** Forwards one allowed participant call; every answer is `no-store`. */

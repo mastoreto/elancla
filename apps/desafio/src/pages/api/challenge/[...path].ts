@@ -12,15 +12,20 @@ export const ALL: APIRoute = async ({
   clientAddress,
   url,
 }) => {
-  const route = matchParticipantRoute(request.method, params.path ?? '');
-  const locale = url.searchParams.get('locale') ?? undefined;
+  const requested = url.searchParams.get('locale') ?? undefined;
+  const locale = isLocale(requested) ? requested : 'es';
+  const route = matchParticipantRoute(
+    request.method,
+    params.path ?? '',
+    locale
+  );
   const response = route
     ? await proxyParticipantRequest({
         request,
         route,
         cookies,
         clientAddress,
-        locale: isLocale(locale) ? locale : 'es',
+        locale,
       })
     : new Response(null, { status: 404 });
   response.headers.set('Cache-Control', 'no-store');

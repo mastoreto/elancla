@@ -36,6 +36,24 @@ describe('matchParticipantRoute', () => {
     });
   });
 
+  test('forwards the content routes as read-only calls with the locale', () => {
+    expect(matchParticipantRoute('GET', 'content', 'en')).toEqual({
+      method: 'GET',
+      upstreamPath: '?locale=en',
+      access: 'none',
+    });
+    expect(
+      matchParticipantRoute('GET', 'devotionals/volver-a-casa', 'pt')
+        ?.upstreamPath
+    ).toBe('/devotionals/volver-a-casa?locale=pt');
+    expect(matchParticipantRoute('POST', 'content')).toBeNull();
+    expect(matchParticipantRoute('PUT', 'devotionals/volver')).toBeNull();
+    expect(matchParticipantRoute('DELETE', 'devotionals/volver')).toBeNull();
+    expect(matchParticipantRoute('GET', 'devotionals/../me')).toBeNull();
+    expect(matchParticipantRoute('GET', 'devotionals/a/b')).toBeNull();
+    expect(matchParticipantRoute('GET', 'devotionals/Volver')).toBeNull();
+  });
+
   test('refuses other methods and paths', () => {
     expect(matchParticipantRoute('POST', 'me')).toBeNull();
     expect(matchParticipantRoute('PUT', 'progress/abc')).toBeNull();
