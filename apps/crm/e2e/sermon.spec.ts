@@ -170,8 +170,7 @@ test("an editor under mandatory review creates a sermon from a video with a new 
   await pickDate(page, page.getByTestId("sermon-preached-on"), PREACHED_ON);
   await page.getByTestId("sermon-passage-add").click();
   const passage = page.getByTestId("sermon-passage-row");
-  await pickOption(page, "[id$='-book']", PASSAGE_BOOK);
-  await passage.getByTestId("sermon-passage-chapter").fill(String(PASSAGE_CHAPTER));
+  await passage.getByTestId("sermon-passage-text").fill(`${PASSAGE_BOOK} ${PASSAGE_CHAPTER}`);
 
   await page.getByTestId("sermon-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();

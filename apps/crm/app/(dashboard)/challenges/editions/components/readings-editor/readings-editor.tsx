@@ -4,9 +4,14 @@ import { CHALLENGE_READINGS_MAX_COUNT } from "@ancla/contracts";
 import { Plus } from "lucide-react";
 import { PassageRow, validatePassage } from "@/components/content/passage-row";
 import { BoardButton } from "@/components/dashboard/board/board-button";
-import { BoardFormRow, BoardInput } from "@/components/dashboard/board/board-form";
+import {
+  BoardFormRow,
+  BoardSelect,
+  boardFormStyles,
+} from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
 import type { ReadingValues } from "../../types";
+import { challengeDayOptions, readingSpanText } from "../../utils/challengeDayOptions";
 import { emptyReading } from "../../utils/editionFormValues";
 
 const readingsEditorChallengesPage = {
@@ -18,6 +23,9 @@ const readingsEditorChallengesPage = {
 
 interface ReadingsEditorProps {
   readings: readonly ReadingValues[];
+  /** The edition's own dates: the readings are picked among its days. */
+  editionStartsOn: string;
+  editionEndsOn: string;
   disabled: boolean;
   showErrors: boolean;
   error?: string;
@@ -27,11 +35,15 @@ interface ReadingsEditorProps {
 /** The books (or parts of them) the edition reads, each with the days it covers. */
 export function ReadingsEditor({
   readings,
+  editionStartsOn,
+  editionEndsOn,
   disabled,
   showErrors,
   error,
   onChange,
 }: ReadingsEditorProps) {
+  const days = challengeDayOptions(editionStartsOn, editionEndsOn);
+  const noDays = days.length === 0;
   const update = (key: string, patch: Partial<ReadingValues>) =>
     onChange(readings.map((reading) => (reading.key === key ? { ...reading, ...patch } : reading)));
 
@@ -48,23 +60,36 @@ export function ReadingsEditor({
             position={index + 1}
           />
           <BoardFormRow>
-            <BoardInput
-              disabled={disabled}
+            <BoardSelect
+              disabled={disabled || noDays}
               id={`${reading.key}-starts`}
               label="Desde el día"
-              onChange={(event) => update(reading.key, { startsOn: event.target.value })}
-              type="date"
+              onValueChange={(startsOn) =>
+                update(reading.key, {
+                  startsOn,
+                  endsOn:
+                    reading.endsOn !== "" && reading.endsOn < startsOn ? startsOn : reading.endsOn,
+                })
+              }
+              options={days}
+              placeholder="Elige el día"
               value={reading.startsOn}
             />
-            <BoardInput
-              disabled={disabled}
+            <BoardSelect
+              disabled={disabled || noDays}
               id={`${reading.key}-ends`}
               label="Hasta el día"
-              onChange={(event) => update(reading.key, { endsOn: event.target.value })}
-              type="date"
+              onValueChange={(endsOn) => update(reading.key, { endsOn })}
+              options={days.filter((day) => day.value >= reading.startsOn)}
+              placeholder="Elige el día"
               value={reading.endsOn}
             />
           </BoardFormRow>
+          <p className={boardFormStyles.hint}>
+            {noDays
+              ? "Elige primero las fechas de la edición en la pestaña General."
+              : readingSpanText(reading.startsOn, reading.endsOn)}
+          </p>
         </div>
       ))}
       {showErrors && error ? <p className={readingsEditorChallengesPage.error}>{error}</p> : null}
