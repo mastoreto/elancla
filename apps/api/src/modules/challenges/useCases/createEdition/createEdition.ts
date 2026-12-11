@@ -10,6 +10,7 @@ import { withTransaction } from "../../../../core/db";
 import { createEditionRow } from "../../data";
 import { toChallengeEditionDto, toEditionFields } from "../../mappers";
 import { assertEditionInput } from "../assertEditionInput";
+import { churchToday } from "../churchToday";
 
 /** Creates an edition (inactive: activating it is a separate, `publish` action). */
 export function createEdition(
@@ -23,7 +24,10 @@ export function createEdition(
       ctx.organizationId,
       toEditionFields(body),
     );
-    const created = toChallengeEditionDto(row);
+    const created = toChallengeEditionDto(
+      row,
+      await churchToday(tx, ctx.organizationId),
+    );
     await writeAudit(tx, auditSourceFrom(ctx, ctx.organizationId), {
       action: AUDIT_ACTIONS.challengeEdition.created,
       entity: { type: "challengeEdition", id: row.id },

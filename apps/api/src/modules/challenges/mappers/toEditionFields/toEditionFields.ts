@@ -16,6 +16,8 @@ export function toEditionFields(
     coverAlt: body.coverAlt,
     badgeMediaId: body.badgeMediaId,
     reminderDefaultHour: body.reminderDefaultHour,
+    releaseMode: body.releaseMode,
+    releaseHour: body.releaseHour,
     translations: body.translations,
   };
 }

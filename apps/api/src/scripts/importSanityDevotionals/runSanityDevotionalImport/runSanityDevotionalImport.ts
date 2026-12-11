@@ -2,6 +2,7 @@ import { formatPassageIn } from "@ancla/content";
 import {
   ADMIN_ROLE_KEY,
   AUDIT_ACTIONS,
+  CHALLENGE_RELEASE_DEFAULT_HOUR,
   CHALLENGE_REMINDER_DEFAULT_HOUR,
   type ChallengeDevotionalSnapshot,
   challengeDevotionalSnapshot,
@@ -433,6 +434,8 @@ async function ensureEditions(
       coverAlt: null,
       badgeMediaId: null,
       reminderDefaultHour: CHALLENGE_REMINDER_DEFAULT_HOUR,
+      releaseMode: "DAILY",
+      releaseHour: CHALLENGE_RELEASE_DEFAULT_HOUR,
       translations: {
         [run.organization.defaultLocale]: {
           title: editionTitle(plan, run.organization.defaultLocale),

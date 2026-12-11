@@ -10,8 +10,9 @@ import {
 export interface EditionDay {
   devotionalId: string;
   day: number;
-  publishAt: Date;
-  /** Published already (a scheduled one cannot be marked read yet). */
+  /** When the edition releases the day. */
+  releaseAt: Date;
+  /** Released already (a day still to come cannot be marked read yet). */
   visible: boolean;
   quizLength: number;
 }
@@ -50,6 +51,7 @@ export async function loadEditionDays(
     new Set(rows.map((row) => row.id)),
     { locale: defaultLocale, defaultLocale },
     now,
+    { edition, timezone },
   );
   const text = edition.translations.find((row) => row.locale === defaultLocale);
   return {
@@ -62,7 +64,7 @@ export async function loadEditionDays(
     days: entries.map((entry) => ({
       devotionalId: entry.entityId,
       day: entry.snapshot.day,
-      publishAt: new Date(entry.snapshot.publishAt),
+      releaseAt: entry.releaseAt,
       visible: entry.visible,
       quizLength: entry.translation.quiz?.length ?? 0,
     })),

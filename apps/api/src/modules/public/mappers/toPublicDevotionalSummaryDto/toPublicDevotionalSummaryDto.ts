@@ -9,6 +9,9 @@ import type { PublicDevotionalAuthorRow } from "../../data";
 import type { DevotionalEntry } from "../../domain";
 import { webpVariantsOf } from "../toPublicBlogImages";
 
+/** A stand-alone quiz has no body: it reads as an empty document. */
+export const EMPTY_BODY = { type: "doc", content: [] } as const;
+
 /** What the devotional mappers read besides the devotional; everything is already loaded. */
 export interface DevotionalMapperContext {
   authors: ReadonlyMap<string, PublicDevotionalAuthorRow>;
@@ -34,7 +37,7 @@ export function toPublicDevotionalAuthorDto(
 export function devotionalReadingMinutes(entry: DevotionalEntry): number {
   return (
     entry.snapshot.readingMinutes ??
-    readingStats(entry.translation.body).readingMinutes
+    readingStats(entry.translation.body ?? EMPTY_BODY).readingMinutes
   );
 }
 
@@ -56,7 +59,7 @@ export function toPublicDevotionalSummaryDto(
     passage: snapshot.passage,
     author: toPublicDevotionalAuthorDto(snapshot.authorProfileId, corpus),
     readingMinutes: visible ? devotionalReadingMinutes(entry) : null,
-    publishAt: snapshot.publishAt,
+    publishAt: entry.releaseAt.toISOString(),
     locale: entry.locale,
     cover:
       snapshot.cover && cover.length > 0

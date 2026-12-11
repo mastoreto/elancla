@@ -2006,6 +2006,7 @@ const rows: MatrixRow[] = [
       ["POST", "/challenges/editions", {}],
       ["PUT", `/challenges/editions/${UNKNOWN_ID}`, {}],
       ["DELETE", `/challenges/editions/${UNKNOWN_ID}`, undefined],
+      ["POST", `/challenges/editions/${UNKNOWN_ID}/extend`, {}],
       ["PUT", "/challenges/active-edition", { editionId: null }],
       ["GET", "/challenges/devotionals", undefined],
       ["POST", "/challenges/devotionals", {}],
@@ -2053,6 +2054,13 @@ const rows: MatrixRow[] = [
         undefined,
         PERMISSIONS.challenges.delete,
         404,
+      ],
+      [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/extend`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
       ],
       [
         "PUT",

@@ -7,8 +7,9 @@ const TEST_TIMEOUT_MS = 120_000;
 const SITE_POLL_TIMEOUT_MS = 20_000;
 /** Every name carries the run id, so reruns never collide. */
 const RUN_ID = Date.now().toString(36);
-// A year no seed or real edition uses, different on each run.
-const YEAR = String(2100 - (Date.now() % 90));
+// A past year no seed or real edition uses, different on each run: with the default daily
+// release the first day is already out because the edition started long ago.
+const YEAR = String(2011 + (Date.now() % 15));
 const EDITION_TITLE = `Efesios e2e ${RUN_ID}`;
 const DEVOTIONAL_TITLE = `Devocional e2e ${RUN_ID}`;
 const AUTHOR_NAME = `Autora e2e ${RUN_ID}`;

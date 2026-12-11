@@ -1,0 +1,1 @@
+export { assertDevotionalKindValid } from "./assertDevotionalKindValid";

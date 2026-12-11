@@ -9,7 +9,7 @@ export function assertDevotionalMediaValid(
 ): Promise<void> {
   const snapshot = context.snapshot as unknown as ChallengeDevotionalSnapshot;
   const figures = Object.values(snapshot.translations).flatMap((translation) =>
-    figureMediaIds(translation.body),
+    figureMediaIds(translation.body ?? {}),
   );
   const cover = snapshot.cover ? [snapshot.cover.mediaId] : [];
   return assertMediaValid(

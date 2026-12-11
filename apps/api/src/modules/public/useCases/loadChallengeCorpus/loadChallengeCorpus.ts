@@ -79,6 +79,7 @@ export async function loadChallengeCorpus(input: {
     new Set(rows.map((row) => row.id)),
     served,
     now,
+    { edition, timezone },
   );
   const authorIds = [
     ...new Set(entries.map((e) => e.snapshot.authorProfileId)),
@@ -88,7 +89,7 @@ export async function loadChallengeCorpus(input: {
     ...(edition.badgeMediaId ? [edition.badgeMediaId] : []),
     ...entries.flatMap((entry) => [
       ...(entry.snapshot.cover ? [entry.snapshot.cover.mediaId] : []),
-      ...figureMediaIds(entry.translation.body),
+      ...figureMediaIds(entry.translation.body ?? {}),
     ]),
   ];
   const [authors, media] = await Promise.all([
