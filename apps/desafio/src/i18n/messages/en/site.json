@@ -25,5 +25,24 @@
   "home": "Go to the challenge",
   "language": "Language",
   "privacy": "Privacy",
-  "skip": "Skip to content"
+  "skip": "Skip to content",
+  "deleteAccount": {
+    "seoTitle": "Delete your Challenge account",
+    "seoDescription": "How to ask us to delete your Summer Challenge account and all its data.",
+    "title": "Delete your account",
+    "intro": "You can ask us at any time to delete your Summer Challenge account, in the app and on the site, together with all its data.",
+    "howTitle": "How to ask",
+    "steps": [
+      "Write to {email} from the email address you signed up with.",
+      "Use the subject “Delete my Challenge account”.",
+      "We'll let you know by email once it's deleted, within 5 business days."
+    ],
+    "emailButton": "Write to delete my account",
+    "emailSubject": "Delete my Challenge account",
+    "deletedTitle": "What gets deleted",
+    "deletedText": "Your email, your progress, your streaks and achievements, your linked devices and your reminders. We keep no copy: only a record that an account was deleted, without your email.",
+    "anonymousTitle": "If you didn't sign up",
+    "anonymousText": "Your progress is anonymous and tied only to your device. We delete it from our servers when each edition of the Challenge ends. If you uninstall the app or clear the site's data in your browser, that device is no longer linked.",
+    "privacyLink": "Read the privacy policy"
+  }
 }
