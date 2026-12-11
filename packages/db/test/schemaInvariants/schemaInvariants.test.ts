@@ -24,6 +24,10 @@ const TABLES_WITHOUT_TENANT = new Set([
   "ministry_category_translations",
   "series_translations",
   "challenge_edition_translations",
+  // Reached through their participant (D-62), which carries the church.
+  "challenge_participant_tokens",
+  "challenge_progress",
+  "challenge_push_subscriptions",
   "sermon_series_translations",
   "podcast_show_translations",
   "newsletter_issue_translations",

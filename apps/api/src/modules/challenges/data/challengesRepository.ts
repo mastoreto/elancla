@@ -21,6 +21,8 @@ export interface EditionFields {
   readings: Prisma.InputJsonValue;
   coverMediaId: string | null;
   coverAlt: string | null;
+  badgeMediaId: string | null;
+  reminderDefaultHour: number;
   translations: Record<string, ChallengeEditionTranslation>;
 }
 

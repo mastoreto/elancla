@@ -25,5 +25,24 @@
   "home": "Ir al desafío",
   "language": "Idioma",
   "privacy": "Privacidad",
-  "skip": "Saltar al contenido"
+  "skip": "Saltar al contenido",
+  "deleteAccount": {
+    "seoTitle": "Eliminar tu cuenta del Desafío",
+    "seoDescription": "Cómo pedir que borremos tu cuenta del Desafío de verano y todos sus datos.",
+    "title": "Eliminar tu cuenta",
+    "intro": "Podés pedir en cualquier momento que borremos tu cuenta del Desafío de verano, de la app y del sitio, junto con todos sus datos.",
+    "howTitle": "Cómo pedirlo",
+    "steps": [
+      "Escribí a {email} desde el correo con el que te registraste.",
+      "Poné en el asunto “Eliminar mi cuenta del Desafío”.",
+      "Te avisamos por correo cuando esté borrada, dentro de los 5 días hábiles."
+    ],
+    "emailButton": "Escribir para eliminar mi cuenta",
+    "emailSubject": "Eliminar mi cuenta del Desafío",
+    "deletedTitle": "Qué se borra",
+    "deletedText": "Tu correo, tu avance, tus rachas y logros, los dispositivos vinculados y los recordatorios. No guardamos copia: solo queda constancia de que se hizo una baja, sin tu correo.",
+    "anonymousTitle": "Si no te registraste",
+    "anonymousText": "Tu avance es anónimo y está asociado solo a tu dispositivo. Lo borramos de nuestros servidores al terminar cada edición del Desafío. Si desinstalás la app o borrás los datos del sitio en tu navegador, ese dispositivo deja de estar vinculado.",
+    "privacyLink": "Ver la política de privacidad"
+  }
 }

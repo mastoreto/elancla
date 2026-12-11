@@ -122,6 +122,13 @@ export const PERMISSION_CATALOG = {
     actions: CRUD_AND_PUBLISH,
     scopes: ALL_ONLY,
   },
+  // Registered challenge participants (D-62): personal data, so it is its own permission. `view`
+  // lists them for support (each read is audited) and `delete` erases one (Ley 18.331).
+  challengeParticipants: {
+    resource: "content.challengeParticipants",
+    actions: ["view", "delete"],
+    scopes: ALL_ONLY,
+  },
   // Newsletter: `publish` means send. Subscribers are managed with the same resource: `edit`
   // unsubscribes one and `delete` erases the record (Ley 18.331).
   newsletter: {

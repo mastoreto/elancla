@@ -10,6 +10,7 @@ import {
   DEVOTIONAL_SLUG_MAX_LENGTH,
   DEVOTIONAL_TITLE_MAX_LENGTH,
 } from "./challengeConstants";
+import { devotionalQuiz } from "./devotionalQuiz";
 
 const LOCALE_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
 
@@ -34,6 +35,8 @@ export const challengeDevotionalTranslation = z.strictObject({
   excerpt: optionalText(DEVOTIONAL_EXCERPT_MAX_LENGTH),
   body: blogRichTextDocSchema,
   seoDescription: optionalText(DEVOTIONAL_SEO_DESCRIPTION_MAX_LENGTH),
+  /** Optional questions at the end of the reading (D-62), translated with the devotional. */
+  quiz: devotionalQuiz.optional(),
 });
 export type ChallengeDevotionalTranslation = z.infer<
   typeof challengeDevotionalTranslation
@@ -84,7 +87,11 @@ export const challengeDevotionalDraftSnapshot = challengeDevotionalSnapshot
   .partial()
   .extend({
     translations: translations(
-      challengeDevotionalTranslation.partial({ slug: true, body: true }),
+      challengeDevotionalTranslation.partial({
+        slug: true,
+        body: true,
+        quiz: true,
+      }),
     ),
   });
 export type ChallengeDevotionalDraftSnapshot = z.infer<

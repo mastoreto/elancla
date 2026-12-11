@@ -5,6 +5,7 @@ export interface EditionTranslationValues {
   subtitle: string;
   description: string;
   seoDescription: string;
+  badgeName: string;
 }
 
 /** A reading of the edition as its inputs hold it. */
@@ -23,6 +24,8 @@ export interface EditionFormValues {
   coverMediaId: string;
   coverName: string;
   coverAlt: string;
+  badgeMediaId: string;
+  reminderDefaultHour: number;
   translations: Record<string, EditionTranslationValues>;
   readings: ReadingValues[];
 }

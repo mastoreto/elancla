@@ -1,4 +1,5 @@
 import {
+  CHALLENGE_REMINDER_DEFAULT_HOUR,
   CHALLENGE_YEAR_MAX,
   CHALLENGE_YEAR_MIN,
   type ChallengeEditionDto,
@@ -22,6 +23,7 @@ const EMPTY_TRANSLATION: EditionTranslationValues = {
   subtitle: "",
   description: "",
   seoDescription: "",
+  badgeName: "",
 };
 
 let nextReadingKey = 0;
@@ -44,6 +46,8 @@ export function toEditionFormValues(
     coverMediaId: edition?.coverMediaId ?? "",
     coverName: edition?.coverMediaId ? "Portada actual" : "",
     coverAlt: edition?.coverAlt ?? "",
+    badgeMediaId: edition?.badgeMediaId ?? "",
+    reminderDefaultHour: edition?.reminderDefaultHour ?? CHALLENGE_REMINDER_DEFAULT_HOUR,
     translations: Object.fromEntries(
       locales.map((locale) => {
         const stored = edition?.translations[locale];
@@ -54,6 +58,7 @@ export function toEditionFormValues(
             subtitle: stored?.subtitle ?? "",
             description: stored?.description ?? "",
             seoDescription: stored?.seoDescription ?? "",
+            badgeName: stored?.badgeName ?? "",
           },
         ];
       }),
@@ -106,6 +111,8 @@ export function toEditionBody(values: EditionFormValues): CreateChallengeEdition
     endsOn: values.endsOn,
     coverMediaId: values.coverMediaId === "" ? null : values.coverMediaId,
     coverAlt: trimmedOrNull(values.coverAlt),
+    badgeMediaId: values.badgeMediaId === "" ? null : values.badgeMediaId,
+    reminderDefaultHour: values.reminderDefaultHour,
     readings: values.readings.map((reading) => ({
       passage: toPassageInput(
         reading.passage,
@@ -123,6 +130,7 @@ export function toEditionBody(values: EditionFormValues): CreateChallengeEdition
             subtitle: trimmedOrNull(translation.subtitle),
             description: trimmedOrNull(translation.description),
             seoDescription: trimmedOrNull(translation.seoDescription),
+            badgeName: trimmedOrNull(translation.badgeName),
           },
         ]),
     ),

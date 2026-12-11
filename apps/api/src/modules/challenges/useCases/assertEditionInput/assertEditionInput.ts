@@ -39,6 +39,11 @@ export async function assertEditionInput(
     body.coverMediaId ? [body.coverMediaId] : [],
     "The cover must be a finished content image of the organization",
   );
+  await assertMediaValid(
+    { tx, organizationId },
+    body.badgeMediaId ? [body.badgeMediaId] : [],
+    "The badge must be a finished content image of the organization",
+  );
   const sameYear = await findEditionByYear(tx, organizationId, body.year);
   if (sameYear && sameYear.id !== exceptId) {
     throw new EditionYearTakenError(body.year);

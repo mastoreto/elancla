@@ -144,6 +144,12 @@ export const AUDIT_ACTIONS = {
     deleted: "challengeDevotional.deleted",
     imported: "challengeDevotional.imported",
   },
+  challengeParticipant: {
+    emailVerified: "challengeParticipant.emailVerified",
+    signedIn: "challengeParticipant.signedIn",
+    deleted: "challengeParticipant.deleted",
+    listed: "challengeParticipant.listed",
+  },
   announcement: {
     created: "announcement.created",
     deleted: "announcement.deleted",

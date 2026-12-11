@@ -5,7 +5,8 @@ import {
 } from "../blog/blogRichText";
 import { publicLocaleQuery } from "../public/publicSiteSettingsDto";
 import { sermonPassage } from "../sermons";
-import { challengeReading } from "./challengeEditionDto";
+import { challengeReading, reminderHour } from "./challengeEditionDto";
+import { devotionalQuiz } from "./devotionalQuiz";
 
 /*
  * Public contract of the summer challenge site (`/public/v1/:churchSlug/challenge`, D-61). Only a
@@ -45,6 +46,8 @@ export const publicDevotionalSummaryDto = z.strictObject({
   /** The language this entry is in (the default one when the requested one has no translation). */
   locale: z.string(),
   cover: z.strictObject({ alt: z.string(), image: imageSet }).nullable(),
+  /** Whether the reading ends with questions (D-62). */
+  hasQuiz: z.boolean(),
 });
 export type PublicDevotionalSummaryDto = z.infer<
   typeof publicDevotionalSummaryDto
@@ -60,6 +63,9 @@ export const publicChallengeEditionDto = z.strictObject({
   endsOn: z.string(),
   readings: z.array(challengeReading),
   cover: z.strictObject({ alt: z.string(), image: imageSet }).nullable(),
+  /** Earned by completing every day (D-62); `null` when the edition has no badge image. */
+  badge: z.strictObject({ name: z.string(), image: imageSet }).nullable(),
+  reminderDefaultHour: reminderHour,
 });
 export type PublicChallengeEditionDto = z.infer<
   typeof publicChallengeEditionDto
@@ -89,6 +95,7 @@ export const publicDevotionalDto = publicDevotionalSummaryDto
     slug: z.string(),
     readingMinutes: z.number().int().min(1),
     body: publicBlogRichTextDocSchema,
+    quiz: devotionalQuiz.nullable(),
     seoDescription: z.string().nullable(),
     author: publicDevotionalAuthorDto.extend({ bio: z.string().nullable() }),
     edition: z.strictObject({ year: z.number().int(), title: z.string() }),

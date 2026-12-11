@@ -1,0 +1,30 @@
+---
+import { getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import DeleteAccountPage from 'src/sections/deleteAccount/DeleteAccountPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+// Google Play links here as the app's account deletion page (D-62, D-65).
+const DELETE_ACCOUNT_PATH = '/eliminar-cuenta';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale).deleteAccount;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(DELETE_ACCOUNT_PATH, code)])
+);
+---
+
+<Layout
+  church={challenge.church}
+  description={messages.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  path={localizePath(DELETE_ACCOUNT_PATH, locale)}
+  title={messages.seoTitle}
+>
+  <DeleteAccountPage churchUrl={challenge.church.url} locale={locale} />
+</Layout>

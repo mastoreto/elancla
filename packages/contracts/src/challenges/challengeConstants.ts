@@ -14,3 +14,26 @@ export const DEVOTIONAL_EXCERPT_MAX_LENGTH = 300;
 export const DEVOTIONAL_SEO_DESCRIPTION_MAX_LENGTH = 160;
 export const DEVOTIONAL_DAY_MAX = 366;
 export const DEVOTIONAL_READING_MINUTES_MAX = 120;
+
+export const CHALLENGE_BADGE_NAME_MAX_LENGTH = 80;
+/** The hour (0–23, church time zone) a reminder goes out when the person did not pick one. */
+export const CHALLENGE_REMINDER_DEFAULT_HOUR = 7;
+export const CHALLENGE_REMINDER_HOUR_MAX = 23;
+
+export const DEVOTIONAL_QUIZ_MIN_QUESTIONS = 2;
+export const DEVOTIONAL_QUIZ_MAX_QUESTIONS = 4;
+export const DEVOTIONAL_QUIZ_MIN_OPTIONS = 2;
+export const DEVOTIONAL_QUIZ_MAX_OPTIONS = 4;
+export const DEVOTIONAL_QUIZ_PROMPT_MAX_LENGTH = 240;
+export const DEVOTIONAL_QUIZ_OPTION_MAX_LENGTH = 140;
+export const DEVOTIONAL_QUIZ_EXPLANATION_MAX_LENGTH = 400;
+
+/** Participants (D-62). */
+export const PARTICIPANT_TOKEN_MAX_LENGTH = 128;
+export const PARTICIPANT_DISPLAY_NAME_MAX_LENGTH = 60;
+export const PARTICIPANT_EMAIL_MAX_LENGTH = 254;
+export const PARTICIPANT_EMAIL_CODE_LENGTH = 6;
+export const PUSH_ENDPOINT_MAX_LENGTH = 2048;
+export const PUSH_KEY_MAX_LENGTH = 256;
+export const TIMEZONE_MAX_LENGTH = 64;
+export const CHALLENGE_DAYS_PER_WEEK = 7;

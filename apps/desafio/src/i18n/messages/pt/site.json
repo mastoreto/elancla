@@ -25,5 +25,24 @@
   "home": "Ir ao desafio",
   "language": "Idioma",
   "privacy": "Privacidade",
-  "skip": "Pular para o conteúdo"
+  "skip": "Pular para o conteúdo",
+  "deleteAccount": {
+    "seoTitle": "Excluir sua conta do Desafio",
+    "seoDescription": "Como pedir que excluamos sua conta do Desafio de verão e todos os seus dados.",
+    "title": "Excluir sua conta",
+    "intro": "Você pode pedir a qualquer momento que excluamos sua conta do Desafio de verão, no app e no site, junto com todos os seus dados.",
+    "howTitle": "Como pedir",
+    "steps": [
+      "Escreva para {email} a partir do e-mail com que você se cadastrou.",
+      "Coloque no assunto “Excluir minha conta do Desafio”.",
+      "Avisamos por e-mail quando ela for excluída, em até 5 dias úteis."
+    ],
+    "emailButton": "Escrever para excluir minha conta",
+    "emailSubject": "Excluir minha conta do Desafio",
+    "deletedTitle": "O que é excluído",
+    "deletedText": "Seu e-mail, seu progresso, suas sequências e conquistas, os dispositivos vinculados e os lembretes. Não guardamos cópia: fica apenas o registro de que houve uma exclusão, sem o seu e-mail.",
+    "anonymousTitle": "Se você não se cadastrou",
+    "anonymousText": "Seu progresso é anônimo e está ligado apenas ao seu dispositivo. Nós o excluímos dos nossos servidores ao fim de cada edição do Desafio. Se você desinstalar o app ou apagar os dados do site no navegador, esse dispositivo deixa de estar vinculado.",
+    "privacyLink": "Ver a política de privacidade"
+  }
 }
