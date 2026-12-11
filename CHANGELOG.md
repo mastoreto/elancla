@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.15](https://github.com/mastoreto/elancla/compare/v0.2.14...v0.2.15) (2026-12-11)
+
+### Features
+
+* **api:** challenge participants, progress, email codes and web push reminders (D-62–D-64) ([87f0e4c](https://github.com/mastoreto/elancla/commit/87f0e4ca3f1c6bde516ea70b57a977b627a73b86))
+* **challenge:** participant contracts, quiz, badge and reminder hour (D-62–D-65) ([9d959ef](https://github.com/mastoreto/elancla/commit/9d959ef694f5ba657956d776e0360979adcd7ef8))
+* **desafio-app:** Android teaser to open the Play closed test (WS0, D-65) ([c3db2e9](https://github.com/mastoreto/elancla/commit/c3db2e9ea0f117e7da9cec64aa0b7e95e3b6cdc0))
+* **desafio-app:** use the El Ancla anchor-cross on white as the app icon ([d706a3a](https://github.com/mastoreto/elancla/commit/d706a3abff3befa224b489807e05d110ca1208fb))
+* **desafio:** account deletion page for the Play listing (D-62) ([0b38c29](https://github.com/mastoreto/elancla/commit/0b38c2974b9909b9a20244c42265587907538429))
+
 ## [0.2.14](https://github.com/mastoreto/elancla/compare/v0.2.13...v0.2.14) (2026-12-10)
 
 ### Features
