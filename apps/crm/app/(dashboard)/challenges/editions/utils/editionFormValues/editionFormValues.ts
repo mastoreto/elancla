@@ -47,6 +47,7 @@ export function toEditionFormValues(
     coverName: edition?.coverMediaId ? "Portada actual" : "",
     coverAlt: edition?.coverAlt ?? "",
     badgeMediaId: edition?.badgeMediaId ?? "",
+    badgeFileName: edition?.badgeMediaId ? "Insignia actual" : "",
     reminderDefaultHour: edition?.reminderDefaultHour ?? CHALLENGE_REMINDER_DEFAULT_HOUR,
     translations: Object.fromEntries(
       locales.map((locale) => {

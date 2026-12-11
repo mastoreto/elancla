@@ -1,7 +1,7 @@
 "use client";
 
 import { type ChallengeEditionDto, PERMISSIONS } from "@ancla/contracts";
-import { Pencil, Plus, Power } from "lucide-react";
+import { Plus, Power } from "lucide-react";
 import Link from "next/link";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardConfirmDialog } from "@/components/dashboard/board/board-confirm-dialog";
@@ -69,16 +69,6 @@ export function EditionBar({ editions, selected, defaultLocale }: EditionBarProp
       </nav>
       {selected ? (
         <div className={editionBarChallengesPage.actions}>
-          {can(access, PERMISSIONS.challenges.edit) ? (
-            <BoardButton
-              href={getChurchRoutePath("challenges", "editions", selected.id)}
-              size="sm"
-              variant="outline"
-            >
-              <Pencil aria-hidden="true" className={editionBarChallengesPage.icon} />
-              Editar edición
-            </BoardButton>
-          ) : null}
           {canPublish ? (
             <BoardConfirmDialog
               confirmLabel={selected.isActive ? "Desactivar" : "Activar"}

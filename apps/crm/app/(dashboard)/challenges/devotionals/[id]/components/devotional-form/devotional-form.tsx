@@ -32,6 +32,7 @@ import {
   withTitle,
 } from "../../utils/devotionalFormValues";
 import { DevotionalDetailsCard } from "../devotional-details-card";
+import { DevotionalQuizCard } from "../devotional-quiz-card";
 import { DevotionalTranslationFields } from "../devotional-translation-fields";
 
 const devotionalFormChallengesPage = {
@@ -85,6 +86,16 @@ export function DevotionalForm({ devotionalId, status, site, authors }: Devotion
       toast.error("El título es obligatorio en el idioma principal.");
       return;
     }
+    // An unfinished quiz would be refused by the API: it has to be completed or removed first.
+    const quizLocale = Object.keys(errors.translations).find(
+      (locale) => errors.translations[locale]?.quiz,
+    );
+    if (quizLocale) {
+      setShowErrors(true);
+      setActiveLocale(quizLocale);
+      toast.error("Completa el cuestionario o quítalo antes de guardar.");
+      return;
+    }
     if (hasDevotionalFormErrors(errors)) setShowErrors(true);
     await save(snapshot());
   }
@@ -127,6 +138,16 @@ export function DevotionalForm({ devotionalId, status, site, authors }: Devotion
           ) : null}
         </BoardFormSections>
       </BoardFormCard>
+      {activeValues ? (
+        <DevotionalQuizCard
+          disabled={!canEdit}
+          error={showErrors ? errors.translations[activeLocale]?.quiz : undefined}
+          key={`quiz-${activeLocale}`}
+          locale={activeLocale}
+          onChange={(quiz) => updateTranslation((current) => ({ ...current, quiz }))}
+          questions={activeValues.quiz}
+        />
+      ) : null}
       <DevotionalDetailsCard
         authors={[...authors, ...newAuthors]}
         canAddAuthor={can(access, PERMISSIONS.people.create)}

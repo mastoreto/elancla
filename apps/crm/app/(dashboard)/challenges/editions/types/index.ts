@@ -25,6 +25,8 @@ export interface EditionFormValues {
   coverName: string;
   coverAlt: string;
   badgeMediaId: string;
+  /** What the badge field shows: the uploaded file's name, or "Insignia actual". */
+  badgeFileName: string;
   reminderDefaultHour: number;
   translations: Record<string, EditionTranslationValues>;
   readings: ReadingValues[];

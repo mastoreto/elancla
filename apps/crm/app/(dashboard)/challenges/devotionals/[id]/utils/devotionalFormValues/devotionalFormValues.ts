@@ -18,6 +18,7 @@ import type {
   DevotionalFormValues,
   DevotionalTranslationValues,
 } from "../../types";
+import { quizError, toQuizInput, toQuizValues } from "../devotionalQuizValues";
 
 export const EMPTY_BODY: BlogRichTextDoc = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -29,6 +30,7 @@ function emptyTranslation(): DevotionalTranslationValues {
     excerpt: "",
     body: structuredClone(EMPTY_BODY),
     seoDescription: "",
+    quiz: [],
   };
 }
 
@@ -55,6 +57,7 @@ export function toDevotionalFormValues(
                 excerpt: own.excerpt ?? "",
                 body: own.body ?? base.body,
                 seoDescription: own.seoDescription ?? "",
+                quiz: toQuizValues(own.quiz),
               }
             : base,
         ];
@@ -100,6 +103,8 @@ export function validateDevotionalForm(
     const own: DevotionalFormErrors["translations"][string] = {};
     if (!isFilled(translation)) own.title = "El título es obligatorio.";
     if (translation.slug.trim() === "") own.slug = "Indica el slug.";
+    const quiz = quizError(translation.quiz);
+    if (quiz) own.quiz = quiz;
     if (Object.keys(own).length > 0) errors.translations[locale] = own;
   }
   if (!isWhole(values.day, 1, DEVOTIONAL_DAY_MAX)) errors.details.day = "Indica el día (1, 2, 3…).";
@@ -139,6 +144,7 @@ export function toDevotionalSnapshot(values: DevotionalFormValues): Record<strin
           ...(optionalText(translation.seoDescription)
             ? { seoDescription: optionalText(translation.seoDescription) }
             : {}),
+          ...(translation.quiz.length > 0 ? { quiz: toQuizInput(translation.quiz) } : {}),
         },
       ]),
   );

@@ -22,6 +22,34 @@ describe("devotional form values", () => {
     expect(hasDevotionalFormErrors(validateDevotionalForm(values, "es"))).toBe(true);
   });
 
+  test("a stored quiz survives saving the draft again", () => {
+    const quiz = [
+      { prompt: "¿Quién escribió Efesios?", options: ["Pablo", "Pedro"], correctIndex: 0 },
+      {
+        prompt: "¿A quién?",
+        options: ["Efeso", "Roma", "Corinto"],
+        correctIndex: 0,
+        explanation: "Ef 1:1",
+      },
+    ];
+    const values = toDevotionalFormValues({ translations: { es: { title: "Volver", quiz } } }, [
+      "es",
+    ]);
+    expect(validateDevotionalForm(values, "es").translations.es?.quiz).toBeUndefined();
+    const snapshot = toDevotionalSnapshot(values);
+    expect(challengeDevotionalDraftSnapshot.safeParse(snapshot).success).toBe(true);
+    expect((snapshot.translations as Record<string, { quiz: unknown }>).es?.quiz).toEqual(quiz);
+  });
+
+  test("an unfinished quiz is an error of its language", () => {
+    const values = toDevotionalFormValues({ translations: { es: { title: "Volver" } } }, ["es"]);
+    const es = values.translations.es as NonNullable<typeof values.translations.es>;
+    es.quiz = [
+      { key: "q", prompt: "¿Quién?", options: ["", ""], correctIndex: 0, explanation: "" },
+    ];
+    expect(validateDevotionalForm(values, "es").translations.es?.quiz).toBeDefined();
+  });
+
   test("a draft without a slug takes it from the title, and keeps following it", () => {
     const values = toDevotionalFormValues({ translations: { es: { title: "Volver al futuro" } } }, [
       "es",
