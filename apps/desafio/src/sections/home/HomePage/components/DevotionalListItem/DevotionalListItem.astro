@@ -19,6 +19,7 @@ interface Props {
 
 const { devotional, locale, timezone, index } = Astro.props;
 const messages = getMessages(locale);
+const readLabel = messages.participant.readOnList;
 const published = devotional.state === 'published' && devotional.slug !== null;
 
 const devotionalListItem = {
@@ -38,6 +39,9 @@ const devotionalListItem = {
     ),
   },
   title: cn('text-xl font-bold'),
+  readMark: cn(
+    'w-fit rounded-full bg-challenge-sky px-3 py-0.5 text-xs font-bold text-challenge-ink'
+  ),
   meta: cn('text-sm font-semibold'),
   link: cn(
     'mt-2 inline-flex w-fit items-center gap-2 font-bold text-challenge-bark underline-offset-4',
@@ -46,7 +50,11 @@ const devotionalListItem = {
 } satisfies Record<string, unknown>;
 ---
 
-<li class={devotionalListItem.container} data-testid="challenge-devotional">
+<li
+  class={devotionalListItem.container}
+  data-challenge-day={devotional.day}
+  data-testid="challenge-devotional"
+>
   <span aria-hidden="true" class={devotionalListItem.label}>
     {interpolate(messages.devotional, { day: devotional.day })}
   </span>
@@ -56,6 +64,7 @@ const devotionalListItem = {
       devotionalListItem.cardState[published ? 'published' : 'next']
     )}
   >
+    <span class={devotionalListItem.readMark} data-read-mark hidden>✓ {readLabel}</span>
     <h3 class={devotionalListItem.title}>
       <span class="sr-only">{interpolate(messages.day, { day: devotional.day })}: </span>
       {devotional.title}

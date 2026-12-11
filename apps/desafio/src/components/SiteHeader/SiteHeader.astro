@@ -20,6 +20,11 @@ const siteHeader = {
   brand: cn('flex items-center gap-3 text-challenge-ink'),
   anchor: cn('h-10 w-8 shrink-0'),
   logo: cn('text-lg'),
+  actions: cn('flex items-center gap-4'),
+  myChallenge: cn(
+    'rounded-full bg-challenge-sky/25 px-4 py-2 text-sm font-bold text-challenge-ink',
+    'hover:bg-challenge-sky/40 focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
 };
 ---
 
@@ -28,5 +33,10 @@ const siteHeader = {
     <AnchorMark class={siteHeader.anchor} id="header-anchor" outline={false} />
     <LogoText class={siteHeader.logo} label={messages.church} name="El Ancla" />
   </a>
-  <LanguageSwitcher current={locale} label={messages.language} links={languageLinks} />
+  <div class={siteHeader.actions}>
+    <a class={siteHeader.myChallenge} href={localizePath('/mi-desafio', locale)}>
+      {messages.participant.myChallenge}
+    </a>
+    <LanguageSwitcher current={locale} label={messages.language} links={languageLinks} />
+  </div>
 </header>
