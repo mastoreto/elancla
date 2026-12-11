@@ -24,3 +24,24 @@ export async function pickDate(page: Page, trigger: Locator, value: string): Pro
   }
   await panel.waitFor({ state: "detached" });
 }
+
+/** Picks a `yyyy-MM-dd` start and end in a range picker; the end must be in the next 2 months. */
+export async function pickDateRange(
+  page: Page,
+  trigger: Locator,
+  startsOn: string,
+  endsOn: string,
+): Promise<void> {
+  await trigger.click();
+  const panel = page.locator('[data-slot="popover-content"][data-state="open"]');
+  const [year, month] = startsOn.split("-").map(Number);
+  await panel.getByRole("combobox", { name: "Elegir el año" }).first().selectOption(String(year));
+  await panel
+    .getByRole("combobox", { name: "Elegir el mes" })
+    .first()
+    .selectOption(String(month - 1));
+  for (const day of [startsOn, endsOn]) {
+    await panel.locator(`[data-day="${day}"]:not([data-outside]) button`).click();
+  }
+  await panel.waitFor({ state: "detached" });
+}

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { DESAFIO_URL, E2E_USERS, expect, login, test, WEB_URL } from "./support";
+import { DESAFIO_URL, E2E_USERS, expect, login, pickDateRange, test, WEB_URL } from "./support";
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
 const TEST_TIMEOUT_MS = 120_000;
@@ -24,8 +24,12 @@ async function createEdition(page: Page): Promise<void> {
   await page.goto(CHALLENGES_ROUTE);
   await page.getByTestId("challenge-edition-new").click();
   await page.locator("#challenge-edition-year").fill(YEAR);
-  await page.locator("#challenge-edition-starts").fill(`${YEAR}-01-13`);
-  await page.locator("#challenge-edition-ends").fill(`${YEAR}-01-23`);
+  await pickDateRange(
+    page,
+    page.locator("#challenge-edition-dates"),
+    `${YEAR}-01-13`,
+    `${YEAR}-01-23`,
+  );
   await page.getByRole("tab", { name: "Textos" }).click();
   await page.locator("#challenge-edition-title-es").fill(EDITION_TITLE);
   await page.getByTestId("challenge-edition-save").click();

@@ -1,5 +1,13 @@
 import type { Browser, Page } from "@playwright/test";
-import { DESAFIO_URL, E2E_USERS, expect, latestMailTo, login, test } from "./support";
+import {
+  DESAFIO_URL,
+  E2E_USERS,
+  expect,
+  latestMailTo,
+  login,
+  pickDateRange,
+  test,
+} from "./support";
 
 /*
  * A participant of the summer challenge (D-62 to D-64), end to end: the CRM publishes a devotional
@@ -58,8 +66,12 @@ async function createEdition(page: Page): Promise<void> {
   for (let attempt = 0; attempt < YEARS; attempt++) {
     const year = String(FIRST_YEAR + ((start + attempt) % YEARS));
     await page.locator("#challenge-edition-year").fill(year);
-    await page.locator("#challenge-edition-starts").fill(`${year}-01-04`);
-    await page.locator("#challenge-edition-ends").fill(`${year}-02-28`);
+    await pickDateRange(
+      page,
+      page.locator("#challenge-edition-dates"),
+      `${year}-01-04`,
+      `${year}-02-28`,
+    );
     await page.getByTestId("challenge-edition-save").click();
     const saved = page.getByText("Edición guardada");
     const taken = page.getByText(YEAR_TAKEN);
