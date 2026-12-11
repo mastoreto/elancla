@@ -52,7 +52,9 @@ async function createEdition(page: Page): Promise<void> {
   const start = Date.now() % YEARS;
   await page.goto(CHALLENGES_ROUTE);
   await page.getByTestId("challenge-edition-new").click();
+  await page.getByRole("tab", { name: "Textos" }).click();
   await page.locator("#challenge-edition-title-es").fill(EDITION_TITLE);
+  await page.getByRole("tab", { name: "General" }).click();
   for (let attempt = 0; attempt < YEARS; attempt++) {
     const year = String(FIRST_YEAR + ((start + attempt) % YEARS));
     await page.locator("#challenge-edition-year").fill(year);

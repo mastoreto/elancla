@@ -26,6 +26,7 @@ async function createEdition(page: Page): Promise<void> {
   await page.locator("#challenge-edition-year").fill(YEAR);
   await page.locator("#challenge-edition-starts").fill(`${YEAR}-01-13`);
   await page.locator("#challenge-edition-ends").fill(`${YEAR}-01-23`);
+  await page.getByRole("tab", { name: "Textos" }).click();
   await page.locator("#challenge-edition-title-es").fill(EDITION_TITLE);
   await page.getByTestId("challenge-edition-save").click();
   await expect(page.getByText("Edición guardada")).toBeVisible();
