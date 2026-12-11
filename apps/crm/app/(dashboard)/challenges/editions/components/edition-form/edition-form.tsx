@@ -46,6 +46,7 @@ import {
   validateEditionForm,
 } from "../../utils/editionFormValues";
 import { BadgeField } from "../badge-field";
+import { EditionDatesField } from "../edition-dates-field";
 import { ReadingsEditor } from "../readings-editor";
 
 const editionFormChallengesPage = {
@@ -126,7 +127,7 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
       {tab === "general" ? (
         <BoardFormCard subtitle="El año, las fechas y la portada de la edición." title="Edición">
           <BoardFormSections>
-            <BoardFormRow columns={3}>
+            <BoardFormRow columns={2}>
               <BoardInput
                 disabled={!canEdit}
                 error={shown.year}
@@ -137,23 +138,13 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
                 type="number"
                 value={values.year}
               />
-              <BoardInput
+              <EditionDatesField
                 disabled={!canEdit}
-                error={shown.startsOn}
-                id="challenge-edition-starts"
-                label="Empieza"
-                onChange={(event) => update({ startsOn: event.target.value })}
-                type="date"
-                value={values.startsOn}
-              />
-              <BoardInput
-                disabled={!canEdit}
-                error={shown.endsOn}
-                id="challenge-edition-ends"
-                label="Termina"
-                onChange={(event) => update({ endsOn: event.target.value })}
-                type="date"
-                value={values.endsOn}
+                error={shown.startsOn ?? shown.endsOn}
+                endsOn={values.endsOn}
+                id="challenge-edition-dates"
+                onChange={update}
+                startsOn={values.startsOn}
               />
             </BoardFormRow>
             <CoverField
