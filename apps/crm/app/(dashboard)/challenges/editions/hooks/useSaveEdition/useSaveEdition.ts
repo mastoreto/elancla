@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { challengesApiClient } from "@/lib/api/challengesApiClient";
 import { getChurchRoutePath } from "@/lib/church";
 import { describeChallengeFailure } from "../../../lib/describeChallengeFailure";
-import { type ChallengeTab, challengeTabQuery } from "../../../utils/challengeTab";
 
 const FALLBACK_MESSAGE = "No se pudo guardar la edición. Revisa tu conexión.";
 
@@ -20,8 +19,8 @@ interface UseSaveEdition {
   ) => Promise<void>;
 }
 
-/** Saves the edition and goes to the challenge with it selected, on `returnTab`. */
-export function useSaveEdition(returnTab: ChallengeTab = "lecturas"): UseSaveEdition {
+/** Saves the edition and goes back to the editions list. */
+export function useSaveEdition(): UseSaveEdition {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -41,9 +40,8 @@ export function useSaveEdition(returnTab: ChallengeTab = "lecturas"): UseSaveEdi
         toast.error(await describeChallengeFailure(response));
         return;
       }
-      const edition = await response.json();
       toast.success("Edición guardada");
-      router.push(`${getChurchRoutePath("challenges")}${challengeTabQuery(edition.id, returnTab)}`);
+      router.push(getChurchRoutePath("challenges", "editions"));
       router.refresh();
     } catch {
       toast.error(FALLBACK_MESSAGE);

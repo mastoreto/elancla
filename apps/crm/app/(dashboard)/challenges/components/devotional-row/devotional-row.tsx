@@ -4,6 +4,7 @@ import { BoardTableRow, boardTableRowLinkClass } from "@/components/dashboard/bo
 import { EditorialStatePills } from "@/components/editorial/editorial-state-pills";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
+import { formatReleaseAt } from "../../utils/formatReleaseAt";
 
 /** Shared by the table head and every row so the columns stay aligned. */
 export const DEVOTIONALS_TABLE_COLUMNS =
@@ -21,15 +22,6 @@ interface DevotionalRowProps {
   devotional: ChallengeDevotionalListItemDto;
   authorName: string | null;
   timezone: string;
-}
-
-function formatReleaseAt(releaseAt: string | null, timezone: string): string {
-  if (!releaseAt) return "—";
-  return new Intl.DateTimeFormat("es", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  }).format(new Date(releaseAt));
 }
 
 /** One devotional of the edition: day, title, author, when it goes out and its state. */

@@ -29,7 +29,7 @@ export interface EditionFormValues {
   /** What the badge field shows: the uploaded file's name, or "Insignia actual". */
   badgeFileName: string;
   reminderDefaultHour: number;
-  /** Kept as loaded; the form to change them comes with the edition editor. */
+  /** How the days go out and at what hour (church time zone). */
   releaseMode: ChallengeReleaseMode;
   releaseHour: number;
   translations: Record<string, EditionTranslationValues>;

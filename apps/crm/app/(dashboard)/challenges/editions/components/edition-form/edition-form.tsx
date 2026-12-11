@@ -45,31 +45,25 @@ import {
   toEditionFormValues,
   validateEditionForm,
 } from "../../utils/editionFormValues";
+import { buildHourOptions } from "../../utils/hourOptions";
 import { BadgeField } from "../badge-field";
 import { EditionDatesField } from "../edition-dates-field";
 import { ReadingsEditor } from "../readings-editor";
+import { ReleaseSettingsField } from "../release-settings-field";
 
 const editionFormChallengesPage = {
   container: cn("flex flex-col gap-[18px]"),
 };
 
-const REMINDER_HOUR_OPTIONS = Array.from(
-  { length: CHALLENGE_REMINDER_HOUR_MAX + 1 },
-  (_, hour) => ({
-    value: String(hour),
-    label: `${String(hour).padStart(2, "0")}:00`,
-  }),
-);
+const REMINDER_HOUR_OPTIONS = buildHourOptions(CHALLENGE_REMINDER_HOUR_MAX);
 
 interface EditionFormProps {
   edition: ChallengeEditionDto | null;
   site: ChallengeSite;
-  /** Inside the challenge's Configuración tab: no way back, and saving stays on the tab. */
-  embedded?: boolean;
 }
 
 /** Creates or edits an edition: year, dates, texts by language, readings, cover and badge. */
-export function EditionForm({ edition, site, embedded = false }: EditionFormProps) {
+export function EditionForm({ edition, site }: EditionFormProps) {
   const access = useAccess();
   const canEdit = can(
     access,
@@ -81,7 +75,7 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
   const [activeLocale, setActiveLocale] = useState(site.defaultLocale);
   const [showErrors, setShowErrors] = useState(false);
   const [tab, setTab] = useState<EditionFormTab>("general");
-  const { busy, save } = useSaveEdition(embedded ? "configuracion" : "lecturas");
+  const { busy, save } = useSaveEdition();
   const deletion = useDeleteEdition();
   const errors = validateEditionForm(values, site.defaultLocale);
   const shown = showErrors ? errors : {};
@@ -125,7 +119,10 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
         value={tab}
       />
       {tab === "general" ? (
-        <BoardFormCard subtitle="El año, las fechas y la portada de la edición." title="Edición">
+        <BoardFormCard
+          subtitle="El año, las fechas, cómo se libera el contenido y la portada."
+          title="Edición"
+        >
           <BoardFormSections>
             <BoardFormRow columns={2}>
               <BoardInput
@@ -147,6 +144,14 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
                 startsOn={values.startsOn}
               />
             </BoardFormRow>
+            <ReleaseSettingsField
+              disabled={!canEdit}
+              hour={values.releaseHour}
+              mode={values.releaseMode}
+              onHourChange={(releaseHour) => update({ releaseHour })}
+              onModeChange={(releaseMode) => update({ releaseMode })}
+              timezone={site.timezone}
+            />
             <CoverField
               id="challenge-edition-cover"
               coverAlt={values.coverAlt}
@@ -256,15 +261,13 @@ export function EditionForm({ edition, site, embedded = false }: EditionFormProp
         </BoardFormCard>
       ) : null}
       <BoardFormFooter>
-        {embedded ? null : (
-          <BoardButton href={getChurchRoutePath("challenges")} variant="ghost">
-            Volver
-          </BoardButton>
-        )}
+        <BoardButton href={getChurchRoutePath("challenges", "editions")} variant="ghost">
+          Volver
+        </BoardButton>
         {edition && edition.devotionalCount === 0 && can(access, PERMISSIONS.challenges.delete) ? (
           <BoardConfirmDialog
-            description="La edición se borra para siempre. Solo se puede borrar una edición sin devocionales."
-            onConfirm={() => void deletion.remove(edition.id)}
+            description="La edición se borra para siempre. Solo se puede borrar una edición sin contenido."
+            onConfirm={() => void deletion.remove(edition.id, { goToList: true })}
             title="Eliminar la edición"
             trigger={
               <BoardButton disabled={deletion.busy} variant="outline">

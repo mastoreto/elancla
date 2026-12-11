@@ -22,4 +22,18 @@ describe("sidebar navigation", () => {
       });
     }
   });
+
+  test("the summer challenge is a group whose Resumen only matches its own page", () => {
+    const group = navigationSections
+      .flatMap((section) => section.items)
+      .find((item) => item.type === "group" && item.id === "challenge");
+    if (group?.type !== "group") throw new Error("The challenge group is missing");
+    expect(group.items.map((item) => item.title)).toEqual([
+      "Resumen",
+      "Ediciones",
+      "Contenido del día",
+      "Participantes",
+    ]);
+    expect(group.items.filter((item) => item.exact).map((item) => item.title)).toEqual(["Resumen"]);
+  });
 });
