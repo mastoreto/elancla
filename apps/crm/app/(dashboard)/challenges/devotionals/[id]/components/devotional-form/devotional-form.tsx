@@ -163,7 +163,7 @@ export function DevotionalForm({ devotionalId, status, site, authors }: Devotion
         values={values}
       />
       <BoardFormFooter>
-        <BoardButton href={getChurchRoutePath("challenges")} variant="ghost">
+        <BoardButton href={getChurchRoutePath("challenges", "content")} variant="ghost">
           Volver
         </BoardButton>
         {can(access, PERMISSIONS.challenges.delete) && !status.live ? (

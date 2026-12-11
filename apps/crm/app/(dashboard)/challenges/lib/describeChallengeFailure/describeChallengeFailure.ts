@@ -9,6 +9,7 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   edition_year_taken: "Ya hay una edición para ese año.",
   edition_in_use: "La edición todavía tiene devocionales. Bórralos antes de borrar la edición.",
   active_edition_conflict: "Otra persona activó una edición al mismo tiempo. Recarga la página.",
+  end_not_later: "La nueva fecha de fin tiene que ser posterior a la actual.",
   invalid_media: "La imagen ya no está disponible. Súbela de nuevo.",
 };
 

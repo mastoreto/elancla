@@ -28,7 +28,7 @@ export function useDeleteDevotional(devotionalId: string): UseDeleteDevotional {
         return;
       }
       toast.success("Devocional eliminado");
-      router.push(getChurchRoutePath("challenges"));
+      router.push(getChurchRoutePath("challenges", "content"));
       router.refresh();
     } catch {
       toast.error("No se pudo eliminar el devocional. Revisa tu conexión.");

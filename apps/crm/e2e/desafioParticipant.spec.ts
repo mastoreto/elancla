@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 import {
   DESAFIO_URL,
   E2E_USERS,
@@ -16,6 +16,9 @@ import {
  */
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
+const EDITIONS_ROUTE = `${CHALLENGES_ROUTE}/editions`;
+const CONTENT_ROUTE = `${CHALLENGES_ROUTE}/content`;
+const PARTICIPANTS_ROUTE = `${CHALLENGES_ROUTE}/participants`;
 const TEST_TIMEOUT_MS = 180_000;
 /** The challenge site caches the edition for a moment (SITE_CONFIG_TTL_MS). */
 const SITE_POLL_TIMEOUT_MS = 20_000;
@@ -55,11 +58,26 @@ async function fillQuiz(page: Page): Promise<void> {
   }
 }
 
+function editionRow(page: Page): Locator {
+  return page.getByTestId("challenge-edition-row").filter({ hasText: EDITION_TITLE });
+}
+
+/** Picks an action of the edition's ⋯ menu; the confirmation dialog (if any) is left open. */
+async function chooseEditionAction(page: Page, testId: string): Promise<void> {
+  await editionRow(page).getByTestId("challenge-edition-actions").click();
+  await page.getByTestId(testId).click();
+}
+
 /** Creates the edition in the first free year of the range, starting from a random one. */
 async function createEdition(page: Page): Promise<void> {
   const start = Date.now() % YEARS;
-  await page.goto(CHALLENGES_ROUTE);
+  await page.goto(EDITIONS_ROUTE);
   await page.getByTestId("challenge-edition-new").click();
+  // Everything is released at the start, which is long past, so the content is out once published.
+  await page
+    .getByRole("group", { name: "Liberación del contenido" })
+    .getByRole("button", { name: "Todos al inicio" })
+    .click();
   await page.getByRole("tab", { name: "Textos" }).click();
   await page.locator("#challenge-edition-title-es").fill(EDITION_TITLE);
   await page.getByRole("tab", { name: "General" }).click();
@@ -76,7 +94,10 @@ async function createEdition(page: Page): Promise<void> {
     const saved = page.getByText("Edición guardada");
     const taken = page.getByText(YEAR_TAKEN);
     await expect(saved.or(taken).first()).toBeVisible();
-    if (await saved.isVisible()) return;
+    if (await saved.isVisible()) {
+      await expect(editionRow(page)).toBeVisible();
+      return;
+    }
     await taken.first().waitFor({ state: "hidden" });
   }
   throw new Error("Every e2e year already has an edition: reset the test database.");
@@ -88,11 +109,10 @@ async function adminPage(browser: Browser): Promise<Page> {
   return page;
 }
 
-async function openParticipantsTab(page: Page): Promise<void> {
-  await page.goto(CHALLENGES_ROUTE);
-  await page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }).click();
-  await page.getByRole("tab", { name: "Participantes" }).click();
-  await expect(page).toHaveURL(/tab=participantes/);
+/** The participants page opens on the active edition, the one this spec keeps active. */
+async function openParticipants(page: Page): Promise<void> {
+  await page.goto(PARTICIPANTS_ROUTE);
+  await expect(page.getByTestId("challenge-participants")).toBeVisible();
 }
 
 test.describe.configure({ mode: "serial" });
@@ -102,10 +122,13 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
   await login(page, E2E_USERS.admin);
   await createEdition(page);
 
-  await page.getByTestId("challenge-edition-activate").click();
-  await page.getByRole("button", { name: "Activar", exact: true }).click();
+  await chooseEditionAction(page, "challenge-edition-activate");
+  await page.getByRole("dialog").getByRole("button", { name: "Activar", exact: true }).click();
   await expect(page.getByText("Edición activada en el sitio")).toBeVisible();
+  await expect(editionRow(page).getByTestId("challenge-edition-status")).toHaveText("Activa");
 
+  // The content page opens on the active edition.
+  await page.goto(CONTENT_ROUTE);
   await page.getByTestId("challenge-devotional-new").click();
   await page.locator("#new-devotional-title").fill(DEVOTIONAL_TITLE);
   await page.getByRole("button", { name: "Crear devocional" }).click();
@@ -204,7 +227,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
 
   // The CRM lists the registered participant with their progress.
   const crm = await adminPage(browser);
-  await openParticipantsTab(crm);
+  await openParticipants(crm);
   const row = crm.getByTestId("challenge-participant-row").filter({ hasText: PARTICIPANT_EMAIL });
   await expect(row).toContainText("Completó");
 
@@ -216,15 +239,14 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   );
   await expect(page.getByTestId("my-challenge-registered")).toBeHidden();
   await expect(page.getByTestId("my-challenge-days-read")).toHaveText("0 de 1");
-  await openParticipantsTab(crm);
+  await openParticipants(crm);
   await expect(row).toHaveCount(0);
 });
 
 test("the edition is deactivated so the other specs start clean", async ({ page }) => {
   await login(page, E2E_USERS.admin);
-  await page.goto(CHALLENGES_ROUTE);
-  await page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }).click();
-  await page.getByTestId("challenge-edition-activate").click();
-  await page.getByRole("button", { name: "Desactivar", exact: true }).click();
+  await page.goto(EDITIONS_ROUTE);
+  await chooseEditionAction(page, "challenge-edition-pause");
+  await page.getByRole("dialog").getByRole("button", { name: "Pausar", exact: true }).click();
   await expect(page.getByText("El sitio quedó sin edición activa")).toBeVisible();
 });

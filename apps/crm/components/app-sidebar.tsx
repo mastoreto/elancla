@@ -3,8 +3,10 @@
 import type { Permission } from "@ancla/contracts";
 import {
   ArrowLeftRight,
+  BookOpenText,
   Boxes,
   CalendarDays,
+  CalendarRange,
   ChevronRight,
   FileBarChart2,
   FileText,
@@ -53,6 +55,7 @@ import {
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { type AccessSnapshot, canAny } from "@/lib/authz/can";
 import {
+  CHALLENGE_PARTICIPANTS_ROUTE_PERMISSIONS,
   PAGES_ROUTE_PERMISSIONS,
   PEOPLE_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
@@ -91,6 +94,8 @@ type NavigationGroupItem = {
     icon: NavigationIcon;
     requires: Requires;
     soon?: boolean;
+    /** Active only on its own page, not on the pages nested under it. */
+    exact?: boolean;
   }[];
 };
 
@@ -252,11 +257,37 @@ export const navigationSections: NavigationSection[] = [
         requires: ROUTE_PERMISSIONS.calendar,
       },
       {
-        type: "link",
+        type: "group",
+        id: "challenge",
         title: "Desafío de verano",
-        url: getChurchRoutePath("challenges"),
         icon: Sun,
-        requires: ROUTE_PERMISSIONS.challenges,
+        items: [
+          {
+            title: "Resumen",
+            url: getChurchRoutePath("challenges"),
+            icon: LayoutDashboard,
+            requires: ROUTE_PERMISSIONS.challenges,
+            exact: true,
+          },
+          {
+            title: "Ediciones",
+            url: getChurchRoutePath("challenges", "editions"),
+            icon: CalendarRange,
+            requires: ROUTE_PERMISSIONS.challenges,
+          },
+          {
+            title: "Contenido del día",
+            url: getChurchRoutePath("challenges", "content"),
+            icon: BookOpenText,
+            requires: ROUTE_PERMISSIONS.challenges,
+          },
+          {
+            title: "Participantes",
+            url: getChurchRoutePath("challenges", "participants"),
+            icon: Users,
+            requires: CHALLENGE_PARTICIPANTS_ROUTE_PERMISSIONS,
+          },
+        ],
       },
       {
         type: "group",
@@ -420,7 +451,7 @@ function isNavigationItemActive(pathname: string, url: string | null, exact = fa
 }
 
 function isNavigationGroupActive(pathname: string, item: NavigationGroupItem): boolean {
-  return item.items.some((subItem) => isNavigationItemActive(pathname, subItem.url));
+  return item.items.some((subItem) => isNavigationItemActive(pathname, subItem.url, subItem.exact));
 }
 
 function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname: string }) {
@@ -465,7 +496,7 @@ function NavigationGroup({ item, pathname }: { item: NavigationGroupItem; pathna
                   <SidebarMenuSubButton
                     asChild={true}
                     className={appSidebarSharedPage.subButton}
-                    isActive={isNavigationItemActive(pathname, subItem.url)}
+                    isActive={isNavigationItemActive(pathname, subItem.url, subItem.exact)}
                   >
                     <Link href={subItem.url}>
                       <subItem.icon className="size-4" />

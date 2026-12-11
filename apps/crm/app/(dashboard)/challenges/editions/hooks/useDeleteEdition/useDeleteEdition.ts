@@ -9,15 +9,16 @@ import { describeChallengeFailure } from "../../../lib/describeChallengeFailure"
 
 interface UseDeleteEdition {
   busy: boolean;
-  remove: (id: string) => Promise<void>;
+  /** `goToList` leaves the page (the edit page); the list refreshes in place. */
+  remove: (id: string, options?: { goToList?: boolean }) => Promise<void>;
 }
 
-/** Deletes an edition without devotionals and goes back to the list. */
+/** Deletes an edition without content; from the editor it goes back to the editions list. */
 export function useDeleteEdition(): UseDeleteEdition {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  async function remove(id: string): Promise<void> {
+  async function remove(id: string, options: { goToList?: boolean } = {}): Promise<void> {
     setBusy(true);
     try {
       const response = await challengesApiClient.challenges.editions[":id"].$delete({
@@ -28,7 +29,7 @@ export function useDeleteEdition(): UseDeleteEdition {
         return;
       }
       toast.success("Edición eliminada");
-      router.push(getChurchRoutePath("challenges"));
+      if (options.goToList) router.push(getChurchRoutePath("challenges", "editions"));
       router.refresh();
     } catch {
       toast.error("No se pudo eliminar la edición. Revisa tu conexión.");
