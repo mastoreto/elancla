@@ -4,6 +4,22 @@ import type { createFixtures } from "./fixtures";
 
 type Fixtures = ReturnType<typeof createFixtures>;
 
+const CHURCH_TIMEZONE = "America/Montevideo";
+const MS_PER_DAY = 86_400_000;
+
+/** The date (`YYYY-MM-DD`) on the church's wall clock, `offsetDays` from today. */
+export const churchDay = (offsetDays: number): string =>
+  new Date(Date.now() + offsetDays * MS_PER_DAY).toLocaleDateString("en-CA", {
+    timeZone: CHURCH_TIMEZONE,
+  });
+
+interface EditionOptions {
+  /** `YYYY-MM-DD`; defaults to the 13th of January of the year. */
+  startsOn?: string;
+  releaseMode?: "DAILY" | "ALL_AT_START";
+  releaseHour?: number;
+}
+
 const doc = (text: string) => ({
   type: "doc",
   content: [{ type: "paragraph", content: [{ type: "text", text }] }],
@@ -41,12 +57,18 @@ export async function createChallengeWorld(fixtures: Fixtures) {
     },
   });
 
-  async function createEdition(year: number, isActive: boolean) {
+  async function createEdition(
+    year: number,
+    isActive: boolean,
+    options: EditionOptions = {},
+  ) {
     return db.challengeEdition.create({
       data: {
         organizationId: organization.id,
         year,
-        startsOn: new Date(`${year}-01-13T00:00:00Z`),
+        startsOn: new Date(`${options.startsOn ?? `${year}-01-13`}T00:00:00Z`),
+        releaseMode: options.releaseMode ?? "ALL_AT_START",
+        releaseHour: options.releaseHour ?? 0,
         endsOn: new Date(`${year}-01-23T00:00:00Z`),
         readings: [
           {
@@ -56,6 +78,7 @@ export async function createChallengeWorld(fixtures: Fixtures) {
           },
         ],
         isActive,
+        firstActivatedAt: isActive ? new Date() : null,
         translations: {
           create: [{ locale: "es", title: `Efesios ${year}` }],
         },
@@ -67,7 +90,6 @@ export async function createChallengeWorld(fixtures: Fixtures) {
     editionId: string;
     day: number;
     slug: string;
-    publishAt: string;
     state?: "PUBLISHED" | "PAUSED";
     english?: boolean;
   }): Promise<string> {
@@ -101,7 +123,6 @@ export async function createChallengeWorld(fixtures: Fixtures) {
           day: spec.day,
           passage: { book: "Eph", chapter: spec.day },
           authorProfileId: author.id,
-          publishAt: spec.publishAt,
         },
         authorId: user.id,
         publishedAt: new Date(),

@@ -3,6 +3,7 @@ import { NotFoundError } from "../../../../core/errors";
 import { pickLocalizedValue } from "../../domain";
 import {
   devotionalReadingMinutes,
+  EMPTY_BODY,
   toPublicBlogBody,
   toPublicDevotionalAuthorDto,
   toPublicDevotionalSummaryDto,
@@ -66,7 +67,7 @@ export async function getPublicDevotional(
     ...summary,
     slug: entry.translation.slug,
     readingMinutes: devotionalReadingMinutes(entry),
-    body: toPublicBlogBody(entry.translation.body, figures),
+    body: toPublicBlogBody(entry.translation.body ?? EMPTY_BODY, figures),
     quiz: entry.translation.quiz ?? null,
     seoDescription: entry.translation.seoDescription ?? null,
     author: {

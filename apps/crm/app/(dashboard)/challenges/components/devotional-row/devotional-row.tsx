@@ -23,13 +23,13 @@ interface DevotionalRowProps {
   timezone: string;
 }
 
-function formatPublishAt(publishAt: string | null, timezone: string): string {
-  if (!publishAt) return "—";
+function formatReleaseAt(releaseAt: string | null, timezone: string): string {
+  if (!releaseAt) return "—";
   return new Intl.DateTimeFormat("es", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: timezone,
-  }).format(new Date(publishAt));
+  }).format(new Date(releaseAt));
 }
 
 /** One devotional of the edition: day, title, author, when it goes out and its state. */
@@ -48,7 +48,7 @@ export function DevotionalRow({ devotional, authorName, timezone }: DevotionalRo
       </Link>
       <span className={devotionalRowChallengesPage.muted}>{authorName ?? "—"}</span>
       <span className={devotionalRowChallengesPage.muted}>
-        {formatPublishAt(devotional.publishAt, timezone)}
+        {formatReleaseAt(devotional.releaseAt, timezone)}
       </span>
       <EditorialStatePills live={devotional.live} working={devotional.working} />
     </BoardTableRow>

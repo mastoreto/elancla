@@ -8,15 +8,13 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import {
   type ChallengeWorld,
+  churchDay,
   createChallengeWorld,
 } from "../../../test/support/challengeWorld";
 import { createFixtures } from "../../../test/support/fixtures";
 
 const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
-const MS_PER_DAY = 86_400_000;
-const daysFromNow = (days: number) =>
-  new Date(Date.now() + days * MS_PER_DAY).toISOString();
 
 let world: ChallengeWorld;
 let activeId = "";
@@ -29,39 +27,37 @@ const get = (path: string, key = world.challengeKey) =>
 beforeAll(async () => {
   world = await createChallengeWorld(fixtures);
   const past = await world.createEdition(2025, false);
-  const active = await world.createEdition(2026, true);
+  const active = await world.createEdition(2026, true, {
+    startsOn: churchDay(-1),
+    releaseMode: "DAILY",
+  });
   activeId = active.id;
   await world.createDevotional({
     editionId: active.id,
     day: 2,
     slug: "volver",
-    publishAt: daysFromNow(-1),
   });
   await world.createDevotional({
     editionId: active.id,
     day: 1,
     slug: "gracia",
-    publishAt: daysFromNow(-2),
     english: true,
   });
   await world.createDevotional({
     editionId: active.id,
     day: 3,
     slug: "manana",
-    publishAt: daysFromNow(2),
   });
   await world.createDevotional({
     editionId: active.id,
     day: 4,
     slug: "pausado",
-    publishAt: daysFromNow(-1),
     state: "PAUSED",
   });
   await world.createDevotional({
     editionId: past.id,
     day: 1,
     slug: "viejo",
-    publishAt: daysFromNow(-400),
   });
 });
 

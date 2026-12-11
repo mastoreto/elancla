@@ -98,6 +98,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.challengeEdition.deleted]: "Edición del desafío eliminada",
   [AUDIT_ACTIONS.challengeEdition.activated]: "Edición del desafío activada",
   [AUDIT_ACTIONS.challengeEdition.deactivated]: "Edición del desafío desactivada",
+  [AUDIT_ACTIONS.challengeEdition.extended]: "Edición del desafío extendida",
   [AUDIT_ACTIONS.challengeDevotional.created]: "Devocional creado",
   [AUDIT_ACTIONS.challengeDevotional.deleted]: "Devocional eliminado",
   [AUDIT_ACTIONS.challengeDevotional.imported]: "Devocional importado de Sanity",

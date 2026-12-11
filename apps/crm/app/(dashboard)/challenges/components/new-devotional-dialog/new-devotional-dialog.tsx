@@ -29,7 +29,7 @@ export function NewDevotionalDialog({ editionId }: NewDevotionalDialogProps) {
   function submit(event: FormEvent): void {
     event.preventDefault();
     if (title.trim() === "") return;
-    void create({ editionId, title: title.trim() });
+    void create({ editionId, title: title.trim(), kind: "article" });
   }
 
   return (

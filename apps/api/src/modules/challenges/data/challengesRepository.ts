@@ -1,4 +1,7 @@
-import type { ChallengeEditionTranslation } from "@ancla/contracts";
+import type {
+  ChallengeEditionTranslation,
+  ChallengeReleaseMode,
+} from "@ancla/contracts";
 import { db, type Prisma } from "@ancla/db";
 import { forOrganization } from "../../../core/tenancy";
 
@@ -23,6 +26,8 @@ export interface EditionFields {
   coverAlt: string | null;
   badgeMediaId: string | null;
   reminderDefaultHour: number;
+  releaseMode: ChallengeReleaseMode;
+  releaseHour: number;
   translations: Record<string, ChallengeEditionTranslation>;
 }
 
@@ -137,6 +142,36 @@ export async function activateEdition(
     where: { id, organizationId },
     data: { isActive: true },
   });
+  // Only the first activation is recorded: it tells a paused edition from a draft.
+  await tx.challengeEdition.updateMany({
+    where: { id, organizationId, firstActivatedAt: null },
+    data: { firstActivatedAt: new Date() },
+  });
+}
+
+/** Moves the end date if nobody saved after `version`; `false` when stale. */
+export async function extendEditionIfVersion(
+  tx: Prisma.TransactionClient,
+  where: { id: string; organizationId: string; version: number },
+  endsOn: Date,
+): Promise<boolean> {
+  const { count } = await tx.challengeEdition.updateMany({
+    where,
+    data: { endsOn, version: { increment: 1 } },
+  });
+  return count > 0;
+}
+
+/** The church's time zone: "today" and the release hour are read on its wall clock. */
+export async function findOrganizationTimezone(
+  client: Client,
+  organizationId: string,
+): Promise<string> {
+  const organization = await client.organization.findUnique({
+    where: { id: organizationId },
+    select: { timezone: true },
+  });
+  return organization?.timezone ?? "UTC";
 }
 
 export interface DevotionalRow {

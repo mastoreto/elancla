@@ -3,11 +3,14 @@ import type {
   ChallengeDevotionalListItemDto,
 } from "@ancla/contracts";
 import { type RevisionRow, toRevisionSummaryDto } from "../../../editorial";
+import { type ReleaseEdition, releaseAt } from "../../domain";
 
 interface DevotionalListInput {
   id: string;
   editionId: string;
   defaultLocale: string;
+  edition: ReleaseEdition;
+  timezone: string;
   live: RevisionRow | null;
   working: RevisionRow | null;
 }
@@ -17,6 +20,8 @@ export function toChallengeDevotionalListItemDto({
   id,
   editionId,
   defaultLocale,
+  edition,
+  timezone,
   live,
   working,
 }: DevotionalListInput): ChallengeDevotionalListItemDto {
@@ -29,7 +34,10 @@ export function toChallengeDevotionalListItemDto({
     editionId,
     day: snapshot?.day ?? null,
     title: snapshot?.translations?.[defaultLocale]?.title ?? null,
-    publishAt: snapshot?.publishAt ?? null,
+    kind: snapshot?.kind ?? "article",
+    releaseAt: snapshot?.day
+      ? releaseAt(edition, snapshot.day, timezone).toISOString()
+      : null,
     authorProfileId: snapshot?.authorProfileId ?? null,
     live: live ? toRevisionSummaryDto(live) : null,
     working: working ? toRevisionSummaryDto(working) : null,

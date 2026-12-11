@@ -1,4 +1,5 @@
 import {
+  CHALLENGE_RELEASE_DEFAULT_HOUR,
   CHALLENGE_REMINDER_DEFAULT_HOUR,
   CHALLENGE_YEAR_MAX,
   CHALLENGE_YEAR_MIN,
@@ -49,6 +50,8 @@ export function toEditionFormValues(
     badgeMediaId: edition?.badgeMediaId ?? "",
     badgeFileName: edition?.badgeMediaId ? "Insignia actual" : "",
     reminderDefaultHour: edition?.reminderDefaultHour ?? CHALLENGE_REMINDER_DEFAULT_HOUR,
+    releaseMode: edition?.releaseMode ?? "DAILY",
+    releaseHour: edition?.releaseHour ?? CHALLENGE_RELEASE_DEFAULT_HOUR,
     translations: Object.fromEntries(
       locales.map((locale) => {
         const stored = edition?.translations[locale];
@@ -114,6 +117,8 @@ export function toEditionBody(values: EditionFormValues): CreateChallengeEdition
     coverAlt: trimmedOrNull(values.coverAlt),
     badgeMediaId: values.badgeMediaId === "" ? null : values.badgeMediaId,
     reminderDefaultHour: values.reminderDefaultHour,
+    releaseMode: values.releaseMode,
+    releaseHour: values.releaseHour,
     readings: values.readings.map((reading) => ({
       passage: toPassageInput(
         reading.passage,

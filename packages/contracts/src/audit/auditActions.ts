@@ -138,6 +138,7 @@ export const AUDIT_ACTIONS = {
     deleted: "challengeEdition.deleted",
     activated: "challengeEdition.activated",
     deactivated: "challengeEdition.deactivated",
+    extended: "challengeEdition.extended",
   },
   challengeDevotional: {
     created: "challengeDevotional.created",

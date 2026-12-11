@@ -5,7 +5,11 @@ import {
   CHALLENGE_BADGE_NAME_MAX_LENGTH,
   CHALLENGE_COVER_ALT_MAX_LENGTH,
   CHALLENGE_DESCRIPTION_MAX_LENGTH,
+  CHALLENGE_EDITION_STATUSES,
   CHALLENGE_READINGS_MAX_COUNT,
+  CHALLENGE_RELEASE_DEFAULT_HOUR,
+  CHALLENGE_RELEASE_HOUR_MAX,
+  CHALLENGE_RELEASE_MODES,
   CHALLENGE_REMINDER_DEFAULT_HOUR,
   CHALLENGE_REMINDER_HOUR_MAX,
   CHALLENGE_SEO_DESCRIPTION_MAX_LENGTH,
@@ -31,6 +35,12 @@ export const reminderHour = z
   .int()
   .min(0)
   .max(CHALLENGE_REMINDER_HOUR_MAX);
+
+export const releaseHour = z
+  .number()
+  .int()
+  .min(0)
+  .max(CHALLENGE_RELEASE_HOUR_MAX);
 
 const endsOnOrAfterStart = ({
   startsOn,
@@ -81,6 +91,10 @@ const editionFields = {
   badgeMediaId: z.uuid().nullable().default(null),
   /** When reminders go out for people who did not pick an hour (church time zone). */
   reminderDefaultHour: reminderHour.default(CHALLENGE_REMINDER_DEFAULT_HOUR),
+  /** How the days are released (see `releaseAt` in the API). */
+  releaseMode: z.enum(CHALLENGE_RELEASE_MODES).default("DAILY"),
+  /** The hour of day (church time zone) a day is released. */
+  releaseHour: releaseHour.default(CHALLENGE_RELEASE_DEFAULT_HOUR),
   translations: z
     .record(z.string().regex(LOCALE_PATTERN), challengeEditionTranslation)
     .refine((translations) => Object.keys(translations).length > 0, {
@@ -126,6 +140,10 @@ export const challengeEditionDto = z.strictObject({
   reminderDefaultHour: reminderHour,
   /** The one the challenge site shows (D-61): at most one per church. */
   isActive: z.boolean(),
+  releaseMode: z.enum(CHALLENGE_RELEASE_MODES),
+  releaseHour,
+  /** `live` (active), `finished` (ended), `paused` (was active once) or `draft` (never). */
+  status: z.enum(CHALLENGE_EDITION_STATUSES),
   version: z.number().int(),
   translations: z.record(z.string(), challengeEditionTranslation),
   devotionalCount: z.number().int().min(0),
@@ -143,4 +161,13 @@ export const setActiveChallengeEditionBody = z.strictObject({
 });
 export type SetActiveChallengeEditionBody = z.infer<
   typeof setActiveChallengeEditionBody
+>;
+
+/** `POST /challenges/editions/{id}/extend`: moves the end date later (never earlier). */
+export const extendChallengeEditionBody = z.strictObject({
+  endsOn: calendarDate,
+  version: z.number().int().min(1),
+});
+export type ExtendChallengeEditionBody = z.infer<
+  typeof extendChallengeEditionBody
 >;

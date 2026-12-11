@@ -21,3 +21,23 @@ export class DevotionalDayTakenError extends DomainError {
     super(`Day ${day} already has a published devotional in this edition`);
   }
 }
+
+/** A stand-alone quiz without questions in the church's default language (400). */
+export class DevotionalQuizRequiredError extends DomainError {
+  readonly status = 400;
+  readonly code = "quiz_required";
+
+  constructor(locale: string) {
+    super(`A quiz needs its questions in the default language (${locale})`);
+  }
+}
+
+/** The article a quiz is linked to is missing, is not an article or belongs to another edition. */
+export class InvalidLinkedDevotionalError extends DomainError {
+  readonly status = 400;
+  readonly code = "invalid_linked_devotional";
+
+  constructor() {
+    super("A quiz can only be linked to an article of the same edition");
+  }
+}

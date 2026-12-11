@@ -20,6 +20,27 @@ export const CHALLENGE_BADGE_NAME_MAX_LENGTH = 80;
 export const CHALLENGE_REMINDER_DEFAULT_HOUR = 7;
 export const CHALLENGE_REMINDER_HOUR_MAX = 23;
 
+/** DAILY releases day N on `startsOn + N - 1`; ALL_AT_START releases every day on `startsOn`. */
+export const CHALLENGE_RELEASE_MODES = ["DAILY", "ALL_AT_START"] as const;
+export type ChallengeReleaseMode = (typeof CHALLENGE_RELEASE_MODES)[number];
+/** The hour (0–23, church time zone) a day is released when the edition does not say otherwise. */
+export const CHALLENGE_RELEASE_DEFAULT_HOUR = 6;
+export const CHALLENGE_RELEASE_HOUR_MAX = 23;
+
+/** What the CRM shows of an edition's life; derived, never stored. */
+export const CHALLENGE_EDITION_STATUSES = [
+  "live",
+  "paused",
+  "draft",
+  "finished",
+] as const;
+export type ChallengeEditionStatus =
+  (typeof CHALLENGE_EDITION_STATUSES)[number];
+
+export const CHALLENGE_DEVOTIONAL_KINDS = ["article", "quiz"] as const;
+export type ChallengeDevotionalKind =
+  (typeof CHALLENGE_DEVOTIONAL_KINDS)[number];
+
 export const DEVOTIONAL_QUIZ_MIN_QUESTIONS = 2;
 export const DEVOTIONAL_QUIZ_MAX_QUESTIONS = 4;
 export const DEVOTIONAL_QUIZ_MIN_OPTIONS = 2;

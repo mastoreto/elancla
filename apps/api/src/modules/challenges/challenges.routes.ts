@@ -6,6 +6,7 @@ import {
   createChallengeDevotionalBody,
   createChallengeDevotionalResponse,
   createChallengeEditionBody,
+  extendChallengeEditionBody,
   PERMISSIONS,
   type Permission,
   setActiveChallengeEditionBody,
@@ -26,6 +27,7 @@ import {
   createEdition,
   deleteDevotional,
   deleteEdition,
+  extendEdition,
   listDevotionals,
   listEditions,
   setActiveEdition,
@@ -123,6 +125,26 @@ const setActiveRoute = createRoute({
   },
 });
 
+const extendEditionRoute = createRoute({
+  method: "post",
+  path: "/challenges/editions/{id}/extend",
+  tags: TAGS,
+  summary:
+    "Move the end date of an edition later (optimistic lock on `version`).",
+  middleware: can(PERMISSIONS.challenges.edit),
+  request: { params: idParams, ...jsonBody(extendChallengeEditionBody) },
+  responses: {
+    200: jsonResponse("The edition", challengeEditionDto),
+    400: problemResponse("The body is not valid"),
+    404: problemResponse("Not found"),
+    409: problemResponse("Stale version"),
+    422: problemResponse(
+      "The new end is not after the current one (end_not_later)",
+    ),
+    ...guardedResponses,
+  },
+});
+
 const listDevotionalsRoute = createRoute({
   method: "get",
   path: "/challenges/devotionals",
@@ -196,6 +218,16 @@ export const challengesRoutes = createRouter()
     await deleteEdition(asAuthenticated(c.get("ctx")), c.req.valid("param").id);
     return c.body(null, 204);
   })
+  .openapi(extendEditionRoute, async (c) =>
+    c.json(
+      await extendEdition(
+        asAuthenticated(c.get("ctx")),
+        c.req.valid("param").id,
+        c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
   .openapi(setActiveRoute, async (c) =>
     c.json(
       await setActiveEdition(
