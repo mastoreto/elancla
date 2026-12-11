@@ -15,6 +15,7 @@ export {
   type SermonEntry,
   type SermonPlatformData,
 } from "./buildSermonEntries";
+export { devotionalKindOf, findLinkedDevotional } from "./findLinkedDevotional";
 export {
   type PickedAnnouncementTranslation,
   pickAnnouncementTranslation,

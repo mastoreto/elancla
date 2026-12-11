@@ -100,6 +100,8 @@ export function initDevotionalActions(root: HTMLElement): void {
       showRead();
     } catch {
       if (error) error.hidden = false;
+      // A quiz day hides the button until it is answered: show it again so the save can be retried.
+      button.hidden = false;
     } finally {
       button.disabled = false;
       button.textContent = messages.markRead;

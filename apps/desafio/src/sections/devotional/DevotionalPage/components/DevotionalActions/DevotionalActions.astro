@@ -7,10 +7,12 @@ import { getMessages, type Locale, localizePath } from 'src/i18n';
 interface Props {
   day: number;
   quiz: DevotionalQuiz | null;
+  /** A quiz day is completed by answering: there is no body to mark as read. */
+  kind?: 'article' | 'quiz';
   locale: Locale;
 }
 
-const { day, quiz, locale } = Astro.props;
+const { day, quiz, kind = 'article', locale } = Astro.props;
 const messages = getMessages(locale).participant;
 // What the script writes; the rest of the copy is already in the markup.
 const scriptMessages = {
@@ -91,7 +93,13 @@ const devotionalActions = {
     )
   }
   <div class={devotionalActions.actions}>
-    <button class={devotionalActions.button} data-mark-read data-testid="devotional-mark-read" type="button">
+    <button
+      class={devotionalActions.button}
+      data-mark-read
+      data-testid="devotional-mark-read"
+      hidden={kind === 'quiz'}
+      type="button"
+    >
       {messages.markRead}
     </button>
     <p class={devotionalActions.status} data-read-status data-testid="devotional-read-status" hidden>

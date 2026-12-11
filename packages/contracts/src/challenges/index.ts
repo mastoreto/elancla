@@ -98,12 +98,14 @@ export {
   type PublicDevotionalAuthorDto,
   type PublicDevotionalDto,
   type PublicDevotionalSummaryDto,
+  type PublicLinkedDevotionalDto,
   publicChallengeDto,
   publicChallengeEditionDto,
   publicChallengeQuery,
   publicDevotionalAuthorDto,
   publicDevotionalDto,
   publicDevotionalSummaryDto,
+  publicLinkedDevotionalDto,
 } from "./publicChallengeDto";
 export {
   type DeletePushSubscriptionBody,

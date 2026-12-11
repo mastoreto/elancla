@@ -32,16 +32,18 @@ beforeAll(async () => {
     releaseMode: "DAILY",
   });
   activeId = active.id;
-  await world.createDevotional({
-    editionId: active.id,
-    day: 2,
-    slug: "volver",
-  });
-  await world.createDevotional({
+  const article = await world.createDevotional({
     editionId: active.id,
     day: 1,
     slug: "gracia",
     english: true,
+  });
+  await world.createDevotional({
+    editionId: active.id,
+    day: 2,
+    slug: "volver",
+    kind: "quiz",
+    linkedDevotionalId: article,
   });
   await world.createDevotional({
     editionId: active.id,
@@ -88,6 +90,39 @@ describe("challenge public routes (D-60, D-61)", () => {
     ]);
     expect(body.devotionals[0]?.author.name).toBe("Stella Hansen");
     expect(body.devotionals[0]?.readingMinutes).toBe(1);
+  });
+
+  test("a quiz day shows its kind, and the quiz and its article point at each other", async () => {
+    const body = publicChallengeDto.parse(
+      await (await get("/challenge")).json(),
+    );
+    const [article, quiz] = body.devotionals;
+    expect(article?.kind).toBe("article");
+    expect(article?.linkedDevotional).toEqual({
+      kind: "quiz",
+      day: 2,
+      slug: "volver",
+      title: "Devocional volver",
+    });
+    expect(quiz?.kind).toBe("quiz");
+    expect(quiz?.hasQuiz).toBe(true);
+    expect(quiz?.readingMinutes).toBeNull();
+    expect(quiz?.linkedDevotional?.slug).toBe("gracia");
+    expect(body.devotionals[2]?.linkedDevotional).toBeNull();
+  });
+
+  test("a quiz is served without body, linked to its article", async () => {
+    const res = await get("/challenge/devotionals/volver");
+    expect(res.status).toBe(200);
+    const body = publicDevotionalDto.parse(await res.json());
+    expect(body.kind).toBe("quiz");
+    expect(body.body).toBeNull();
+    expect(body.readingMinutes).toBeNull();
+    expect(body.quiz).toHaveLength(2);
+    expect(body.linkedDevotional).toMatchObject({
+      kind: "article",
+      slug: "gracia",
+    });
   });
 
   test("a devotional is served with its neighbors and alternates", async () => {
