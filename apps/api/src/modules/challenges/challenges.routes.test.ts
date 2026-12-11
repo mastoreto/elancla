@@ -20,7 +20,7 @@ const RUN = crypto.randomUUID().slice(0, 8);
 // Years far from real editions, different on each run.
 const BASE_YEAR = 2050 + (Number.parseInt(RUN.slice(0, 2), 16) % 20);
 // An edition of this year has already ended.
-const PAST_YEAR = 2000 + (Number.parseInt(RUN.slice(0, 2), 16) % 40);
+const PAST_YEAR = 2000 + (Number.parseInt(RUN.slice(0, 2), 16) % 25);
 
 let organizationId = "";
 let admin = "";
