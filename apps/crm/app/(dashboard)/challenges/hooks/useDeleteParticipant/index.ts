@@ -1,0 +1,1 @@
+export { useDeleteParticipant } from "./useDeleteParticipant";

@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  CHALLENGE_BADGE_NAME_MAX_LENGTH,
   CHALLENGE_DESCRIPTION_MAX_LENGTH,
+  CHALLENGE_REMINDER_HOUR_MAX,
   CHALLENGE_SEO_DESCRIPTION_MAX_LENGTH,
   CHALLENGE_SUBTITLE_MAX_LENGTH,
   CHALLENGE_TITLE_MAX_LENGTH,
@@ -19,6 +21,7 @@ import {
   BoardFormRow,
   BoardFormSections,
   BoardInput,
+  BoardSelect,
   BoardTextarea,
 } from "@/components/dashboard/board/board-form";
 import { useAccess } from "@/lib/authz/AccessProvider";
@@ -36,19 +39,30 @@ import {
   toEditionFormValues,
   validateEditionForm,
 } from "../../utils/editionFormValues";
+import { BadgeField } from "../badge-field";
 import { ReadingsEditor } from "../readings-editor";
 
 const editionFormChallengesPage = {
   container: cn("flex flex-col gap-[18px]"),
 };
 
+const REMINDER_HOUR_OPTIONS = Array.from(
+  { length: CHALLENGE_REMINDER_HOUR_MAX + 1 },
+  (_, hour) => ({
+    value: String(hour),
+    label: `${String(hour).padStart(2, "0")}:00`,
+  }),
+);
+
 interface EditionFormProps {
   edition: ChallengeEditionDto | null;
   site: ChallengeSite;
+  /** Inside the challenge's Configuración tab: no way back, and saving stays on the tab. */
+  embedded?: boolean;
 }
 
-/** Creates or edits an edition: year, dates, texts by language, readings and cover. */
-export function EditionForm({ edition, site }: EditionFormProps) {
+/** Creates or edits an edition: year, dates, texts by language, readings, cover and badge. */
+export function EditionForm({ edition, site, embedded = false }: EditionFormProps) {
   const access = useAccess();
   const canEdit = can(
     access,
@@ -59,7 +73,7 @@ export function EditionForm({ edition, site }: EditionFormProps) {
   );
   const [activeLocale, setActiveLocale] = useState(site.defaultLocale);
   const [showErrors, setShowErrors] = useState(false);
-  const { busy, save } = useSaveEdition();
+  const { busy, save } = useSaveEdition(embedded ? "configuracion" : "lecturas");
   const deletion = useDeleteEdition();
   const errors = validateEditionForm(values, site.defaultLocale);
   const shown = showErrors ? errors : {};
@@ -182,6 +196,16 @@ export function EditionForm({ edition, site }: EditionFormProps) {
             onChange={(event) => updateTranslation({ seoDescription: event.target.value })}
             value={translation.seoDescription}
           />
+          <BoardInput
+            disabled={!canEdit}
+            hint="Se muestra junto a la imagen de la insignia."
+            id={`challenge-edition-badge-name-${activeLocale}`}
+            label="Nombre de la insignia (opcional)"
+            maxLength={CHALLENGE_BADGE_NAME_MAX_LENGTH}
+            onChange={(event) => updateTranslation({ badgeName: event.target.value })}
+            placeholder="Desafío de Verano 2027 · Génesis"
+            value={translation.badgeName}
+          />
         </BoardFormSections>
       </BoardFormCard>
       <BoardFormCard
@@ -196,10 +220,29 @@ export function EditionForm({ edition, site }: EditionFormProps) {
           showErrors={showErrors}
         />
       </BoardFormCard>
+      <BoardFormCard
+        subtitle="Lo que gana quien completa el desafío y la hora del recordatorio diario."
+        title="Insignia y recordatorio"
+      >
+        <BoardFormSections>
+          <BadgeField disabled={!canEdit} fileName={values.badgeFileName} onChange={update} />
+          <BoardSelect
+            disabled={!canEdit}
+            hint="La hora que se propone al activar el recordatorio; cada persona puede cambiarla."
+            id="challenge-edition-reminder-hour"
+            label="Hora sugerida del recordatorio"
+            onValueChange={(hour) => update({ reminderDefaultHour: Number(hour) })}
+            options={REMINDER_HOUR_OPTIONS}
+            value={String(values.reminderDefaultHour)}
+          />
+        </BoardFormSections>
+      </BoardFormCard>
       <BoardFormFooter>
-        <BoardButton href={getChurchRoutePath("challenges")} variant="ghost">
-          Volver
-        </BoardButton>
+        {embedded ? null : (
+          <BoardButton href={getChurchRoutePath("challenges")} variant="ghost">
+            Volver
+          </BoardButton>
+        )}
         {edition && edition.devotionalCount === 0 && can(access, PERMISSIONS.challenges.delete) ? (
           <BoardConfirmDialog
             description="La edición se borra para siempre. Solo se puede borrar una edición sin devocionales."
