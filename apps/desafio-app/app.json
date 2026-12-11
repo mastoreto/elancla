@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Desafío de verano",
+    "slug": "desafio",
+    "scheme": "desafio",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": ["android"],
+    "android": {
+      "package": "uy.elancla.desafio",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#37d0ff",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": ["./plugins/withUploadSigning/withUploadSigning.js"]
+  }
+}

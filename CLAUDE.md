@@ -18,6 +18,7 @@ Monorepo de **El Ancla** (iglesia). Gestor de paquetes **bun**, orquestación co
 | `apps/crm` | Gestión de tesorería (iEkklesia) | Next.js App Router + React 19 + shadcn/ui |
 | `apps/api` | API (CRM + pública versionada) | Hono + Prisma |
 | `apps/desafio` | Sitio del Desafío de verano (desafio.elancla.uy, D-61) | Astro 7 + Tailwind v4 |
+| `apps/desafio-app` | App Android del Desafío (D-65) | Expo + React Native |
 | `packages/db` | Prisma + acceso a datos | Prisma |
 | `packages/auth` | Autenticación | — |
 | `packages/content` | Contenido compartido | TS |
@@ -48,7 +49,7 @@ Después de editar: `bun run check` y `bun run check-types`. No dejes el repo co
 - Son **9 doctrinas**; las fotos con caras se conservan.
 - **Logo**: el wordmark es idéntico en todo lugar y se renderiza **solo** con `LogoText.astro` (`@ancla/site-ui`). Nunca reescribirlo a mano.
 - **Avisos con tema de evento**: el aviso de un evento (Navidad, Pascua, Desafío…) se arma con las piezas de la página de ese evento. Si se cambia la estética de un evento, se actualiza su tema de aviso en el mismo cambio. Ver `apps/web/src/components/AnnouncementDialog/README.md`.
-- **Excepción de marca (D-61)**: `apps/desafio` usa su identidad de verano (PP Woodland y paleta propia, en `@ancla/site-ui/styles/challengeBrand.css`) solo dentro de esa app y en el aviso con tema `challenge` del sitio de la iglesia; el resto del monorepo sigue la marca.
+- **Excepción de marca (D-61)**: `apps/desafio` usa su identidad de verano (PP Woodland y paleta propia, en `@ancla/site-ui/styles/challengeBrand.css`) solo dentro de esa app, de `apps/desafio-app` y en el aviso con tema `challenge` del sitio de la iglesia; el resto del monorepo sigue la marca.
 
 ## 2. Estructura de carpetas
 
