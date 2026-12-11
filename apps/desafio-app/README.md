@@ -1,12 +1,30 @@
 # Desafío de verano — app Android
 
-App Expo del Desafío (D-65), id `uy.elancla.desafio`. Por ahora es el **teaser "Próximamente"**
-(tramo WS0 de la [fase 1.13](../../docs/implementation/phases/1-content/1.13-challenge-participants.md)):
-una sola pantalla para abrir la prueba cerrada de Google Play. La app funcional (WS4) la reemplaza
-como actualización.
+App Expo del Desafío (D-65), id `uy.elancla.desafio`: la app funcional de la
+[fase 1.13](../../docs/implementation/phases/1-content/1.13-challenge-participants.md) (WS4), con las
+mismas funciones que el sitio `desafio.elancla.uy`: inicio con la edición y sus lecturas, los días
+(artículos y cuestionarios sueltos o vinculados), progreso y logros, puntos y ranking semanal, cuenta
+con código por email, recordatorio diario y borrado de datos.
 
 Solo Android: iOS se cubre con la PWA del sitio (D-64). `android/` se genera (CNG) y no se commitea;
 todo lo nativo se configura en `app.json` y en `plugins/`.
+
+## Cómo funciona
+
+- Habla **solo** con `desafio.elancla.uy` (D-63), por el BFF del sitio (`/api/challenge/*`). La site
+  key nunca va en el APK. La app manda `x-desafio-client: android` y el token del participante en
+  `x-participant-token`; lo guarda en el almacén seguro del teléfono (`expo-secure-store`).
+- El contenido (edición y días) sale de `GET /api/challenge/content` y `/devotionals/{slug}`. El cuerpo
+  del día es un documento de texto enriquecido (JSON de Tiptap): se dibuja nativo, sin WebView.
+- Recordatorios (D-64): notificaciones **locales** fechadas, una por día que queda de la edición, a la
+  hora elegida (hora del teléfono). No hay servidor, ni Firebase, ni FCM. Marcar leído el día de hoy
+  quita la de hoy; fuera del período de la edición no se programa nada.
+- Idioma: el del teléfono (es, en, pt), con español por defecto. Los textos están en
+  `src/i18n/messages/{es,en,pt}/app.json`.
+- Tipografía: sistema en negrita hasta que PP Woodland tenga licencia para la app. El único punto para
+  cambiarla es `src/theme/typography.ts` (`displayFont`).
+- Lógica pura compartida: se importa de `@ancla/contracts` por ruta profunda (`tsconfig` paths) para no
+  cargar zod en el bundle, y los pasajes de `@ancla/content/bibleBooks`.
 
 ## Desarrollo
 
@@ -15,6 +33,18 @@ bun run start            # Metro; abrir con un development build o un emulador
 bun run check-types
 bun run test
 ```
+
+Para probar contra el sitio local (`apps/desafio` en el puerto 4322) con el teléfono por USB o en la
+misma red:
+
+```bash
+cd apps/desafio && bun run dev -- --host          # el sitio, visible en la red
+cd apps/desafio-app
+EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
+```
+
+Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
+"el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
 
 ## Compilar el release (local)
 

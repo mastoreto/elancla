@@ -3,14 +3,14 @@
     "name": "Desafío de verano",
     "slug": "desafio",
     "scheme": "desafio",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "platforms": ["android"],
     "android": {
       "package": "uy.elancla.desafio",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -18,6 +18,21 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["./plugins/withUploadSigning/withUploadSigning.js"]
+    "plugins": [
+      "./plugins/withUploadSigning/withUploadSigning.js",
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "daily-reminder"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

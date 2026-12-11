@@ -3,6 +3,12 @@
   "compilerOptions": {
     "strict": true,
     "resolveJsonModule": true,
-    "types": ["bun"]
-  }
+    "types": ["bun"],
+    "paths": {
+      "@ancla/contracts": ["../../packages/contracts/src"],
+      "@ancla/contracts/*": ["../../packages/contracts/src/*"],
+      "@ancla/content/*": ["../../packages/content/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

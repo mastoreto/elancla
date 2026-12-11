@@ -1,0 +1,137 @@
+import { describe, expect, test } from 'bun:test';
+import type { TokenStore } from '../tokenStore';
+import { ChallengeApiError, createChallengeClient } from './challengeClient';
+
+function memoryStore(initial: string | null = null): TokenStore & {
+  value: () => string | null;
+} {
+  let token = initial;
+  return {
+    get: async () => token,
+    set: async (value) => {
+      token = value;
+    },
+    clear: async () => {
+      token = null;
+    },
+    value: () => token,
+  };
+}
+
+interface Seen {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  body: string | undefined;
+}
+
+function setup(
+  answer: Response | (() => Response),
+  token: string | null = null
+) {
+  const seen: Seen[] = [];
+  const store = memoryStore(token);
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    seen.push({
+      url,
+      method: init.method ?? 'GET',
+      headers: init.headers as Record<string, string>,
+      body: init.body as string | undefined,
+    });
+    return typeof answer === 'function' ? answer() : answer;
+  }) as unknown as typeof fetch;
+  const client = createChallengeClient({
+    baseUrl: 'https://desafio.test',
+    tokenStore: store,
+    fetchImpl,
+  });
+  return { client, seen, store };
+}
+
+const json = (body: unknown, init: ResponseInit = {}) =>
+  new Response(JSON.stringify(body), { status: 200, ...init });
+
+describe('createChallengeClient', () => {
+  test('marks every call as the app and sends the stored token', async () => {
+    const { client, seen } = setup(json({ registered: false }), 'abc');
+    await client.loadMe();
+    expect(seen[0]?.url).toBe('https://desafio.test/api/challenge/me');
+    expect(seen[0]?.headers['x-desafio-client']).toBe('android');
+    expect(seen[0]?.headers['x-participant-token']).toBe('abc');
+  });
+
+  test('sends no token header before the first write', async () => {
+    const { client, seen } = setup(json({}));
+    await client.loadContent('pt');
+    expect(seen[0]?.url).toBe(
+      'https://desafio.test/api/challenge/content?locale=pt'
+    );
+    expect(seen[0]?.headers['x-participant-token']).toBeUndefined();
+  });
+
+  test('keeps the token the BFF hands back in the header', async () => {
+    const { client, store } = setup(
+      json({ entries: [] }, { headers: { 'x-participant-token': 'fresh' } })
+    );
+    await client.markDayRead(3, 'es', [1, 0]);
+    expect(store.value()).toBe('fresh');
+  });
+
+  test('sends the quiz answers and an empty body without them', async () => {
+    const { client, seen } = setup(json({}));
+    await client.markDayRead(3, 'es', [1, 0]);
+    await client.markDayRead(4, 'es');
+    expect(seen[0]?.method).toBe('PUT');
+    expect(seen[0]?.url).toContain('/progress/3?locale=es');
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ quizAnswers: [1, 0] });
+    expect(JSON.parse(seen[1]?.body ?? '')).toEqual({});
+  });
+
+  test('stores the token of a verified code and returns only the participant', async () => {
+    const me = {
+      registered: true,
+      email: 'a@b.co',
+      displayName: null,
+      locale: 'es',
+      showNameInRanking: false,
+    };
+    const { client, store } = setup(json({ ...me, token: 'device' }));
+    const participant = await client.verifyEmailCode('a@b.co', '123456', 'es');
+    expect(store.value()).toBe('device');
+    expect(participant).toEqual(me);
+  });
+
+  test('reads a 401 on the participant routes as "not started" and forgets the token', async () => {
+    const { client, store } = setup(
+      json({ code: 'no_participant' }, { status: 401 }),
+      'stale'
+    );
+    expect(await client.loadProgress()).toBeNull();
+    expect(store.value()).toBeNull();
+  });
+
+  test('a missing devotional is null; other errors throw with the status', async () => {
+    const missing = setup(json({}, { status: 404 }));
+    expect(await missing.client.loadDevotional('x', 'es')).toBeNull();
+    const broken = setup(
+      json({ code: 'upstream_unavailable' }, { status: 502 })
+    );
+    const error = await broken.client.loadContent('es').catch((e) => e);
+    expect(error).toBeInstanceOf(ChallengeApiError);
+    expect((error as ChallengeApiError).status).toBe(502);
+  });
+
+  test('asks for a ranking week in the path', async () => {
+    const { client, seen } = setup(json({ top: [] }));
+    await client.loadRanking();
+    await client.loadRanking(2);
+    expect(seen[0]?.url.endsWith('/ranking')).toBe(true);
+    expect(seen[1]?.url.endsWith('/ranking/2')).toBe(true);
+  });
+
+  test('deleting the account clears the token', async () => {
+    const { client, store } = setup(new Response(null, { status: 204 }), 'tok');
+    await client.deleteMe();
+    expect(store.value()).toBeNull();
+  });
+});
