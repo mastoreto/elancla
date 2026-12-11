@@ -1,6 +1,7 @@
 import {
   BIBLE_VERSE_MAX,
   bibleBookChapters,
+  bibleChapterVerses,
   type SermonPassage,
   sermonPassage,
 } from "@ancla/contracts";
@@ -86,16 +87,21 @@ function chapterToError(passage: PassageValues): string | undefined {
   return valid ? undefined : `El capítulo final debe estar entre ${first + 1} y ${last}.`;
 }
 
-function verseError(value: string): string | undefined {
+/** Verses of `chapter` when book and chapter are known; otherwise the general ceiling. */
+function verseLimit(passage: PassageValues, chapter: string): number {
+  const verses = passage.book === "" ? 0 : bibleChapterVerses(passage.book, Number(chapter));
+  return verses > 0 ? verses : BIBLE_VERSE_MAX;
+}
+
+function verseError(value: string, max: number): string | undefined {
   if (value.trim() === "") return undefined;
-  return isWholeNumber(value, 1, BIBLE_VERSE_MAX)
-    ? undefined
-    : `El versículo debe estar entre 1 y ${BIBLE_VERSE_MAX}.`;
+  return isWholeNumber(value, 1, max) ? undefined : `El versículo debe estar entre 1 y ${max}.`;
 }
 
 /** The verse range follows the same rules as the contract: both verses across chapters, ascending inside one. */
 function verseToError(passage: PassageValues): string | undefined {
-  const own = verseError(passage.verseTo);
+  const endChapter = passage.chapterTo.trim() === "" ? passage.chapter : passage.chapterTo;
+  const own = verseError(passage.verseTo, verseLimit(passage, endChapter));
   if (own || passage.verseTo.trim() === "") {
     const crossesChapters = passage.chapterTo.trim() !== "";
     const missingEnd = crossesChapters && passage.verseFrom.trim() !== "";
@@ -115,7 +121,7 @@ export function validatePassage(passage: PassageValues): PassageErrors {
   if (passage.book === "") errors.book = "Elige un libro.";
   const chapter = chapterError(passage);
   if (chapter) errors.chapter = chapter;
-  const verseFrom = verseError(passage.verseFrom);
+  const verseFrom = verseError(passage.verseFrom, verseLimit(passage, passage.chapter));
   if (verseFrom) errors.verseFrom = verseFrom;
   const chapterTo = chapter ? undefined : chapterToError(passage);
   if (chapterTo) errors.chapterTo = chapterTo;

@@ -17,3 +17,15 @@ export {
   hashParticipantToken,
   issueParticipantToken,
 } from "./participantToken";
+export {
+  type RankableParticipant,
+  type RankedParticipant,
+  rankChallengeParticipants,
+} from "./rankChallengeParticipants";
+export {
+  type ScoredContent,
+  type ScoredParticipant,
+  type ScoredProgressRow,
+  scoreParticipantWeeks,
+  type WeekScore,
+} from "./scoreParticipantWeeks";

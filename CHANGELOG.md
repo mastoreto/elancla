@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.16](https://github.com/mastoreto/elancla/compare/v0.2.15...v0.2.16) (2026-12-11)
+
+### Features
+
+* **api:** release challenge content by edition mode and add quiz days ([3d70ff3](https://github.com/mastoreto/elancla/commit/3d70ff37f803e7037bcea6c62f936b4c361ee6f1))
+* **api:** score challenge progress and rank participants by week ([1693f1c](https://github.com/mastoreto/elancla/commit/1693f1c6f6265b369a4388d6a85e929d34229a6b))
+* **crm:** add the daily content list and quiz editor for the summer challenge ([1182bfa](https://github.com/mastoreto/elancla/commit/1182bfab10c01313627d1dc702608983f5b3af2d))
+* **crm:** challenge section with participants, stats, badge settings and quizzes (WS2, D-62) ([231317e](https://github.com/mastoreto/elancla/commit/231317e6c0a558b6a2e56b06995c566e15b9267e))
+* **crm:** pick the challenge edition dates as one range ([f40dcfd](https://github.com/mastoreto/elancla/commit/f40dcfd69c302dd1a3038b900de8a130b09e9da8))
+* **crm:** split the challenge edition settings into tabs ([f6546af](https://github.com/mastoreto/elancla/commit/f6546afb2d8d0e9d4cd31a7c32d5f820e063e3fc))
+* **crm:** split the summer challenge into summary, editions and participants pages ([7352857](https://github.com/mastoreto/elancla/commit/7352857fad6097e03c0a8914b91506e3d1211680))
+* **crm:** type a passage and pick reading days by challenge day ([4466254](https://github.com/mastoreto/elancla/commit/44662540003e0bd35e94373d77d30cfb1253ae8e))
+* **desafio:** participant progress, quiz, sign-up and web push via a BFF (WS3) ([707a970](https://github.com/mastoreto/elancla/commit/707a97099db4bedc7f48850488d6fc8dd73105ea))
+* **desafio:** show points and the weekly ranking in the CRM and the site ([7106b8c](https://github.com/mastoreto/elancla/commit/7106b8c40ea33eac0114b9884509de9732245bf8))
+* **desafio:** show standalone quiz days and link quizzes with their articles ([74a8522](https://github.com/mastoreto/elancla/commit/74a852281a2e4942f91d5c935b62abce5ab9d455))
+
+### Bug Fixes
+
+* **crm:** list the summer challenge under Contenido, after Calendario ([b09f3c0](https://github.com/mastoreto/elancla/commit/b09f3c0f70a5a3230696fd1a8d2fbcf6d933f245))
+* **crm:** name each quiz question group by its legend ([433de39](https://github.com/mastoreto/elancla/commit/433de39c47378a2a26b145f3e9a056216588a6f2))
+
 ## [0.2.15](https://github.com/mastoreto/elancla/compare/v0.2.14...v0.2.15) (2026-12-11)
 
 ### Features

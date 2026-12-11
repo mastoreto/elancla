@@ -61,3 +61,34 @@ export function listEditionReaders(
     },
   });
 }
+
+/**
+ * Everyone who could be on the ranking of an edition: people with a name or an email, and anyone
+ * with progress in it, with that progress (anonymous participants without progress are left out).
+ */
+export function listRankingParticipantRows(
+  organizationId: string,
+  devotionalIds: string[],
+) {
+  return db.challengeParticipant.findMany({
+    where: {
+      organizationId,
+      OR: [
+        { email: { not: null } },
+        { displayName: { not: null } },
+        { progress: { some: { devotionalId: { in: devotionalIds } } } },
+      ],
+    },
+    select: {
+      id: true,
+      email: true,
+      displayName: true,
+      locale: true,
+      showNameInRanking: true,
+      progress: {
+        where: { devotionalId: { in: devotionalIds } },
+        select: { devotionalId: true, readAt: true, quizAnswers: true },
+      },
+    },
+  });
+}

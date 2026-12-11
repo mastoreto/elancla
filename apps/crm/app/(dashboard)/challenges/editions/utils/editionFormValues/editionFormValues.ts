@@ -1,4 +1,5 @@
 import {
+  CHALLENGE_RELEASE_DEFAULT_HOUR,
   CHALLENGE_REMINDER_DEFAULT_HOUR,
   CHALLENGE_YEAR_MAX,
   CHALLENGE_YEAR_MIN,
@@ -47,7 +48,10 @@ export function toEditionFormValues(
     coverName: edition?.coverMediaId ? "Portada actual" : "",
     coverAlt: edition?.coverAlt ?? "",
     badgeMediaId: edition?.badgeMediaId ?? "",
+    badgeFileName: edition?.badgeMediaId ? "Insignia actual" : "",
     reminderDefaultHour: edition?.reminderDefaultHour ?? CHALLENGE_REMINDER_DEFAULT_HOUR,
+    releaseMode: edition?.releaseMode ?? "DAILY",
+    releaseHour: edition?.releaseHour ?? CHALLENGE_RELEASE_DEFAULT_HOUR,
     translations: Object.fromEntries(
       locales.map((locale) => {
         const stored = edition?.translations[locale];
@@ -95,9 +99,13 @@ export function validateEditionForm(
       !isPassageAccepted(reading.passage) ||
       reading.startsOn === "" ||
       reading.endsOn === "" ||
-      reading.endsOn < reading.startsOn,
+      reading.endsOn < reading.startsOn ||
+      reading.startsOn < values.startsOn ||
+      reading.endsOn > values.endsOn,
   );
-  if (badReading) errors.readings = "Cada lectura necesita un pasaje válido y sus fechas.";
+  if (badReading) {
+    errors.readings = "Cada lectura necesita un pasaje válido y días dentro de la edición.";
+  }
   return errors;
 }
 
@@ -113,6 +121,8 @@ export function toEditionBody(values: EditionFormValues): CreateChallengeEdition
     coverAlt: trimmedOrNull(values.coverAlt),
     badgeMediaId: values.badgeMediaId === "" ? null : values.badgeMediaId,
     reminderDefaultHour: values.reminderDefaultHour,
+    releaseMode: values.releaseMode,
+    releaseHour: values.releaseHour,
     readings: values.readings.map((reading) => ({
       passage: toPassageInput(
         reading.passage,

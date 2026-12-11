@@ -38,8 +38,13 @@ interface BoardConfirmDialogProps {
   description: React.ReactNode;
   /** Gold callout under the text, e.g. the "dar de baja" suggestion. */
   notice?: React.ReactNode;
-  trigger: React.ReactNode;
+  /** Omit it to open the dialog from outside, with `open` and `onOpenChange`. */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   confirmLabel?: string;
+  /** Icon of the confirm button; defaults to the trash can of the delete dialogs. */
+  confirmIcon?: React.ReactNode;
   onConfirm: () => void;
   /** Icon inside the header bubble; defaults to the trash can of the delete dialogs. */
   icon?: React.ReactNode;
@@ -53,12 +58,20 @@ export function BoardConfirmDialog({
   description,
   notice,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
   confirmLabel = "Eliminar",
+  confirmIcon,
   icon,
   onConfirm,
   alternative,
 }: BoardConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean): void => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
 
   const run = (action: () => void) => () => {
     setOpen(false);
@@ -67,7 +80,7 @@ export function BoardConfirmDialog({
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger asChild={true}>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild={true}>{trigger}</DialogTrigger> : null}
       <DialogContent className={boardConfirmDialogDashboardPage.content} showCloseButton={false}>
         <div className={boardConfirmDialogDashboardPage.header}>
           <IconBubble className={boardConfirmDialogDashboardPage.bubble} tone="rose">
@@ -96,7 +109,9 @@ export function BoardConfirmDialog({
             </BoardButton>
           ) : null}
           <BoardButton onClick={run(onConfirm)} variant="primary">
-            <Trash2 aria-hidden="true" className={boardConfirmDialogDashboardPage.icon} />
+            {confirmIcon ?? (
+              <Trash2 aria-hidden="true" className={boardConfirmDialogDashboardPage.icon} />
+            )}
             {confirmLabel}
           </BoardButton>
         </div>

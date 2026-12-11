@@ -104,6 +104,28 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
    que venir del suscriptor), no exporta la lista y permite borrar a un suscriptor con sus entregas; la auditoría
    de ese borrado guarda solo el id. Un honeypot (`website`) frena a los bots simples; sin Turnstile por ahora.
 
+**Participantes del Desafío** (D-62, D-63, D-64; desde 1.13):
+
+1. El navegador solo habla con `desafio.elancla.uy`: `/api/challenge/*` (`apps/desafio/src/pages/api/challenge/[...path].ts`)
+   reenvía a `/public/v1/:churchSlug/challenge/...` con la key `CHALLENGE`, la IP del visitante en
+   `X-Challenge-Client-Ip` (la API la usa para el rate limit solo si la key es válida) y el token del participante
+   en `X-Participant-Token`. Una tabla cerrada de rutas (`utils/participantRoute`) define qué se reenvía; el resto es 404.
+2. El token del dispositivo vive en una cookie `HttpOnly`, `SameSite=Lax`, `Secure` en https: los scripts de la página
+   nunca lo ven. El participante anónimo se crea en la primera escritura (marcar una lectura), no al visitar.
+   Si la API ya no reconoce el token (lo borró el CRM), la escritura crea uno nuevo; si al verificar un correo la API
+   entrega un token de otra cuenta, la cookie lo reemplaza y la respuesta no lo incluye.
+3. Las escrituras con `Origin` de otro sitio se rechazan (403); el cuerpo tiene un máximo de 8 KB; todo es `no-store`.
+4. Web Push: el service worker (`public/sw.js`) solo muestra el aviso y abre el sitio; no cachea nada.
+5. **Modo app** (D-65): la app Android habla con el mismo BFF y se identifica con `X-Desafio-Client: android`. Como no
+   tiene cookie, manda el token en `X-Participant-Token` (solo se lee si no hay cookie) y lo guarda en el almacén seguro
+   del teléfono. El BFF le devuelve el token **solo a ella**: en la cabecera `X-Participant-Token` cuando creó un
+   participante (primera escritura o reintento tras un 401) y también en el cuerpo al verificar el código de email. La
+   web nunca recibe el token. La app no manda `Origin`, así que las reglas de 403, 8 KB, timeout de 5 s y reenvío de IP
+   no cambian. Con ese header el participante nuevo se crea con `client: android`. La site key nunca viaja en el APK.
+6. **Contenido para la app**: `GET /api/challenge/content?locale=` (edición activa y días) y
+   `GET /api/challenge/devotionals/{slug}?locale=` (un día) están en la tabla cerrada como solo `GET`, sin participante,
+   con el mismo DTO público que usa Astro.
+
 **Subida de archivos** (D-06):
 
 1. El CRM pide `POST /api/media/uploads` (autenticado y con el permiso del **propósito**, p. ej.

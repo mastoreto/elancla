@@ -37,6 +37,9 @@ export {
   challengeEditionTranslation,
   challengeReading,
   createChallengeEditionBody,
+  type ExtendChallengeEditionBody,
+  extendChallengeEditionBody,
+  releaseHour,
   reminderHour,
   type SetActiveChallengeEditionBody,
   setActiveChallengeEditionBody,
@@ -53,6 +56,32 @@ export {
   challengeStatsDto,
   challengeStatsQuery,
 } from "./challengeParticipantCrmDto";
+export {
+  type ChallengeRankingDto,
+  type ChallengeRankingQuery,
+  type ChallengeRankingRowDto,
+  challengeRankingDto,
+  challengeRankingQuery,
+  challengeRankingRowDto,
+  PUBLIC_RANKING_SIZE,
+  type PublicChallengeRankingDto,
+  type PublicChallengeRankingEntryDto,
+  type PublicChallengeRankingQuery,
+  publicChallengeRankingDto,
+  publicChallengeRankingEntryDto,
+  publicChallengeRankingQuery,
+} from "./challengeRankingDto";
+export {
+  CORRECT_ANSWER_POINTS,
+  type ProgressScore,
+  pickQuizForLocale,
+  QUIZ_POINTS,
+  READING_POINTS,
+  type ScoreContent,
+  type ScoreProgress,
+  scoreProgress,
+} from "./challengeScore";
+export { challengeWeekOf, challengeWeeksIn } from "./challengeWeek";
 export {
   type DevotionalQuiz,
   type DevotionalQuizQuestion,
@@ -75,7 +104,9 @@ export {
   type RequestEmailCodeBody,
   requestEmailCodeBody,
   type UpdateParticipantBody,
+  type UpdateParticipantPreferencesBody,
   updateParticipantBody,
+  updateParticipantPreferencesBody,
   type VerifyEmailCodeBody,
   verifyEmailCodeBody,
 } from "./participantDto";
@@ -83,8 +114,10 @@ export {
   challengeDayParams,
   type MarkDayReadBody,
   markDayReadBody,
+  type ParticipantPointsDto,
   type ParticipantProgressDto,
   type ProgressEntryDto,
+  participantPointsDto,
   participantProgressDto,
   progressEntryDto,
 } from "./progressDto";
@@ -95,12 +128,14 @@ export {
   type PublicDevotionalAuthorDto,
   type PublicDevotionalDto,
   type PublicDevotionalSummaryDto,
+  type PublicLinkedDevotionalDto,
   publicChallengeDto,
   publicChallengeEditionDto,
   publicChallengeQuery,
   publicDevotionalAuthorDto,
   publicDevotionalDto,
   publicDevotionalSummaryDto,
+  publicLinkedDevotionalDto,
 } from "./publicChallengeDto";
 export {
   type DeletePushSubscriptionBody,

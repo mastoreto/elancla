@@ -13,10 +13,10 @@ interface EditEditionPageProps {
 export default async function EditEditionPage({ params }: EditEditionPageProps) {
   const { id } = await params;
   const [editions, site] = await Promise.all([
-    loadEditions(await createServerChallengesApiClient()),
-    loadChallengeSite(await createServerApiClient()),
+    createServerChallengesApiClient().then(loadEditions),
+    createServerApiClient().then(loadChallengeSite),
   ]);
-  const edition = editions.find((item) => item.id === id);
+  const edition = editions.find((candidate) => candidate.id === id);
   if (!edition) notFound();
-  return <EditionForm edition={edition} site={site} />;
+  return <EditionForm edition={edition} key={edition.id} site={site} />;
 }

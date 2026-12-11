@@ -1,0 +1,33 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { devotionalPath, getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  /** The released article or quiz paired with the devotional being read. */
+  linked: NonNullable<PublicDevotional['linkedDevotional']>;
+  locale: Locale;
+}
+
+const { linked, locale } = Astro.props;
+const messages = getMessages(locale);
+const isQuiz = linked.kind === 'quiz';
+
+const linkedDevotional = {
+  container: cn(
+    'flex flex-col gap-1 rounded-3xl bg-challenge-amber px-6 py-5 text-challenge-ink'
+  ),
+  label: cn('text-xs font-bold uppercase tracking-wide text-challenge-bark'),
+  link: cn(
+    'w-fit font-bold underline underline-offset-4',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<aside class={linkedDevotional.container} data-testid="linked-devotional">
+  <span class={linkedDevotional.label}>{isQuiz ? messages.articleQuiz : messages.aboutArticle}</span>
+  <a class={linkedDevotional.link} href={devotionalPath(linked.slug, locale)}>
+    {linked.title} →
+  </a>
+</aside>

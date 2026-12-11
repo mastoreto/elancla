@@ -1,0 +1,1 @@
+export { getDevotional } from "./getDevotional";

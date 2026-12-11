@@ -1,0 +1,47 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const scriptMessages = {
+  showNameSaved: messages.showNameSaved,
+  genericError: messages.genericError,
+};
+
+const rankingNameSwitch = {
+  label: cn('flex items-center gap-3 font-bold'),
+  input: cn(
+    'size-5 shrink-0 accent-challenge-ember',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+};
+---
+
+<section class={myChallengeCard.container} data-messages={JSON.stringify(scriptMessages)} data-name-switch>
+  <label class={rankingNameSwitch.label}>
+    <input
+      class={rankingNameSwitch.input}
+      data-show-name
+      data-testid="my-challenge-show-name"
+      role="switch"
+      type="checkbox"
+    />
+    {messages.showNameLabel}
+  </label>
+  <p class={myChallengeCard.text}>{messages.showNameHelp}</p>
+  <p class={myChallengeCard.message} data-name-status data-testid="my-challenge-show-name-status" hidden role="status"></p>
+</section>
+
+<script>
+  import { initRankingNameSwitch } from './scripts/rankingNameSwitch';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-name-switch]')) {
+    initRankingNameSwitch(root);
+  }
+</script>

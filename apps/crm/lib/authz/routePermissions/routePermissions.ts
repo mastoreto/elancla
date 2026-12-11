@@ -56,6 +56,11 @@ export const CHALLENGE_EDITION_NEW_ROUTE_PERMISSIONS = [
   PERMISSIONS.challenges.create,
 ] as const satisfies readonly Permission[];
 
+/** Listing the participants is audited (D-62): it needs its own permission, not just `challenges:view`. */
+export const CHALLENGE_PARTICIPANTS_ROUTE_PERMISSIONS = [
+  PERMISSIONS.challengeParticipants.view,
+] as const satisfies readonly Permission[];
+
 /**
  * What a signed-in user needs to see each section: any one of the listed permissions; an empty
  * list means every signed-in user. The sidebar and the route guards read this same table.

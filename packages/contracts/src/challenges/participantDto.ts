@@ -45,6 +45,8 @@ export const participantMeDto = z.strictObject({
   email: z.string().nullable(),
   displayName: z.string().nullable(),
   locale: z.string(),
+  /** Whether the public ranking shows their name (off by default: it reads "Anónimo"). */
+  showNameInRanking: z.boolean(),
 });
 export type ParticipantMeDto = z.infer<typeof participantMeDto>;
 
@@ -60,6 +62,14 @@ export const updateParticipantBody = z
   .strictObject({ displayName: displayName.nullable(), locale })
   .partial();
 export type UpdateParticipantBody = z.infer<typeof updateParticipantBody>;
+
+/** `PATCH participants/preferences`. */
+export const updateParticipantPreferencesBody = z.strictObject({
+  showNameInRanking: z.boolean(),
+});
+export type UpdateParticipantPreferencesBody = z.infer<
+  typeof updateParticipantPreferencesBody
+>;
 
 /**
  * `POST participants/email-code`: sends a code. One flow for "save my progress" and "sign in on

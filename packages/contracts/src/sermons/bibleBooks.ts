@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BIBLE_VERSE_COUNTS } from "./bibleVerseCounts";
 
 /**
  * The 66 books of the Protestant canon in canonical order, by OSIS code, with the number of
@@ -87,4 +88,12 @@ export function bibleBookChapters(code: BibleBookCode): number {
   const book = BIBLE_BOOKS.find((candidate) => candidate.code === code);
   if (!book) throw new Error(`Unknown Bible book ${code}`);
   return book.chapters;
+}
+
+/** Number of verses of a chapter; 0 when the chapter does not exist in the book. */
+export function bibleChapterVerses(
+  code: BibleBookCode,
+  chapter: number,
+): number {
+  return BIBLE_VERSE_COUNTS[code][chapter - 1] ?? 0;
 }

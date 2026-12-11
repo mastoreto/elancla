@@ -41,3 +41,13 @@ export class DevotionalLiveError extends DomainError {
     super("The devotional has a live revision; pause it instead");
   }
 }
+
+/** Extending only moves the end later: the new date must come after the current one. */
+export class EditionEndNotLaterError extends DomainError {
+  readonly status = 422;
+  readonly code = "end_not_later";
+
+  constructor(currentEndsOn: string) {
+    super(`The new end date must be after the current one (${currentEndsOn})`);
+  }
+}

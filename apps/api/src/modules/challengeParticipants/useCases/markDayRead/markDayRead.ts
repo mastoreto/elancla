@@ -9,6 +9,7 @@ import { loadEditionDays } from "../loadEditionDays";
 export async function markDayRead(input: {
   organizationId: string;
   participantId: string;
+  locale: string;
   day: number;
   body: MarkDayReadBody;
   now: Date;
@@ -28,7 +29,7 @@ export async function markDayRead(input: {
   await saveProgressRow({
     participantId: input.participantId,
     devotionalId: target.devotionalId,
-    readAt: clampReadAt(input.body.readAt, target.publishAt, input.now),
+    readAt: clampReadAt(input.body.readAt, target.releaseAt, input.now),
     quizAnswers: answers,
   });
   return getParticipantProgress(input);

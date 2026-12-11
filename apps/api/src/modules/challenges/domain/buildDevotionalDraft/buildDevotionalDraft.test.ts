@@ -8,8 +8,10 @@ describe("buildDevotionalDraft", () => {
       locale: "es",
       title: "Volver",
       day: 3,
+      kind: "quiz",
     });
     expect(challengeDevotionalDraftSnapshot.parse(draft)).toEqual(draft);
     expect(draft.day).toBe(3);
+    expect(draft.kind).toBe("quiz");
   });
 });

@@ -1,0 +1,1 @@
+export { rankingParticipantLabel } from "./rankingParticipantLabel";

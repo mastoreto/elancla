@@ -1,0 +1,54 @@
+---
+import type { PublicDevotionalSummary } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+
+interface Props {
+  devotionals: readonly PublicDevotionalSummary[];
+  locale: Locale;
+}
+
+const { devotionals, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const days = challengeDays(devotionals);
+
+const progressTeaser = {
+  container: cn(
+    'mx-auto mt-10 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5'
+  ),
+  card: cn(
+    'flex w-full flex-wrap items-center justify-between gap-4 rounded-3xl bg-challenge-sky/20 px-6 py-5'
+  ),
+  text: cn('font-semibold'),
+  link: cn(
+    'rounded-full bg-challenge-ink px-5 py-2 font-bold text-challenge-paper',
+    'hover:bg-challenge-bark focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  ),
+};
+---
+
+<section
+  class={progressTeaser.container}
+  data-latest-day={days.latestAvailableDay}
+  data-progress-teaser
+  data-template={messages.teaserProgress}
+  data-total-days={days.totalDays}
+>
+  <div class={progressTeaser.card}>
+    <p class={progressTeaser.text} data-teaser-text data-testid="challenge-progress-teaser">
+      {messages.teaserStart}
+    </p>
+    <a class={progressTeaser.link} href={localizePath('/mi-desafio', locale)}>
+      {messages.myChallenge}
+    </a>
+  </div>
+</section>
+
+<script>
+  import { initProgressTeaser } from './scripts/progressTeaser';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-progress-teaser]')) {
+    initProgressTeaser(root);
+  }
+</script>

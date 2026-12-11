@@ -6,6 +6,11 @@ export {
   findEditionByYear,
   listDevotionalRows,
 } from "./data";
-export { fromCalendarDate, toCalendarDate } from "./domain";
+export {
+  fromCalendarDate,
+  type ReleaseEdition,
+  releaseAt,
+  toCalendarDate,
+} from "./domain";
 export { toEditionFields } from "./mappers";
 export { createEdition } from "./useCases";

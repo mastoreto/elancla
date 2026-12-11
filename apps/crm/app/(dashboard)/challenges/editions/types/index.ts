@@ -1,3 +1,4 @@
+import type { ChallengeReleaseMode } from "@ancla/contracts";
 import type { PassageValues } from "@/components/content/passage-row";
 
 export interface EditionTranslationValues {
@@ -25,7 +26,12 @@ export interface EditionFormValues {
   coverName: string;
   coverAlt: string;
   badgeMediaId: string;
+  /** What the badge field shows: the uploaded file's name, or "Insignia actual". */
+  badgeFileName: string;
   reminderDefaultHour: number;
+  /** How the days go out and at what hour (church time zone). */
+  releaseMode: ChallengeReleaseMode;
+  releaseHour: number;
   translations: Record<string, EditionTranslationValues>;
   readings: ReadingValues[];
 }

@@ -7,5 +7,6 @@ export function toParticipantMe(row: ParticipantRow): ParticipantMeDto {
     email: row.emailVerifiedAt ? row.email : null,
     displayName: row.displayName,
     locale: row.locale,
+    showNameInRanking: row.showNameInRanking,
   };
 }

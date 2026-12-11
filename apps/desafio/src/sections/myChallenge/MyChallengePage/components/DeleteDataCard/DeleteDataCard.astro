@@ -1,0 +1,33 @@
+---
+import { getMessages, type Locale } from 'src/i18n';
+import { myChallengeCard } from '../../styles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const scriptMessages = {
+  deleteConfirm: messages.deleteConfirm,
+  deleted: messages.deleted,
+  genericError: messages.genericError,
+};
+---
+
+<section class={myChallengeCard.container} data-delete-card data-messages={JSON.stringify(scriptMessages)}>
+  <h2 class={myChallengeCard.title}>{messages.deleteTitle}</h2>
+  <p class={myChallengeCard.text}>{messages.deleteText}</p>
+  <button class={myChallengeCard.secondaryButton} data-delete-data data-testid="my-challenge-delete" type="button">
+    {messages.deleteButton}
+  </button>
+  <p class={myChallengeCard.message} data-delete-status data-testid="my-challenge-delete-status" hidden role="status" />
+</section>
+
+<script>
+  import { initDeleteDataCard } from './scripts/deleteDataCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-delete-card]')) {
+    initDeleteDataCard(root);
+  }
+</script>

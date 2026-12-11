@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   type ChallengeDevotionalListDto,
+  type ChallengeDevotionalListItemDto,
   type ChallengeEditionDto,
   type ChallengeEditionListDto,
   type CreateChallengeDevotionalResponse,
@@ -18,7 +19,9 @@ const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 const RUN = crypto.randomUUID().slice(0, 8);
 // Years far from real editions, different on each run.
-const BASE_YEAR = 2050 + (Number.parseInt(RUN.slice(0, 2), 16) % 40);
+const BASE_YEAR = 2050 + (Number.parseInt(RUN.slice(0, 2), 16) % 20);
+// An edition of this year has already ended.
+const PAST_YEAR = 2000 + (Number.parseInt(RUN.slice(0, 2), 16) % 25);
 
 let organizationId = "";
 let admin = "";
@@ -49,10 +52,13 @@ const doc = (text: string) => ({
   content: [{ type: "paragraph", content: [{ type: "text", text }] }],
 });
 
-async function createEdition(year: number): Promise<ChallengeEditionDto> {
+async function createEdition(
+  year: number,
+  overrides: Record<string, unknown> = {},
+): Promise<ChallengeEditionDto> {
   const res = await call("POST", "/challenges/editions", {
     cookie: editor,
-    body: body(year),
+    body: body(year, overrides),
   });
   expect(res.status).toBe(201);
   const edition = (await res.json()) as ChallengeEditionDto;
@@ -60,10 +66,14 @@ async function createEdition(year: number): Promise<ChallengeEditionDto> {
   return edition;
 }
 
-async function createDevotional(editionId: string, title: string) {
+async function createDevotional(
+  editionId: string,
+  title: string,
+  kind?: "article" | "quiz",
+) {
   const res = await call("POST", "/challenges/devotionals", {
     cookie: editor,
-    body: { editionId, title },
+    body: { editionId, title, ...(kind ? { kind } : {}) },
   });
   expect(res.status).toBe(201);
   const { id } = (await res.json()) as CreateChallengeDevotionalResponse;
@@ -78,7 +88,22 @@ const fullSnapshot = (slug: string, day: number, author = authorProfileId) => ({
   day,
   passage: { book: "Eph", chapter: 1 },
   authorProfileId: author,
-  publishAt: new Date().toISOString(),
+});
+
+const quizQuestions = [
+  { prompt: "¿Quién escribió?", options: ["Pablo", "Pedro"], correctIndex: 0 },
+  { prompt: "¿A quién?", options: ["Efeso", "Roma"], correctIndex: 0 },
+];
+
+const quizSnapshot = (slug: string, day: number, linked?: string) => ({
+  kind: "quiz",
+  translations: {
+    es: { title: `Cuestionario ${slug}`, slug, quiz: quizQuestions },
+  },
+  day,
+  passage: { book: "Eph", chapter: 1 },
+  authorProfileId,
+  ...(linked ? { linkedDevotionalId: linked } : {}),
 });
 
 async function saveAndPublish(id: string, snapshot: unknown) {
@@ -204,6 +229,97 @@ describe("editions", () => {
     });
     expect(stale.status).toBe(409);
     expect(await codeOf(stale)).toBe("stale_version");
+  });
+
+  test("release settings default to daily at 6 and can be chosen", async () => {
+    const defaults = await createEdition(BASE_YEAR + 20);
+    expect(defaults).toMatchObject({ releaseMode: "DAILY", releaseHour: 6 });
+    const chosen = await createEdition(BASE_YEAR + 21, {
+      releaseMode: "ALL_AT_START",
+      releaseHour: 0,
+    });
+    expect(chosen).toMatchObject({
+      releaseMode: "ALL_AT_START",
+      releaseHour: 0,
+    });
+    const invalid = await call("POST", "/challenges/editions", {
+      cookie: editor,
+      body: body(BASE_YEAR + 22, { releaseHour: 24 }),
+    });
+    expect(invalid.status).toBe(400);
+  });
+
+  test("the status is live, paused, draft or finished, and the first activation is kept", async () => {
+    const edition = await createEdition(BASE_YEAR + 23);
+    expect(edition.status).toBe("draft");
+    const activate = (editionId: string | null) =>
+      call("PUT", "/challenges/active-edition", {
+        cookie: admin,
+        body: { editionId },
+      });
+    const statusOf = async (res: Response) =>
+      ((await res.json()) as ChallengeEditionListDto).items.find(
+        (item) => item.id === edition.id,
+      )?.status;
+    expect(await statusOf(await activate(edition.id))).toBe("live");
+    const row = await db.challengeEdition.findUniqueOrThrow({
+      where: { id: edition.id },
+    });
+    expect(row.firstActivatedAt).not.toBeNull();
+    expect(await statusOf(await activate(null))).toBe("paused");
+    await activate(edition.id);
+    const again = await db.challengeEdition.findUniqueOrThrow({
+      where: { id: edition.id },
+    });
+    expect(again.firstActivatedAt).toEqual(row.firstActivatedAt);
+    await activate(null);
+
+    const ended = await createEdition(PAST_YEAR);
+    expect(ended.status).toBe("finished");
+  });
+
+  test("extending moves the end later, audited; never earlier or on the same day", async () => {
+    const edition = await createEdition(BASE_YEAR + 24);
+    const extend = (endsOn: string, version: number) =>
+      call("POST", `/challenges/editions/${edition.id}/extend`, {
+        cookie: editor,
+        body: { endsOn, version },
+      });
+
+    const same = await extend(edition.endsOn, 1);
+    expect(same.status).toBe(422);
+    expect(await codeOf(same)).toBe("end_not_later");
+    expect((await extend(`${BASE_YEAR + 24}-01-01`, 1)).status).toBe(422);
+
+    const res = await extend(`${BASE_YEAR + 24}-02-10`, 1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      endsOn: `${BASE_YEAR + 24}-02-10`,
+      startsOn: `${BASE_YEAR + 24}-01-13`,
+      version: 2,
+    });
+    expect(
+      await auditRowsOf({
+        requestId: requestIdOf(res),
+        action: "challengeEdition.extended",
+      }),
+    ).toHaveLength(1);
+
+    const stale = await extend(`${BASE_YEAR + 24}-03-10`, 1);
+    expect(stale.status).toBe(409);
+    expect(await codeOf(stale)).toBe("stale_version");
+    expect(
+      (
+        await call(
+          "POST",
+          `/challenges/editions/${crypto.randomUUID()}/extend`,
+          {
+            cookie: editor,
+            body: { endsOn: "2090-01-01", version: 1 },
+          },
+        )
+      ).status,
+    ).toBe(404);
   });
 
   test("a year can only have one edition", async () => {
@@ -352,5 +468,101 @@ describe("devotionals", () => {
         })
       ).status,
     ).toBe(204);
+  });
+
+  test("one devotional comes with its edition, kind and release moment", async () => {
+    const edition = await createEdition(BASE_YEAR + 29, { releaseHour: 6 });
+    const quiz = await createDevotional(edition.id, "Preguntas", "quiz");
+    const res = await call("GET", `/challenges/devotionals/${quiz}`, {
+      cookie: editor,
+    });
+    expect(res.status).toBe(200);
+    const item = (await res.json()) as ChallengeDevotionalListItemDto;
+    expect([item.editionId, item.kind, item.day, item.releaseAt]).toEqual([
+      edition.id,
+      "quiz",
+      1,
+      `${BASE_YEAR + 29}-01-13T09:00:00.000Z`,
+    ]);
+    const missing = await call(
+      "GET",
+      `/challenges/devotionals/${crypto.randomUUID()}`,
+      { cookie: editor },
+    );
+    expect(missing.status).toBe(404);
+  });
+
+  test("a quiz takes a day of its own and the list says what it is and when it is released", async () => {
+    const edition = await createEdition(BASE_YEAR + 25, {
+      releaseHour: 6,
+    });
+    const article = await createDevotional(edition.id, "Lectura");
+    const quiz = await createDevotional(edition.id, "Preguntas", "quiz");
+    const res = await call(
+      "GET",
+      `/challenges/devotionals?editionId=${edition.id}`,
+      { cookie: editor },
+    );
+    const { items } = (await res.json()) as ChallengeDevotionalListDto;
+    expect(
+      items.map((item) => [item.id, item.kind, item.day, item.releaseAt]),
+    ).toEqual([
+      [article, "article", 1, `${BASE_YEAR + 25}-01-13T09:00:00.000Z`],
+      [quiz, "quiz", 2, `${BASE_YEAR + 25}-01-14T09:00:00.000Z`],
+    ]);
+  });
+
+  test("a quiz needs its questions and can only be linked to an article of its edition", async () => {
+    const edition = await createEdition(BASE_YEAR + 26);
+    const other = await createEdition(BASE_YEAR + 27);
+    const article = await createDevotional(edition.id, "Lectura");
+    const foreign = await createDevotional(other.id, "Ajena");
+    const quiz = await createDevotional(edition.id, "Preguntas", "quiz");
+    const second = await createDevotional(edition.id, "Otras", "quiz");
+    expect(
+      (await saveAndPublish(article, fullSnapshot(`art-${RUN}`, 1))).status,
+    ).toBe(200);
+    expect(
+      (await saveAndPublish(foreign, fullSnapshot(`ext-${RUN}`, 1))).status,
+    ).toBe(200);
+
+    const withoutQuestions = await saveAndPublish(quiz, {
+      ...quizSnapshot(`q-${RUN}`, 2),
+      translations: { es: { title: "Sin preguntas", slug: `q-${RUN}` } },
+    });
+    expect(withoutQuestions.status).toBe(400);
+
+    const toForeign = await saveAndPublish(
+      quiz,
+      quizSnapshot(`q-${RUN}`, 2, foreign),
+    );
+    expect(toForeign.status).toBe(400);
+    expect(await codeOf(toForeign)).toBe("invalid_linked_devotional");
+
+    expect(
+      (await saveAndPublish(quiz, quizSnapshot(`q-${RUN}`, 2, article))).status,
+    ).toBe(200);
+
+    const toQuiz = await saveAndPublish(
+      second,
+      quizSnapshot(`q2-${RUN}`, 3, quiz),
+    );
+    expect(toQuiz.status).toBe(400);
+    expect(await codeOf(toQuiz)).toBe("invalid_linked_devotional");
+  });
+
+  test("an article still needs a body, and an old snapshot with publishAt stays valid", async () => {
+    const edition = await createEdition(BASE_YEAR + 28);
+    const id = await createDevotional(edition.id, "Sin cuerpo");
+    const noBody = await saveAndPublish(id, {
+      ...fullSnapshot(`nb-${RUN}`, 1),
+      translations: { es: { title: "Sin cuerpo", slug: `nb-${RUN}` } },
+    });
+    expect(noBody.status).toBe(400);
+    const legacy = await saveAndPublish(id, {
+      ...fullSnapshot(`nb-${RUN}`, 1),
+      publishAt: new Date().toISOString(),
+    });
+    expect(legacy.status).toBe(200);
   });
 });

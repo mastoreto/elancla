@@ -1,11 +1,16 @@
 import { z } from "zod";
 import { revisionSummaryDto } from "../editorial";
-import { DEVOTIONAL_TITLE_MAX_LENGTH } from "./challengeConstants";
+import {
+  CHALLENGE_DEVOTIONAL_KINDS,
+  DEVOTIONAL_TITLE_MAX_LENGTH,
+} from "./challengeConstants";
 
 /** `POST /challenges/devotionals`: a devotional starts as a draft with its title. */
 export const createChallengeDevotionalBody = z.strictObject({
   editionId: z.uuid(),
   title: z.string().trim().min(1).max(DEVOTIONAL_TITLE_MAX_LENGTH),
+  /** A reading, or a quiz that takes a day of its own. */
+  kind: z.enum(CHALLENGE_DEVOTIONAL_KINDS).default("article"),
 });
 export type CreateChallengeDevotionalBody = z.infer<
   typeof createChallengeDevotionalBody
@@ -28,9 +33,13 @@ export const challengeDevotionalListItemDto = z.strictObject({
   id: z.uuid(),
   editionId: z.uuid(),
   day: z.number().int().nullable(),
+  kind: z.enum(CHALLENGE_DEVOTIONAL_KINDS),
   /** Title in the organization's default language. */
   title: z.string().nullable(),
-  publishAt: z.iso.datetime({ offset: true }).nullable(),
+  /** Slug in the default language of the published revision; null while it was never published. */
+  slug: z.string().nullable(),
+  /** When it becomes visible, from the edition's release mode; null before it has a day. */
+  releaseAt: z.iso.datetime({ offset: true }).nullable(),
   authorProfileId: z.uuid().nullable(),
   live: revisionSummaryDto.nullable(),
   working: revisionSummaryDto.nullable(),

@@ -5,6 +5,7 @@ import {
 } from "../blog/blogRichText";
 import { publicLocaleQuery } from "../public/publicSiteSettingsDto";
 import { sermonPassage } from "../sermons";
+import { CHALLENGE_DEVOTIONAL_KINDS } from "./challengeConstants";
 import { challengeReading, reminderHour } from "./challengeEditionDto";
 import { devotionalQuiz } from "./devotionalQuiz";
 
@@ -30,11 +31,27 @@ export type PublicDevotionalAuthorDto = z.infer<
 >;
 
 /**
+ * The released devotional paired with this one: for a quiz, the article it is about; for an
+ * article, the quiz linked to it. Only a published, already released one shows up.
+ */
+export const publicLinkedDevotionalDto = z.strictObject({
+  kind: z.enum(CHALLENGE_DEVOTIONAL_KINDS),
+  day: z.number().int(),
+  slug: z.string(),
+  title: z.string(),
+});
+export type PublicLinkedDevotionalDto = z.infer<
+  typeof publicLinkedDevotionalDto
+>;
+
+/**
  * One devotional of the active edition. `next` is a scheduled one: the site shows its day and
  * date without a link, so `slug` and `readingMinutes` are null.
  */
 export const publicDevotionalSummaryDto = z.strictObject({
   day: z.number().int(),
+  /** An `article` is a reading; a `quiz` takes a day of its own and has no body. */
+  kind: z.enum(CHALLENGE_DEVOTIONAL_KINDS),
   state: z.enum(PUBLIC_DEVOTIONAL_STATES),
   slug: z.string().nullable(),
   title: z.string(),
@@ -48,6 +65,8 @@ export const publicDevotionalSummaryDto = z.strictObject({
   cover: z.strictObject({ alt: z.string(), image: imageSet }).nullable(),
   /** Whether the reading ends with questions (D-62). */
   hasQuiz: z.boolean(),
+  /** `null` while there is no released pair (or none at all). */
+  linkedDevotional: publicLinkedDevotionalDto.nullable(),
 });
 export type PublicDevotionalSummaryDto = z.infer<
   typeof publicDevotionalSummaryDto
@@ -93,8 +112,10 @@ export const publicDevotionalDto = publicDevotionalSummaryDto
   .omit({ state: true })
   .extend({
     slug: z.string(),
-    readingMinutes: z.number().int().min(1),
-    body: publicBlogRichTextDocSchema,
+    /** `null` for a quiz: there is nothing to read. */
+    readingMinutes: z.number().int().min(1).nullable(),
+    /** `null` for a quiz. */
+    body: publicBlogRichTextDocSchema.nullable(),
     quiz: devotionalQuiz.nullable(),
     seoDescription: z.string().nullable(),
     author: publicDevotionalAuthorDto.extend({ bio: z.string().nullable() }),

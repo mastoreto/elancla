@@ -1,3 +1,9 @@
 export { buildDevotionalDraft } from "./buildDevotionalDraft";
-export { fromCalendarDate, toCalendarDate } from "./calendarDates";
+export {
+  calendarDateIn,
+  fromCalendarDate,
+  toCalendarDate,
+} from "./calendarDates";
+export { deriveEditionStatus, type EditionStatusInput } from "./editionStatus";
 export * from "./errors";
+export { type ReleaseEdition, releaseAt } from "./releaseAt";

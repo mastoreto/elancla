@@ -8,15 +8,13 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import {
   type ChallengeWorld,
+  churchDay,
   createChallengeWorld,
 } from "../../../test/support/challengeWorld";
 import { createFixtures } from "../../../test/support/fixtures";
 
 const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
-const MS_PER_DAY = 86_400_000;
-const daysFromNow = (days: number) =>
-  new Date(Date.now() + days * MS_PER_DAY).toISOString();
 
 let world: ChallengeWorld;
 let activeId = "";
@@ -29,39 +27,39 @@ const get = (path: string, key = world.challengeKey) =>
 beforeAll(async () => {
   world = await createChallengeWorld(fixtures);
   const past = await world.createEdition(2025, false);
-  const active = await world.createEdition(2026, true);
+  const active = await world.createEdition(2026, true, {
+    startsOn: churchDay(-1),
+    releaseMode: "DAILY",
+  });
   activeId = active.id;
+  const article = await world.createDevotional({
+    editionId: active.id,
+    day: 1,
+    slug: "gracia",
+    english: true,
+  });
   await world.createDevotional({
     editionId: active.id,
     day: 2,
     slug: "volver",
-    publishAt: daysFromNow(-1),
-  });
-  await world.createDevotional({
-    editionId: active.id,
-    day: 1,
-    slug: "gracia",
-    publishAt: daysFromNow(-2),
-    english: true,
+    kind: "quiz",
+    linkedDevotionalId: article,
   });
   await world.createDevotional({
     editionId: active.id,
     day: 3,
     slug: "manana",
-    publishAt: daysFromNow(2),
   });
   await world.createDevotional({
     editionId: active.id,
     day: 4,
     slug: "pausado",
-    publishAt: daysFromNow(-1),
     state: "PAUSED",
   });
   await world.createDevotional({
     editionId: past.id,
     day: 1,
     slug: "viejo",
-    publishAt: daysFromNow(-400),
   });
 });
 
@@ -92,6 +90,39 @@ describe("challenge public routes (D-60, D-61)", () => {
     ]);
     expect(body.devotionals[0]?.author.name).toBe("Stella Hansen");
     expect(body.devotionals[0]?.readingMinutes).toBe(1);
+  });
+
+  test("a quiz day shows its kind, and the quiz and its article point at each other", async () => {
+    const body = publicChallengeDto.parse(
+      await (await get("/challenge")).json(),
+    );
+    const [article, quiz] = body.devotionals;
+    expect(article?.kind).toBe("article");
+    expect(article?.linkedDevotional).toEqual({
+      kind: "quiz",
+      day: 2,
+      slug: "volver",
+      title: "Devocional volver",
+    });
+    expect(quiz?.kind).toBe("quiz");
+    expect(quiz?.hasQuiz).toBe(true);
+    expect(quiz?.readingMinutes).toBeNull();
+    expect(quiz?.linkedDevotional?.slug).toBe("gracia");
+    expect(body.devotionals[2]?.linkedDevotional).toBeNull();
+  });
+
+  test("a quiz is served without body, linked to its article", async () => {
+    const res = await get("/challenge/devotionals/volver");
+    expect(res.status).toBe(200);
+    const body = publicDevotionalDto.parse(await res.json());
+    expect(body.kind).toBe("quiz");
+    expect(body.body).toBeNull();
+    expect(body.readingMinutes).toBeNull();
+    expect(body.quiz).toHaveLength(2);
+    expect(body.linkedDevotional).toMatchObject({
+      kind: "article",
+      slug: "gracia",
+    });
   });
 
   test("a devotional is served with its neighbors and alternates", async () => {

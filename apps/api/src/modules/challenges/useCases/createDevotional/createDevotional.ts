@@ -23,7 +23,7 @@ import { buildDevotionalDraft } from "../../domain";
  */
 export function createDevotional(
   ctx: AuthenticatedContext,
-  { editionId, title }: CreateChallengeDevotionalBody,
+  { editionId, title, kind }: CreateChallengeDevotionalBody,
 ): Promise<CreateChallengeDevotionalResponse> {
   return withTransaction(db, async (tx) => {
     const config = await findOrganizationSermonConfig(tx, ctx.organizationId);
@@ -50,12 +50,13 @@ export function createDevotional(
         locale: config.defaultLocale,
         title,
         day,
+        kind,
       }) as unknown as Prisma.InputJsonObject,
     });
     await writeAudit(tx, auditSourceFrom(ctx, ctx.organizationId), {
       action: AUDIT_ACTIONS.challengeDevotional.created,
       entity: { type: "challengeDevotional", id: devotional.id },
-      after: { id: devotional.id, editionId, title },
+      after: { id: devotional.id, editionId, title, kind },
       metadata: { entityLabel: title },
     });
     return { id: devotional.id };

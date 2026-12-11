@@ -1411,6 +1411,12 @@ model NewsletterDelivery {
 
 /// One edition of the summer challenge per year. Edited directly (with audit); it goes public by
 /// being the active one: a partial unique index (see the migration) allows one per church.
+/// How the devotionals of an edition are released: one per day, or all of them on the first day.
+enum ChallengeReleaseMode {
+  DAILY
+  ALL_AT_START
+}
+
 model ChallengeEdition {
   id                  String                        @id @default(uuid(7)) @db.Uuid
   organizationId      String                        @db.Uuid
@@ -1428,6 +1434,12 @@ model ChallengeEdition {
   /// Reminder hour (0–23, church time zone) for people who did not pick one (D-64).
   reminderDefaultHour Int                           @default(7)
   isActive            Boolean                       @default(false)
+  /// DAILY releases day N on `startsOn + N - 1`; ALL_AT_START releases every day on `startsOn`.
+  releaseMode         ChallengeReleaseMode          @default(DAILY)
+  /// Hour of day (0-23, church time zone) at which a day is released.
+  releaseHour         Int                           @default(6)
+  /// Set the first time the edition is activated: tells a paused edition from a draft.
+  firstActivatedAt    DateTime?                     @db.Timestamptz(3)
   /// Optimistic lock (409 stale_version).
   version             Int                           @default(1)
   translations        ChallengeEditionTranslation[]
@@ -1491,6 +1503,8 @@ model ChallengeParticipant {
   email             String?
   emailVerifiedAt   DateTime?                   @db.Timestamptz(3)
   displayName       String?
+  /// Opt-in: the public ranking shows the name only when this is true (otherwise "Anónimo").
+  showNameInRanking Boolean                     @default(false)
   createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
   tokens            ChallengeParticipantToken[]

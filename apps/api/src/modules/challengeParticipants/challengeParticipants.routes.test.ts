@@ -7,6 +7,7 @@ import { db } from "@ancla/db";
 import { createApiCaller } from "../../../test/support/apiCaller";
 import {
   type ChallengeWorld,
+  churchDay,
   createChallengeWorld,
 } from "../../../test/support/challengeWorld";
 import { createFixtures } from "../../../test/support/fixtures";
@@ -21,9 +22,6 @@ import {
 const fixtures = createFixtures();
 const call = createApiCaller(fixtures);
 const mailer = createRecordingMailer();
-const MS_PER_DAY = 86_400_000;
-const daysFromNow = (days: number) =>
-  new Date(Date.now() + days * MS_PER_DAY).toISOString();
 
 let world: ChallengeWorld;
 let editionId = "";
@@ -61,19 +59,20 @@ const codeSentTo = (email: string): string => {
 beforeAll(async () => {
   setMailerForTests(mailer);
   world = await createChallengeWorld(fixtures);
-  const edition = await world.createEdition(2027, true);
+  const edition = await world.createEdition(2027, true, {
+    startsOn: churchDay(0),
+    releaseMode: "DAILY",
+  });
   editionId = edition.id;
   await world.createDevotional({
     editionId,
     day: 1,
     slug: "luz",
-    publishAt: daysFromNow(-1),
   });
   await world.createDevotional({
     editionId,
     day: 2,
     slug: "mar",
-    publishAt: daysFromNow(2),
   });
   const other = await fixtures.createOrganization("challenge-other");
   otherChurchKey = (
@@ -100,6 +99,7 @@ describe("challenge participants", () => {
       email: null,
       displayName: null,
       locale: "es",
+      showNameInRanking: false,
     });
   });
 

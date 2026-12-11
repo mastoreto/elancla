@@ -19,7 +19,7 @@ interface UseSaveEdition {
   ) => Promise<void>;
 }
 
-/** Saves the edition and goes back to the challenge list with it selected. */
+/** Saves the edition and goes back to the editions list. */
 export function useSaveEdition(): UseSaveEdition {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -40,9 +40,8 @@ export function useSaveEdition(): UseSaveEdition {
         toast.error(await describeChallengeFailure(response));
         return;
       }
-      const edition = await response.json();
       toast.success("Edición guardada");
-      router.push(`${getChurchRoutePath("challenges")}?edition=${edition.id}`);
+      router.push(getChurchRoutePath("challenges", "editions"));
       router.refresh();
     } catch {
       toast.error(FALLBACK_MESSAGE);

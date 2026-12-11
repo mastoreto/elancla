@@ -1,0 +1,121 @@
+---
+import type { DevotionalQuiz } from '@ancla/contracts';
+import { CHALLENGE_BUTTON } from '@ancla/site-ui/ChallengeWordmark';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  day: number;
+  quiz: DevotionalQuiz | null;
+  /** A quiz day is completed by answering: there is no body to mark as read. */
+  kind?: 'article' | 'quiz';
+  locale: Locale;
+}
+
+const { day, quiz, kind = 'article', locale } = Astro.props;
+const messages = getMessages(locale).participant;
+// What the script writes; the rest of the copy is already in the markup.
+const scriptMessages = {
+  quizCorrect: messages.quizCorrect,
+  quizIncorrect: messages.quizIncorrect,
+  quizScore: messages.quizScore,
+  marking: messages.marking,
+  markRead: messages.markRead,
+};
+
+const devotionalActions = {
+  container: cn('flex flex-col gap-8 border-t-2 border-challenge-amber pt-8'),
+  quiz: cn('flex flex-col gap-6'),
+  quizTitle: cn('font-woodland text-3xl lowercase text-challenge-sky'),
+  quizIntro: cn('text-challenge-bark'),
+  question: cn('flex flex-col gap-3'),
+  prompt: cn('text-lg font-bold'),
+  options: cn('grid gap-2 sm:grid-cols-2'),
+  option: cn(
+    'rounded-2xl border-2 border-challenge-amber bg-challenge-paper px-4 py-3 text-left font-semibold',
+    'transition-colors hover:bg-challenge-amber/30 disabled:cursor-default',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember',
+    'data-[state=correct]:border-challenge-sky data-[state=correct]:bg-challenge-sky/20',
+    'data-[state=incorrect]:border-challenge-ember data-[state=incorrect]:bg-challenge-ember/15'
+  ),
+  feedback: cn('font-semibold text-challenge-bark'),
+  explanation: cn('rounded-2xl bg-challenge-sun/25 px-4 py-3'),
+  score: cn('text-lg font-bold'),
+  actions: cn('flex flex-col items-start gap-3'),
+  button: cn(CHALLENGE_BUTTON, 'disabled:opacity-60'),
+  status: cn('font-bold text-challenge-ink'),
+  statusLink: cn('text-challenge-bark underline underline-offset-4'),
+  error: cn('font-semibold text-challenge-ember'),
+} satisfies Record<string, unknown>;
+---
+
+<section
+  class={devotionalActions.container}
+  data-day={day}
+  data-devotional-actions
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+>
+  {
+    quiz && (
+      <div class={devotionalActions.quiz} data-testid="devotional-quiz">
+        <h2 class={devotionalActions.quizTitle}>{messages.quizTitle}</h2>
+        <p class={devotionalActions.quizIntro}>{messages.quizIntro}</p>
+        {quiz.map((question, questionIndex) => (
+          <fieldset
+            class={devotionalActions.question}
+            data-correct={question.correctIndex}
+            data-quiz-question={questionIndex}
+          >
+            <legend class={devotionalActions.prompt}>{question.prompt}</legend>
+            <div class={devotionalActions.options}>
+              {question.options.map((option, optionIndex) => (
+                <button
+                  aria-pressed="false"
+                  class={devotionalActions.option}
+                  data-quiz-option={optionIndex}
+                  type="button"
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <p aria-live="polite" class={devotionalActions.feedback} data-quiz-feedback hidden />
+            {question.explanation && (
+              <p class={devotionalActions.explanation} data-quiz-explanation hidden>
+                {question.explanation}
+              </p>
+            )}
+          </fieldset>
+        ))}
+        <p class={devotionalActions.score} data-quiz-score data-testid="devotional-quiz-score" hidden />
+      </div>
+    )
+  }
+  <div class={devotionalActions.actions}>
+    <button
+      class={devotionalActions.button}
+      data-mark-read
+      data-testid="devotional-mark-read"
+      hidden={kind === 'quiz'}
+      type="button"
+    >
+      {messages.markRead}
+    </button>
+    <p class={devotionalActions.status} data-read-status data-testid="devotional-read-status" hidden>
+      ✓ {messages.read} ·
+      <a class={devotionalActions.statusLink} href={localizePath('/mi-desafio', locale)}>
+        {messages.seeProgress}
+      </a>
+    </p>
+    <p class={devotionalActions.error} data-save-error hidden role="alert">{messages.saveError}</p>
+  </div>
+</section>
+
+<script>
+  import { initDevotionalActions } from './scripts/devotionalActions';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-devotional-actions]')) {
+    initDevotionalActions(root);
+  }
+</script>

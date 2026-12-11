@@ -2006,8 +2006,10 @@ const rows: MatrixRow[] = [
       ["POST", "/challenges/editions", {}],
       ["PUT", `/challenges/editions/${UNKNOWN_ID}`, {}],
       ["DELETE", `/challenges/editions/${UNKNOWN_ID}`, undefined],
+      ["POST", `/challenges/editions/${UNKNOWN_ID}/extend`, {}],
       ["PUT", "/challenges/active-edition", { editionId: null }],
       ["GET", "/challenges/devotionals", undefined],
+      ["GET", `/challenges/devotionals/${UNKNOWN_ID}`, undefined],
       ["POST", "/challenges/devotionals", {}],
       ["DELETE", `/challenges/devotionals/${UNKNOWN_ID}`, undefined],
     ] as const
@@ -2055,10 +2057,24 @@ const rows: MatrixRow[] = [
         404,
       ],
       [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/extend`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
         "PUT",
         "/challenges/active-edition",
         { editionId: UNKNOWN_ID },
         PERMISSIONS.challenges.publish,
+        404,
+      ],
+      [
+        "GET",
+        `/challenges/devotionals/${UNKNOWN_ID}`,
+        undefined,
+        PERMISSIONS.challenges.view,
         404,
       ],
       [
@@ -2106,6 +2122,7 @@ const rows: MatrixRow[] = [
       ["GET", "/challenges/participants", undefined],
       ["DELETE", `/challenges/participants/${UNKNOWN_ID}`, undefined],
       ["GET", "/challenges/stats", undefined],
+      ["GET", "/challenges/ranking", undefined],
     ] as const
   ).flatMap(([method, path, body]): MatrixRow[] => [
     {
@@ -2123,6 +2140,12 @@ const rows: MatrixRow[] = [
       [
         "GET",
         `/challenges/participants?editionId=${UNKNOWN_ID}`,
+        PERMISSIONS.challengeParticipants.view,
+        200,
+      ],
+      [
+        "GET",
+        `/challenges/ranking?editionId=${UNKNOWN_ID}`,
         PERMISSIONS.challengeParticipants.view,
         200,
       ],

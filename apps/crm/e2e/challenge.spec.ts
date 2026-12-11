@@ -1,37 +1,65 @@
-import type { Page } from "@playwright/test";
-import { DESAFIO_URL, E2E_USERS, expect, login, test, WEB_URL } from "./support";
+import type { Locator, Page } from "@playwright/test";
+import {
+  DESAFIO_URL,
+  E2E_USERS,
+  expect,
+  fillQuiz,
+  login,
+  pickDateRange,
+  test,
+  WEB_URL,
+} from "./support";
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
+const EDITIONS_ROUTE = `${CHALLENGES_ROUTE}/editions`;
+const CONTENT_ROUTE = `${CHALLENGES_ROUTE}/content`;
 const TEST_TIMEOUT_MS = 120_000;
 /** The sites cache the settings for a moment (SITE_CONFIG_TTL_MS). */
 const SITE_POLL_TIMEOUT_MS = 20_000;
 /** Every name carries the run id, so reruns never collide. */
 const RUN_ID = Date.now().toString(36);
-// A year no seed or real edition uses, different on each run.
-const YEAR = String(2100 - (Date.now() % 90));
+// A past year no seed or real edition uses, different on each run: the edition is set to release
+// everything at its start, which is long past, so the content is out as soon as it is published.
+const YEAR = String(2011 + (Date.now() % 15));
 const EDITION_TITLE = `Efesios e2e ${RUN_ID}`;
 const DEVOTIONAL_TITLE = `Devocional e2e ${RUN_ID}`;
+const QUIZ_TITLE = `Cuestionario e2e ${RUN_ID}`;
 const AUTHOR_NAME = `Autora e2e ${RUN_ID}`;
+const QUIZ = [
+  { prompt: "¿A quién escribió Pablo?", options: ["A los efesios", "A los romanos"], correct: 0 },
+  { prompt: "¿Por gracia somos…?", options: ["Perdidos", "Salvos"], correct: 1 },
+];
 
-/** A `datetime-local` value one hour ago in the browser's zone: published right away. */
-function anHourAgo(): string {
-  const date = new Date(Date.now() - 3_600_000);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+function editionRow(page: Page): Locator {
+  return page.getByTestId("challenge-edition-row").filter({ hasText: EDITION_TITLE });
+}
+
+/** Picks an action of the edition's ⋯ menu; the confirmation dialog (if any) is left open. */
+async function chooseEditionAction(page: Page, testId: string): Promise<void> {
+  await editionRow(page).getByTestId("challenge-edition-actions").click();
+  await page.getByTestId(testId).click();
 }
 
 async function createEdition(page: Page): Promise<void> {
-  await page.goto(CHALLENGES_ROUTE);
+  await page.goto(EDITIONS_ROUTE);
   await page.getByTestId("challenge-edition-new").click();
   await page.locator("#challenge-edition-year").fill(YEAR);
-  await page.locator("#challenge-edition-starts").fill(`${YEAR}-01-13`);
-  await page.locator("#challenge-edition-ends").fill(`${YEAR}-01-23`);
+  await pickDateRange(
+    page,
+    page.locator("#challenge-edition-dates"),
+    `${YEAR}-01-13`,
+    `${YEAR}-01-23`,
+  );
+  await page
+    .getByRole("group", { name: "Liberación del contenido" })
+    .getByRole("button", { name: "Todos al inicio" })
+    .click();
+  await page.getByRole("tab", { name: "Textos" }).click();
   await page.locator("#challenge-edition-title-es").fill(EDITION_TITLE);
   await page.getByTestId("challenge-edition-save").click();
   await expect(page.getByText("Edición guardada")).toBeVisible();
-  await expect(
-    page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${EDITIONS_ROUTE}$`));
+  await expect(editionRow(page)).toBeVisible();
 }
 
 test.describe.configure({ mode: "serial" });
@@ -41,17 +69,18 @@ test("an admin creates an edition, activates it and publishes a devotional", asy
   await login(page, E2E_USERS.admin);
   await createEdition(page);
 
-  await page.getByTestId("challenge-edition-activate").click();
-  await page.getByRole("button", { name: "Activar", exact: true }).click();
+  await chooseEditionAction(page, "challenge-edition-activate");
+  await page.getByRole("dialog").getByRole("button", { name: "Activar", exact: true }).click();
   await expect(page.getByText("Edición activada en el sitio")).toBeVisible();
-  await expect(
-    page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }),
-  ).toContainText("Activa");
+  await expect(editionRow(page).getByTestId("challenge-edition-status")).toHaveText("Activa");
 
+  // The content page opens on the active edition.
+  await page.goto(CONTENT_ROUTE);
   await page.getByTestId("challenge-devotional-new").click();
+  await page.getByTestId("challenge-devotional-new-article").click();
   await page.locator("#new-devotional-title").fill(DEVOTIONAL_TITLE);
   await page.getByRole("button", { name: "Crear devocional" }).click();
-  await expect(page).toHaveURL(new RegExp(`${CHALLENGES_ROUTE}/devotionals/[0-9a-f-]{36}$`));
+  await expect(page).toHaveURL(new RegExp(`${CONTENT_ROUTE}/[0-9a-f-]{36}$`));
   await expect(page.getByTestId("devotional-title")).toHaveValue(DEVOTIONAL_TITLE);
 
   await page.getByRole("button", { name: "Nuevo autor" }).click();
@@ -61,20 +90,53 @@ test("an admin creates an edition, activates it and publishes a devotional", asy
   await expect(page.getByText("Autor creado")).toBeVisible();
 
   await page.getByTestId("devotional-body").locator("[contenteditable=true]").fill("Gracia");
-  await page.locator("#devotional-publish-at").fill(anHourAgo());
-  await page.getByRole("combobox", { name: "Libro" }).click();
-  await page.getByRole("option", { name: "Efesios" }).click();
-  await page.getByTestId("sermon-passage-chapter").fill("1");
+  await page.getByTestId("sermon-passage-text").fill("Efesios 1");
   await page.getByTestId("devotional-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
 
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByText(/publicad/i).first()).toBeVisible();
 
-  await page.goto(CHALLENGES_ROUTE);
-  await expect(
-    page.getByTestId("challenge-devotional-row").filter({ hasText: DEVOTIONAL_TITLE }),
-  ).toContainText(AUTHOR_NAME);
+  await page.goto(CONTENT_ROUTE);
+  const row = page.getByTestId("challenge-devotional-row").filter({ hasText: DEVOTIONAL_TITLE });
+  await expect(row.getByTestId("challenge-devotional-kind")).toHaveText("Artículo");
+  await expect(row).toContainText("Publicado");
+});
+
+test("an admin adds a stand-alone quiz linked to the article and publishes it", async ({
+  page,
+}) => {
+  test.setTimeout(TEST_TIMEOUT_MS);
+  await login(page, E2E_USERS.admin);
+  // The content page opens on the active edition, the one the previous test created.
+  await page.goto(CONTENT_ROUTE);
+  await page.getByTestId("challenge-devotional-new").click();
+  await page.getByTestId("challenge-devotional-new-quiz").click();
+  await page.locator("#new-devotional-title").fill(QUIZ_TITLE);
+  await page.getByRole("button", { name: "Crear cuestionario" }).click();
+  await expect(page).toHaveURL(new RegExp(`${CONTENT_ROUTE}/[0-9a-f-]{36}$`));
+  await expect(page.getByTestId("devotional-title")).toHaveValue(QUIZ_TITLE);
+
+  // A quiz has no body: its questions are the content of the day.
+  await expect(page.getByTestId("devotional-body")).toHaveCount(0);
+  await fillQuiz(page, QUIZ);
+  await expect(page.getByTestId("devotional-release-at")).toContainText("Se libera el");
+
+  await page.getByRole("combobox", { name: "Autor", exact: true }).click();
+  await page.getByRole("option", { name: AUTHOR_NAME }).click();
+  await page.getByTestId("sermon-passage-text").fill("Efesios 2");
+  await page.getByRole("combobox", { name: "Vinculado al artículo" }).click();
+  await page.getByRole("option", { name: new RegExp(DEVOTIONAL_TITLE) }).click();
+  await page.getByTestId("devotional-save-draft").click();
+  await expect(page.getByText("Borrador guardado")).toBeVisible();
+
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText(/publicad/i).first()).toBeVisible();
+
+  await page.goto(CONTENT_ROUTE);
+  const row = page.getByTestId("challenge-devotional-row").filter({ hasText: QUIZ_TITLE });
+  await expect(row.getByTestId("challenge-devotional-kind")).toHaveText("Cuestionario");
+  await expect(row).toContainText("Publicado");
 });
 
 test("the challenge site shows the published devotional, then 'coming soon' without an edition", async ({
@@ -110,10 +172,9 @@ test("the challenge site shows the published devotional, then 'coming soon' with
     `${DESAFIO_URL}/`,
   );
 
-  await page.goto(CHALLENGES_ROUTE);
-  await page.getByTestId("challenge-edition-chip").filter({ hasText: EDITION_TITLE }).click();
-  await page.getByTestId("challenge-edition-activate").click();
-  await page.getByRole("button", { name: "Desactivar", exact: true }).click();
+  await page.goto(EDITIONS_ROUTE);
+  await chooseEditionAction(page, "challenge-edition-pause");
+  await page.getByRole("dialog").getByRole("button", { name: "Pausar", exact: true }).click();
   await expect(page.getByText("El sitio quedó sin edición activa")).toBeVisible();
   await expect(async () => {
     await page.goto(DESAFIO_URL);
@@ -127,6 +188,11 @@ test("the challenge site shows the published devotional, then 'coming soon' with
 
 test("an editor without `publish` cannot activate an edition", async ({ page }) => {
   await login(page, E2E_USERS.editor);
-  await page.goto(CHALLENGES_ROUTE);
-  await expect(page.getByTestId("challenge-edition-activate")).toHaveCount(0);
+  await page.goto(EDITIONS_ROUTE);
+  await editionRow(page).getByTestId("challenge-edition-actions").click();
+  // The menu is open: the editor can look at the edition and edit it, but not publish it.
+  await expect(page.getByTestId("challenge-edition-edit")).toBeVisible();
+  for (const action of ["activate", "pause", "resume"]) {
+    await expect(page.getByTestId(`challenge-edition-${action}`)).toHaveCount(0);
+  }
 });
