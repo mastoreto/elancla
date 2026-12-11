@@ -3,6 +3,7 @@ import {
   DESAFIO_URL,
   E2E_USERS,
   expect,
+  fillQuiz,
   latestMailTo,
   login,
   pickDateRange,
@@ -38,25 +39,6 @@ const QUIZ = [
   { prompt: "¿Qué creó Dios primero?", options: ["La luz", "El mar"], correct: 0 },
   { prompt: "¿En cuántos días?", options: ["Siete", "Seis, y el séptimo descansó"], correct: 1 },
 ];
-
-/** A `datetime-local` value one hour ago in the browser's zone: published right away. */
-function anHourAgo(): string {
-  const date = new Date(Date.now() - 3_600_000);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-async function fillQuiz(page: Page): Promise<void> {
-  for (const [index, question] of QUIZ.entries()) {
-    await page.getByTestId("devotional-quiz-add").click();
-    const fields = page.getByRole("group", { name: `Pregunta ${index + 1}` });
-    await fields.getByLabel("Pregunta", { exact: true }).fill(question.prompt);
-    for (const [optionIndex, option] of question.options.entries()) {
-      await fields.getByLabel(`Opción ${optionIndex + 1}`, { exact: true }).fill(option);
-    }
-    await fields.getByLabel(`La opción ${question.correct + 1} es la correcta`).check();
-  }
-}
 
 function editionRow(page: Page): Locator {
   return page.getByTestId("challenge-edition-row").filter({ hasText: EDITION_TITLE });
@@ -130,6 +112,7 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
   // The content page opens on the active edition.
   await page.goto(CONTENT_ROUTE);
   await page.getByTestId("challenge-devotional-new").click();
+  await page.getByTestId("challenge-devotional-new-article").click();
   await page.locator("#new-devotional-title").fill(DEVOTIONAL_TITLE);
   await page.getByRole("button", { name: "Crear devocional" }).click();
   await expect(page.getByTestId("devotional-title")).toHaveValue(DEVOTIONAL_TITLE);
@@ -141,11 +124,10 @@ test("an admin publishes a devotional with a quiz in an active edition", async (
   await expect(page.getByText("Autor creado")).toBeVisible();
 
   await page.getByTestId("devotional-body").locator("[contenteditable=true]").fill("Luz");
-  await page.locator("#devotional-publish-at").fill(anHourAgo());
   await page.getByRole("combobox", { name: "Libro" }).click();
   await page.getByRole("option", { name: "Génesis" }).click();
   await page.getByTestId("sermon-passage-chapter").fill("1");
-  await fillQuiz(page);
+  await fillQuiz(page, QUIZ);
   await page.getByTestId("devotional-save-draft").click();
   await expect(page.getByText("Borrador guardado")).toBeVisible();
 

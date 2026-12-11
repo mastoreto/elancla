@@ -1,5 +1,6 @@
 import {
   challengeDevotionalListDto,
+  challengeDevotionalListItemDto,
   challengeDevotionalsQuery,
   challengeEditionDto,
   challengeEditionListDto,
@@ -28,6 +29,7 @@ import {
   deleteDevotional,
   deleteEdition,
   extendEdition,
+  getDevotional,
   listDevotionals,
   listEditions,
   setActiveEdition,
@@ -159,6 +161,21 @@ const listDevotionalsRoute = createRoute({
   },
 });
 
+const getDevotionalRoute = createRoute({
+  method: "get",
+  path: "/challenges/devotionals/{id}",
+  tags: TAGS,
+  summary:
+    "One devotional with its edition, kind, release moment and revisions.",
+  middleware: can(PERMISSIONS.challenges.view),
+  request: { params: idParams },
+  responses: {
+    200: jsonResponse("The devotional", challengeDevotionalListItemDto),
+    404: problemResponse("Not found"),
+    ...guardedResponses,
+  },
+});
+
 const createDevotionalRoute = createRoute({
   method: "post",
   path: "/challenges/devotionals",
@@ -242,6 +259,15 @@ export const challengesRoutes = createRouter()
       await listDevotionals(
         asAuthenticated(c.get("ctx")).organizationId,
         c.req.valid("query").editionId,
+      ),
+      200,
+    ),
+  )
+  .openapi(getDevotionalRoute, async (c) =>
+    c.json(
+      await getDevotional(
+        asAuthenticated(c.get("ctx")).organizationId,
+        c.req.valid("param").id,
       ),
       200,
     ),

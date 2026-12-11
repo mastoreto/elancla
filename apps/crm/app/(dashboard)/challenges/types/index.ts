@@ -2,7 +2,7 @@
 export interface ChallengeSite {
   locales: readonly string[];
   defaultLocale: string;
-  /** IANA zone: the publication dates are edited on its wall clock. */
+  /** IANA zone: the release moments are read on its wall clock. */
   timezone: string;
 }
 

@@ -1,0 +1,1 @@
+export { loadDevotional } from "./loadDevotional";

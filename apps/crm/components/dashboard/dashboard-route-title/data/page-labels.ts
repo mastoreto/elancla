@@ -13,6 +13,7 @@ export const PAGE_LABELS: Readonly<Record<string, string>> = {
   "blog/taxonomy": "Categorías y series",
   "calendar/copy": "Copiar del año anterior",
   "challenges/content": "Contenido del día",
+  "challenges/content/*": "Devocional",
   "challenges/devotionals/*": "Devocional",
   "challenges/editions": "Ediciones",
   "challenges/editions/*": "Edición",

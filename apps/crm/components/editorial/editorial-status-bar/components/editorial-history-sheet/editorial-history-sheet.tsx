@@ -3,7 +3,7 @@
 import type { EditorialContentTypeParam, RevisionSummaryDto } from "@ancla/contracts";
 import { History } from "lucide-react";
 import type * as React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import {
@@ -39,6 +39,9 @@ interface EditorialHistorySheetProps {
   entityId: string;
   /** What opens the sheet; the "Historial" button of the status bar by default. */
   trigger?: React.ReactNode;
+  /** Controls the sheet from outside (a menu item): it then has no trigger of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** Who wrote, reviewed and published each revision, loaded when the sheet opens. */
@@ -46,14 +49,13 @@ export function EditorialHistorySheet({
   contentType,
   entityId,
   trigger,
+  open,
+  onOpenChange,
 }: EditorialHistorySheetProps) {
   const [revisions, setRevisions] = useState<RevisionSummaryDto[]>([]);
   const [load, setLoad] = useState<LoadState>("idle");
 
-  async function fetchHistory(open: boolean) {
-    if (!open) {
-      return;
-    }
+  async function fetchHistory() {
     setLoad("loading");
     const response = await apiClient.editorial[":type"][":entityId"].history.$get({
       param: { type: contentType, entityId },
@@ -66,16 +68,30 @@ export function EditorialHistorySheet({
     setLoad("ready");
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loads once per opening, not per render.
+  useEffect(() => {
+    if (open) void fetchHistory();
+  }, [open]);
+
   return (
-    <Sheet onOpenChange={(open) => void fetchHistory(open)}>
-      <SheetTrigger asChild={true}>
-        {trigger ?? (
-          <BoardButton size="sm" variant="ghost">
-            <History aria-hidden="true" className={editorialHistorySheetEditorialPage.icon} />
-            Historial
-          </BoardButton>
-        )}
-      </SheetTrigger>
+    <Sheet
+      onOpenChange={(isOpen) => {
+        onOpenChange?.(isOpen);
+        // A controlled sheet is loaded by the effect above, whoever opens it.
+        if (isOpen && open === undefined) void fetchHistory();
+      }}
+      open={open}
+    >
+      {open === undefined ? (
+        <SheetTrigger asChild={true}>
+          {trigger ?? (
+            <BoardButton size="sm" variant="ghost">
+              <History aria-hidden="true" className={editorialHistorySheetEditorialPage.icon} />
+              Historial
+            </BoardButton>
+          )}
+        </SheetTrigger>
+      ) : null}
       <SheetContent className={editorialHistorySheetEditorialPage.content}>
         <SheetHeader>
           <SheetTitle>Historial</SheetTitle>

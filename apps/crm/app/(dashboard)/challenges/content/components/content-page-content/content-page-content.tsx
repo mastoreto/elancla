@@ -10,10 +10,10 @@ import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import { DevotionalsTab } from "../../../components/devotionals-tab";
 import { EditionYearSelect } from "../../../components/edition-year-select";
-import { NewDevotionalDialog } from "../../../components/new-devotional-dialog";
-import type { AuthorOption, ChallengeSite } from "../../../types";
+import type { ChallengeSite } from "../../../types";
+import { DevotionalsTable } from "../devotionals-table";
+import { NewDevotionalMenu } from "../new-devotional-menu";
 
 const contentPageContentChallengesPage = {
   container: cn("flex flex-col gap-[18px]"),
@@ -26,17 +26,21 @@ interface ContentPageContentProps {
   editions: readonly ChallengeEditionDto[];
   selected: ChallengeEditionDto | null;
   devotionals: readonly ChallengeDevotionalListItemDto[];
-  authors: readonly AuthorOption[];
   site: ChallengeSite;
+  /** Address of the challenge site; null when it is not set or the role cannot read it. */
+  siteUrl: string | null;
+  /** ISO moment the page was rendered at. */
+  now: string;
 }
 
-/** The content of the chosen edition, one entry per day. */
+/** The content of the chosen edition, one entry per day, articles and quizzes together. */
 export function ContentPageContent({
   editions,
   selected,
   devotionals,
-  authors,
   site,
+  siteUrl,
+  now,
 }: ContentPageContentProps) {
   const access = useAccess();
 
@@ -63,10 +67,16 @@ export function ContentPageContent({
           {site.timezone}).
         </span>
         {can(access, PERMISSIONS.challenges.create) ? (
-          <NewDevotionalDialog editionId={selected.id} />
+          <NewDevotionalMenu editionId={selected.id} />
         ) : null}
       </div>
-      <DevotionalsTab authors={authors} devotionals={devotionals} timezone={site.timezone} />
+      <DevotionalsTable
+        devotionals={devotionals}
+        editionStatus={selected.status}
+        now={now}
+        siteUrl={siteUrl}
+        timezone={site.timezone}
+      />
     </div>
   );
 }

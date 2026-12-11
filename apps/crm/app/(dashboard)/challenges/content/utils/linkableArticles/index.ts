@@ -1,0 +1,1 @@
+export { linkableArticles } from "./linkableArticles";

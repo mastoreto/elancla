@@ -269,7 +269,7 @@ export const EDITORIAL_TYPES: Record<
     ministryScoped: false,
     snapshotSchema: challengeDevotionalSnapshot,
     draftSchema: challengeDevotionalDraftSnapshot,
-    crmPath: (entityId) => `/challenges/devotionals/${entityId}`,
+    crmPath: (entityId) => `/challenges/content/${entityId}`,
     entityExists: challengeDevotionalExists,
     beforeGoLive: challengeDevotionalBeforeGoLive,
     validateSnapshot: validateSnapshotLocales,

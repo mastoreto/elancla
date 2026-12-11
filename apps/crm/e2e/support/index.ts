@@ -1,4 +1,5 @@
 export { pickDate, pickDateRange } from "./datePicker";
+export { fillQuiz, type QuizQuestionInput } from "./fillQuiz";
 export { DASHBOARD_URL, login, submitLogin } from "./login";
 export { clearMailTo, findLink, latestMailHeaders, latestMailTo } from "./mailpit";
 export { getPublic } from "./publicApi";
