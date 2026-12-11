@@ -95,6 +95,17 @@ jobs:
         run: |
           env -u DATABASE_URL bun run --filter desafio build
           ! grep -rq PrismaClient apps/desafio/dist
+      # The Android app's JS bundle must build, and nothing that ships to a browser or a phone may
+      # carry a site key or another server-only secret (D-63).
+      - name: The challenge app bundle builds
+        working-directory: apps/desafio-app
+        run: bunx expo export --platform android --output-dir "$RUNNER_TEMP/desafio-app-export"
+      - name: No secrets in the challenge site's assets or the app bundle
+        run: >
+          bun scripts/ci/assertNoSecretsInBundles/assertNoSecretsInBundles.ts
+          --public apps/desafio/dist/client
+          --public "$RUNNER_TEMP/desafio-app-export"
+          --any apps/desafio/dist/server
 
   e2e:
     if: github.event_name == 'workflow_dispatch' || github.head_ref == 'develop'
