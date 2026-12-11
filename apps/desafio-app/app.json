@@ -12,7 +12,7 @@
       "package": "uy.elancla.desafio",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#37d0ff",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
