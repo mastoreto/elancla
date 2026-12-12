@@ -1,0 +1,1 @@
+export { loadBibleDataset } from "./loadBibleDataset";

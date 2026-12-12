@@ -5,6 +5,7 @@ import { auditSourceForCli } from "../../core/audit";
 import { getAuth } from "../../core/auth";
 import { resolveOrganizationId } from "../../core/tenancy";
 import { issueInvitation } from "../../modules/identity/invitations/useCases";
+import { ensureBibleVerses } from "../importBibleRv1909";
 import {
   E2E_PASSWORD,
   E2E_USERS,
@@ -93,6 +94,8 @@ async function main(): Promise<void> {
   );
   await ensureE2eYoutubeChannel(organizationId);
   await resetE2eSermons(organizationId);
+  // Plan 1.14: the challenge quizzes cite the RV1909; load it into the (otherwise empty) test db.
+  await ensureBibleVerses();
   console.info(
     `E2E users and web site key ready: ${E2E_USERS.map((user) => user.email).join(", ")}`,
   );

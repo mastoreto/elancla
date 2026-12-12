@@ -1,0 +1,1 @@
+export { flattenBibleDataset } from "./flattenBibleDataset";
