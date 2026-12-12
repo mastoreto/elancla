@@ -3,6 +3,7 @@ import { summarizeAchievements } from '@ancla/contracts/challenges/challengeAchi
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { apiBaseUrl } from '../../../../config';
 import { useParticipant } from '../../../../context';
+import { useMessages } from '../../../../hooks';
 import type { AppMessages } from '../../../../i18n';
 import { challengeColors, displayFont, radii } from '../../../../theme';
 import type { ChallengeDays } from '../../../../utils/challengeDays';
@@ -10,6 +11,7 @@ import {
   achievementLabel,
   editionAchievements,
 } from '../../../../utils/editionAchievements';
+import { formatDaysCount } from '../../../../utils/formatDaysCount';
 import { interpolate } from '../../../../utils/interpolate';
 import { resolveMediaUrl } from '../../../../utils/resolveMediaUrl';
 
@@ -74,6 +76,7 @@ export function ProgressSummary({
 }: ProgressSummaryProps): React.JSX.Element {
   const { progress } = useParticipant();
   const { participant: text } = messages;
+  const { locale } = useMessages();
   const entries = progress?.entries ?? [];
   const summary = summarizeAchievements({
     readDays: entries.map((entry) => entry.day),
@@ -93,14 +96,8 @@ export function ProgressSummary({
         total: days.totalDays,
       }),
     ],
-    [
-      text.currentStreak,
-      interpolate(text.daysCount, { count: summary.currentStreak }),
-    ],
-    [
-      text.longestStreak,
-      interpolate(text.daysCount, { count: summary.longestStreak }),
-    ],
+    [text.currentStreak, formatDaysCount(locale, text, summary.currentStreak)],
+    [text.longestStreak, formatDaysCount(locale, text, summary.longestStreak)],
     [text.points, String(progress?.points.total ?? 0)],
   ] as const;
 

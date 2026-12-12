@@ -1,5 +1,6 @@
 import { summarizeAchievements } from '@ancla/contracts/challenges/challengeAchievements';
 import { loadProgress } from 'src/scripts/challengeApi';
+import { pluralize } from 'src/utils/pluralize';
 
 const fill = (
   template: string,
@@ -32,7 +33,13 @@ export function initProgressTeaser(root: HTMLElement): void {
         text.textContent = fill(root.dataset.template ?? '', {
           read: new Set(readDays).size,
           total: root.dataset.totalDays ?? '',
-          streak: summary.currentStreak,
+          streak: fill(
+            pluralize(root.dataset.locale ?? 'es', summary.currentStreak, {
+              one: root.dataset.daysCountOne ?? '',
+              other: root.dataset.daysCount ?? '',
+            }),
+            { count: summary.currentStreak }
+          ),
         });
       }
     })

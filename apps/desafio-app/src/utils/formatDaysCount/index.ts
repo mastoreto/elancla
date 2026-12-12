@@ -1,0 +1,1 @@
+export { formatDaysCount } from './formatDaysCount';

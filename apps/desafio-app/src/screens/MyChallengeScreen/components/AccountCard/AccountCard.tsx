@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { ChallengeApiError, challengeApi } from '../../../../api';
 import { Button } from '../../../../components/ui';
+import { googleWebClientId } from '../../../../config';
 import { useParticipant } from '../../../../context';
 import type { AppMessages, Locale } from '../../../../i18n';
+import { requestGoogleIdToken } from '../../../../lib';
 import { challengeColors } from '../../../../theme';
 import { interpolate } from '../../../../utils/interpolate';
 import { Card } from '../Card';
@@ -31,9 +33,10 @@ const accountCardStyles = StyleSheet.create({
   label: { color: challengeColors.ink, fontSize: 14, fontWeight: '700' },
   info: { color: challengeColors.ink, fontSize: 15, lineHeight: 22 },
   error: { color: challengeColors.ember, fontSize: 14, fontWeight: '700' },
+  divider: { color: challengeColors.bark, fontSize: 14, textAlign: 'center' },
 });
 
-/** Sign up or sign in with an emailed code (no password): on another device it recovers the progress. */
+/** Sign up or sign in with Google or an emailed code (no password): on another device it recovers the progress. */
 export function AccountCard({
   locale,
   messages,
@@ -62,6 +65,22 @@ export function AccountCard({
       setStep('code');
     } catch (cause) {
       setError(messageFor(cause, text.genericError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function continueWithGoogle(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      const idToken = await requestGoogleIdToken();
+      if (!idToken) return;
+      await challengeApi.signInWithGoogle(idToken, locale);
+      // The token may now be another account's: load progress and profile again.
+      await refresh();
+    } catch (cause) {
+      setError(messageFor(cause, text.googleError));
     } finally {
       setBusy(false);
     }
@@ -97,6 +116,17 @@ export function AccountCard({
     <Card text={text.accountText} title={text.accountTitle}>
       {step === 'form' ? (
         <>
+          {googleWebClientId ? (
+            <>
+              <Button
+                disabled={busy}
+                label={text.continueWithGoogle}
+                onPress={() => void continueWithGoogle()}
+                variant="secondary"
+              />
+              <Text style={accountCardStyles.divider}>{text.orUseEmail}</Text>
+            </>
+          ) : null}
           <Text style={accountCardStyles.label}>{text.emailLabel}</Text>
           <TextInput
             autoCapitalize="none"

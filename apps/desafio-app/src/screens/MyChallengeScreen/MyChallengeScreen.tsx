@@ -48,6 +48,9 @@ export function MyChallengeScreen(): React.JSX.Element {
       />
       <RankingCard
         currentWeek={currentWeek}
+        editionEnded={
+          days.totalDays > 0 && days.latestAvailableDay >= days.totalDays
+        }
         messages={messages}
         totalWeeks={totalWeeks}
       />

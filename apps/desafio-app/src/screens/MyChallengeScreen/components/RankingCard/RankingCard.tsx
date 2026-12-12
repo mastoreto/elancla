@@ -6,11 +6,14 @@ import { useParticipant } from '../../../../context';
 import type { AppMessages } from '../../../../i18n';
 import { challengeColors, radii } from '../../../../theme';
 import { interpolate } from '../../../../utils/interpolate';
+import { pickRankingWeek } from '../../../../utils/pickRankingWeek';
 import { Card } from '../Card';
 
 interface RankingCardProps {
-  /** The week selected when the screen opens; `null` = the whole edition. */
+  /** The edition's current week, or `null` before it starts. */
   currentWeek: number | null;
+  /** `true` once every day of the edition is out. */
+  editionEnded: boolean;
   totalWeeks: number;
   messages: AppMessages;
 }
@@ -61,19 +64,33 @@ const rankingCardStyles = StyleSheet.create({
 /** The top ten of a week (or the total), the caller's place and the "show my name" switch. */
 export function RankingCard({
   currentWeek,
+  editionEnded,
   totalWeeks,
   messages,
 }: RankingCardProps): React.JSX.Element {
   const { participant: text } = messages;
-  const { me, setMe, progress } = useParticipant();
-  const [week, setWeek] = useState<number | null>(currentWeek);
+  const { me, setMe, progress, loaded } = useParticipant();
+  // `undefined` until the participant's points are known: the opening week depends on them.
+  const [week, setWeek] = useState<number | null | undefined>(undefined);
   const [state, setState] = useState<RankingState>({ status: 'loading' });
   const [savingName, setSavingName] = useState(false);
   const points = progress?.points.total ?? 0;
 
+  useEffect(() => {
+    if (week !== undefined || !loaded) return;
+    setWeek(
+      pickRankingWeek({
+        currentWeek,
+        editionEnded,
+        pointsByWeek: progress?.points.byWeek ?? {},
+      })
+    );
+  }, [week, loaded, currentWeek, editionEnded, progress]);
+
   // Reload when the week changes and when the participant's points do (a new reading).
   // biome-ignore lint/correctness/useExhaustiveDependencies: `points` is the refresh trigger
   useEffect(() => {
+    if (week === undefined) return;
     let cancelled = false;
     setState({ status: 'loading' });
     challengeApi
@@ -163,7 +180,7 @@ export function RankingCard({
             </View>
           ))
         : null}
-      {state.status === 'ready' ? (
+      {state.status === 'ready' && state.ranking.top.length > 0 ? (
         <Text
           style={
             state.ranking.me ? rankingCardStyles.me : rankingCardStyles.muted

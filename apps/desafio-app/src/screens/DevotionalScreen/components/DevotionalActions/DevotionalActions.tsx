@@ -32,7 +32,7 @@ const devotionalActionsStyles = StyleSheet.create({
 
 /**
  * Marks the day as read and grades the quiz on the device (D-62: the answer travels with the
- * question, there are no prizes). Finishing the quiz also marks the day as read.
+ * question; the points come from the API). Finishing the quiz also marks the day as read.
  */
 export function DevotionalActions({
   day,

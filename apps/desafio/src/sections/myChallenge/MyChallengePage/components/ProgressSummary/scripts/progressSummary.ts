@@ -1,10 +1,12 @@
 import { summarizeAchievements } from '@ancla/contracts/challenges/challengeAchievements';
 import { loadProgress } from 'src/scripts/challengeApi';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
+import { pluralize } from 'src/utils/pluralize';
 
 interface Templates {
   daysReadValue: string;
   daysCount: string;
+  daysCountOne: string;
 }
 
 const fill = (
@@ -19,6 +21,15 @@ const fill = (
 export function initProgressSummary(root: HTMLElement): void {
   const templates = JSON.parse(root.dataset.templates ?? '{}') as Templates;
   const totalDays = Number(root.dataset.totalDays);
+  const locale = root.dataset.locale ?? 'es';
+  const daysCount = (count: number): string =>
+    fill(
+      pluralize(locale, count, {
+        one: templates.daysCountOne,
+        other: templates.daysCount,
+      }),
+      { count }
+    );
 
   const setStat = (name: string, text: string) => {
     const element = root.querySelector<HTMLElement>(`[data-stat="${name}"]`);
@@ -40,14 +51,8 @@ export function initProgressSummary(root: HTMLElement): void {
       'read',
       fill(templates.daysReadValue, { read: entries.length, total: totalDays })
     );
-    setStat(
-      'current',
-      fill(templates.daysCount, { count: summary.currentStreak })
-    );
-    setStat(
-      'longest',
-      fill(templates.daysCount, { count: summary.longestStreak })
-    );
+    setStat('current', daysCount(summary.currentStreak));
+    setStat('longest', daysCount(summary.longestStreak));
     setStat('points', String(progress?.points.total ?? 0));
     const earned = new Set<string>(summary.achievements);
     for (const item of root.querySelectorAll<HTMLElement>(

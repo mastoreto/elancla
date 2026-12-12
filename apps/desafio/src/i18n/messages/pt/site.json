@@ -71,6 +71,7 @@
     "currentStreak": "Sequência atual",
     "longestStreak": "Melhor sequência",
     "daysCount": "{count} dias",
+    "daysCountOne": "{count} dia",
     "achievementsTitle": "Conquistas",
     "achievementLocked": "Ainda não",
     "achievementFirstReading": "Primeira leitura",

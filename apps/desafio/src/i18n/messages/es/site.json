@@ -71,6 +71,7 @@
     "currentStreak": "Racha actual",
     "longestStreak": "Mejor racha",
     "daysCount": "{count} días",
+    "daysCountOne": "{count} día",
     "achievementsTitle": "Logros",
     "achievementLocked": "Todavía no",
     "achievementFirstReading": "Primera lectura",
