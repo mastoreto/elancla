@@ -46,6 +46,18 @@ EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
 Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
 "el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
 
+## Texto del pasaje (YouVersion)
+
+El devocional muestra el pasaje del día y habilita "Marcar como leído" cuando se llegó al final del texto
+y pasó un tiempo mínimo (D-66). La app llama por REST a `api.youversion.com` (el SDK para Expo pide
+Expo 57; la app es Expo 58). Variables, ambas públicas y incrustadas al empaquetar el JS:
+`EXPO_PUBLIC_YOUVERSION_APP_KEY` y `EXPO_PUBLIC_YOUVERSION_BIBLE_ID` (por defecto NBLA). Sin ellas no se
+muestra el texto y el botón funciona como antes.
+
+Expo lee `EXPO_PUBLIC_*` del entorno o de un `.env` dentro de `apps/desafio-app`, no del `.env` de la raíz.
+Para reutilizar el de la raíz sin copiar la clave: `bun --env-file=../../.env run android`
+(o `... run prebuild` / `bundle:android`), con `EXPO_PUBLIC_YOUVERSION_*` definidas allí.
+
 ## Ingreso con Google
 
 El botón "Continuar con Google" usa `@react-native-google-signin/google-signin` (sin Firebase). Toma el
