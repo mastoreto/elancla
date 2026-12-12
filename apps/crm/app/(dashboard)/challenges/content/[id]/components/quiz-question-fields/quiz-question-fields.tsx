@@ -42,7 +42,8 @@ interface QuizQuestionFieldsProps {
   question: QuizQuestionValues;
   disabled: boolean;
   onChange: (question: QuizQuestionValues) => void;
-  onRemove: () => void;
+  /** Without it the question cannot be removed (it is edited on its own, e.g. in the bank). */
+  onRemove?: () => void;
 }
 
 /** One question: the prompt, 2 to 4 options with the right one marked, and an explanation. */
@@ -71,7 +72,7 @@ export function QuizQuestionFields({
       {/* The legend must be the fieldset's first child to name the group. */}
       <legend className={quizQuestionFieldsChallengesPage.header}>
         <span className={quizQuestionFieldsChallengesPage.number}>Pregunta {number}</span>
-        {disabled ? null : (
+        {disabled || !onRemove ? null : (
           <RowIconButton label={`Quitar la pregunta ${number}`} onClick={onRemove}>
             <Trash2 aria-hidden="true" className={quizQuestionFieldsChallengesPage.icon} />
           </RowIconButton>
