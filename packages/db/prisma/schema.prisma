@@ -36,43 +36,45 @@ model Organization {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  siteSettings          SiteSettings?
-  documentSequences     DocumentSequence[]
-  invitations           Invitation[]
-  roles                 Role[]
-  ministries            Ministry[]
-  auditLogs             AuditLog[]
-  mediaFiles            MediaFile[]
-  sites                 Site[]
-  siteApiKeys           SiteApiKey[]
-  contentRevisions      ContentRevision[]
-  editorialSettings     EditorialSettings[]
-  personProfiles        PersonProfile[]
-  visitFaqs             VisitFaq[]
-  simplePages           SimplePage[]
-  posts                 Post[]
-  categories            Category[]
-  ministryCategories    MinistryCategory[]
-  series                Series[]
-  scheduleSets          ScheduleSet[]
-  recurringActivities   RecurringActivity[]
-  scheduleExceptions    ScheduleException[]
-  places                Place[]
-  calendarYears         CalendarYear[]
-  events                Event[]
-  calendarReminders     CalendarReminderSettings[]
-  sermons               Sermon[]
-  sermonSeries          SermonSeries[]
-  platformLinks         PlatformLink[]
-  podcastShows          PodcastShow[]
-  podcastEpisodes       PodcastEpisode[]
-  announcements         Announcement[]
-  challengeEditions     ChallengeEdition[]
-  challengeDevotionals  ChallengeDevotional[]
-  challengeParticipants ChallengeParticipant[]
-  challengeEmailCodes   ChallengeEmailCode[]
-  newsletterSubscribers NewsletterSubscriber[]
-  newsletterIssues      NewsletterIssue[]
+  siteSettings             SiteSettings?
+  documentSequences        DocumentSequence[]
+  invitations              Invitation[]
+  roles                    Role[]
+  ministries               Ministry[]
+  auditLogs                AuditLog[]
+  mediaFiles               MediaFile[]
+  sites                    Site[]
+  siteApiKeys              SiteApiKey[]
+  contentRevisions         ContentRevision[]
+  editorialSettings        EditorialSettings[]
+  personProfiles           PersonProfile[]
+  visitFaqs                VisitFaq[]
+  simplePages              SimplePage[]
+  posts                    Post[]
+  categories               Category[]
+  ministryCategories       MinistryCategory[]
+  series                   Series[]
+  scheduleSets             ScheduleSet[]
+  recurringActivities      RecurringActivity[]
+  scheduleExceptions       ScheduleException[]
+  places                   Place[]
+  calendarYears            CalendarYear[]
+  events                   Event[]
+  calendarReminders        CalendarReminderSettings[]
+  sermons                  Sermon[]
+  sermonSeries             SermonSeries[]
+  platformLinks            PlatformLink[]
+  podcastShows             PodcastShow[]
+  podcastEpisodes          PodcastEpisode[]
+  announcements            Announcement[]
+  challengeEditions        ChallengeEdition[]
+  challengeDevotionals     ChallengeDevotional[]
+  challengeParticipants    ChallengeParticipant[]
+  challengeEmailCodes      ChallengeEmailCode[]
+  challengeQuestions       ChallengeQuestion[]
+  challengeQuestionBatches ChallengeQuestionBatch[]
+  newsletterSubscribers    NewsletterSubscriber[]
+  newsletterIssues         NewsletterIssue[]
 
   @@map("organizations")
 }
@@ -1444,6 +1446,7 @@ model ChallengeEdition {
   version             Int                           @default(1)
   translations        ChallengeEditionTranslation[]
   devotionals         ChallengeDevotional[]
+  questionBatches     ChallengeQuestionBatch[]
   createdAt           DateTime                      @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime                      @updatedAt @db.Timestamptz(3)
 
@@ -1480,10 +1483,112 @@ model ChallengeDevotional {
   createdAt        DateTime               @default(now()) @db.Timestamptz(3)
   progress         ChallengeProgress[]
   quizAttempts     ChallengeQuizAttempt[]
+  questions        ChallengeQuestion[]
 
   @@unique([organizationId, sanityDocumentId])
   @@index([organizationId, editionId])
   @@map("challenge_devotionals")
+}
+
+enum ChallengeQuestionSource {
+  AI
+  AUTHOR
+}
+
+/// PENDING waits for the pastoral review; only APPROVED questions reach participants.
+enum ChallengeQuestionStatus {
+  PENDING
+  APPROVED
+  DISCARDED
+}
+
+/// A question of the bank of a day (plan 1.14): the pastoral reviews what the model writes, and the
+/// quizzes the author wrote migrate here as AUTHOR + APPROVED. The correct answer never leaves the
+/// server for new attempts. `timesServed` / `timesCorrect` measure repetition and difficulty.
+model ChallengeQuestion {
+  id             String                  @id @default(uuid(7)) @db.Uuid
+  organizationId String                  @db.Uuid
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  devotionalId   String                  @db.Uuid
+  devotional     ChallengeDevotional     @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  locale         String
+  /// 1 literal, 2 comprehension, 3 application and inference.
+  level          Int
+  prompt         String
+  options        String[]
+  correctIndex   Int
+  /// With the verse it cites; an author question may lack it.
+  explanation    String?
+  source         ChallengeQuestionSource
+  status         ChallengeQuestionStatus @default(PENDING)
+  /// The model that wrote it; null for an author question.
+  model          String?
+  /// The batch it came from, when it was not generated on the spot.
+  batchId        String?                 @db.Uuid
+  batch          ChallengeQuestionBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  timesServed    Int                     @default(0)
+  timesCorrect   Int                     @default(0)
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([devotionalId, level, status])
+  @@index([batchId])
+  @@map("challenge_questions")
+}
+
+enum ChallengeQuestionBatchStatus {
+  SUBMITTED
+  COMPLETED
+  FAILED
+}
+
+/// A batch of question requests sent to the provider for a whole edition (one request per day and
+/// level). The collector polls it and stores the answers as PENDING questions.
+model ChallengeQuestionBatch {
+  id              String                       @id @default(uuid(7)) @db.Uuid
+  organizationId  String                       @db.Uuid
+  organization    Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId       String                       @db.Uuid
+  edition         ChallengeEdition             @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  /// The provider's own id of the batch (OpenAI `batch_...`, or a fake one in tests).
+  providerBatchId String                       @unique
+  model           String
+  status          ChallengeQuestionBatchStatus @default(SUBMITTED)
+  /// Why it failed, when it did.
+  error           String?
+  createdAt       DateTime                     @default(now()) @db.Timestamptz(3)
+  completedAt     DateTime?                    @db.Timestamptz(3)
+  requests        ChallengeQuestionRequest[]
+  questions       ChallengeQuestion[]
+
+  @@index([organizationId, editionId])
+  @@map("challenge_question_batches")
+}
+
+enum ChallengeQuestionRequestStatus {
+  PENDING
+  COLLECTED
+  FAILED
+}
+
+/// One request of a batch: the questions of a level of a day. `customId` is the line id in the
+/// provider's file, so its answer finds its way back here.
+model ChallengeQuestionRequest {
+  id           String                         @id @default(uuid(7)) @db.Uuid
+  batchId      String                         @db.Uuid
+  batch        ChallengeQuestionBatch         @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  customId     String
+  devotionalId String                         @db.Uuid
+  locale       String
+  level        Int
+  /// How many questions the request asked for.
+  count        Int
+  status       ChallengeQuestionRequestStatus @default(PENDING)
+  error        String?
+
+  @@unique([batchId, customId])
+  @@index([devotionalId, level, status])
+  @@map("challenge_question_requests")
 }
 
 enum ChallengeParticipantClient {

@@ -41,6 +41,8 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "ChallengeDevotional",
   "ChallengeParticipant",
   "ChallengeEmailCode",
+  "ChallengeQuestion",
+  "ChallengeQuestionBatch",
   "NewsletterSubscriber",
   "NewsletterIssue",
 ]);
