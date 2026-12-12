@@ -9,6 +9,7 @@ export {
   markDayRead,
   requestEmailCode,
   savePushSubscription,
+  signInWithGoogle,
   updateShowNameInRanking,
   verifyEmailCode,
 } from './challengeApi';
