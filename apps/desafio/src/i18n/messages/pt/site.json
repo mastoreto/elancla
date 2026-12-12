@@ -144,5 +144,10 @@
     "showNameLabel": "Mostrar meu nome no ranking",
     "showNameHelp": "Se ficar desligado, você aparece como «Anônimo». Só aparece o nome que você informou ao se cadastrar.",
     "showNameSaved": "Pronto: salvamos sua preferência."
+  },
+  "passage": {
+    "title": "A passagem",
+    "loading": "Carregando a passagem…",
+    "hint": "Leia a passagem para marcar"
   }
 }

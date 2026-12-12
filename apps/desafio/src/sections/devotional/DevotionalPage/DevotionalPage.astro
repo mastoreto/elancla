@@ -7,6 +7,7 @@ import DevotionalActions from './components/DevotionalActions';
 import DevotionalHeader from './components/DevotionalHeader';
 import DevotionalNavigator from './components/DevotionalNavigator';
 import LinkedDevotional from './components/LinkedDevotional';
+import PassageReader from './components/PassageReader';
 
 interface Props {
   devotional: PublicDevotional;
@@ -28,6 +29,7 @@ const devotionalPage = {
 <ReadingProgress />
 <article class={devotionalPage.container}>
   <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
+  {devotional.kind === 'article' && <PassageReader locale={locale} passage={devotional.passage} />}
   {devotional.body && <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />}
   {devotional.linkedDevotional && <LinkedDevotional linked={devotional.linkedDevotional} locale={locale} />}
   <DevotionalActions day={devotional.day} kind={devotional.kind} locale={locale} hasQuiz={devotional.hasQuiz} />

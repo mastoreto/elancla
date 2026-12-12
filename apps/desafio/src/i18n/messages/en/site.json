@@ -144,5 +144,10 @@
     "showNameLabel": "Show my name in the ranking",
     "showNameHelp": "If it stays off, you appear as \"Anonymous\". Only the name you entered when signing up is shown.",
     "showNameSaved": "Done: your preference is saved."
+  },
+  "passage": {
+    "title": "The passage",
+    "loading": "Loading the passage…",
+    "hint": "Read the passage to mark it"
   }
 }
