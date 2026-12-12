@@ -4,7 +4,7 @@ App Expo del Desafío (D-65), id `uy.elancla.desafio`: la app funcional de la
 [fase 1.13](../../docs/implementation/phases/1-content/1.13-challenge-participants.md) (WS4), con las
 mismas funciones que el sitio `desafio.elancla.uy`: inicio con la edición y sus lecturas, los días
 (artículos y cuestionarios sueltos o vinculados), progreso y logros, puntos y ranking semanal, cuenta
-con código por email, recordatorio diario y borrado de datos.
+con código por email o con Google, recordatorio diario y borrado de datos.
 
 Solo Android: iOS se cubre con la PWA del sitio (D-64). `android/` se genera (CNG) y no se commitea;
 todo lo nativo se configura en `app.json` y en `plugins/`.
@@ -45,6 +45,28 @@ EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
 
 Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
 "el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
+
+## Ingreso con Google
+
+El botón "Continuar con Google" usa `@react-native-google-signin/google-signin` (sin Firebase). Toma el
+ID token del teléfono y lo manda al BFF (`POST /api/challenge/google`); la API lo valida (D-63: ningún
+secreto va en la app, el client ID es público). Sin `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` el botón no aparece.
+
+1. En Google Cloud Console, crear un cliente OAuth **web** (su ID es el `webClientId`) y uno **Android**
+   con el paquete `uy.elancla.desafio` y las huellas SHA-1 de abajo.
+2. Compilar con el ID web: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=<id>.apps.googleusercontent.com bun run prebuild`
+   (y `bundleRelease`/`assembleDebug`); la variable se incrusta al empaquetar el JS.
+3. Cargar el mismo ID web en `GOOGLE_OAUTH_CLIENT_IDS` de la API (ver `docs/runbooks/challenge.md`).
+
+Huellas SHA-1 (no son secretas):
+
+| Clave | SHA-1 |
+|---|---|
+| Debug (la del template de `expo prebuild`) | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
+| Subida (`desafio-upload.jks`) | `1E:A4:D3:90:CF:8E:1E:C6:5A:52:8A:28:2E:A0:2C:E7:2D:F3:6D:50` |
+| Firma de Play | Play Console → Integridad de la app → Firma de apps |
+
+Para recalcularlas: `keytool -list -v -keystore <archivo> -alias <alias>`.
 
 ## Compilar el release (local)
 

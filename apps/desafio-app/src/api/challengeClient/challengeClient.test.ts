@@ -101,6 +101,37 @@ describe('createChallengeClient', () => {
     expect(participant).toEqual(me);
   });
 
+  test('signs in with a Google token and keeps the token that comes back', async () => {
+    const me = {
+      registered: true,
+      email: 'a@b.co',
+      displayName: null,
+      locale: 'es',
+      showNameInRanking: false,
+    };
+    const { client, store, seen } = setup(
+      json({ ...me, token: 'google-device' }),
+      'old'
+    );
+    const participant = await client.signInWithGoogle('jwt', 'es');
+    expect(seen[0]?.url).toBe(
+      'https://desafio.test/api/challenge/google?locale=es'
+    );
+    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({ idToken: 'jwt' });
+    expect(store.value()).toBe('google-device');
+    expect(participant).toEqual(me);
+  });
+
+  test('a rejected Google token does not forget the device token', async () => {
+    const { client, store } = setup(
+      json({ code: 'google_token_invalid' }, { status: 401 }),
+      'mine'
+    );
+    const error = await client.signInWithGoogle('bad', 'es').catch((e) => e);
+    expect((error as ChallengeApiError).code).toBe('google_token_invalid');
+    expect(store.value()).toBe('mine');
+  });
+
   test('reads a 401 on the participant routes as "not started" and forgets the token', async () => {
     const { client, store } = setup(
       json({ code: 'no_participant' }, { status: 401 }),

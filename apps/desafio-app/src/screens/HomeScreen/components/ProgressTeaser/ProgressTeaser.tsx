@@ -5,6 +5,7 @@ import { useParticipant } from '../../../../context';
 import { useMessages } from '../../../../hooks';
 import { challengeColors, radii } from '../../../../theme';
 import type { ChallengeDays } from '../../../../utils/challengeDays';
+import { formatDaysCount } from '../../../../utils/formatDaysCount';
 import { interpolate } from '../../../../utils/interpolate';
 
 interface ProgressTeaserProps {
@@ -28,7 +29,7 @@ const progressTeaserStyles = StyleSheet.create({
 export function ProgressTeaser({
   days,
 }: ProgressTeaserProps): React.JSX.Element {
-  const { messages } = useMessages();
+  const { locale, messages } = useMessages();
   const router = useRouter();
   const { progress } = useParticipant();
   const entries = progress?.entries ?? [];
@@ -47,7 +48,7 @@ export function ProgressTeaser({
       : interpolate(participant.teaserProgress, {
           read: entries.length,
           total: days.totalDays,
-          streak: summary.currentStreak,
+          streak: formatDaysCount(locale, participant, summary.currentStreak),
         });
   return (
     <Pressable

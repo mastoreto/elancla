@@ -20,6 +20,8 @@ const TOKEN_HEADER = 'x-participant-token';
 const REQUEST_TIMEOUT_MS = 15_000;
 const UNAUTHORIZED = 401;
 const NO_CONTENT = 204;
+// A 401 about the Google token says nothing about this device's participant.
+const GOOGLE_TOKEN_INVALID = 'google_token_invalid';
 
 export class ChallengeApiError extends Error {
   constructor(
@@ -96,7 +98,12 @@ export function createChallengeClient(options: ChallengeClientOptions) {
       | null;
     if (!response.ok) {
       // The server does not know this device any more (erased in the CRM): start over anonymous.
-      if (response.status === UNAUTHORIZED && hadToken && !issued)
+      if (
+        response.status === UNAUTHORIZED &&
+        hadToken &&
+        !issued &&
+        data?.code !== GOOGLE_TOKEN_INVALID
+      )
         await tokenStore.clear();
       throw new ChallengeApiError(response.status, data?.code ?? null);
     }
@@ -111,6 +118,23 @@ export function createChallengeClient(options: ChallengeClientOptions) {
         return null;
       throw error;
     }
+  }
+
+  /** A call whose answer is a session: the token that comes back (a recovered account) replaces this device's. */
+  async function session(
+    path: string,
+    locale: string,
+    body: unknown
+  ): Promise<ParticipantMeDto | null> {
+    const data = await call<ParticipantMeDto & { token?: string }>(
+      'POST',
+      path,
+      { locale, body }
+    );
+    if (!data) return null;
+    const { token, ...participant } = data;
+    if (token) await tokenStore.set(token);
+    return participant;
   }
 
   return {
@@ -170,21 +194,12 @@ export function createChallengeClient(options: ChallengeClientOptions) {
       }),
 
     /** Verifies the code; the answer's token (a recovered account) replaces this device's. */
-    async verifyEmailCode(
-      email: string,
-      code: string,
-      locale: string
-    ): Promise<ParticipantMeDto | null> {
-      const data = await call<ParticipantMeDto & { token?: string }>(
-        'POST',
-        'email-code/verify',
-        { locale, body: { email, code } }
-      );
-      if (!data) return null;
-      const { token, ...participant } = data;
-      if (token) await tokenStore.set(token);
-      return participant;
-    },
+    verifyEmailCode: (email: string, code: string, locale: string) =>
+      session('email-code/verify', locale, { email, code }),
+
+    /** Signs in with the ID token Google issued to this phone; same answer as the code. */
+    signInWithGoogle: (idToken: string, locale: string) =>
+      session('google', locale, { idToken }),
 
     /** Erases the participant on the server and forgets the token. */
     async deleteMe(): Promise<void> {

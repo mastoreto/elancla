@@ -21,6 +21,7 @@ const messages = getMessages(locale).participant;
 const templates = {
   daysReadValue: messages.daysReadValue,
   daysCount: messages.daysCount,
+  daysCountOne: messages.daysCountOne,
 };
 
 const progressSummary = {
@@ -45,6 +46,7 @@ const progressSummary = {
 
 <section
   class={myChallengeCard.container}
+  data-locale={locale}
   data-latest-day={days.latestAvailableDay}
   data-progress-summary
   data-templates={JSON.stringify(templates)}
