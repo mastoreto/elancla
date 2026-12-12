@@ -1,0 +1,134 @@
+---
+import { CHALLENGE_BUTTON } from '@ancla/site-ui/ChallengeWordmark';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  day: number;
+  locale: Locale;
+}
+
+const { day, locale } = Astro.props;
+const messages = getMessages(locale).participant;
+// What the script writes; the rest of the copy is already in the markup.
+const scriptMessages = {
+  quizCorrect: messages.quizCorrect,
+  quizIncorrect: messages.quizIncorrect,
+  quizScore: messages.quizScore,
+  quizTimeLeft: messages.quizTimeLeft,
+  quizStarting: messages.quizStarting,
+  quizStart: messages.quizStart,
+  quizSubmit: messages.quizSubmit,
+  quizSubmitting: messages.quizSubmitting,
+  quizLeftWarning: messages.quizLeftWarning,
+  quizTimeUp: messages.quizTimeUp,
+  quizPoints: messages.quizPoints,
+  quizPenaltyNote: messages.quizPenaltyNote,
+  quizLoadError: messages.quizLoadError,
+  quizUnavailable: messages.quizUnavailable,
+};
+
+const devotionalQuiz = {
+  container: cn('flex flex-col gap-6'),
+  title: cn('font-woodland text-3xl lowercase text-challenge-sky'),
+  intro: cn('text-challenge-bark'),
+  gate: cn('flex flex-col items-start gap-4'),
+  warning: cn(
+    'flex flex-col gap-2 rounded-2xl border-2 border-challenge-ember bg-challenge-sun/25 px-5 py-4'
+  ),
+  warningTitle: cn('text-lg font-bold text-challenge-ink'),
+  warningText: cn('text-challenge-ink'),
+  resumeNote: cn('font-semibold text-challenge-ember'),
+  button: cn(CHALLENGE_BUTTON, 'disabled:opacity-60'),
+  open: cn('flex flex-col gap-6'),
+  timer: cn('font-bold tabular-nums text-challenge-bark'),
+  leftWarning: cn(
+    'rounded-2xl bg-challenge-ember/15 px-4 py-3 font-semibold text-challenge-ink'
+  ),
+  question: cn('flex flex-col gap-3'),
+  prompt: cn('text-lg font-bold'),
+  options: cn('grid gap-2 sm:grid-cols-2'),
+  option: cn(
+    'rounded-2xl border-2 border-challenge-amber bg-challenge-paper px-4 py-3 text-left font-semibold',
+    'transition-colors hover:bg-challenge-amber/30 disabled:cursor-default',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ember',
+    'aria-pressed:border-challenge-ink aria-pressed:bg-challenge-amber/40',
+    'data-[state=correct]:border-challenge-sky data-[state=correct]:bg-challenge-sky/20',
+    'data-[state=incorrect]:border-challenge-ember data-[state=incorrect]:bg-challenge-ember/15'
+  ),
+  feedback: cn('font-semibold text-challenge-bark'),
+  explanation: cn('rounded-2xl bg-challenge-sun/25 px-4 py-3'),
+  result: cn('flex flex-col gap-4'),
+  score: cn('text-lg font-bold'),
+  detail: cn('font-semibold text-challenge-bark'),
+  error: cn('font-semibold text-challenge-ember'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={devotionalQuiz.container}
+  data-day={day}
+  data-devotional-quiz
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-testid="devotional-quiz"
+>
+  <h2 class={devotionalQuiz.title}>{messages.quizTitle}</h2>
+  <p class={devotionalQuiz.intro}>{messages.quizIntro}</p>
+
+  <div class={devotionalQuiz.gate} data-quiz-gate data-testid="devotional-quiz-gate">
+    <div class={devotionalQuiz.warning}>
+      <h3 class={devotionalQuiz.warningTitle}>{messages.quizWarningTitle}</h3>
+      <p class={devotionalQuiz.warningText}>{messages.quizWarning}</p>
+      <p class={devotionalQuiz.resumeNote} data-quiz-resume hidden>{messages.quizResumeNote}</p>
+    </div>
+    <button class={devotionalQuiz.button} data-quiz-start data-testid="devotional-quiz-start" type="button">
+      {messages.quizStart}
+    </button>
+  </div>
+
+  <div class={devotionalQuiz.open} data-quiz-open hidden>
+    <p class={devotionalQuiz.timer} data-quiz-timer data-testid="devotional-quiz-timer"></p>
+    <p
+      class={devotionalQuiz.leftWarning}
+      data-quiz-left-warning
+      data-testid="devotional-quiz-left-warning"
+      hidden
+      role="alert"
+    >
+    </p>
+    <div class="contents" data-quiz-questions></div>
+    <button class={devotionalQuiz.button} data-quiz-submit data-testid="devotional-quiz-submit" disabled type="button">
+      {messages.quizSubmit}
+    </button>
+  </div>
+
+  <div class={devotionalQuiz.result} data-quiz-result hidden>
+    <div class="contents" data-quiz-result-questions></div>
+    <p class={devotionalQuiz.score} data-quiz-score data-testid="devotional-quiz-score"></p>
+    <p class={devotionalQuiz.detail} data-quiz-points data-testid="devotional-quiz-points"></p>
+    <p class={devotionalQuiz.detail} data-quiz-penalty data-testid="devotional-quiz-penalty" hidden></p>
+  </div>
+
+  <p class={devotionalQuiz.error} data-quiz-error hidden role="alert"></p>
+
+  <template data-quiz-question-template>
+    <fieldset class={devotionalQuiz.question} data-quiz-question>
+      <legend class={devotionalQuiz.prompt} data-quiz-prompt></legend>
+      <div class={devotionalQuiz.options} data-quiz-options></div>
+      <p aria-live="polite" class={devotionalQuiz.feedback} data-quiz-feedback hidden></p>
+      <p class={devotionalQuiz.explanation} data-quiz-explanation hidden></p>
+    </fieldset>
+  </template>
+  <template data-quiz-option-template>
+    <button aria-pressed="false" class={devotionalQuiz.option} data-quiz-option type="button"></button>
+  </template>
+</div>
+
+<script>
+  import { initDevotionalQuiz } from './scripts/devotionalQuiz';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-devotional-quiz]')) {
+    initDevotionalQuiz(root);
+  }
+</script>

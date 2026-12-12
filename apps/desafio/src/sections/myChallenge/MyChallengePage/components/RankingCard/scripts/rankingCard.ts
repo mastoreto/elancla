@@ -1,3 +1,4 @@
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { loadRanking } from 'src/scripts/challengeApi';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
 
@@ -23,6 +24,7 @@ const fill = (
 /** The top 10 of the chosen week (or the total) and the visitor's own place. */
 export function initRankingCard(root: HTMLElement): void {
   const messages = JSON.parse(root.dataset.messages ?? '{}') as RankingMessages;
+  const locale = root.dataset.locale ?? 'es';
   const select = root.querySelector<HTMLSelectElement>('[data-ranking-week]');
   const list = root.querySelector<HTMLElement>('[data-ranking-list]');
   const template =
@@ -57,7 +59,9 @@ export function initRankingCard(root: HTMLElement): void {
     set('[data-name]', entry.name ?? messages.rankingAnonymous);
     set(
       '[data-points]',
-      fill(messages.rankingPoints, { points: entry.points })
+      fill(messages.rankingPoints, {
+        points: formatPoints(entry.points, locale),
+      })
     );
     return row;
   }
@@ -77,7 +81,10 @@ export function initRankingCard(root: HTMLElement): void {
     );
     say(ranking.top.length === 0 ? messages.rankingEmpty : null);
     me.textContent = ranking.me
-      ? fill(messages.rankingMe, ranking.me)
+      ? fill(messages.rankingMe, {
+          position: ranking.me.position,
+          points: formatPoints(ranking.me.points, locale),
+        })
       : messages.rankingNoPoints;
     me.hidden = false;
   }

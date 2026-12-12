@@ -52,12 +52,17 @@ const STANDALONE_QUIZ = [
   },
 ];
 
-// The points rules of D-62: an article read is worth 10, a quiz answered 5 and each right answer 5.
-// The article's quiz is answered [0, 0] against [0, 1] (1 right); the stand-alone quiz [0, 0]
-// against [0, 0] (2 right), and it is a quiz day, so it has no reading.
+// The points rules of D-62 and plan 1.14: an article read is worth 10, a quiz answered 5 and each
+// right answer 5 (level 1); leaving the quiz takes 7.5 off. The article's quiz is answered [0, 0]
+// against [0, 1] (1 right); the stand-alone quiz [0, 0] against [0, 0] (2 right) with one leave,
+// and it is a quiz day, so it has no reading.
 const ARTICLE_POINTS = 10 + 5 + 1 * 5;
-const STANDALONE_QUIZ_POINTS = 5 + 2 * 5;
+const STANDALONE_QUIZ_POINTS = 5 + 2 * 5 - 7.5;
 const TOTAL_POINTS = ARTICLE_POINTS + STANDALONE_QUIZ_POINTS;
+/** Halves show with a decimal comma in Spanish. */
+const TOTAL_TEXT = String(TOTAL_POINTS).replace(".", ",");
+const START_QUIZ = "Empezar, que el Señor me guíe";
+const LEAVE_MIN_AWAY_MS = 1200;
 const PARTICIPANT_NAME = "Participante e2e";
 
 function editionRow(page: Page): Locator {
@@ -182,22 +187,33 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     await expect(devotional).toBeVisible();
   }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
 
-  // The quiz: the first answer is right, the second wrong; finishing it marks the day as read.
+  // The quiz is graded on the server: a warning first, no answers until it is sent.
   await devotional.getByRole("link").click();
   const quiz = page.getByTestId("devotional-quiz");
+  await expect(quiz.getByTestId("devotional-quiz-gate")).toContainText(
+    "no salgas de esta pantalla",
+  );
+  await expect(quiz.getByRole("button", { name: "La luz" })).toHaveCount(0);
+  await quiz.getByRole("button", { name: START_QUIZ }).click();
+  // The first answer is right, the second wrong; sending it marks the day as read.
   await quiz.getByRole("button", { name: "La luz" }).click();
-  await expect(quiz.getByText("¡Correcto!")).toBeVisible();
   await quiz.getByRole("button", { name: "Siete" }).click();
+  await quiz.getByTestId("devotional-quiz-submit").click();
+  await expect(quiz.getByText("¡Correcto!")).toBeVisible();
   await expect(
     quiz.getByText("La respuesta correcta era: Seis, y el séptimo descansó"),
   ).toBeVisible();
   await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
+  await expect(page.getByTestId("devotional-quiz-points")).toHaveText(
+    "Sumaste 10 puntos en el cuestionario.",
+  );
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
 
-  // Kept by the API: a reload shows the day read and the answers given.
+  // Kept by the API: a reload shows the day read and the graded result.
   await page.reload();
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
   await expect(page.getByTestId("devotional-mark-read")).toBeHidden();
+  await expect(quiz.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
   await expect(quiz.getByRole("button", { name: "Siete" })).toBeDisabled();
 
   await page.goto(DESAFIO_URL);
@@ -218,9 +234,22 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   ).toBeVisible();
   const standalone = page.getByTestId("devotional-quiz");
   await expect(page.getByTestId("devotional-mark-read")).toBeHidden();
+  await standalone.getByRole("button", { name: START_QUIZ }).click();
+  // Leaving the page for a moment costs 7.5 points: the warning says so when the visitor is back.
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.waitForTimeout(LEAVE_MIN_AWAY_MS);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(standalone.getByTestId("devotional-quiz-left-warning")).toContainText(
+    "Esa salida te costó 7,5 puntos",
+  );
   await standalone.getByRole("button", { name: "Dios" }).click();
   await standalone.getByRole("button", { name: "Desordenada y vacía" }).click();
+  await standalone.getByTestId("devotional-quiz-submit").click();
   await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 2 de 2.");
+  await expect(page.getByTestId("devotional-quiz-points")).toHaveText(
+    "Sumaste 7,5 puntos en el cuestionario.",
+  );
+  await expect(page.getByTestId("devotional-quiz-penalty")).toContainText("7,5");
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
@@ -247,16 +276,16 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     "true",
   );
 
-  // Points: 20 for the article and its quiz plus 15 for the stand-alone quiz, in the first week.
-  await expect(page.getByTestId("my-challenge-points")).toHaveText(String(TOTAL_POINTS));
+  // Points: 20 for the article and its quiz plus 7,5 for the stand-alone quiz (15 less one leave).
+  await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_TEXT);
   const ranking = page.getByTestId("my-challenge-ranking");
   const anonymousRow = ranking
     .getByTestId("my-challenge-ranking-row")
     .filter({ hasText: "Anónimo" })
-    .filter({ hasText: `${TOTAL_POINTS} pts` });
+    .filter({ hasText: `${TOTAL_TEXT} pts` });
   await expect(anonymousRow.first()).toBeVisible();
   await expect(ranking.getByTestId("my-challenge-ranking-me")).toHaveText(
-    new RegExp(`^Tu puesto: \\d+ · ${TOTAL_POINTS} pts$`),
+    new RegExp(`^Tu puesto: \\d+ · ${TOTAL_TEXT} pts$`),
   );
   await expect(ranking.getByTestId("my-challenge-ranking-week")).toHaveValue("1");
 
@@ -281,7 +310,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     `Registrado como ${PARTICIPANT_EMAIL}.`,
   );
   await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
-  await expect(page.getByTestId("my-challenge-points")).toHaveText(String(TOTAL_POINTS));
+  await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_TEXT);
 
   // The name is hidden until the participant opts in; then the ranking shows it.
   const showName = page.getByTestId("my-challenge-show-name");
@@ -294,7 +323,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   const namedRow = ranking
     .getByTestId("my-challenge-ranking-row")
     .filter({ hasText: PARTICIPANT_NAME });
-  await expect(namedRow.first()).toContainText(`${TOTAL_POINTS} pts`);
+  await expect(namedRow.first()).toContainText(`${TOTAL_TEXT} pts`);
 
   // The CRM lists the registered participant with their progress.
   const crm = await adminPage(browser);
@@ -309,7 +338,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     .getByTestId("challenge-ranking-row")
     .filter({ hasText: PARTICIPANT_NAME });
   await expect(rankingRow).toHaveCount(1);
-  await expect(rankingRow.getByTestId("challenge-ranking-points")).toHaveText(String(TOTAL_POINTS));
+  await expect(rankingRow.getByTestId("challenge-ranking-points")).toHaveText(TOTAL_TEXT);
 
   // Erasure from the site (Ley 18.331): the CRM no longer lists them.
   page.once("dialog", (dialog) => void dialog.accept());
