@@ -235,6 +235,8 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   const standalone = page.getByTestId("devotional-quiz");
   await expect(page.getByTestId("devotional-mark-read")).toBeHidden();
   await standalone.getByRole("button", { name: START_QUIZ }).click();
+  // The leave watchers start once the attempt is open, so wait for the questions first.
+  await expect(standalone.getByRole("button", { name: "Dios" })).toBeVisible();
   // Leaving the page for a moment costs 7.5 points: the warning says so when the visitor is back.
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   await page.waitForTimeout(LEAVE_MIN_AWAY_MS);
