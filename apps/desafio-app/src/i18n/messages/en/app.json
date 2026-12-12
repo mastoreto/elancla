@@ -153,5 +153,10 @@
     "editName": "Name",
     "changeHour": "Change time"
   },
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "passage": {
+    "title": "The passage",
+    "loading": "Loading the passage…",
+    "hint": "Read the passage to mark it"
+  }
 }
