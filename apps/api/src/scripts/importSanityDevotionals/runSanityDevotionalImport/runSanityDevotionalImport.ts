@@ -173,6 +173,7 @@ interface ImportContext {
   organization: Organization;
   ctx: AuthenticatedContext;
   dryRun: boolean;
+  skipImages: boolean;
   uploadImage: ImageUploader;
   profiles: Profile[];
   editionIds: Map<number, string>;
@@ -238,9 +239,10 @@ async function resolveAuthor(
     warnings.push(
       `The bio of ${name} was cut to ${PERSON_BIO_MAX_LENGTH} characters`,
     );
-  const photoId = author.imageUrl
-    ? await uploadOnce(run, author.imageUrl, toSlug(name, 60))
-    : null;
+  const photoId =
+    author.imageUrl && !run.skipImages
+      ? await uploadOnce(run, author.imageUrl, toSlug(name, 60))
+      : null;
   const person = await createPerson(run.ctx, {
     name,
     photoId,
@@ -495,6 +497,7 @@ export async function runSanityDevotionalImport(
     organization,
     ctx,
     dryRun: options.dryRun,
+    skipImages: options.skipImages ?? false,
     uploadImage: options.uploadImage ?? createImageUploader(ctx, options.fetch),
     profiles: await loadProfiles(organization.id),
     editionIds: new Map(),
@@ -544,15 +547,17 @@ export async function runSanityDevotionalImport(
       continue;
     }
     const mediaIdByUrl = new Map<string, string>();
-    for (const url of imageUrlsOf(document)) {
+    // Without images the body drops its figures (with a warning) and there is no cover.
+    for (const url of run.skipImages ? [] : imageUrlsOf(document)) {
       mediaIdByUrl.set(
         url,
         await uploadOnce(run, url, toSlug(planned.title, 60)),
       );
     }
-    const coverMediaId = document.cover?.url
-      ? await uploadOnce(run, document.cover.url, toSlug(planned.title, 60))
-      : null;
+    const coverMediaId =
+      document.cover?.url && !run.skipImages
+        ? await uploadOnce(run, document.cover.url, toSlug(planned.title, 60))
+        : null;
     const body = portableTextToTiptap(document.body ?? [], mediaIdByUrl);
     warnings.push(...body.warnings);
     const { snapshot, complete } = buildSnapshot({

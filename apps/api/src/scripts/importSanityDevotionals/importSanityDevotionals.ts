@@ -1,6 +1,6 @@
 // One-off import of the summer challenge devotionals from the legacy Sanity project (D-61; Sanity
 // stays untouched, it is only read):
-//   bun run --filter @ancla/api import:devotionals -- --org el-ancla [--project 876cr2rq] [--dataset production] [--dry-run]
+//   bun run --filter @ancla/api import:devotionals -- --org el-ancla [--project 876cr2rq] [--dataset production] [--dry-run] [--skip-images]
 // It is idempotent: a devotional already imported (by its Sanity id) is skipped. With --dry-run
 // it prints what it would do and writes nothing. It needs the database and, to store the images,
 // the media bucket of the environment it runs against.
@@ -19,7 +19,7 @@ const { runSanityDevotionalImport } = await import(
 );
 
 const USAGE =
-  "Usage: bun run --filter @ancla/api import:devotionals -- --org <slug> [--project <id>] [--dataset <name>] [--dry-run]";
+  "Usage: bun run --filter @ancla/api import:devotionals -- --org <slug> [--project <id>] [--dataset <name>] [--dry-run] [--skip-images]";
 
 async function main(): Promise<void> {
   const args = readImportArguments(process.argv.slice(2));
@@ -33,6 +33,7 @@ async function main(): Promise<void> {
     project: args.project,
     dataset: args.dataset,
     dryRun: args.dryRun,
+    skipImages: args.skipImages,
   });
   const tag = args.dryRun ? " (dry run)" : "";
   console.info(
