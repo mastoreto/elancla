@@ -24,6 +24,7 @@
         "aws4fetch": "1.0.20",
         "better-auth": "1.7.25",
         "hono": "4.13.19",
+        "jose": "6.2.17",
         "nodemailer": "10.6.0",
         "sharp": "0.35.5",
         "web-push": "3.6.7",
@@ -116,7 +117,7 @@
     },
     "apps/desafio-app": {
       "name": "desafio-app",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "expo": "~58.1.2",
         "expo-constants": "~58.0.16",

@@ -20,6 +20,8 @@ export const myChallengeCard = {
     'rounded-2xl border-2 border-challenge-amber bg-challenge-paper px-4 py-3',
     'focus-visible:outline-2 focus-visible:outline-challenge-ember'
   ),
+  googleBlock: cn('flex flex-col gap-3'),
+  divider: cn('text-sm text-challenge-bark'),
   message: cn('font-semibold'),
   error: cn('font-semibold text-challenge-ember'),
 };

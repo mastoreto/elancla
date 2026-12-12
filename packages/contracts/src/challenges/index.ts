@@ -94,6 +94,8 @@ export {
   createParticipantBody,
   type EmailCodeAcceptedDto,
   emailCodeAcceptedDto,
+  type GoogleSignInBody,
+  googleSignInBody,
   PARTICIPANT_CLIENTS,
   PARTICIPANT_TOKEN_HEADER,
   type ParticipantClient,

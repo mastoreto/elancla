@@ -102,6 +102,14 @@ const ROUTES: readonly RouteSpec[] = [
     issuesToken: true,
   },
   {
+    // "Continue with Google": the ID token in the body, the same session answer as the code.
+    method: 'POST',
+    pattern: /^google$/,
+    upstream: () => '/participants/google',
+    access: 'create',
+    issuesToken: true,
+  },
+  {
     method: 'GET',
     pattern: /^push-public-key$/,
     upstream: () => '/push-public-key',

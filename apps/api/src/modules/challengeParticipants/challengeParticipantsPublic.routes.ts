@@ -3,6 +3,7 @@ import {
   createParticipantBody,
   deletePushSubscriptionBody,
   emailCodeAcceptedDto,
+  googleSignInBody,
   markDayReadBody,
   participantMeDto,
   participantProgressDto,
@@ -40,6 +41,7 @@ import {
   markDayRead,
   requestEmailCode,
   savePushSubscription,
+  signInWithGoogle,
   toParticipantMe,
   updateParticipant,
   updateParticipantPreferences,
@@ -70,6 +72,11 @@ const CODE_LIMIT = {
 };
 const VERIFY_LIMIT = {
   name: "challenge-email-verify",
+  max: 20,
+  windowSeconds: TEN_MINUTES,
+};
+const GOOGLE_LIMIT = {
+  name: "challenge-google-sign-in",
   max: 20,
   windowSeconds: TEN_MINUTES,
 };
@@ -255,6 +262,27 @@ const verifyCodeRoute = createRoute({
   },
 });
 
+const googleRoute = createRoute({
+  method: "post",
+  path: `${BASE}/google`,
+  tags: TAGS,
+  summary:
+    "Signs in with a Google ID token: attaches its verified email to this participant, or signs this device in as the owner of a known one (with a new token).",
+  middleware: participant(GOOGLE_LIMIT),
+  request: { params: churchParams, ...json(googleSignInBody) },
+  responses: {
+    200: jsonResponse("Signed in", participantSessionDto),
+    400: problemResponse("The body is not valid"),
+    401: problemResponse(
+      "The token is not valid, or the site key or participant token is missing (google_token_invalid)",
+    ),
+    429: problemResponse("Too many requests from that address"),
+    503: problemResponse(
+      "Google sign-in is not configured (google_unavailable)",
+    ),
+  },
+});
+
 const pushKeyRoute = createRoute({
   method: "get",
   path: "/{churchSlug}/challenge/push-public-key",
@@ -365,6 +393,18 @@ export const challengeParticipantsPublicRoutes = createRouter()
   .openapi(verifyCodeRoute, async (c) => {
     const { participant: caller, token } = participantOf(c);
     const session = await verifyEmailCode({
+      organizationId: orgOf(c),
+      participant: caller,
+      token,
+      body: c.req.valid("json"),
+      source: anonymousAuditSource(c.req.raw.headers, orgOf(c)),
+      now: new Date(),
+    });
+    return c.json(session, 200);
+  })
+  .openapi(googleRoute, async (c) => {
+    const { participant: caller, token } = participantOf(c);
+    const session = await signInWithGoogle({
       organizationId: orgOf(c),
       participant: caller,
       token,

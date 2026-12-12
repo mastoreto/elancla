@@ -17,6 +17,16 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('DELETE', 'me')?.clearsToken).toBe(true);
   });
 
+  test('forwards Google sign-in as a session-issuing write', () => {
+    expect(matchParticipantRoute('POST', 'google')).toEqual({
+      method: 'POST',
+      upstreamPath: '/participants/google',
+      access: 'create',
+      issuesToken: true,
+    });
+    expect(matchParticipantRoute('GET', 'google')).toBeNull();
+  });
+
   test('forwards the ranking, with the week in the path', () => {
     expect(matchParticipantRoute('GET', 'ranking')).toEqual({
       method: 'GET',
