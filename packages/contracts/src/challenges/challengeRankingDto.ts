@@ -28,7 +28,8 @@ export const challengeRankingRowDto = z.strictObject({
   readings: z.number().int().min(0),
   quizzes: z.number().int().min(0),
   correctAnswers: z.number().int().min(0),
-  points: z.number().int().min(0),
+  /** Multiples of 0.5: leaving a quiz costs 7.5. */
+  points: z.number().min(0).multipleOf(0.5),
 });
 export type ChallengeRankingRowDto = z.infer<typeof challengeRankingRowDto>;
 
@@ -52,7 +53,7 @@ export const publicChallengeRankingEntryDto = z.strictObject({
   position: z.number().int().min(1),
   /** `null` unless the participant chose to show their name: the site writes "Anónimo". */
   name: z.string().nullable(),
-  points: z.number().int().min(0),
+  points: z.number().min(0).multipleOf(0.5),
 });
 export type PublicChallengeRankingEntryDto = z.infer<
   typeof publicChallengeRankingEntryDto
@@ -71,7 +72,7 @@ export const publicChallengeRankingDto = z.strictObject({
   me: z
     .strictObject({
       position: z.number().int().min(1),
-      points: z.number().int().min(0),
+      points: z.number().min(0).multipleOf(0.5),
     })
     .optional(),
 });

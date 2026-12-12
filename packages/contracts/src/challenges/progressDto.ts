@@ -36,9 +36,10 @@ export type ProgressEntryDto = z.infer<typeof progressEntryDto>;
 
 /** The points of a participant in the active edition (`scoreProgress`), in total and by week. */
 export const participantPointsDto = z.strictObject({
-  total: z.number().int().min(0),
+  /** Multiples of 0.5: leaving a quiz costs 7.5. */
+  total: z.number().min(0).multipleOf(0.5),
   /** Week number (1-based, the week of each content's day) to points; weeks without points are absent. */
-  byWeek: z.record(z.string(), z.number().int().min(0)),
+  byWeek: z.record(z.string(), z.number().min(0).multipleOf(0.5)),
 });
 export type ParticipantPointsDto = z.infer<typeof participantPointsDto>;
 
