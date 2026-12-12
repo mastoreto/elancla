@@ -31,6 +31,8 @@ export const progressEntryDto = z.strictObject({
   day: z.number().int(),
   readAt: z.iso.datetime({ offset: true }),
   quizAnswers: z.array(z.number().int()).nullable(),
+  /** The day's quiz was answered: with a server-graded attempt or, before it, with `quizAnswers`. */
+  quizAnswered: z.boolean(),
 });
 export type ProgressEntryDto = z.infer<typeof progressEntryDto>;
 

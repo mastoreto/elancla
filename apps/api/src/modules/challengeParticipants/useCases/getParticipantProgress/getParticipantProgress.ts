@@ -20,14 +20,23 @@ export async function getParticipantProgress(input: {
     listScoredAttempts(input.participantId),
   ]);
   const dayOf = new Map(days.map((day) => [day.devotionalId, day.day]));
+  const attemptOf = new Map(
+    attempts.map((attempt) => [attempt.devotionalId, attempt]),
+  );
   const entries = rows.flatMap((row) => {
     const day = dayOf.get(row.devotionalId);
     if (day === undefined) return [];
+    const quizAnswers = isAnswerList(row.quizAnswers) ? row.quizAnswers : null;
+    const attempt = attemptOf.get(row.devotionalId);
     return [
       {
         day,
         readAt: row.readAt.toISOString(),
-        quizAnswers: isAnswerList(row.quizAnswers) ? row.quizAnswers : null,
+        quizAnswers,
+        // A server-graded attempt, once it has an answer, is the day's quiz; else the old answers.
+        quizAnswered: attempt
+          ? attempt.submitted && attempt.answeredCount > 0
+          : quizAnswers !== null,
       },
     ];
   });
