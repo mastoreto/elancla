@@ -1,8 +1,10 @@
 import type { PublicChallengeRankingDto } from '@ancla/contracts';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { challengeApi } from '../../../../api';
 import { useParticipant } from '../../../../context';
+import { useMessages } from '../../../../hooks';
 import type { AppMessages } from '../../../../i18n';
 import { challengeColors, radii } from '../../../../theme';
 import { interpolate } from '../../../../utils/interpolate';
@@ -69,6 +71,7 @@ export function RankingCard({
   messages,
 }: RankingCardProps): React.JSX.Element {
   const { participant: text } = messages;
+  const { locale } = useMessages();
   const { me, setMe, progress, loaded } = useParticipant();
   // `undefined` until the participant's points are known: the opening week depends on them.
   const [week, setWeek] = useState<number | null | undefined>(undefined);
@@ -175,7 +178,9 @@ export function RankingCard({
                 {entry.name ?? text.rankingAnonymous}
               </Text>
               <Text style={rankingCardStyles.points}>
-                {interpolate(text.rankingPoints, { points: entry.points })}
+                {interpolate(text.rankingPoints, {
+                  points: formatPoints(entry.points, locale),
+                })}
               </Text>
             </View>
           ))
@@ -189,7 +194,7 @@ export function RankingCard({
           {state.ranking.me
             ? interpolate(text.rankingMe, {
                 position: state.ranking.me.position,
-                points: state.ranking.me.points,
+                points: formatPoints(state.ranking.me.points, locale),
               })
             : text.rankingNoPoints}
         </Text>

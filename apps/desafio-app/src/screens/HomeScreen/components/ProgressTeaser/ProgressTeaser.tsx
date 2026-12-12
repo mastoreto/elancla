@@ -38,7 +38,7 @@ export function ProgressTeaser({
     latestAvailableDay: days.latestAvailableDay,
     totalDays: days.totalDays,
     quizDays: entries
-      .filter((entry) => entry.quizAnswers !== null)
+      .filter((entry) => entry.quizAnswered)
       .map((entry) => entry.day),
   });
   const { participant } = messages;

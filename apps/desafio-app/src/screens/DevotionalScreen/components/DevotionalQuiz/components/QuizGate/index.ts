@@ -1,0 +1,1 @@
+export { QuizGate } from './QuizGate';

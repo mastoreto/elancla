@@ -119,7 +119,7 @@ export function DevotionalScreen({
           key={devotional.slug}
           kind={devotional.kind}
           messages={messages}
-          quiz={devotional.quiz}
+          hasQuiz={devotional.hasQuiz}
         />
         <DevotionalNavigator
           messages={messages}
