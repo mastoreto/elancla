@@ -117,7 +117,7 @@
     },
     "apps/desafio-app": {
       "name": "desafio-app",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "dependencies": {
         "@expo/vector-icons": "^15.0.2",
         "@react-native-google-signin/google-signin": "^17.0.0",
