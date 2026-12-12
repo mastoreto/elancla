@@ -1,4 +1,5 @@
 import { summarizeAchievements } from '@ancla/contracts/challenges/challengeAchievements';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { loadProgress } from 'src/scripts/challengeApi';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
 import { pluralize } from 'src/utils/pluralize';
@@ -44,7 +45,7 @@ export function initProgressSummary(root: HTMLElement): void {
       latestAvailableDay: Number(root.dataset.latestDay),
       totalDays,
       quizDays: entries
-        .filter((entry) => entry.quizAnswers !== null)
+        .filter((entry) => entry.quizAnswered)
         .map((entry) => entry.day),
     });
     setStat(
@@ -53,7 +54,7 @@ export function initProgressSummary(root: HTMLElement): void {
     );
     setStat('current', daysCount(summary.currentStreak));
     setStat('longest', daysCount(summary.longestStreak));
-    setStat('points', String(progress?.points.total ?? 0));
+    setStat('points', formatPoints(progress?.points.total ?? 0, locale));
     const earned = new Set<string>(summary.achievements);
     for (const item of root.querySelectorAll<HTMLElement>(
       '[data-achievement]'

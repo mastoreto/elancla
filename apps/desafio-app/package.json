@@ -1,6 +1,6 @@
 {
   "name": "desafio-app",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -22,6 +22,7 @@
     "expo-navigation-bar": "~58.0.4",
     "expo-notifications": "~58.1.11",
     "expo-router": "~58.0.35",
+    "expo-screen-capture": "~58.0.6",
     "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",

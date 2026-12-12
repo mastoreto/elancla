@@ -30,6 +30,6 @@ const devotionalPage = {
   <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
   {devotional.body && <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />}
   {devotional.linkedDevotional && <LinkedDevotional linked={devotional.linkedDevotional} locale={locale} />}
-  <DevotionalActions day={devotional.day} kind={devotional.kind} locale={locale} quiz={devotional.quiz} />
+  <DevotionalActions day={devotional.day} kind={devotional.kind} locale={locale} hasQuiz={devotional.hasQuiz} />
   <DevotionalNavigator locale={locale} next={devotional.next} previous={devotional.previous} />
 </article>

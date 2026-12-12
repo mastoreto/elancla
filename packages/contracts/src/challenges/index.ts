@@ -73,13 +73,22 @@ export {
 } from "./challengeRankingDto";
 export {
   CORRECT_ANSWER_POINTS,
+  CORRECT_ANSWER_POINTS_BY_LEVEL,
+  correctAnswerPoints,
+  fromStoredPoints,
+  POINTS_STORAGE_FACTOR,
   type ProgressScore,
   pickQuizForLocale,
+  QUIZ_LEAVE_PENALTY,
   QUIZ_POINTS,
+  type QuizAttemptScore,
   READING_POINTS,
   type ScoreContent,
+  type ScoredQuizAttempt,
   type ScoreProgress,
   scoreProgress,
+  scoreQuizAttempt,
+  toStoredPoints,
 } from "./challengeScore";
 export { challengeWeekOf, challengeWeeksIn } from "./challengeWeek";
 export {
@@ -136,6 +145,7 @@ export {
   publicChallengeQuery,
   publicDevotionalAuthorDto,
   publicDevotionalDto,
+  publicDevotionalQuery,
   publicDevotionalSummaryDto,
   publicLinkedDevotionalDto,
 } from "./publicChallengeDto";
@@ -147,3 +157,27 @@ export {
   type SavePushSubscriptionBody,
   savePushSubscriptionBody,
 } from "./pushSubscriptionDto";
+export {
+  leaveQuizBody,
+  type QuizAttemptDto,
+  type QuizLeaveDto,
+  type QuizResultDto,
+  type QuizResultQuestionDto,
+  type QuizServedQuestionDto,
+  quizAttemptDto,
+  quizAttemptParams,
+  quizLeaveDto,
+  quizResultDto,
+  quizResultQuestionDto,
+  quizServedQuestionDto,
+  type SubmitQuizBody,
+  submitQuizBody,
+} from "./quizAttemptDto";
+export {
+  createLeaveTracker,
+  formatCountdown,
+  formatPoints,
+  type LeaveTracker,
+  QUIZ_LEAVE_MIN_AWAY_MS,
+  QUIZ_TIME_LIMIT_SECONDS,
+} from "./quizFairPlay";

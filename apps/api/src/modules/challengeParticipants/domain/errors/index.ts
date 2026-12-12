@@ -4,4 +4,7 @@ export {
   GoogleUnavailableError,
   InvalidEmailCodeError,
   PushUnavailableError,
+  QuizAttemptClosedError,
+  QuizAttemptNotFoundError,
+  QuizNotAvailableError,
 } from "./participantErrors";

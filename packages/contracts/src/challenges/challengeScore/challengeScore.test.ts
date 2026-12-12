@@ -1,10 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import {
   CORRECT_ANSWER_POINTS,
+  correctAnswerPoints,
+  fromStoredPoints,
   pickQuizForLocale,
+  QUIZ_LEAVE_PENALTY,
   QUIZ_POINTS,
   READING_POINTS,
+  type ScoredQuizAttempt,
   scoreProgress,
+  scoreQuizAttempt,
+  toStoredPoints,
 } from "./challengeScore";
 
 const quiz = [{ correctIndex: 1 }, { correctIndex: 0 }];
@@ -92,5 +98,90 @@ describe("pickQuizForLocale", () => {
     expect(pickQuizForLocale(translations, "pt", "es")?.[0]?.correctIndex).toBe(
       0,
     );
+  });
+});
+
+const attempt = (
+  overrides: Partial<ScoredQuizAttempt> = {},
+): ScoredQuizAttempt => ({
+  level: 1,
+  correctCount: 2,
+  answeredCount: 2,
+  leaves: 0,
+  submitted: true,
+  ...overrides,
+});
+
+describe("correctAnswerPoints", () => {
+  test("5, 7 and 10 by level, clamped outside it", () => {
+    expect([1, 2, 3].map(correctAnswerPoints)).toEqual([5, 7, 10]);
+    expect(correctAnswerPoints(0)).toBe(5);
+    expect(correctAnswerPoints(9)).toBe(10);
+  });
+});
+
+describe("stored points", () => {
+  test("are kept doubled so halves are integers", () => {
+    expect(toStoredPoints(7.5)).toBe(15);
+    expect(fromStoredPoints(15)).toBe(7.5);
+    expect(fromStoredPoints(toStoredPoints(12))).toBe(12);
+  });
+});
+
+describe("scoreQuizAttempt", () => {
+  test("5 for answering plus the level's points for each hit", () => {
+    expect(scoreQuizAttempt(attempt()).points).toBe(15);
+    expect(scoreQuizAttempt(attempt({ level: 2 })).points).toBe(5 + 2 * 7);
+    expect(scoreQuizAttempt(attempt({ level: 3 })).points).toBe(5 + 2 * 10);
+  });
+
+  test("each leave takes 7.5 off", () => {
+    expect(scoreQuizAttempt(attempt({ leaves: 1 }))).toEqual({
+      points: 15 - QUIZ_LEAVE_PENALTY,
+      penalty: 7.5,
+    });
+  });
+
+  test("never below zero", () => {
+    expect(scoreQuizAttempt(attempt({ leaves: 9 })).points).toBe(0);
+    expect(scoreQuizAttempt(attempt({ leaves: 9 })).penalty).toBe(67.5);
+  });
+
+  test("an open or blank attempt scores nothing", () => {
+    expect(scoreQuizAttempt(attempt({ submitted: false })).points).toBe(0);
+    expect(scoreQuizAttempt(attempt({ answeredCount: 0 })).points).toBe(0);
+  });
+});
+
+describe("scoreProgress with a server-graded attempt", () => {
+  const content = { kind: "article" as const, quiz };
+
+  test("the attempt decides the quiz points, the reading is kept", () => {
+    expect(
+      scoreProgress(content, {
+        readAt,
+        quizAnswers: null,
+        quizAttempt: attempt({ leaves: 1 }),
+      }),
+    ).toEqual({ readings: 1, quizzes: 1, correctAnswers: 2, points: 10 + 7.5 });
+  });
+
+  test("answers graded on the device are ignored once there is an attempt", () => {
+    expect(
+      scoreProgress(content, {
+        readAt,
+        quizAnswers: [1, 0],
+        quizAttempt: attempt({ submitted: false }),
+      }),
+    ).toEqual({ readings: 1, quizzes: 0, correctAnswers: 0, points: 10 });
+  });
+
+  test("a stand-alone quiz is only its attempt", () => {
+    expect(
+      scoreProgress(
+        { kind: "quiz", quiz },
+        { readAt, quizAnswers: null, quizAttempt: attempt({ leaves: 1 }) },
+      ).points,
+    ).toBe(7.5);
   });
 });

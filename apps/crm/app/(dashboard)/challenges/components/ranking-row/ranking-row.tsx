@@ -1,4 +1,4 @@
-import type { ChallengeRankingRowDto } from "@ancla/contracts";
+import { type ChallengeRankingRowDto, formatPoints } from "@ancla/contracts";
 import { BoardTableRow } from "@/components/dashboard/board/board-table";
 import { cn } from "@/lib/utils";
 import { rankingParticipantLabel } from "../../utils/rankingParticipantLabel";
@@ -13,6 +13,9 @@ export const RANKING_TABLE_HEADERS = [
   "Aciertos",
   "Puntos",
 ];
+
+/** The CRM is in Spanish: halves show as "7,5". */
+const CRM_LOCALE = "es";
 
 const rankingRowChallengesPage = {
   position: cn("text-[15px] font-bold tabular-nums"),
@@ -35,7 +38,7 @@ export function RankingRow({ row }: RankingRowProps) {
       <span className={rankingRowChallengesPage.number}>{row.quizzes}</span>
       <span className={rankingRowChallengesPage.number}>{row.correctAnswers}</span>
       <span className={rankingRowChallengesPage.points} data-testid="challenge-ranking-points">
-        {row.points}
+        {formatPoints(row.points, CRM_LOCALE)}
       </span>
     </BoardTableRow>
   );

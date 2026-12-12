@@ -1,0 +1,46 @@
+import type { QuizAttemptDto } from "@ancla/contracts";
+import { findProgressRow, findQuizAttempt } from "../../data";
+import {
+  pickAttemptQuestions,
+  toLegacyQuizResult,
+  toQuizAttemptDto,
+} from "../../domain";
+import { closeIfExpired } from "../finalizeQuizAttempt";
+import { loadQuizDay } from "../loadQuizDay";
+
+/**
+ * The quiz of a day as this participant stands in it, without starting anything: not started,
+ * open, or submitted with its result. A day answered with the app up to 0.2.2 shows as submitted.
+ */
+export async function getQuizAttempt(input: {
+  organizationId: string;
+  participantId: string;
+  locale: string;
+  day: number;
+  now: Date;
+}): Promise<QuizAttemptDto> {
+  const { day, defaultLocale } = await loadQuizDay(
+    input.organizationId,
+    input.day,
+    input.now,
+  );
+  const attempt = await findQuizAttempt(input.participantId, day.devotionalId);
+  if (attempt) {
+    return toQuizAttemptDto(
+      await closeIfExpired(attempt, input.now),
+      input.now,
+    );
+  }
+  const progress = await findProgressRow(input.participantId, day.devotionalId);
+  const picked = pickAttemptQuestions(
+    day.scored.translations,
+    input.locale,
+    defaultLocale,
+  );
+  const legacy = picked
+    ? toLegacyQuizResult(picked.questions, progress?.quizAnswers)
+    : null;
+  return legacy
+    ? { status: "submitted", result: legacy }
+    : { status: "not_started" };
+}

@@ -1,16 +1,17 @@
-import type { DevotionalQuiz } from '@ancla/contracts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { challengeColors, radii } from '../../../../theme';
-import { interpolate } from '../../../../utils/interpolate';
-
-type Question = DevotionalQuiz[number];
+import { challengeColors, radii } from '../../../../../../theme';
+import { interpolate } from '../../../../../../utils/interpolate';
 
 interface QuizQuestionProps {
   index: number;
-  question: Question;
+  prompt: string;
+  options: readonly string[];
   /** The option picked, or `null` while unanswered. */
-  answer: number | null;
-  onAnswer: (choice: number) => void;
+  selected: number | null;
+  /** Present while answering; a graded question cannot be changed. */
+  onSelect?: (choice: number) => void;
+  /** Present once the server graded the quiz: reveals the answer and the explanation. */
+  grade?: { correctIndex: number; explanation?: string };
   messages: { quizCorrect: string; quizIncorrect: string };
 }
 
@@ -29,6 +30,7 @@ const quizQuestionStyles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
+  optionSelected: { backgroundColor: challengeColors.sun },
   optionCorrect: {
     backgroundColor: challengeColors.sky,
     borderColor: challengeColors.sky,
@@ -42,35 +44,40 @@ const quizQuestionStyles = StyleSheet.create({
   explanation: { color: challengeColors.bark, fontSize: 14, lineHeight: 20 },
 });
 
-/** One multiple-choice question, graded on the device: the answer is revealed once picked (D-62). */
+/**
+ * One multiple-choice question of a server-graded quiz (plan 1.14). While answering it only marks
+ * the picked option; the correct answer and its explanation show once the server graded the quiz.
+ */
 export function QuizQuestion({
   index,
-  question,
-  answer,
-  onAnswer,
+  prompt,
+  options,
+  selected,
+  onSelect,
+  grade,
   messages,
 }: QuizQuestionProps): React.JSX.Element {
-  const answered = answer !== null;
-  const correctOption = question.options[question.correctIndex] ?? '';
+  const correctOption = grade ? (options[grade.correctIndex] ?? '') : '';
   return (
     <View style={quizQuestionStyles.container}>
       <Text style={quizQuestionStyles.prompt}>
-        {index + 1}. {question.prompt}
+        {index + 1}. {prompt}
       </Text>
-      {question.options.map((option, optionIndex) => {
-        const isCorrect = optionIndex === question.correctIndex;
-        const isPicked = optionIndex === answer;
+      {options.map((option, optionIndex) => {
+        const isCorrect = grade?.correctIndex === optionIndex;
+        const isPicked = optionIndex === selected;
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: answered, selected: isPicked }}
-            disabled={answered}
+            accessibilityState={{ disabled: !onSelect, selected: isPicked }}
+            disabled={!onSelect}
             key={option}
-            onPress={() => onAnswer(optionIndex)}
+            onPress={() => onSelect?.(optionIndex)}
             style={[
               quizQuestionStyles.option,
-              answered && isCorrect && quizQuestionStyles.optionCorrect,
-              answered &&
+              !grade && isPicked && quizQuestionStyles.optionSelected,
+              grade && isCorrect && quizQuestionStyles.optionCorrect,
+              grade &&
                 isPicked &&
                 !isCorrect &&
                 quizQuestionStyles.optionIncorrect,
@@ -80,16 +87,16 @@ export function QuizQuestion({
           </Pressable>
         );
       })}
-      {answered ? (
+      {grade ? (
         <>
           <Text style={quizQuestionStyles.feedback}>
-            {answer === question.correctIndex
+            {selected === grade.correctIndex
               ? messages.quizCorrect
               : interpolate(messages.quizIncorrect, { answer: correctOption })}
           </Text>
-          {question.explanation ? (
+          {grade.explanation ? (
             <Text style={quizQuestionStyles.explanation}>
-              {question.explanation}
+              {grade.explanation}
             </Text>
           ) : null}
         </>

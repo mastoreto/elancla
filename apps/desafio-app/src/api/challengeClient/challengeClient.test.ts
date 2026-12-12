@@ -73,18 +73,44 @@ describe('createChallengeClient', () => {
     const { client, store } = setup(
       json({ entries: [] }, { headers: { 'x-participant-token': 'fresh' } })
     );
-    await client.markDayRead(3, 'es', [1, 0]);
+    await client.markDayRead(3, 'es');
     expect(store.value()).toBe('fresh');
   });
 
-  test('sends the quiz answers and an empty body without them', async () => {
+  test('marks a day read with an empty body', async () => {
     const { client, seen } = setup(json({}));
-    await client.markDayRead(3, 'es', [1, 0]);
     await client.markDayRead(4, 'es');
     expect(seen[0]?.method).toBe('PUT');
-    expect(seen[0]?.url).toContain('/progress/3?locale=es');
-    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ quizAnswers: [1, 0] });
-    expect(JSON.parse(seen[1]?.body ?? '')).toEqual({});
+    expect(seen[0]?.url).toContain('/progress/4?locale=es');
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({});
+  });
+
+  test('asks for a devotional whose quiz is graded on the server', async () => {
+    const { client, seen } = setup(json({ slug: 'luz' }));
+    await client.loadDevotional('luz', 'pt');
+    expect(seen[0]?.url).toBe(
+      'https://desafio.test/api/challenge/devotionals/luz?locale=pt&grading=server'
+    );
+  });
+
+  test('drives a quiz attempt through the BFF routes', async () => {
+    const { client, seen } = setup(json({ status: 'not_started' }));
+    await client.loadQuiz(5);
+    await client.startQuiz(5, 'es');
+    await client.leaveQuiz('attempt-1');
+    await client.submitQuiz('attempt-1', [0, null]);
+    expect(seen.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET https://desafio.test/api/challenge/quiz/5',
+      'POST https://desafio.test/api/challenge/quiz/5/start?locale=es',
+      'POST https://desafio.test/api/challenge/quiz/attempt-1/leave',
+      'POST https://desafio.test/api/challenge/quiz/attempt-1/submit',
+    ]);
+    expect(JSON.parse(seen[3]?.body ?? '')).toEqual({ answers: [0, null] });
+  });
+
+  test('a quiz is not started for someone the server does not know', async () => {
+    const { client } = setup(json({ code: 'no_participant' }, { status: 401 }));
+    expect(await client.loadQuiz(5)).toEqual({ status: 'not_started' });
   });
 
   test('stores the token of a verified code and returns only the participant', async () => {

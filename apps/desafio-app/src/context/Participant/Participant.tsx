@@ -20,8 +20,8 @@ interface ParticipantValue {
   progress: ParticipantProgressDto | null;
   me: ParticipantMeDto | null;
   refresh: () => Promise<void>;
-  /** Marks a day read (with the quiz answers, when it has a quiz). Throws when it cannot save. */
-  markRead: (day: number, quizAnswers?: number[]) => Promise<void>;
+  /** Marks a day read. Throws when it cannot save. */
+  markRead: (day: number) => Promise<void>;
   setMe: (me: ParticipantMeDto | null) => void;
   /** Forgets everything after the account was deleted. */
   reset: () => void;
@@ -58,8 +58,8 @@ export function ParticipantProvider({
   }, [refresh]);
 
   const markRead = useCallback(
-    async (day: number, quizAnswers?: number[]) => {
-      const next = await challengeApi.markDayRead(day, locale, quizAnswers);
+    async (day: number) => {
+      const next = await challengeApi.markDayRead(day, locale);
       if (next) setProgress(next);
       else await refresh();
     },

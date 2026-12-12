@@ -1,5 +1,6 @@
 import type { PublicChallengeEditionDto } from '@ancla/contracts';
 import { summarizeAchievements } from '@ancla/contracts/challenges/challengeAchievements';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { apiBaseUrl } from '../../../../config';
 import { useParticipant } from '../../../../context';
@@ -83,7 +84,7 @@ export function ProgressSummary({
     latestAvailableDay: days.latestAvailableDay,
     totalDays: days.totalDays,
     quizDays: entries
-      .filter((entry) => entry.quizAnswers !== null)
+      .filter((entry) => entry.quizAnswered)
       .map((entry) => entry.day),
   });
   const earned = new Set<string>(summary.achievements);
@@ -98,7 +99,7 @@ export function ProgressSummary({
     ],
     [text.currentStreak, formatDaysCount(locale, text, summary.currentStreak)],
     [text.longestStreak, formatDaysCount(locale, text, summary.longestStreak)],
-    [text.points, String(progress?.points.total ?? 0)],
+    [text.points, formatPoints(progress?.points.total ?? 0, locale)],
   ] as const;
 
   return (

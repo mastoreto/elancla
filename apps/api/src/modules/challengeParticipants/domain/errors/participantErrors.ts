@@ -49,3 +49,33 @@ export class GoogleUnavailableError extends DomainError {
     super("Google sign-in is not available right now");
   }
 }
+
+/** The day has no quiz for this participant's language (nor the church's). */
+export class QuizNotAvailableError extends DomainError {
+  readonly status = 404;
+  readonly code = "quiz_not_available";
+
+  constructor() {
+    super("That day has no quiz");
+  }
+}
+
+/** The attempt does not exist or is not this participant's. */
+export class QuizAttemptNotFoundError extends DomainError {
+  readonly status = 404;
+  readonly code = "attempt_not_found";
+
+  constructor() {
+    super("That quiz attempt was not found");
+  }
+}
+
+/** The quiz was already sent or its time ran out: nothing more can be recorded in it. */
+export class QuizAttemptClosedError extends DomainError {
+  readonly status = 409;
+  readonly code = "attempt_closed";
+
+  constructor() {
+    super("That quiz is already closed");
+  }
+}

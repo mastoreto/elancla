@@ -132,6 +132,18 @@ export async function mergeParticipantInto(
       skipDuplicates: true,
     });
   }
+  // One attempt per day: the target's own stands, the rest of the anonymous device's move over.
+  const taken = await tx.challengeQuizAttempt.findMany({
+    where: { participantId: intoId },
+    select: { devotionalId: true },
+  });
+  await tx.challengeQuizAttempt.updateMany({
+    where: {
+      participantId: fromId,
+      devotionalId: { notIn: taken.map((attempt) => attempt.devotionalId) },
+    },
+    data: { participantId: intoId },
+  });
   await tx.challengePushSubscription.updateMany({
     where: { participantId: fromId },
     data: { participantId: intoId },
