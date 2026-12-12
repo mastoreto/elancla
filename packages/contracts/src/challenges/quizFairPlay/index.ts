@@ -1,5 +1,6 @@
 export {
   createLeaveTracker,
+  formatCountdown,
   formatPoints,
   type LeaveTracker,
   QUIZ_LEAVE_MIN_AWAY_MS,

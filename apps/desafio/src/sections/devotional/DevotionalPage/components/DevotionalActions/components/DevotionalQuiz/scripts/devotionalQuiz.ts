@@ -2,6 +2,7 @@ import type { QuizAttemptDto, QuizResultDto } from '@ancla/contracts';
 import { QUIZ_LEAVE_PENALTY } from '@ancla/contracts';
 import {
   createLeaveTracker,
+  formatCountdown,
   formatPoints,
 } from '@ancla/contracts/challenges/quizFairPlay';
 import {
@@ -12,7 +13,6 @@ import {
   submitQuiz,
 } from 'src/scripts/challengeApi';
 import { fillTemplate } from 'src/utils/fillTemplate';
-import { formatCountdown } from 'src/utils/formatCountdown';
 import { QUIZ_SUBMITTED_EVENT } from '../../../scripts/quizSubmittedEvent';
 
 interface QuizMessages {

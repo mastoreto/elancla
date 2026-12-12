@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createLeaveTracker, formatPoints } from "./quizFairPlay";
+import {
+  createLeaveTracker,
+  formatCountdown,
+  formatPoints,
+} from "./quizFairPlay";
 
 describe("createLeaveTracker", () => {
   test("an absence of a second or more counts once when the participant returns", () => {
@@ -38,5 +42,14 @@ describe("formatPoints", () => {
     expect(formatPoints(7.5, "es")).toBe("7,5");
     expect(formatPoints(7.5, "pt")).toBe("7,5");
     expect(formatPoints(0, "es")).toBe("0");
+  });
+});
+
+describe("formatCountdown", () => {
+  test("shows minutes and padded seconds, and never goes negative", () => {
+    expect(formatCountdown(600)).toBe("10:00");
+    expect(formatCountdown(65)).toBe("1:05");
+    expect(formatCountdown(9.4)).toBe("0:09");
+    expect(formatCountdown(-3)).toBe("0:00");
   });
 });
