@@ -64,4 +64,64 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('POST', 'ranking')).toBeNull();
     expect(matchParticipantRoute('PUT', 'preferences')).toBeNull();
   });
+
+  test('the table holds exactly the allowed routes, and content is read only', () => {
+    const methods = [
+      'GET',
+      'HEAD',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ];
+    const paths = [
+      'me',
+      'progress',
+      'progress/1',
+      'preferences',
+      'ranking',
+      'ranking/2',
+      'email-code',
+      'email-code/verify',
+      'push-public-key',
+      'push-subscription',
+      'content',
+      'devotionals/volver-a-casa',
+      // Nothing outside the table: other API areas must stay unreachable with the site key.
+      'participants',
+      'participants/me',
+      'devotionals',
+      'devotionals/a/b',
+      'challenge',
+      'posts',
+      'settings',
+      'admin',
+      '',
+    ];
+    const allowed = methods
+      .flatMap((method) => paths.map((path) => [method, path] as const))
+      .filter(([method, path]) => matchParticipantRoute(method, path) !== null)
+      .map(([method, path]) => `${method} ${path}`)
+      .sort();
+    expect(allowed).toEqual(
+      [
+        'GET me',
+        'PATCH me',
+        'DELETE me',
+        'GET progress',
+        'PUT progress/1',
+        'PATCH preferences',
+        'GET ranking',
+        'GET ranking/2',
+        'POST email-code',
+        'POST email-code/verify',
+        'GET push-public-key',
+        'PUT push-subscription',
+        'DELETE push-subscription',
+        'GET content',
+        'GET devotionals/volver-a-casa',
+      ].sort()
+    );
+  });
 });
