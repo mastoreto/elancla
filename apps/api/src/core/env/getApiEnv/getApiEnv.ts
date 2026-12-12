@@ -29,6 +29,12 @@ const apiEnvSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(""),
   VAPID_PRIVATE_KEY: z.string().default(""),
   VAPID_SUBJECT: z.string().default(""),
+  // Question bank generation (plan 1.14). Server-only: the key never reaches the sites or the app.
+  // Without it, generating questions fails with a clear error (503) and nothing else is affected.
+  OPENAI_API_KEY: z.string().default(""),
+  OPENAI_QUESTION_MODEL: z.string().min(1).default("gpt-6-luna"),
+  // `fake` writes deterministic questions with no network: tests, CI and e2e (.env.test).
+  QUESTION_GENERATOR: z.enum(["openai", "fake"]).default("openai"),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

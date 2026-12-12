@@ -3,6 +3,7 @@ export {
   type AppType,
   app,
   type CalendarAppType,
+  type ChallengeQuestionsAppType,
   type ChallengesAppType,
   type NewsletterAppType,
   type PodcastsAppType,

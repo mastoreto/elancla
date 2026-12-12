@@ -1120,6 +1120,21 @@ const rows: MatrixRow[] = [
     expected: 401,
   },
 
+  {
+    who: "anonymous",
+    caller: "anonymous",
+    method: "GET",
+    path: "/internal/challenge/questions/collect",
+    expected: 401,
+  },
+  {
+    who: "admin (a session is not the cron secret)",
+    caller: ["admin"],
+    method: "GET",
+    path: "/internal/challenge/questions/collect",
+    expected: 401,
+  },
+
   // editorial: each route is guarded by the permission of the content type (blog posts here).
   ...(
     [
@@ -2012,6 +2027,26 @@ const rows: MatrixRow[] = [
       ["GET", `/challenges/devotionals/${UNKNOWN_ID}`, undefined],
       ["POST", "/challenges/devotionals", {}],
       ["DELETE", `/challenges/devotionals/${UNKNOWN_ID}`, undefined],
+      ["GET", `/challenges/devotionals/${UNKNOWN_ID}/questions`, undefined],
+      ["POST", `/challenges/devotionals/${UNKNOWN_ID}/questions/generate`, {}],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/questions/approve-level`,
+        {},
+      ],
+      ["PUT", `/challenges/questions/${UNKNOWN_ID}`, {}],
+      ["PUT", `/challenges/questions/${UNKNOWN_ID}/status`, {}],
+      ["GET", `/challenges/editions/${UNKNOWN_ID}/questions`, undefined],
+      [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/questions/generate`,
+        undefined,
+      ],
+      [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/questions/collect`,
+        undefined,
+      ],
     ] as const
   ).flatMap(([method, path, body]): MatrixRow[] => [
     {
@@ -2090,6 +2125,62 @@ const rows: MatrixRow[] = [
         undefined,
         PERMISSIONS.challenges.delete,
         404,
+      ],
+      [
+        "GET",
+        `/challenges/devotionals/${UNKNOWN_ID}/questions`,
+        undefined,
+        PERMISSIONS.challenges.view,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/questions/generate`,
+        {},
+        PERMISSIONS.challenges.edit,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/questions/approve-level`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "PUT",
+        `/challenges/questions/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "PUT",
+        `/challenges/questions/${UNKNOWN_ID}/status`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "GET",
+        `/challenges/editions/${UNKNOWN_ID}/questions`,
+        undefined,
+        PERMISSIONS.challenges.view,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/questions/generate`,
+        undefined,
+        PERMISSIONS.challenges.edit,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/editions/${UNKNOWN_ID}/questions/collect`,
+        undefined,
+        PERMISSIONS.challenges.edit,
+        200,
       ],
     ] as const
   ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
