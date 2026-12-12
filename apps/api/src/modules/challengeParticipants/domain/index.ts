@@ -9,6 +9,8 @@ export {
 } from "./emailCode";
 export {
   DayNotAvailableError,
+  GoogleTokenInvalidError,
+  GoogleUnavailableError,
   InvalidEmailCodeError,
   PushUnavailableError,
 } from "./errors";

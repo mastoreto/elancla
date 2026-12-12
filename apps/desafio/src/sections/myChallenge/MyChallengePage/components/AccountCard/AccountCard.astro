@@ -14,19 +14,27 @@ const scriptMessages = {
   invalidCode: messages.invalidCode,
   tooManyAttempts: messages.tooManyAttempts,
   genericError: messages.genericError,
+  googleError: messages.googleError,
 };
+// Public by design (an OAuth client ID is not a secret); without it the button is simply absent.
+const googleClientId = import.meta.env.PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 ---
 
 <section
   class={myChallengeCard.container}
   data-account-card
   data-locale={locale}
+  data-google-client-id={googleClientId}
   data-messages={JSON.stringify(scriptMessages)}
 >
   <h2 class={myChallengeCard.title}>{messages.accountTitle}</h2>
   <p class={myChallengeCard.message} data-registered data-testid="my-challenge-registered" hidden />
   <form class={myChallengeCard.container} data-email-step>
     <p class={myChallengeCard.text}>{messages.accountText}</p>
+    <div class={myChallengeCard.googleBlock} data-google-block hidden>
+      <div data-google-slot></div>
+      <p class={myChallengeCard.divider}>{messages.orUseEmail}</p>
+    </div>
     <label class={myChallengeCard.field}>
       <span class={myChallengeCard.label}>{messages.emailLabel}</span>
       <input autocomplete="email" class={myChallengeCard.input} name="email" required type="email" />

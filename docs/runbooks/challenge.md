@@ -10,11 +10,28 @@ Qué hay y dónde vive cada secreto:
 |---|---|---|
 | Site key `CHALLENGE` (`CHALLENGE_SITE_API_KEY`) | Vercel, proyecto `desafio` (solo servidor) | Nadie más: ni el navegador ni el APK |
 | Claves VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) | Vercel, proyecto `crm` (la API manda los avisos web) | Solo el servidor; la pública se publica por `push-public-key` |
+| Client IDs de OAuth de Google (`GOOGLE_OAUTH_CLIENT_IDS`, lista separada por coma: web y Android si difiere) | Vercel, proyecto `crm` (la API valida el `aud` del ID token) | Públicos; sin ellos "Continuar con Google" responde 503 |
+| Client ID **web** de Google (`PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Vercel, proyecto `desafio` (público, va al navegador); sin él el botón no aparece | Público |
+| Client ID **web** de Google en la app (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Entorno donde se compila el AAB (ver `apps/desafio-app/README.md`) | Público, queda dentro del APK |
 | Token del participante | Cookie `HttpOnly` (web) o almacén seguro del teléfono (app) | El propio dispositivo |
 | Clave de subida de Play | `~/.android-keys` y `~/.gradle/gradle.properties` de quien publica | Nunca en el repo |
 
 CI revisa que nada de esto llegue a los assets del sitio ni al bundle de la app
 (`scripts/ci/assertNoSecretsInBundles`), pero **no reemplaza** el cuidado al pegar valores.
+
+## Configurar el ingreso con Google
+
+En Google Cloud Console (pantalla de consentimiento OAuth ya configurada):
+
+1. Cliente OAuth **web**, con los orígenes `https://desafio.elancla.uy` y `http://localhost:4322`.
+2. Cliente OAuth **Android**, con el paquete `uy.elancla.desafio` y las huellas SHA-1 de debug, de la clave
+   de subida y de la clave de firma de Play (la ve Play Console → Integridad de la app).
+3. Cargar `GOOGLE_OAUTH_CLIENT_IDS` (el web, y el de Android si se usa su `aud`) en el proyecto `crm`,
+   `PUBLIC_GOOGLE_WEB_CLIENT_ID` en `desafio` y `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` al compilar la app;
+   redeployar ambos proyectos.
+
+Los client IDs no son secretos. Si un cliente se borra o se rota, el ingreso con Google falla con 401
+`google_token_invalid` hasta actualizar las variables.
 
 ## Rotar la site key del Desafío
 

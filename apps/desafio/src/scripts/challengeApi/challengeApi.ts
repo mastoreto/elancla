@@ -109,6 +109,14 @@ export function verifyEmailCode(
   return call('POST', 'email-code/verify', { locale, body: { email, code } });
 }
 
+/** The ID token Google issued to this browser; the API checks it and links or merges the email. */
+export function signInWithGoogle(
+  idToken: string,
+  locale: string
+): Promise<unknown> {
+  return call('POST', 'google', { locale, body: { idToken } });
+}
+
 export function deleteMe(): Promise<null> {
   return call('DELETE', 'me');
 }

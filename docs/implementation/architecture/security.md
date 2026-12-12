@@ -125,6 +125,15 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
 6. **Contenido para la app**: `GET /api/challenge/content?locale=` (edición activa y días) y
    `GET /api/challenge/devotionals/{slug}?locale=` (un día) están en la tabla cerrada como solo `GET`, sin participante,
    con el mismo DTO público que usa Astro.
+7. **Ingreso con Google**: `POST /api/challenge/google` reenvía el ID token de Google a
+   `POST /participants/google`, que hace lo mismo que verificar un código de email (vincular, reusar o fusionar) con el
+   email que prueba el token. La API lo valida con `jose` contra el JWKS de Google (`iss` de Google, `aud` en
+   `GOOGLE_OAUTH_CLIENT_IDS`, `exp`, `email_verified === true`); sin client IDs configurados responde 503
+   `google_unavailable`, y un token inválido 401 `google_token_invalid`. El BFF no trata ese 401 como "participante
+   borrado" (no crea uno nuevo): el visitante conserva su avance. El client ID de OAuth es público y puede ir al
+   navegador y a la app; no hay secreto de Google en ninguno de los dos. El sitio carga `accounts.google.com/gsi/client`
+   solo en "Mi desafío" y su CSP lo permite (`script-src`, `style-src`, `frame-src`, `connect-src`); el
+   `Cross-Origin-Opener-Policy` del sitio es `same-origin-allow-popups` porque el botón de Google abre una ventana.
 
 **Subida de archivos** (D-06):
 

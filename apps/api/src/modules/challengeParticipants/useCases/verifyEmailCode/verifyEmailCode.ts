@@ -1,28 +1,22 @@
-import {
-  AUDIT_ACTIONS,
-  type ParticipantSessionDto,
-  type VerifyEmailCodeBody,
+import type {
+  ParticipantSessionDto,
+  VerifyEmailCodeBody,
 } from "@ancla/contracts";
-import { db, type Prisma } from "@ancla/db";
-import { type AuditSource, writeAudit } from "../../../../core/audit";
+import { db } from "@ancla/db";
+import type { AuditSource } from "../../../../core/audit";
 import { withTransaction } from "../../../../core/db";
 import {
-  addParticipantToken,
   findLatestEmailCode,
-  findParticipantByEmail,
-  mergeParticipantInto,
   type ParticipantRow,
   recordFailedAttempt,
   spendEmailCodes,
-  updateParticipantRow,
 } from "../../data";
 import {
   EMAIL_CODE_MAX_ATTEMPTS,
   emailCodeMatches,
   InvalidEmailCodeError,
-  issueParticipantToken,
 } from "../../domain";
-import { toParticipantMe } from "../toParticipantMe";
+import { settleVerifiedEmail } from "../settleVerifiedEmail";
 
 interface VerifyInput {
   organizationId: string;
@@ -59,34 +53,15 @@ export async function verifyEmailCode(
   });
   // Thrown after the commit, so the failed attempt is counted.
   if (!accepted) throw new InvalidEmailCodeError();
-  return withTransaction(db, (tx) => settle(tx, input, accepted.displayName));
-}
-
-async function settle(
-  tx: Prisma.TransactionClient,
-  input: VerifyInput,
-  typedName: string | null,
-): Promise<ParticipantSessionDto> {
-  const { organizationId, participant, body, now } = input;
-  const owner = await findParticipantByEmail(tx, organizationId, body.email);
-  if (!owner || owner.id === participant.id) {
-    const row = await updateParticipantRow(tx, participant.id, {
+  return withTransaction(db, (tx) =>
+    settleVerifiedEmail(tx, {
+      organizationId,
+      participant: input.participant,
+      token: input.token,
       email: body.email,
-      emailVerifiedAt: owner?.emailVerifiedAt ?? now,
-      displayName: participant.displayName ?? typedName,
-    });
-    await writeAudit(tx, input.source, {
-      action: AUDIT_ACTIONS.challengeParticipant.emailVerified,
-      entity: { type: "challengeParticipant", id: row.id },
-    });
-    return { token: input.token, participant: toParticipantMe(row) };
-  }
-  await mergeParticipantInto(tx, participant.id, owner.id);
-  const { token, hash } = issueParticipantToken();
-  await addParticipantToken(tx, owner.id, hash);
-  await writeAudit(tx, input.source, {
-    action: AUDIT_ACTIONS.challengeParticipant.signedIn,
-    entity: { type: "challengeParticipant", id: owner.id },
-  });
-  return { token, participant: toParticipantMe(owner) };
+      displayName: accepted.displayName,
+      source: input.source,
+      now,
+    }),
+  );
 }

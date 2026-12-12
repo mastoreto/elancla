@@ -25,6 +25,8 @@ export {
   type ReminderRun,
   sendChallengeReminders,
 } from "./sendChallengeReminders";
+export { settleVerifiedEmail } from "./settleVerifiedEmail";
+export { signInWithGoogle } from "./signInWithGoogle";
 export { toParticipantMe } from "./toParticipantMe";
 export { updateParticipant } from "./updateParticipant";
 export { updateParticipantPreferences } from "./updateParticipantPreferences";

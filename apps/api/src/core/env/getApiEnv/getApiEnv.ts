@@ -9,6 +9,9 @@ const apiEnvSchema = z.object({
   // Empty or missing disables Google sign-in, so local work and tests do not need credentials.
   GOOGLE_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
+  // OAuth client IDs (comma separated: web, and Android if it differs) whose Google ID tokens the
+  // challenge sign-in accepts as `aud`. Empty turns "Continue with Google" off (503).
+  GOOGLE_OAUTH_CLIENT_IDS: z.string().default(""),
   // Empty or missing disables the video platform (`getVideoPlatform()` is null): lookup answers
   // 503 and the live check says "not live".
   YOUTUBE_API_KEY: z.string().default(""),

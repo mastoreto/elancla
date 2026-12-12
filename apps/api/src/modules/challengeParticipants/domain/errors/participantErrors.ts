@@ -29,3 +29,23 @@ export class PushUnavailableError extends DomainError {
     super("Reminders are not available right now");
   }
 }
+
+/** The Google ID token is malformed, expired, for another app, or its email is not verified. */
+export class GoogleTokenInvalidError extends DomainError {
+  readonly status = 401;
+  readonly code = "google_token_invalid";
+
+  constructor() {
+    super("The Google sign-in is not valid; try again");
+  }
+}
+
+/** Google sign-in is not configured on this server (no OAuth client IDs). */
+export class GoogleUnavailableError extends DomainError {
+  readonly status = 503;
+  readonly code = "google_unavailable";
+
+  constructor() {
+    super("Google sign-in is not available right now");
+  }
+}
