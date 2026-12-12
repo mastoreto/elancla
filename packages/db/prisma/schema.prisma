@@ -1469,16 +1469,17 @@ model ChallengeEditionTranslation {
 /// A devotional of an edition. Its content lives in the snapshots of its ContentRevision
 /// (editorial workflow, `CHALLENGE_DEVOTIONAL`).
 model ChallengeDevotional {
-  id               String              @id @default(uuid(7)) @db.Uuid
-  organizationId   String              @db.Uuid
-  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  editionId        String              @db.Uuid
-  edition          ChallengeEdition    @relation(fields: [editionId], references: [id], onDelete: Restrict)
-  firstLiveAt      DateTime?           @db.Timestamptz(3)
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  organizationId   String                 @db.Uuid
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId        String                 @db.Uuid
+  edition          ChallengeEdition       @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  firstLiveAt      DateTime?              @db.Timestamptz(3)
   /// The Sanity document it was imported from: makes the import idempotent.
   sanityDocumentId String?
-  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
   progress         ChallengeProgress[]
+  quizAttempts     ChallengeQuizAttempt[]
 
   @@unique([organizationId, sanityDocumentId])
   @@index([organizationId, editionId])
@@ -1509,6 +1510,7 @@ model ChallengeParticipant {
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
   tokens            ChallengeParticipantToken[]
   progress          ChallengeProgress[]
+  quizAttempts      ChallengeQuizAttempt[]
   pushSubscriptions ChallengePushSubscription[]
 
   @@index([organizationId, lastSeenAt])
@@ -1540,6 +1542,42 @@ model ChallengeProgress {
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
   @@map("challenge_progress")
+}
+
+/// One graded quiz of a participant on one day (plan 1.14). The server grades it: the questions are
+/// frozen here when it starts (the correct answers never reach the device) and a participant has a
+/// single attempt per day. Points are stored doubled (`points` 15 = 7.5) because a leave costs 7.5.
+model ChallengeQuizAttempt {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  participantId String               @db.Uuid
+  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  devotionalId  String               @db.Uuid
+  devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  /// The language the questions were served in.
+  locale        String
+  /// Difficulty of the questions: 1 until the adaptive levels arrive.
+  level         Int                  @default(1)
+  /// The questions as served, with `correctIndex` and `explanation`: [{ prompt, options, correctIndex, explanation? }].
+  questions     Json
+  startedAt     DateTime             @db.Timestamptz(3)
+  /// When the time limit ends; an answer sent after it is graded but flagged.
+  expiresAt     DateTime             @db.Timestamptz(3)
+  submittedAt   DateTime?            @db.Timestamptz(3)
+  /// The option picked for each question (null = left blank); set on submit.
+  answers       Json?
+  correctCount  Int                  @default(0)
+  /// When the participant left the quiz (each one costs the penalty).
+  leaves        DateTime[]           @db.Timestamptz(3)
+  /// Doubled: what the leaves took off.
+  penaltyPoints Int                  @default(0)
+  /// Doubled: the quiz's points once graded, never below 0.
+  points        Int                  @default(0)
+  /// Why the attempt looks irregular, for the CRM to review; null when it does not.
+  flagReason    String?
+
+  @@unique([participantId, devotionalId])
+  @@index([devotionalId])
+  @@map("challenge_quiz_attempts")
 }
 
 /// A browser's Web Push subscription (D-64). The endpoint is opaque and carries no personal data.
