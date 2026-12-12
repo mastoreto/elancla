@@ -14,6 +14,8 @@ const TABLES_WITHOUT_TENANT = new Set([
   "verifications",
   "two_factors",
   "rate_limits",
+  // Global reference data (the RV1909 text), shared by every church.
+  "bible_verses",
   // Children reach the tenant through their parent row.
   "site_settings_translations",
   "person_profile_translations",

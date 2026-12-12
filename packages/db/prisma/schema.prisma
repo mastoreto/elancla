@@ -1613,3 +1613,20 @@ model ChallengeEmailCode {
   @@index([organizationId, email])
   @@map("challenge_email_codes")
 }
+
+// ─── Bible text ──────────────────────────────────────────────────────────────
+
+/// One verse of a Bible translation (plan 1.14). Global reference data, not tenant data: no
+/// organizationId, loaded once by the importer (apps/api import:bible). `book` is the OSIS code
+/// the sermon passages already use ("John", "1Cor"); `version` is the translation ("RV1909").
+model BibleVerse {
+  id      String @id @default(uuid(7)) @db.Uuid
+  version String
+  book    String
+  chapter Int
+  verse   Int
+  text    String
+
+  @@unique([version, book, chapter, verse])
+  @@map("bible_verses")
+}
