@@ -1,0 +1,1 @@
+export { getQuizAttempt } from "./getQuizAttempt";

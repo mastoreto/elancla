@@ -20,10 +20,23 @@ export interface ScoredProgressRow {
   quizAnswers: unknown;
 }
 
+/** A server-graded quiz attempt as scoring reads it (one per participant and devotional). */
+export interface ScoredAttemptRow {
+  devotionalId: string;
+  level: number;
+  correctCount: number;
+  /** Questions answered (not left blank). */
+  answeredCount: number;
+  leaves: number;
+  submitted: boolean;
+}
+
 export interface ScoredParticipant {
   /** The language the participant read in: their answers are graded against it. */
   locale: string;
   progress: readonly ScoredProgressRow[];
+  /** Their quiz attempts: when a day has one, it decides the quiz points (plan 1.14). */
+  attempts?: readonly ScoredAttemptRow[];
 }
 
 export interface WeekScore {
@@ -50,6 +63,12 @@ export function scoreParticipantWeeks(
   const byId = new Map(
     contents.map((content) => [content.devotionalId, content]),
   );
+  const attemptOf = new Map(
+    (participant.attempts ?? []).map((attempt) => [
+      attempt.devotionalId,
+      attempt,
+    ]),
+  );
   const weeks = new Map<number, WeekScore>();
   for (const row of participant.progress) {
     const content = byId.get(row.devotionalId);
@@ -66,9 +85,11 @@ export function scoreParticipantWeeks(
       {
         readAt: row.readAt,
         quizAnswers: isAnswerList(row.quizAnswers) ? row.quizAnswers : null,
+        quizAttempt: attemptOf.get(row.devotionalId) ?? null,
       },
     );
-    if (score.points === 0) continue;
+    // A quiz at the floor (its leaves took every point) still counts as answered.
+    if (score.points === 0 && score.quizzes === 0) continue;
     const week = challengeWeekOf(content.day);
     const total = weeks.get(week) ?? {
       readings: 0,

@@ -1,0 +1,1 @@
+export { recordQuizLeave } from "./recordQuizLeave";

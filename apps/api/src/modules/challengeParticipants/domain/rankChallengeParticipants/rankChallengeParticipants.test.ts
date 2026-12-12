@@ -124,3 +124,31 @@ describe("rankChallengeParticipants", () => {
     ).toBe(0);
   });
 });
+
+describe("rankChallengeParticipants with quiz attempts", () => {
+  const attempt = (leaves: number) => ({
+    devotionalId: "q8",
+    level: 1,
+    correctCount: 2,
+    answeredCount: 2,
+    leaves,
+    submitted: true,
+  });
+  const row = [{ devotionalId: "q8", readAt: at(2), quizAnswers: null }];
+
+  test("scores half points and orders by them", () => {
+    const rows = rank([
+      person("clean", row, { attempts: [attempt(0)] }),
+      person("left", row, { attempts: [attempt(1)] }),
+    ]);
+    expect(rows.map((item) => [item.participantId, item.points])).toEqual([
+      ["clean", 15],
+      ["left", 7.5],
+    ]);
+  });
+
+  test("a participant at the floor still ranks, with zero", () => {
+    const [only] = rank([person("floor", row, { attempts: [attempt(4)] })]);
+    expect(only).toMatchObject({ points: 0, quizzes: 1, correctAnswers: 2 });
+  });
+});

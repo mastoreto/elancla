@@ -38,3 +38,13 @@ export async function saveProgressRow(input: {
     update: input.quizAnswers ? { quizAnswers: input.quizAnswers } : {},
   });
 }
+
+export function findProgressRow(
+  participantId: string,
+  devotionalId: string,
+): Promise<ProgressRow | null> {
+  return db.challengeProgress.findUnique({
+    where: { participantId_devotionalId: { participantId, devotionalId } },
+    select: { devotionalId: true, readAt: true, quizAnswers: true },
+  });
+}

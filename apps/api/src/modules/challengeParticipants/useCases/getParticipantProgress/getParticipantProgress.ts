@@ -1,5 +1,5 @@
 import type { ParticipantProgressDto } from "@ancla/contracts";
-import { listProgressRows } from "../../data";
+import { listProgressRows, listScoredAttempts } from "../../data";
 import { scoreParticipantWeeks } from "../../domain";
 import { loadEditionDays } from "../loadEditionDays";
 
@@ -14,9 +14,10 @@ export async function getParticipantProgress(input: {
   locale: string;
   now: Date;
 }): Promise<ParticipantProgressDto> {
-  const [{ edition, days, defaultLocale }, rows] = await Promise.all([
+  const [{ edition, days, defaultLocale }, rows, attempts] = await Promise.all([
     loadEditionDays(input.organizationId, input.now),
     listProgressRows(input.participantId),
+    listScoredAttempts(input.participantId),
   ]);
   const dayOf = new Map(days.map((day) => [day.devotionalId, day.day]));
   const entries = rows.flatMap((row) => {
@@ -32,7 +33,7 @@ export async function getParticipantProgress(input: {
   });
   const weeks = scoreParticipantWeeks(
     days.map((day) => day.scored),
-    { locale: input.locale, progress: rows },
+    { locale: input.locale, progress: rows, attempts },
     defaultLocale,
   );
   return {
