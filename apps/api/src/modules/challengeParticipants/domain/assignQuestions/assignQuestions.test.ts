@@ -93,6 +93,13 @@ describe("assignQuestions", () => {
     expect(ids(picked)[4]).toMatch(/^[ef]$/);
   });
 
+  test("keeps the order of the bank inside a level", () => {
+    const bank = ["a", "b", "c"].map((id) => question(id, 1));
+    expect(
+      ids(assignQuestions({ candidates: bank, level: 1, random: cycle(0.2) })),
+    ).toEqual(["a", "b", "c"]);
+  });
+
   test("a thin bank returns all it has; an empty one nothing", () => {
     expect(
       assignQuestions({

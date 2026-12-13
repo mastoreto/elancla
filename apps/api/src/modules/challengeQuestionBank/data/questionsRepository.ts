@@ -136,6 +136,7 @@ export function listApprovedQuestionRows(
 ): Promise<QuestionRow[]> {
   return db.challengeQuestion.findMany({
     where: { devotionalId, locale, status: "APPROVED" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
 }
 

@@ -195,6 +195,10 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   );
   await expect(quiz.getByRole("button", { name: "La luz" })).toHaveCount(0);
   await quiz.getByRole("button", { name: START_QUIZ }).click();
+  // Everybody starts at the first level, and each question says what a hit is worth. The author's
+  // quiz is what the bank holds for this day, so it is the whole quiz (2 questions).
+  await expect(quiz.getByTestId("devotional-quiz-level")).toHaveText("Nivel 1");
+  await expect(quiz.getByText("Vale 5 puntos")).toHaveCount(2);
   // The first answer is right, the second wrong; sending it marks the day as read.
   await quiz.getByRole("button", { name: "La luz" }).click();
   await quiz.getByRole("button", { name: "Siete" }).click();
@@ -204,6 +208,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     quiz.getByText("La respuesta correcta era: Seis, y el séptimo descansó"),
   ).toBeVisible();
   await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
+  await expect(page.getByTestId("devotional-quiz-result-level")).toHaveText("Nivel 1");
   await expect(page.getByTestId("devotional-quiz-points")).toHaveText(
     "Sumaste 10 puntos en el cuestionario.",
   );

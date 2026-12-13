@@ -30,7 +30,8 @@ function shuffled<T>(items: readonly T[], random: RandomSource): T[] {
  *   2; at the same distance the lower, easier level goes first).
  * - Inside a level, the least served question first: repetition between people stays even.
  *   Ties are broken at random (`random` is injectable for tests).
- * The quiz comes out from the easiest to the hardest question. With fewer than `count` approved
+ * The quiz comes out from the easiest to the hardest question, and in the order of `candidates`
+ * inside a level (so an author's quiz keeps the order it was written in). With fewer than `count` approved
  * questions in the whole bank, all of them are returned.
  */
 export function assignQuestions(input: {
@@ -42,6 +43,7 @@ export function assignQuestions(input: {
   const { candidates, level } = input;
   const count = input.count ?? QUIZ_QUESTIONS_PER_ATTEMPT;
   const random = input.random ?? Math.random;
+  const position = new Map(candidates.map((item, index) => [item.id, index]));
   const ranked = shuffled(candidates, random).sort(
     (a, b) =>
       Math.abs(a.level - level) - Math.abs(b.level - level) ||
@@ -49,5 +51,11 @@ export function assignQuestions(input: {
       a.timesServed - b.timesServed,
   );
   // Array.prototype.sort is stable: the shuffle only decides ties.
-  return ranked.slice(0, count).sort((a, b) => a.level - b.level);
+  return ranked
+    .slice(0, count)
+    .sort(
+      (a, b) =>
+        a.level - b.level ||
+        (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
+    );
 }
