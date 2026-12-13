@@ -1,0 +1,44 @@
+---
+// A white row that leads somewhere: an icon tile, a title with a line under it, and a chevron.
+import type { ChallengeIconName } from '@ancla/site-ui/challengeIcons';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+
+interface Props {
+  href: string;
+  icon: ChallengeIconName;
+  /** The tile's tint. */
+  tint: 'sun' | 'sky';
+  title: string;
+  text: string;
+}
+
+const { href, icon, tint, title, text } = Astro.props;
+
+const actionRow = {
+  row: cn(
+    'flex items-center gap-3.5 rounded-[20px] bg-white p-3.5',
+    'shadow-[0_4px_12px_rgba(31,42,48,0.06)]',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  tile: cn('flex size-12 shrink-0 items-center justify-center rounded-2xl'),
+  tint: {
+    sun: cn('bg-challenge-sun-tint'),
+    sky: cn('bg-challenge-sky-tint'),
+  },
+  copy: cn('flex min-w-0 flex-1 flex-col gap-0.5'),
+  title: cn('text-base font-bold'),
+  text: cn('text-[13px] font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<a class={actionRow.row} href={href}>
+  <span class={cn(actionRow.tile, actionRow.tint[tint])}>
+    <Icon name={icon} size={22} stroke={ICON_COLOR.ink} />
+  </span>
+  <span class={actionRow.copy}>
+    <span class={actionRow.title}>{title}</span>
+    <span class={actionRow.text}>{text}</span>
+  </span>
+  <Icon name="chevronRight" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+</a>

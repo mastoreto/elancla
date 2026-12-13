@@ -1,0 +1,74 @@
+---
+// The time left until the edition starts, server-rendered and then kept fresh by its script.
+import { cn } from '@ancla/utils';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { formatLongDay } from 'src/utils/formatDate';
+import { pluralize } from 'src/utils/pluralize';
+import { type CountdownParts, countdownParts } from './utils/countdownParts';
+
+interface Props {
+  /** When the first devotional comes out. */
+  target: Date;
+  timezone: string;
+  locale: Locale;
+}
+
+const { target, timezone, locale } = Astro.props;
+const text = getMessages(locale).upcoming;
+const forms = {
+  days: { one: text.dayOne, other: text.days },
+  hours: { one: text.hourOne, other: text.hours },
+  minutes: { one: text.minuteOne, other: text.minutes },
+} satisfies Record<keyof CountdownParts, { one: string; other: string }>;
+const parts = countdownParts(target.getTime(), Date.now());
+const units = (Object.keys(forms) as (keyof CountdownParts)[]).map((unit) => ({
+  unit,
+  value: parts[unit],
+  label: pluralize(locale, parts[unit], forms[unit]),
+}));
+const startsOn = interpolate(text.startsOn, {
+  date: formatLongDay(target.toISOString(), locale, timezone, false),
+});
+
+const countdown = {
+  container: cn(
+    'relative mx-4 -mt-[52px] flex flex-col gap-3.5 rounded-3xl bg-challenge-paper px-4 py-[18px]',
+    'shadow-[0_12px_28px_rgba(31,42,48,0.14)]'
+  ),
+  startsOn: cn('text-center text-sm font-bold'),
+  list: cn('grid grid-cols-3 gap-2'),
+  unit: cn(
+    'flex flex-col items-center gap-0.5 rounded-[18px] bg-challenge-sun-tint px-1 py-2.5'
+  ),
+  value: cn('font-woodland text-[34px] leading-none tabular-nums'),
+  label: cn('text-xs font-bold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<section
+  aria-label={text.countdownLabel}
+  class={countdown.container}
+  data-countdown
+  data-forms={JSON.stringify(forms)}
+  data-locale={locale}
+  data-target={target.toISOString()}
+  data-testid="today-countdown"
+>
+  <p class={countdown.startsOn}>{startsOn}</p>
+  <ol class={countdown.list}>
+    {units.map(({ unit, value, label }) => (
+      <li class={countdown.unit}>
+        <span class={countdown.value} data-countdown-value={unit}>{value}</span>
+        <span class={countdown.label} data-countdown-label={unit}>{label}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import { initCountdown } from './scripts/countdown';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-countdown]')) {
+    initCountdown(root);
+  }
+</script>

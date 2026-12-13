@@ -42,6 +42,8 @@ import {
 } from "@ancla/contracts";
 
 const DEFAULT_TIMEOUT_MS = 2000;
+/** A GET that timed out or failed on the network is tried once more with this many times the time. */
+const RETRY_TIMEOUT_FACTOR = 3;
 
 export interface PublicClientOptions {
   /** Origin of the API, e.g. `https://crm.example.org` (the `/api` prefix is added here). */
@@ -156,15 +158,21 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
     path: string,
     options?: { nullOn404: true },
   ): Promise<unknown> {
-    const response = await fetchImplementation(
-      `${baseUrl}/api/public/v1/${encodeURIComponent(churchSlug)}${path}`,
-      {
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          Accept: "application/json",
+    const request = (timeout: number) =>
+      fetchImplementation(
+        `${baseUrl}/api/public/v1/${encodeURIComponent(churchSlug)}${path}`,
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            Accept: "application/json",
+          },
+          signal: AbortSignal.timeout(timeout),
         },
-        signal: AbortSignal.timeout(timeoutMs),
-      },
+      );
+    // A cold API can take longer than the first wait: a GET is safe to try once more, with more
+    // time. An HTTP error is an answer, so it is not retried.
+    const response = await request(timeoutMs).catch(() =>
+      request(timeoutMs * RETRY_TIMEOUT_FACTOR),
     );
     if (options?.nullOn404 && response.status === 404) return null;
     if (!response.ok) {

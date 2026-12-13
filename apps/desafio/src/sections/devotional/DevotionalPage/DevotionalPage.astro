@@ -31,6 +31,8 @@ import ReadBar from './components/ReadBar';
 import TopBar from './components/TopBar';
 
 interface Props {
+  /** The edition ended: it can be read, but not marked nor answered. */
+  archived: boolean;
   devotional: PublicDevotional;
   /** Whether a later day of the edition is still to be released. */
   hasUpcoming: boolean;
@@ -38,7 +40,7 @@ interface Props {
   timezone: string;
 }
 
-const { devotional, hasUpcoming, locale, timezone } = Astro.props;
+const { archived, devotional, hasUpcoming, locale, timezone } = Astro.props;
 const messages = getMessages(locale);
 const { passage } = devotional;
 const bookName = bibleBookName(passage.book, locale);
@@ -57,23 +59,25 @@ const chapters = loaded.every((chapter) => chapter !== null) ? loaded : null;
 const linked = devotional.linkedDevotional;
 // The questions are served by the server once the quiz starts (plan 1.14): the page only knows
 // that there is one, so it tells what a quiz usually is and what a hit is worth.
-const quizPrompt = devotional.hasQuiz
-  ? {
-      href: localizePath(
-        `/devocionales/${devotional.slug}/cuestionario`,
-        locale
-      ),
-      subtitle: interpolate(messages.reader.quizSummary, {
-        ...quizRules(locale),
-        count: QUIZ_QUESTIONS_PER_ATTEMPT,
-      }),
-    }
-  : linked?.kind === 'quiz'
+const quizPrompt = archived
+  ? null
+  : devotional.hasQuiz
     ? {
-        href: devotionalPath(linked.slug, locale),
-        subtitle: `${interpolate(messages.day, { day: linked.day })} · ${linked.title}`,
+        href: localizePath(
+          `/devocionales/${devotional.slug}/cuestionario`,
+          locale
+        ),
+        subtitle: interpolate(messages.reader.quizSummary, {
+          ...quizRules(locale),
+          count: QUIZ_QUESTIONS_PER_ATTEMPT,
+        }),
       }
-    : null;
+    : linked?.kind === 'quiz'
+      ? {
+          href: devotionalPath(linked.slug, locale),
+          subtitle: `${interpolate(messages.day, { day: linked.day })} · ${linked.title}`,
+        }
+      : null;
 // The linked quiz already behind "Para pensar" needs no second card.
 const showLinked = linked && !(quizPrompt && !devotional.hasQuiz);
 
@@ -116,4 +120,4 @@ const devotionalPage = {
   {showLinked && linked && <LinkedDevotional class={devotionalPage.linked} linked={linked} locale={locale} />}
   <DevotionalNavigator hasUpcoming={hasUpcoming} locale={locale} next={devotional.next} previous={devotional.previous} />
 </article>
-<ReadBar day={devotional.day} locale={locale} />
+<ReadBar archived={archived} day={devotional.day} locale={locale} />

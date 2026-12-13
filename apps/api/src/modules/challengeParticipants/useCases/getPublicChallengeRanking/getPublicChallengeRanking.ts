@@ -6,7 +6,7 @@ import {
 } from "@ancla/contracts";
 import { db } from "@ancla/db";
 import { ValidationError } from "../../../../core/errors";
-import { findActiveEditionRow, releaseAt } from "../../../challenges";
+import { findShownEditionRow, releaseAt } from "../../../challenges";
 import { getChallengeRanking } from "../getChallengeRanking";
 
 /**
@@ -22,8 +22,10 @@ export async function getPublicChallengeRanking(input: {
   now: Date;
 }): Promise<PublicChallengeRankingDto> {
   const week = input.week ?? null;
-  const edition = await findActiveEditionRow(db, input.organizationId);
-  if (!edition) return { week, currentWeek: null, weeks: 0, top: [] };
+  // Between editions, the final ranking of the last one that ran.
+  const shown = await findShownEditionRow(db, input.organizationId);
+  if (!shown) return { week, currentWeek: null, weeks: 0, top: [] };
+  const { edition } = shown;
   const ranking = await getChallengeRanking({
     organizationId: input.organizationId,
     editionId: edition.id,

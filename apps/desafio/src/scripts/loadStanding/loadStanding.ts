@@ -18,11 +18,13 @@ export interface Standing {
 
 /**
  * The visitor's standing in the edition. `root` carries the edition's `data-total-days` and
- * `data-latest-day`, rendered by the page; an offline visitor gets an empty standing.
+ * `data-latest-day`, rendered by the page, and `data-archived="true"` once it ended; an offline
+ * visitor gets an empty standing.
  */
 export async function loadStanding(root: HTMLElement): Promise<Standing> {
   const totalDays = Number(root.dataset.totalDays);
   const latestAvailableDay = Number(root.dataset.latestDay);
+  const archived = root.dataset.archived === 'true';
   const progress = await loadProgress().catch(() => null);
   const entries = progress?.entries ?? [];
   const readDays = new Set(entries.map((entry) => entry.day));
@@ -38,7 +40,11 @@ export async function loadStanding(root: HTMLElement): Promise<Standing> {
     progress,
     readDays,
     summary,
-    statusOf: (day) => dayStatus(day, { readDays, latestAvailableDay }),
+    statusOf: (day) => {
+      const status = dayStatus(day, { readDays, latestAvailableDay });
+      // An edition that ended has no "today": its last day unread is just unread.
+      return archived && status === 'today' ? 'missed' : status;
+    },
   };
 }
 

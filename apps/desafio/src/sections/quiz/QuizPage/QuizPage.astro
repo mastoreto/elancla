@@ -13,16 +13,20 @@ import QuizQuestion from './components/QuizQuestion';
 import QuizResult from './components/QuizResult';
 
 interface Props {
+  /** The edition ended: the gate says so and the quiz cannot start. */
+  archived: boolean;
   devotional: PublicDevotional;
   /** Where the close button leads: the reading, or the readings index for a quiz day. */
   closeHref: string;
   locale: Locale;
 }
 
-const { devotional, closeHref, locale } = Astro.props;
+const { archived, devotional, closeHref, locale } = Astro.props;
 const messages = getMessages(locale);
 const text = messages.quiz;
 const isQuizDay = devotional.kind === 'quiz';
+// Only a quiz that can still be answered gets its script (Astro renders `data-x={false}` as "false").
+const activeQuiz = archived ? {} : { 'data-quiz-page': true };
 const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
 // What the script writes; the rest of the copy is already in the markup.
 const scriptMessages = {
@@ -82,12 +86,13 @@ const quizPage = {
   data-day={devotional.day}
   data-locale={locale}
   data-messages={JSON.stringify(scriptMessages)}
-  data-quiz-page
+  {...activeQuiz}
   data-reading-points={isQuizDay ? 0 : READING_POINTS}
   data-testid="devotional-quiz"
 >
   <h1 class="sr-only">{devotional.title}</h1>
-  <QuizGate closeHref={closeHref} context={context} linked={isQuizDay ? devotional.linkedDevotional : null} locale={locale} />
+  <QuizGate archived={archived} closeHref={closeHref} context={context} linked={isQuizDay ? devotional.linkedDevotional : null} locale={locale} />
+  {!archived && (
   <div data-quiz-steps hidden>
     <header class={quizPage.header}>
       <div class={quizPage.top}>
@@ -109,7 +114,8 @@ const quizPage = {
     </div>
     <QuizQuestion context={context} locale={locale} />
   </div>
-  <QuizResult closeHref={closeHref} countsReading={!isQuizDay} day={devotional.day} locale={locale} />
+  )}
+  {!archived && <QuizResult closeHref={closeHref} countsReading={!isQuizDay} day={devotional.day} locale={locale} />}
 </div>
 
 <script>

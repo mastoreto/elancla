@@ -6,6 +6,7 @@ export {
   findDevotionalRow,
   findEditionByYear,
   findEditionRow,
+  findShownEditionRow,
   listDevotionalRows,
 } from "./data";
 export {

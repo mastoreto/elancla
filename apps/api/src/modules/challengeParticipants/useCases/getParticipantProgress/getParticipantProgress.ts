@@ -6,7 +6,7 @@ import { loadEditionDays } from "../loadEditionDays";
 const isAnswerList = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every((item) => Number.isInteger(item));
 
-/** The days read in the active edition; other editions' readings are not listed. */
+/** The days read in the shown edition (the active one, else the last that ran); others are not listed. */
 export async function getParticipantProgress(input: {
   organizationId: string;
   participantId: string;
@@ -15,7 +15,8 @@ export async function getParticipantProgress(input: {
   now: Date;
 }): Promise<ParticipantProgressDto> {
   const [{ edition, days, defaultLocale }, rows, attempts] = await Promise.all([
-    loadEditionDays(input.organizationId, input.now),
+    // Between editions it is the last one that ran: the site shows how the person did in it.
+    loadEditionDays(input.organizationId, input.now, { includeArchived: true }),
     listProgressRows(input.participantId),
     listScoredAttempts(input.participantId),
   ]);

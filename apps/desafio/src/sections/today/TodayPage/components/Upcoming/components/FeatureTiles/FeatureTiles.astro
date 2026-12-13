@@ -1,0 +1,36 @@
+---
+import { cn } from '@ancla/utils';
+
+interface Feature {
+  /** "1 x día", "NBLA". */
+  big: string;
+  text: string;
+  tint: 'sun' | 'sky';
+}
+
+interface Props {
+  features: readonly Feature[];
+}
+
+const { features } = Astro.props;
+
+const featureTiles = {
+  list: cn('grid grid-cols-2 gap-2.5'),
+  tile: cn('flex min-h-[92px] flex-col gap-2 rounded-[20px] p-4'),
+  tint: {
+    sun: cn('bg-challenge-sun-tint'),
+    sky: cn('bg-challenge-sky-tint'),
+  },
+  big: cn('font-woodland text-[22px] leading-none'),
+  text: cn('text-[13px] font-bold'),
+} satisfies Record<string, unknown>;
+---
+
+<ul class={featureTiles.list}>
+  {features.map((feature) => (
+    <li class={cn(featureTiles.tile, featureTiles.tint[feature.tint])}>
+      <span class={featureTiles.big}>{feature.big}</span>
+      <span class={featureTiles.text}>{feature.text}</span>
+    </li>
+  ))}
+</ul>

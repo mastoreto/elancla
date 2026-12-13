@@ -66,6 +66,7 @@ const progressPage = {
 
 <div
   class={progressPage.container}
+  data-archived={String(challenge.edition?.archived ?? false)}
   data-article-days={JSON.stringify(articleDays)}
   data-latest-day={days.latestAvailableDay}
   data-locale={locale}
@@ -101,7 +102,7 @@ const progressPage = {
     }
   </div>
   <div class={progressPage.main}>
-    <StatsPanel locale={locale} totalDays={days.totalDays} weeks={weeks} />
+    <StatsPanel archived={challenge.edition?.archived ?? false} locale={locale} totalDays={days.totalDays} weeks={weeks} />
     <AchievementsPanel badge={edition?.badge ?? null} locale={locale} totalDays={days.totalDays} />
   </div>
 </div>

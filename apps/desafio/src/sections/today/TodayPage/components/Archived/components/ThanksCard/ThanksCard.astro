@@ -1,0 +1,32 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getMessages(locale).archived;
+
+const thanksCard = {
+  container: cn('flex flex-col gap-3 rounded-3xl bg-challenge-sky p-[18px]'),
+  title: cn('font-woodland text-[26px] leading-[1.05]'),
+  text: cn('text-sm leading-[1.45] font-semibold'),
+  cta: cn(
+    'flex h-12 items-center justify-center gap-2 rounded-full bg-challenge-ink',
+    'text-[15px] font-bold text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-label={text.nextLabel} class={thanksCard.container}>
+  <p class={thanksCard.title}>{text.thanksTitle}</p>
+  <p class={thanksCard.text}>{text.thanksText}</p>
+  <a class={thanksCard.cta} href={`${localizePath('/configuracion', locale)}#settings-reminder`}>
+    <Icon name="bell" size={18} stroke={ICON_COLOR.paper} />
+    {text.remindMe}
+  </a>
+</section>

@@ -1,0 +1,78 @@
+---
+// "Hoy" between editions: the last one that ran, read-only. Nothing scores any more (D-61).
+import type { PublicChallengeEdition } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
+import { formatLongDay } from 'src/utils/formatDate';
+import ActionRow from '../ActionRow';
+import ArchivedHeader from './components/ArchivedHeader';
+import ArchivedStats from './components/ArchivedStats';
+import FinalRanking from './components/FinalRanking';
+import ThanksCard from './components/ThanksCard';
+
+interface Props {
+  edition: PublicChallengeEdition;
+  /** The edition's last day number. */
+  totalDays: number;
+  locale: Locale;
+}
+
+const { edition, totalDays, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.archived;
+// `endsOn` is a calendar day: read at noon UTC it never shifts to the day before.
+const endedOn = formatLongDay(
+  `${edition.endsOn}T12:00:00Z`,
+  locale,
+  'UTC',
+  false
+);
+const summary = interpolate(text.summary, { days: totalDays, date: endedOn });
+const scriptMessages = {
+  anonymous: messages.participant.rankingAnonymous,
+  points: messages.participant.rankingPoints,
+  position: messages.today.positionValue,
+};
+
+const archived = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  main: cn('flex flex-col gap-6 px-4 pt-6'),
+  section: cn('flex flex-col gap-2.5'),
+  heading: cn('text-xl font-extrabold'),
+  note: cn('-mt-1 text-sm font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={archived.container}
+  data-archived-page
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-testid="today-archived"
+>
+  <ArchivedHeader locale={locale} summary={summary} title={edition.title} year={edition.year} />
+  <ArchivedStats locale={locale} />
+  <div class={archived.main}>
+    <ThanksCard locale={locale} />
+    <FinalRanking locale={locale} />
+    <section aria-labelledby="archived-reread" class={archived.section}>
+      <h2 class={archived.heading} id="archived-reread">{text.rereadTitle}</h2>
+      <p class={archived.note}>{text.rereadText}</p>
+      <ActionRow
+        href={localizePath('/lecturas', locale)}
+        icon="readings"
+        text={text.rereadLinkText}
+        tint="sky"
+        title={interpolate(text.rereadLink, { count: totalDays, title: edition.title })}
+      />
+    </section>
+  </div>
+</div>
+
+<script>
+  import { initArchivedPage } from './scripts/archivedPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-archived-page]')) {
+    initArchivedPage(root);
+  }
+</script>

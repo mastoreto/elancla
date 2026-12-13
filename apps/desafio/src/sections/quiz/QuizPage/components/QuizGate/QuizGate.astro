@@ -8,6 +8,8 @@ import { getMessages, interpolate, type Locale } from 'src/i18n';
 import { quizRules } from 'src/utils/quizRules';
 
 interface Props {
+  /** The edition ended: instead of the rules and the start, a note that nothing scores. */
+  archived: boolean;
   /** "Día 12 · Descansar en Él". */
   context: string;
   closeHref: string;
@@ -16,8 +18,9 @@ interface Props {
   locale: Locale;
 }
 
-const { context, closeHref, linked, locale } = Astro.props;
-const text = getMessages(locale).quiz;
+const { archived, context, closeHref, linked, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.quiz;
 const rules = { ...quizRules(locale) };
 const FACTS: readonly { icon: ChallengeIconName; text: string }[] = [
   { icon: 'bell', text: interpolate(text.factTime, rules) },
@@ -60,6 +63,10 @@ const quizGate = {
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
   ),
   linked: cn('mt-2'),
+  ended: cn(
+    'rounded-[28px] bg-white px-[22px] py-6 text-center text-base leading-[1.55] font-bold',
+    'shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
+  ),
 } satisfies Record<string, unknown>;
 ---
 
@@ -75,9 +82,12 @@ const quizGate = {
     <span class={quizGate.tile}>
       <Icon name="quiz" size={32} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
     </span>
-    <h2 class={quizGate.title}>{text.warningTitle}</h2>
+    <h2 class={quizGate.title}>{archived ? messages.quizBadge : text.warningTitle}</h2>
   </header>
   <div class={quizGate.main}>
+    {archived && <p class={quizGate.ended} data-testid="devotional-quiz-archived">{messages.archived.ended}</p>}
+    {!archived && (
+    <>
     <section class={quizGate.card}>
       {interpolate(text.warning, rules)
         .split('\n\n')
@@ -94,6 +104,8 @@ const quizGate = {
     <p class={quizGate.resume} data-quiz-resume hidden>{interpolate(text.resumeNote, rules)}</p>
     <p class={quizGate.error} data-quiz-error hidden role="alert"></p>
     <button class={quizGate.start} data-quiz-start type="button">{text.start}</button>
+    </>
+    )}
     {linked && <LinkedDevotional class={quizGate.linked} linked={linked} locale={locale} />}
   </div>
 </div>

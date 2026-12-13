@@ -4,6 +4,12 @@
  */
 export const MAX_CACHED_KEYS = 1000;
 
+/**
+ * Before a key's first success a failure is retried this soon, not a whole TTL later: a cold API
+ * would otherwise leave every visitor on the fallback (the challenge's "coming soon") for the window.
+ */
+export const RETRY_BEFORE_FIRST_SUCCESS_MS = 5_000;
+
 export interface CachedLoaderOptions<T> {
   /** Fetches the value for `key`. May throw: the last known good value (or the fallback) is served. */
   load: (key: string) => Promise<T>;
@@ -68,7 +74,9 @@ export function createCachedLoader<T>(
         error,
       );
     }
-    state.nextAttemptAt = now() + ttlMs;
+    state.nextAttemptAt =
+      now() +
+      (state.lastGood ? ttlMs : Math.min(ttlMs, RETRY_BEFORE_FIRST_SUCCESS_MS));
     return current(key, state);
   }
 

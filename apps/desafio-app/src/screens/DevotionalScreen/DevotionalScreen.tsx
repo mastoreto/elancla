@@ -57,11 +57,27 @@ export function DevotionalScreen({
   }
 
   const { devotional } = state;
+  const archived =
+    content.status === 'ready' &&
+    (content.challenge.edition?.archived ?? false);
   const showQuiz =
     devotional.kind === 'quiz' || (modo === QUIZ_MODE && devotional.hasQuiz);
+  if (showQuiz && archived) {
+    return (
+      <Screen>
+        <BackHeader title="" />
+        <StateMessage message={messages.between.ended} />
+      </Screen>
+    );
+  }
   return showQuiz ? (
     <QuizView devotional={devotional} key={`${slug}-quiz`} />
   ) : (
-    <ArticleView devotional={devotional} key={slug} timezone={timezone} />
+    <ArticleView
+      archived={archived}
+      devotional={devotional}
+      key={slug}
+      timezone={timezone}
+    />
   );
 }

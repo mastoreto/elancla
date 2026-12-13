@@ -145,6 +145,33 @@ describe("createPublicClient", () => {
     );
   });
 
+  test("a GET that fails on the network is tried once more; an HTTP error is not", async () => {
+    let attempts = 0;
+    const flaky = (async () => {
+      attempts += 1;
+      if (attempts === 1) throw new DOMException("cold", "TimeoutError");
+      return json(SETTINGS);
+    }) as unknown as typeof globalThis.fetch;
+    const client = createPublicClient({
+      baseUrl: "https://crm.example.org",
+      apiKey: "k",
+      churchSlug: "el-ancla",
+      fetch: flaky,
+    });
+    expect(await client.getSettings()).toEqual(SETTINGS);
+    expect(attempts).toBe(2);
+
+    const calls: Call[] = [];
+    const refusing = createPublicClient({
+      baseUrl: "https://crm.example.org",
+      apiKey: "k",
+      churchSlug: "el-ancla",
+      fetch: fakeFetch(() => json({}, 500), calls),
+    });
+    await refusing.getSettings().catch(() => undefined);
+    expect(calls).toHaveLength(1);
+  });
+
   test("throws on a non-2xx answer", async () => {
     const client = createPublicClient({
       baseUrl: "https://crm.example.org",
