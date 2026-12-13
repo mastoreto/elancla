@@ -19,6 +19,7 @@ export {
   listApprovedQuestionRows,
   listAuthorLocales,
   listQuestionRows,
+  listServedQuestionRows,
   type NewAuthorQuestion,
   type NewQuestion,
   type QuestionCount,

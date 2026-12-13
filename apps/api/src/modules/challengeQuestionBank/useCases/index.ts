@@ -3,6 +3,8 @@ export { collectQuestionBatches } from "./collectQuestionBatches";
 export { enqueueEditionQuestions } from "./enqueueEditionQuestions";
 export { generateDayQuestions } from "./generateDayQuestions";
 export { getEditionQuestions } from "./getEditionQuestions";
+export { getEditionRepetition } from "./getEditionRepetition";
+export { getHardestQuestions } from "./getHardestQuestions";
 export {
   type DayRepetition,
   getQuestionRepetition,

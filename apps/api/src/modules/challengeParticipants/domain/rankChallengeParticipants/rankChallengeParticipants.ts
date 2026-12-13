@@ -1,3 +1,4 @@
+import { QUIZ_LEAVE_PENALTY } from "@ancla/contracts";
 import {
   type ScoredContent,
   type ScoredParticipant,
@@ -21,6 +22,9 @@ export interface RankedParticipant {
   readings: number;
   quizzes: number;
   correctAnswers: number;
+  /** Times they left a quiz, and what that took off (leaves x 7.5). */
+  leaves: number;
+  penaltyPoints: number;
   points: number;
 }
 
@@ -53,6 +57,8 @@ export function rankChallengeParticipants(input: {
       readings: 0,
       quizzes: 0,
       correctAnswers: 0,
+      leaves: 0,
+      penaltyPoints: 0,
       points: 0,
       lastActivityAt: Number.POSITIVE_INFINITY,
     };
@@ -62,6 +68,8 @@ export function rankChallengeParticipants(input: {
       tally.readings += score.readings;
       tally.quizzes += score.quizzes;
       tally.correctAnswers += score.correctAnswers;
+      tally.leaves += score.leaves;
+      tally.penaltyPoints += score.leaves * QUIZ_LEAVE_PENALTY;
       tally.points += score.points;
       if (score.lastActivityAt) {
         lastActivityAt = Math.max(

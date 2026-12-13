@@ -175,3 +175,43 @@ export function toScoredAttemptRow(
     submitted: row.submittedAt !== null,
   };
 }
+
+export interface FlaggedAttemptRow {
+  id: string;
+  participantId: string;
+  devotionalId: string;
+  level: number;
+  flagReason: string | null;
+  leaves: Date[];
+  points: number;
+  submittedAt: Date | null;
+  participant: { displayName: string | null; email: string | null };
+}
+
+/** The newest graded attempts of an edition that the server marked as irregular. */
+export function listFlaggedAttemptRows(
+  organizationId: string,
+  editionId: string,
+  take: number,
+): Promise<FlaggedAttemptRow[]> {
+  return db.challengeQuizAttempt.findMany({
+    where: {
+      flagReason: { not: null },
+      submittedAt: { not: null },
+      devotional: { organizationId, editionId },
+    },
+    orderBy: [{ submittedAt: "desc" }, { id: "asc" }],
+    take,
+    select: {
+      id: true,
+      participantId: true,
+      devotionalId: true,
+      level: true,
+      flagReason: true,
+      leaves: true,
+      points: true,
+      submittedAt: true,
+      participant: { select: { displayName: true, email: true } },
+    },
+  });
+}

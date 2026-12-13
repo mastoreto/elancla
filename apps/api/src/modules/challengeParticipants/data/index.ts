@@ -38,9 +38,11 @@ export {
 export {
   closeQuizAttempt,
   createQuizAttempt,
+  type FlaggedAttemptRow,
   findQuizAttempt,
   findQuizAttemptById,
   type GradedAttemptRow,
+  listFlaggedAttemptRows,
   listGradedAttemptsForLevel,
   listScoredAttempts,
   type QuizAttemptGrade,
