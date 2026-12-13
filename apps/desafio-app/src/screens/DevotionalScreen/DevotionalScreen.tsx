@@ -4,12 +4,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { challengeApi } from '../../api';
 import { Button, Screen, StateMessage } from '../../components/ui';
+import { youversionConfig } from '../../config';
 import { useChallengeContent } from '../../context';
 import { useMessages } from '../../hooks';
 import { DevotionalActions } from './components/DevotionalActions';
 import { DevotionalHeader } from './components/DevotionalHeader';
 import { DevotionalNavigator } from './components/DevotionalNavigator';
 import { LinkedDevotional } from './components/LinkedDevotional';
+import {
+  PassageReader,
+  type PassageReadingState,
+} from './components/PassageReader';
 import { RichBody } from './components/RichBody';
 
 const FALLBACK_TIMEZONE = 'America/Montevideo';
@@ -40,6 +45,8 @@ export function DevotionalScreen({
   const { state: content } = useChallengeContent();
   const [state, setState] = useState<DevotionalState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [passageState, setPassageState] =
+    useState<PassageReadingState>('unavailable');
   const timezone =
     content.status === 'ready' ? content.challenge.timezone : FALLBACK_TIMEZONE;
 
@@ -54,6 +61,11 @@ export function DevotionalScreen({
         if (cancelled) return;
         if (!devotional) return setState({ status: 'missing' });
         onTitle?.(devotional.title);
+        setPassageState(
+          youversionConfig && devotional.kind === 'article'
+            ? 'loading'
+            : 'unavailable'
+        );
         setState({ status: 'ready', devotional });
       })
       .catch(() => {
@@ -102,6 +114,15 @@ export function DevotionalScreen({
           messages={messages}
           timezone={timezone}
         />
+        {youversionConfig && devotional.kind === 'article' ? (
+          <PassageReader
+            config={youversionConfig}
+            key={devotional.slug}
+            messages={messages}
+            onStateChange={setPassageState}
+            passage={devotional.passage}
+          />
+        ) : null}
         {devotional.body ? (
           <RichBody
             doc={devotional.body}
@@ -120,6 +141,7 @@ export function DevotionalScreen({
           kind={devotional.kind}
           messages={messages}
           hasQuiz={devotional.hasQuiz}
+          readBlocked={passageState === 'loading' || passageState === 'reading'}
         />
         <DevotionalNavigator
           messages={messages}

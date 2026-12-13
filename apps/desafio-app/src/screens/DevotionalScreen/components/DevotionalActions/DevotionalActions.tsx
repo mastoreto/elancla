@@ -13,12 +13,15 @@ interface DevotionalActionsProps {
   /** The quiz is graded on the server: the screen only knows there is one. */
   hasQuiz: boolean;
   messages: AppMessages;
+  /** The passage has not been read yet (D-66): "mark as read" waits, with a hint. */
+  readBlocked?: boolean;
 }
 
 const devotionalActionsStyles = StyleSheet.create({
   container: { gap: 20 },
   read: { color: challengeColors.bark, fontSize: 16, fontWeight: '800' },
   error: { color: challengeColors.ember, fontSize: 15, fontWeight: '700' },
+  hint: { color: challengeColors.bark, fontSize: 14, fontWeight: '700' },
 });
 
 /**
@@ -30,6 +33,7 @@ export function DevotionalActions({
   kind,
   hasQuiz,
   messages,
+  readBlocked = false,
 }: DevotionalActionsProps): React.JSX.Element {
   const { participant: text } = messages;
   const { locale } = useMessages();
@@ -73,9 +77,15 @@ export function DevotionalActions({
       {showButton ? (
         <Button
           label={saving ? text.marking : text.markRead}
+          disabled={readBlocked}
           loading={saving}
           onPress={() => void save()}
         />
+      ) : null}
+      {showButton && readBlocked ? (
+        <Text style={devotionalActionsStyles.hint}>
+          {messages.passage.hint}
+        </Text>
       ) : null}
     </View>
   );

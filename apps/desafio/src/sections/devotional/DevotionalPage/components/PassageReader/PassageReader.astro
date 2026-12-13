@@ -1,0 +1,58 @@
+---
+import type { SermonPassage } from '@ancla/contracts';
+import { minReadingSeconds, passageVerseCount, toUsfm } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { PassageReaderIsland } from './components/PassageReaderIsland';
+import { readYouVersionConfig } from './utils/readYouVersionConfig';
+
+interface Props {
+  passage: SermonPassage;
+  locale: Locale;
+}
+
+const { passage, locale } = Astro.props;
+const messages = getMessages(locale).passage;
+
+// The App Key is a public identifier (YouVersion docs), so it ships to the browser by design.
+const config = readYouVersionConfig({
+  PUBLIC_YOUVERSION_APP_KEY:
+    process.env.PUBLIC_YOUVERSION_APP_KEY ??
+    import.meta.env.PUBLIC_YOUVERSION_APP_KEY,
+  PUBLIC_YOUVERSION_BIBLE_ID:
+    process.env.PUBLIC_YOUVERSION_BIBLE_ID ??
+    import.meta.env.PUBLIC_YOUVERSION_BIBLE_ID,
+});
+
+const passageReader = {
+  hint: cn('text-sm font-semibold text-challenge-bark'),
+};
+---
+
+{
+  config && (
+    <div
+      data-hint={messages.hint}
+      data-hint-class={passageReader.hint}
+      data-passage-reader
+    >
+      <PassageReaderIsland
+        appKey={config.appKey}
+        client:visible
+        labels={{ title: messages.title, loading: messages.loading }}
+        locale={locale}
+        minSeconds={minReadingSeconds(passageVerseCount(passage))}
+        references={toUsfm(passage)}
+        versionId={config.versionId}
+      />
+    </div>
+  )
+}
+
+<script>
+  import { initReadingGate } from './scripts/readingGate';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-passage-reader]')) {
+    initReadingGate(root);
+  }
+</script>

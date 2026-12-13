@@ -153,5 +153,10 @@
     "editName": "Nombre",
     "changeHour": "Cambiar hora"
   },
-  "cancel": "Cancelar"
+  "cancel": "Cancelar",
+  "passage": {
+    "title": "El pasaje",
+    "loading": "Cargando el pasaje…",
+    "hint": "Leé el pasaje para marcarlo"
+  }
 }

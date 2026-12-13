@@ -144,5 +144,10 @@
     "showNameLabel": "Mostrar mi nombre en el ranking",
     "showNameHelp": "Si lo dejás apagado, aparecés como «Anónimo». Solo se muestra el nombre que ingresaste al registrarte.",
     "showNameSaved": "Listo: guardamos tu preferencia."
+  },
+  "passage": {
+    "title": "El pasaje",
+    "loading": "Cargando el pasaje…",
+    "hint": "Leé el pasaje para marcarlo"
   }
 }

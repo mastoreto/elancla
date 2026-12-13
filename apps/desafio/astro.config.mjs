@@ -1,5 +1,6 @@
 /** biome-ignore-all assist/source/organizeImports: <false positive> */
 import { defineConfig, fontProviders } from 'astro/config';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -22,6 +23,7 @@ export default defineConfig({
   // activating an edition in the CRM needs no rebuild.
   output: 'server',
   adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
+  integrations: [react()],
   trailingSlash: 'never',
   security: {
     allowedDomains: [{ protocol: 'https', hostname: 'desafio.elancla.uy' }],
