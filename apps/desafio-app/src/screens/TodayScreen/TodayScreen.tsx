@@ -35,6 +35,12 @@ import { WeekStrip } from './components/WeekStrip';
 
 const PODIUM_SIZE = 3;
 
+/** A capitalized date inside a sentence: Spanish and Portuguese lowercase weekdays, English keeps them. */
+const midSentence = (date: string, locale: string): string =>
+  locale === 'en'
+    ? date
+    : date.charAt(0).toLocaleLowerCase(locale) + date.slice(1);
+
 const poolPhoto = require('../../../assets/images/pool-960.webp');
 const CHURCH_URL_FALLBACK = 'https://elancla.uy';
 const PENDING_LIMIT = 3;
@@ -205,7 +211,10 @@ export function TodayScreen(): React.JSX.Element {
           onRemind={() => router.push('/configuracion')}
           releaseAt={releaseAt}
           startsLine={interpolate(between.startsOn, {
-            date: formatLongDay(releaseAt, locale, timezone),
+            date: midSentence(
+              formatLongDay(releaseAt, locale, timezone),
+              locale
+            ),
           })}
         />
       </Screen>
