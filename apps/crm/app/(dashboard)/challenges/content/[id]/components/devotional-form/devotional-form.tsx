@@ -3,6 +3,7 @@
 import {
   type ChallengeDevotionalDraftSnapshot,
   type ChallengeDevotionalListItemDto,
+  type ChallengeQuestionBankDto,
   type EditorialStatusDto,
   PERMISSIONS,
 } from "@ancla/contracts";
@@ -16,6 +17,7 @@ import {
   BoardFormFooter,
   BoardFormSections,
 } from "@/components/dashboard/board/board-form";
+import { BoardTabs } from "@/components/dashboard/board/board-tabs";
 import { EditorialStatusBar } from "@/components/editorial/editorial-status-bar";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
@@ -38,6 +40,7 @@ import {
   withTitle,
 } from "../../utils/devotionalFormValues";
 import { DevotionalDetailsCard } from "../devotional-details-card";
+import { DevotionalQuestions } from "../devotional-questions";
 import { DevotionalQuizCard } from "../devotional-quiz-card";
 import { DevotionalTranslationFields } from "../devotional-translation-fields";
 
@@ -52,7 +55,15 @@ interface DevotionalFormProps {
   authors: readonly AuthorOption[];
   /** The other articles of the edition, for a quiz to be linked to one. */
   articles: readonly LinkableArticle[];
+  /** The question bank of the day; `null` when the role cannot read it. */
+  questions: ChallengeQuestionBankDto | null;
 }
+
+const DEVOTIONAL_TABS = [
+  { value: "contenido", label: "Contenido" },
+  { value: "preguntas", label: "Preguntas" },
+] as const;
+type DevotionalTab = (typeof DEVOTIONAL_TABS)[number]["value"];
 
 /** The editor of a devotional, article or quiz: status bar, text by language and its details (D-61). */
 export function DevotionalForm({
@@ -61,6 +72,7 @@ export function DevotionalForm({
   site,
   authors,
   articles,
+  questions,
 }: DevotionalFormProps) {
   const devotionalId = devotional.id;
   const access = useAccess();
@@ -71,6 +83,7 @@ export function DevotionalForm({
   const [newAuthors, setNewAuthors] = useState<AuthorOption[]>([]);
   const [activeLocale, setActiveLocale] = useState(site.defaultLocale);
   const [showErrors, setShowErrors] = useState(false);
+  const [tab, setTab] = useState<DevotionalTab>("contenido");
   const { busy, save } = useSaveDevotionalDraft(devotionalId);
   const deletion = useDeleteDevotional(devotionalId);
 
@@ -122,65 +135,81 @@ export function DevotionalForm({
         showSaveDraft={false}
         status={status}
       />
-      <BoardFormCard
-        subtitle="El texto en cada idioma; los que faltan se muestran en el principal."
-        title="Contenido"
-      >
-        <BoardFormSections>
-          <LocaleTabs
-            defaultLocale={site.defaultLocale}
-            incompleteLocales={site.locales.filter(
-              (locale) => (values.translations[locale]?.title ?? "").trim() === "",
-            )}
-            label="Idioma del devocional"
-            locales={site.locales}
-            onChange={setActiveLocale}
-            value={activeLocale}
-          />
-          {activeValues ? (
-            <DevotionalTranslationFields
-              disabled={!canEdit}
-              errors={showErrors ? (errors.translations[activeLocale] ?? {}) : {}}
-              key={activeLocale}
-              kind={values.kind}
-              locale={activeLocale}
-              onChange={(patch) => updateTranslation((current) => ({ ...current, ...patch }))}
-              onTitleChange={(title) => updateTranslation((current) => withTitle(current, title))}
-              slugLocked={Boolean(live?.translations?.[activeLocale]?.slug)}
-              values={activeValues}
-            />
-          ) : null}
-        </BoardFormSections>
-      </BoardFormCard>
-      {activeValues ? (
-        <DevotionalQuizCard
-          disabled={!canEdit}
-          error={showErrors ? errors.translations[activeLocale]?.quiz : undefined}
-          key={`quiz-${activeLocale}`}
-          kind={values.kind}
-          locale={activeLocale}
-          onChange={(quiz) => updateTranslation((current) => ({ ...current, quiz }))}
-          questions={activeValues.quiz}
+      {questions && values.kind === "article" ? (
+        <BoardTabs
+          items={[...DEVOTIONAL_TABS]}
+          label="Partes del devocional"
+          onValueChange={setTab}
+          value={tab}
         />
       ) : null}
-      <DevotionalDetailsCard
-        articles={articles}
-        authors={[...authors, ...newAuthors]}
-        canAddAuthor={can(access, PERMISSIONS.people.create)}
-        defaultLocale={site.defaultLocale}
-        disabled={!canEdit}
-        errors={errors.details}
-        onAuthorCreated={(author) => {
-          setNewAuthors((previous) => [...previous, author]);
-          update({ authorProfileId: author.id });
-        }}
-        onChange={update}
-        releaseAt={devotional.releaseAt}
-        savedDay={devotional.day}
-        showErrors={showErrors}
-        timezone={site.timezone}
-        values={values}
-      />
+      {tab === "preguntas" && questions ? (
+        <DevotionalQuestions bank={questions} canEdit={canEdit} devotionalId={devotionalId} />
+      ) : (
+        <>
+          <BoardFormCard
+            subtitle="El texto en cada idioma; los que faltan se muestran en el principal."
+            title="Contenido"
+          >
+            <BoardFormSections>
+              <LocaleTabs
+                defaultLocale={site.defaultLocale}
+                incompleteLocales={site.locales.filter(
+                  (locale) => (values.translations[locale]?.title ?? "").trim() === "",
+                )}
+                label="Idioma del devocional"
+                locales={site.locales}
+                onChange={setActiveLocale}
+                value={activeLocale}
+              />
+              {activeValues ? (
+                <DevotionalTranslationFields
+                  disabled={!canEdit}
+                  errors={showErrors ? (errors.translations[activeLocale] ?? {}) : {}}
+                  key={activeLocale}
+                  kind={values.kind}
+                  locale={activeLocale}
+                  onChange={(patch) => updateTranslation((current) => ({ ...current, ...patch }))}
+                  onTitleChange={(title) =>
+                    updateTranslation((current) => withTitle(current, title))
+                  }
+                  slugLocked={Boolean(live?.translations?.[activeLocale]?.slug)}
+                  values={activeValues}
+                />
+              ) : null}
+            </BoardFormSections>
+          </BoardFormCard>
+          {activeValues ? (
+            <DevotionalQuizCard
+              disabled={!canEdit}
+              error={showErrors ? errors.translations[activeLocale]?.quiz : undefined}
+              key={`quiz-${activeLocale}`}
+              kind={values.kind}
+              locale={activeLocale}
+              onChange={(quiz) => updateTranslation((current) => ({ ...current, quiz }))}
+              questions={activeValues.quiz}
+            />
+          ) : null}
+          <DevotionalDetailsCard
+            articles={articles}
+            authors={[...authors, ...newAuthors]}
+            canAddAuthor={can(access, PERMISSIONS.people.create)}
+            defaultLocale={site.defaultLocale}
+            disabled={!canEdit}
+            errors={errors.details}
+            onAuthorCreated={(author) => {
+              setNewAuthors((previous) => [...previous, author]);
+              update({ authorProfileId: author.id });
+            }}
+            onChange={update}
+            releaseAt={devotional.releaseAt}
+            savedDay={devotional.day}
+            showErrors={showErrors}
+            timezone={site.timezone}
+            values={values}
+          />
+        </>
+      )}
       <BoardFormFooter>
         <BoardButton href={getChurchRoutePath("challenges", "content")} variant="ghost">
           Volver

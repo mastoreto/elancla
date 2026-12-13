@@ -30,6 +30,8 @@ const TABLES_WITHOUT_TENANT = new Set([
   "challenge_participant_tokens",
   "challenge_progress",
   "challenge_quiz_attempts",
+  // Requests of a question batch, reached through their batch.
+  "challenge_question_requests",
   "challenge_push_subscriptions",
   "sermon_series_translations",
   "podcast_show_translations",

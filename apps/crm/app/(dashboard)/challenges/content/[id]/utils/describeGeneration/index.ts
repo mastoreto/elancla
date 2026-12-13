@@ -1,0 +1,1 @@
+export { describeGeneration } from "./describeGeneration";

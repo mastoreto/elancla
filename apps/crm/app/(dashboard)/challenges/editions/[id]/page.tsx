@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
+import { createServerChallengeQuestionsApiClient } from "@/lib/api/createServerChallengeQuestionsApiClient";
 import { createServerChallengesApiClient } from "@/lib/api/createServerChallengesApiClient";
 import { loadChallengeSite } from "../../lib/loadChallengeSite";
+import { loadEditionQuestions } from "../../lib/loadEditionQuestions";
 import { loadEditions } from "../../lib/loadEditions";
 import { EditionForm } from "../components/edition-form";
 
@@ -18,5 +20,6 @@ export default async function EditEditionPage({ params }: EditEditionPageProps) 
   ]);
   const edition = editions.find((candidate) => candidate.id === id);
   if (!edition) notFound();
-  return <EditionForm edition={edition} key={edition.id} site={site} />;
+  const questions = await loadEditionQuestions(await createServerChallengeQuestionsApiClient(), id);
+  return <EditionForm edition={edition} key={edition.id} questions={questions} site={site} />;
 }

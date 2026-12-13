@@ -19,6 +19,10 @@ import {
   challengeParticipantsInternalRoutes,
   challengeParticipantsPublicRoutes,
 } from "./modules/challengeParticipants";
+import {
+  challengeQuestionBankInternalRoutes,
+  challengeQuestionBankRoutes,
+} from "./modules/challengeQuestionBank";
 import { challengesRoutes } from "./modules/challenges";
 import { editorialRoutes } from "./modules/editorial";
 import { healthRoutes } from "./modules/health";
@@ -140,6 +144,14 @@ const challengeRoutes = createRouter()
   .route("/", challengeParticipantsCrmRoutes)
   .route("/", challengeParticipantsInternalRoutes);
 
+/**
+ * The question bank routes (plan 1.14) have their own type for the same reason. The CRM talks to
+ * them with `hc<ChallengeQuestionsAppType>`.
+ */
+const challengeQuestionRoutes = createRouter()
+  .route("/", challengeQuestionBankRoutes)
+  .route("/", challengeQuestionBankInternalRoutes);
+
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
   .route("/", routes)
@@ -154,6 +166,7 @@ export const app = createApp()
 // instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
 app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
+app.route("/", challengeQuestionRoutes);
 // The challenge participant API (D-62, D-63), public like `/public/v1` but mounted apart for the
 // same depth limit; the challenge site calls it with plain fetch.
 app.route("/public/v1", challengeParticipantsPublicRoutes);
@@ -167,6 +180,7 @@ export type AppType = typeof routes;
 export type CalendarAppType = typeof calendarRoutes;
 export type SermonsAppType = typeof sermonRoutes;
 export type PodcastsAppType = typeof podcastRoutes;
+export type ChallengeQuestionsAppType = typeof challengeQuestionRoutes;
 export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;
 export type ChallengesAppType = typeof challengeRoutes;

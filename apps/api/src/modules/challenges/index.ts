@@ -3,7 +3,9 @@ export {
   createDevotionalRow,
   type EditionRow,
   findActiveEditionRow,
+  findDevotionalRow,
   findEditionByYear,
+  findEditionRow,
   listDevotionalRows,
 } from "./data";
 export {

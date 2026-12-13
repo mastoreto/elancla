@@ -56,6 +56,7 @@ export {
   challengeStatsDto,
   challengeStatsQuery,
 } from "./challengeParticipantCrmDto";
+export * from "./challengeQuestionBank";
 export {
   type ChallengeRankingDto,
   type ChallengeRankingQuery,
