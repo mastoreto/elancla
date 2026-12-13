@@ -497,6 +497,30 @@ describe("the bank of an edition", () => {
     expect(again).toMatchObject({ waiting: 0, finished: 0, created: 0 });
   });
 
+  test("a hole left by a discarded question is refilled through a batch of one request", async () => {
+    const [doomed] = level(await bankOf(dayWithText), 2).questions;
+    await call("PUT", `/challenges/questions/${doomed?.id}/status`, {
+      cookie: editor,
+      body: { status: "DISCARDED" },
+    });
+    const queued = (await (
+      await call(
+        "POST",
+        `/challenges/editions/${editionId}/questions/generate`,
+        { cookie: editor },
+      )
+    ).json()) as GenerateEditionQuestionsResponse;
+    expect(queued.requested).toBe(1);
+    const collected = (await (
+      await call(
+        "POST",
+        `/challenges/editions/${editionId}/questions/collect`,
+        { cookie: editor },
+      )
+    ).json()) as CollectQuestionsResponse;
+    expect(collected).toMatchObject({ finished: 1, created: 1, errors: [] });
+  });
+
   test("the daily cron entry needs the cron secret and collects too", async () => {
     expect(
       (await call("GET", "/internal/challenge/questions/collect")).status,

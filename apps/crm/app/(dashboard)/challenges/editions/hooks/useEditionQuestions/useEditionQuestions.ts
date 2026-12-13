@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { challengeQuestionsApiClient } from "@/lib/api/challengeQuestionsApiClient";
 import { describeChallengeFailure } from "../../../lib/describeChallengeFailure";
 
+import { describeCollected } from "../../utils/describeCollected";
+
 const FALLBACK_MESSAGE = "No se pudo completar la acción. Revisa tu conexión.";
 
 interface UseEditionQuestions {
@@ -76,11 +78,7 @@ export function useEditionQuestions(editionId: string): UseEditionQuestions {
             errors: string[];
           };
           if (result.errors.length > 0) toast.error(result.errors.join(" "));
-          if (result.created > 0)
-            return `Llegaron ${result.created} preguntas nuevas para revisar.`;
-          return result.waiting > 0
-            ? "Los lotes todavía no terminaron. Vuelve a probar más tarde."
-            : "No hay lotes esperando.";
+          return describeCollected(result);
         },
       ),
   };

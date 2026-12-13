@@ -68,7 +68,7 @@ export function createFakeQuestionGenerator(): QuestionGenerator {
       return { status: "completed" };
     },
 
-    async collectBatch(_providerBatchId, requests) {
+    async collectBatch(providerBatchId, requests) {
       return requests.map(({ customId, count }) => {
         const parsed = parseQuestionRequestId(customId);
         if (!parsed) {
@@ -81,7 +81,7 @@ export function createFakeQuestionGenerator(): QuestionGenerator {
             count,
             verse: null,
             taken: new Set(),
-            tag: "lote",
+            tag: `lote ${providerBatchId.slice(-6)}`,
           }),
           error: null,
         };
