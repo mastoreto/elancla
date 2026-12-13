@@ -9,6 +9,8 @@ export function quoteVerses(
   let verse = 0;
   const parts: string[] = [];
   for (const block of blocks) {
+    // A new paragraph or poetry line: keep the words apart ("Dios: A los santos").
+    parts.push(' ');
     for (const span of block.spans) {
       if (span.verse !== undefined) {
         verse = span.verse;

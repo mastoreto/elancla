@@ -1,0 +1,1 @@
+export { findDefaultLocale } from "./findDefaultLocale";

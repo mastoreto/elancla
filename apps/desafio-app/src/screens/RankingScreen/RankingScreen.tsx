@@ -2,6 +2,7 @@ import {
   challengeWeekOf,
   challengeWeeksIn,
 } from '@ancla/contracts/challenges/challengeWeek';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { rankingGap } from '@ancla/contracts/challenges/rankingGap';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
@@ -41,7 +42,7 @@ const rankingScreenStyles = StyleSheet.create({
 
 /** "Ranking": the podium and the list of a week (or the whole edition), and the participant's place. */
 export function RankingScreen(): React.JSX.Element {
-  const { messages } = useMessages();
+  const { locale, messages } = useMessages();
   const { state } = useChallengeContent();
   const { progress, loaded } = useParticipant();
   const { participant: text, ranking: rankingText } = messages;
@@ -72,7 +73,7 @@ export function RankingScreen(): React.JSX.Element {
   }, [week, loaded, state.status, currentWeek, editionEnded, progress]);
 
   const pointsLabel = (value: number): string =>
-    interpolate(text.rankingPoints, { points: value });
+    interpolate(text.rankingPoints, { points: formatPoints(value, locale) });
   const periods = [
     { value: TOTAL, label: text.rankingTotal },
     ...Array.from({ length: totalWeeks }, (_, index) => ({
@@ -95,7 +96,7 @@ export function RankingScreen(): React.JSX.Element {
             note={
               gap
                 ? interpolate(rankingText.gap, {
-                    points: gap.points,
+                    points: formatPoints(gap.points, locale),
                     position: gap.position,
                   })
                 : rankingText.leader

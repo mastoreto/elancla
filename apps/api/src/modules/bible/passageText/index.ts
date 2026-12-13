@@ -1,0 +1,1 @@
+export { passageText } from "./passageText";

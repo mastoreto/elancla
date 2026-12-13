@@ -17,7 +17,8 @@ export const ALL: APIRoute = async ({
   const route = matchParticipantRoute(
     request.method,
     params.path ?? '',
-    locale
+    locale,
+    { serverGrading: url.searchParams.get('grading') === 'server' }
   );
   const response = route
     ? await proxyParticipantRequest({

@@ -1,0 +1,98 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import type { ChallengeIconName } from '@ancla/site-ui/challengeIcons';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import LinkedDevotional from 'src/components/LinkedDevotional';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { quizRules } from 'src/utils/quizRules';
+
+interface Props {
+  /** "Día 12 · Descansar en Él". */
+  context: string;
+  closeHref: string;
+  /** A quiz day's article, offered before starting. */
+  linked: PublicDevotional['linkedDevotional'];
+  locale: Locale;
+}
+
+const { context, closeHref, linked, locale } = Astro.props;
+const text = getMessages(locale).quiz;
+const rules = { ...quizRules(locale) };
+const FACTS: readonly { icon: ChallengeIconName; text: string }[] = [
+  { icon: 'bell', text: interpolate(text.factTime, rules) },
+  { icon: 'coin', text: interpolate(text.factPoints, rules) },
+  { icon: 'shield', text: interpolate(text.factLeave, rules) },
+];
+
+const quizGate = {
+  header: cn(
+    'flex flex-col items-center gap-2 rounded-b-[36px] bg-challenge-sky px-3 pt-3 pb-[92px] text-center',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-center justify-between self-stretch'),
+  close: cn(
+    'flex size-11 items-center justify-center rounded-full bg-challenge-paper/55',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  context: cn('px-2 text-[15px] font-extrabold'),
+  spacer: cn('w-11'),
+  tile: cn(
+    'mt-2 flex size-16 items-center justify-center rounded-3xl bg-challenge-paper'
+  ),
+  title: cn('font-woodland text-[34px] leading-none'),
+  main: cn('relative mx-4 -mt-16 flex flex-col gap-4'),
+  card: cn(
+    'flex flex-col gap-4 rounded-[28px] bg-white px-[22px] py-6 shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
+  ),
+  warning: cn('text-base leading-[1.55] font-semibold'),
+  facts: cn('flex flex-col gap-2.5'),
+  fact: cn('flex items-center gap-3 text-[15px] font-bold'),
+  factIcon: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-xl bg-challenge-sun-tint'
+  ),
+  resume: cn(
+    'rounded-[20px] bg-challenge-ember-tint px-4 py-3 text-[15px] font-bold'
+  ),
+  error: cn('text-center text-sm font-semibold text-challenge-ember'),
+  start: cn(
+    'flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sun px-6 text-base font-extrabold',
+    'shadow-[0_3px_0_var(--color-challenge-ink)] disabled:opacity-60',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  linked: cn('mt-2'),
+} satisfies Record<string, unknown>;
+---
+
+<div data-quiz-gate data-testid="devotional-quiz-gate">
+  <header class={quizGate.header}>
+    <div class={quizGate.top}>
+      <a aria-label={text.close} class={quizGate.close} href={closeHref}>
+        <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      </a>
+      <span class={quizGate.context}>{context}</span>
+      <span aria-hidden="true" class={quizGate.spacer}></span>
+    </div>
+    <span class={quizGate.tile}>
+      <Icon name="quiz" size={32} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+    </span>
+    <h2 class={quizGate.title}>{text.warningTitle}</h2>
+  </header>
+  <div class={quizGate.main}>
+    <section class={quizGate.card}>
+      <p class={quizGate.warning}>{interpolate(text.warning, rules)}</p>
+      <ul class={quizGate.facts}>
+        {FACTS.map((fact) => (
+          <li class={quizGate.fact}>
+            <span class={quizGate.factIcon}><Icon name={fact.icon} size={18} stroke={ICON_COLOR.ink} strokeWidth={2.4} /></span>
+            {fact.text}
+          </li>
+        ))}
+      </ul>
+    </section>
+    <p class={quizGate.resume} data-quiz-resume hidden>{interpolate(text.resumeNote, rules)}</p>
+    <p class={quizGate.error} data-quiz-error hidden role="alert"></p>
+    <button class={quizGate.start} data-quiz-start type="button">{text.start}</button>
+    {linked && <LinkedDevotional class={quizGate.linked} linked={linked} locale={locale} />}
+  </div>
+</div>

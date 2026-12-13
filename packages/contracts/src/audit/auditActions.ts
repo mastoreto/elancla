@@ -145,6 +145,14 @@ export const AUDIT_ACTIONS = {
     deleted: "challengeDevotional.deleted",
     imported: "challengeDevotional.imported",
   },
+  challengeQuestion: {
+    generated: "challengeQuestion.generated",
+    updated: "challengeQuestion.updated",
+    statusChanged: "challengeQuestion.statusChanged",
+    levelApproved: "challengeQuestion.levelApproved",
+    batchSubmitted: "challengeQuestion.batchSubmitted",
+    batchCollected: "challengeQuestion.batchCollected",
+  },
   challengeParticipant: {
     emailVerified: "challengeParticipant.emailVerified",
     signedIn: "challengeParticipant.signedIn",

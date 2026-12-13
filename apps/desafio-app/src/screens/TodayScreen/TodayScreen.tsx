@@ -1,13 +1,17 @@
 import { formatPassageIn } from '@ancla/content/bibleBooks';
-import type { PublicDevotionalSummaryDto } from '@ancla/contracts';
+import {
+  type PublicDevotionalSummaryDto,
+  QUIZ_QUESTIONS_PER_ATTEMPT,
+} from '@ancla/contracts';
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DayRow } from '../../components/DayRow';
 import { Screen, StateMessage } from '../../components/ui';
 import { apiBaseUrl } from '../../config';
 import { useChallengeContent, useParticipant } from '../../context';
-import { useDevotional, useMessages, useRanking } from '../../hooks';
+import { useMessages, useRanking } from '../../hooks';
 import { challengeColors, font } from '../../theme';
 import { editionProgress } from '../../utils/editionProgress';
 import {
@@ -67,7 +71,6 @@ export function TodayScreen(): React.JSX.Element {
   const standing = editionProgress(devotionals, progress);
   const { latestAvailableDay, totalDays } = standing.days;
   const current = devotionals.find((item) => item.day === latestAvailableDay);
-  const detail = useDevotional(current?.slug ?? null);
   const { today } = messages;
   const wordmark = {
     top: messages.wordmarkTop,
@@ -110,8 +113,8 @@ export function TodayScreen(): React.JSX.Element {
   const streak = standing.summary.currentStreak;
   const position =
     ranking.status === 'ready' ? (ranking.ranking.me?.position ?? null) : null;
-  const questions =
-    detail.status === 'ready' ? (detail.devotional.quiz?.length ?? 0) : 0;
+  // The server serves each attempt its own questions (plan 1.14): the count is the attempt's.
+  const questions = current?.hasQuiz ? QUIZ_QUESTIONS_PER_ATTEMPT : 0;
   const statusLabels = {
     read: today.dayRead,
     missed: today.dayMissed,
@@ -164,7 +167,10 @@ export function TodayScreen(): React.JSX.Element {
       tabs
     >
       <TodayStats
-        points={{ value: String(points), label: today.pointsLabel }}
+        points={{
+          value: formatPoints(points, locale),
+          label: today.pointsLabel,
+        }}
         position={{
           value:
             position === null ? '—' : interpolate(today.position, { position }),
@@ -192,13 +198,9 @@ export function TodayScreen(): React.JSX.Element {
             ctaLabel={current.kind === 'quiz' ? today.quizCta : today.readCta}
             dayLabel={interpolate(messages.day, { day: current.day })}
             meta={meta(current, true)}
-            pointsLabel={
-              detail.status === 'ready'
-                ? interpolate(today.upTo, {
-                    points: maxPoints(current.kind, questions),
-                  })
-                : undefined
-            }
+            pointsLabel={interpolate(today.upTo, {
+              points: maxPoints(current.kind, current.hasQuiz),
+            })}
             quizLabel={
               questions > 0
                 ? pluralize(locale, questions, {

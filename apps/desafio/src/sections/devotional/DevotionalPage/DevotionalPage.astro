@@ -6,10 +6,11 @@ import {
   type PublicDevotional,
   renderBlogBody,
 } from '@ancla/content';
+import { QUIZ_QUESTIONS_PER_ATTEMPT } from '@ancla/contracts/challenges/challengeConstants';
 import {
-  CORRECT_ANSWER_POINTS,
-  QUIZ_POINTS,
-} from '@ancla/contracts/challenges/challengeScore';
+  minReadingSeconds,
+  passageVerseCount,
+} from '@ancla/contracts/sermons/passageReading';
 import { cn } from '@ancla/utils';
 import LinkedDevotional from 'src/components/LinkedDevotional';
 import {
@@ -20,13 +21,14 @@ import {
   localizePath,
 } from 'src/i18n';
 import { loadBibleChapter } from 'src/lib/bibleChapter';
-import { trimQuotes, verseText } from 'src/utils/bibleVerses';
+import { passageChapters } from 'src/utils/bibleVerses';
+import { quizRules } from 'src/utils/quizRules';
 import DevotionalHeader from './components/DevotionalHeader';
 import DevotionalNavigator from './components/DevotionalNavigator';
+import PassageCard from './components/PassageCard';
 import QuizPrompt from './components/QuizPrompt';
 import ReadBar from './components/ReadBar';
 import TopBar from './components/TopBar';
-import VerseCard from './components/VerseCard';
 
 interface Props {
   devotional: PublicDevotional;
@@ -39,30 +41,31 @@ interface Props {
 const { devotional, hasUpcoming, locale, timezone } = Astro.props;
 const messages = getMessages(locale);
 const { passage } = devotional;
-// The key verse is the first one of the passage, in the default version until the page script
-// switches it to the visitor's.
-const verse = passage.verseFrom ?? 1;
-const chapter = await loadBibleChapter(
-  DEFAULT_BIBLE_VERSION,
-  passage.book,
-  passage.chapter
+const bookName = bibleBookName(passage.book, locale);
+// The passage in the default version until the card's script switches it to the visitor's.
+const loaded = await Promise.all(
+  passageChapters(passage).map(async (chapter) => {
+    const text = await loadBibleChapter(
+      DEFAULT_BIBLE_VERSION,
+      passage.book,
+      chapter
+    );
+    return text ? { chapter, blocks: text.blocks } : null;
+  })
 );
-const quoted = chapter ? trimQuotes(verseText(chapter.blocks, verse)) : '';
-const verseReference = formatPassage(
-  { chapter: passage.chapter, verseFrom: verse },
-  bibleBookName(passage.book, locale)
-);
+const chapters = loaded.every((chapter) => chapter !== null) ? loaded : null;
 const linked = devotional.linkedDevotional;
-const quiz = devotional.quiz;
-const quizPrompt = quiz
+// The questions are served by the server once the quiz starts (plan 1.14): the page only knows
+// that there is one, so it tells what a quiz usually is and what a hit is worth.
+const quizPrompt = devotional.hasQuiz
   ? {
       href: localizePath(
         `/devocionales/${devotional.slug}/cuestionario`,
         locale
       ),
       subtitle: interpolate(messages.reader.quizSummary, {
-        count: quiz.length,
-        points: QUIZ_POINTS + quiz.length * CORRECT_ANSWER_POINTS,
+        ...quizRules(locale),
+        count: QUIZ_QUESTIONS_PER_ATTEMPT,
       }),
     }
   : linked?.kind === 'quiz'
@@ -72,7 +75,7 @@ const quizPrompt = quiz
       }
     : null;
 // The linked quiz already behind "Para pensar" needs no second card.
-const showLinked = linked && !(quizPrompt && !quiz);
+const showLinked = linked && !(quizPrompt && !devotional.hasQuiz);
 
 const devotionalPage = {
   article: cn('mx-auto w-full max-w-xl pt-5'),
@@ -98,14 +101,14 @@ const devotionalPage = {
 />
 <article class={devotionalPage.article}>
   <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
-  <VerseCard
-    book={passage.book}
-    chapter={passage.chapter}
+  <PassageCard
+    bookName={bookName}
     chapterHref={localizePath(`/biblia/${passage.book}/${passage.chapter}`, locale)}
+    chapters={chapters}
     locale={locale}
-    reference={verseReference}
-    text={quoted || null}
-    verse={verse}
+    minSeconds={minReadingSeconds(passageVerseCount(passage))}
+    passage={passage}
+    reference={formatPassage(passage, bookName)}
     version={DEFAULT_BIBLE_VERSION}
   />
   {devotional.body && <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />}

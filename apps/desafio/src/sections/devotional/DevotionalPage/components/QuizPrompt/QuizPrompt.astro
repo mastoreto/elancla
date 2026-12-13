@@ -1,18 +1,22 @@
 ---
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
-import { getMessages, type Locale } from 'src/i18n';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { quizRules } from 'src/utils/quizRules';
 
 interface Props {
   /** The quiz: this devotional's own page or the linked quiz day. */
   href: string;
-  /** "3 preguntas · hasta +20 pts". */
+  /** "5 preguntas · +5 y hasta +10 por acierto". */
   subtitle: string;
   locale: Locale;
 }
 
 const { href, subtitle, locale } = Astro.props;
 const messages = getMessages(locale);
+const intro = interpolate(messages.participant.quizIntro, {
+  ...quizRules(locale),
+});
 
 const quizPrompt = {
   container: cn(
@@ -42,6 +46,6 @@ const quizPrompt = {
       <p class={quizPrompt.subtitle}>{subtitle}</p>
     </div>
   </div>
-  <p class={quizPrompt.intro}>{messages.participant.quizIntro}</p>
+  <p class={quizPrompt.intro}>{intro}</p>
   <a class={quizPrompt.cta} href={href}>{messages.today.quizCta}</a>
 </section>

@@ -36,6 +36,7 @@ export const SERVER_ONLY_NAMES = [
   "CHALLENGE_SITE_API_KEY",
   "SITE_API_KEY",
   "VAPID_PRIVATE_KEY",
+  "OPENAI_API_KEY",
 ] as const;
 
 /** Variables whose literal value must not appear anywhere in the output. */
@@ -43,6 +44,7 @@ export const SECRET_ENV_NAMES = [
   "CHALLENGE_SITE_API_KEY",
   "SITE_API_KEY",
   "VAPID_PRIVATE_KEY",
+  "OPENAI_API_KEY",
 ] as const;
 
 /** A value shorter than this would match by chance (an empty or placeholder variable). */

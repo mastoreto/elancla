@@ -1,0 +1,217 @@
+import { db, Prisma } from "@ancla/db";
+import type { ScoredAttemptRow } from "../domain";
+import { parseStoredAnswers } from "../domain";
+
+export type QuizAttemptRow = Prisma.ChallengeQuizAttemptGetPayload<object>;
+
+export function findQuizAttempt(
+  participantId: string,
+  devotionalId: string,
+): Promise<QuizAttemptRow | null> {
+  return db.challengeQuizAttempt.findUnique({
+    where: { participantId_devotionalId: { participantId, devotionalId } },
+  });
+}
+
+export function findQuizAttemptById(
+  participantId: string,
+  attemptId: string,
+): Promise<QuizAttemptRow | null> {
+  return db.challengeQuizAttempt.findFirst({
+    where: { id: attemptId, participantId },
+  });
+}
+
+/**
+ * Creates the attempt, or returns the one that already exists: two requests racing to start the
+ * same day end with a single attempt (the unique key).
+ */
+export async function createQuizAttempt(input: {
+  participantId: string;
+  devotionalId: string;
+  locale: string;
+  level: number;
+  questionIds: string[];
+  questions: Prisma.InputJsonValue;
+  startedAt: Date;
+  expiresAt: Date;
+}): Promise<QuizAttemptRow> {
+  try {
+    // The serve counters move with the attempt, in one transaction: a lost race (the unique key)
+    // rolls them back, so a question is counted once per attempt that exists.
+    return await db.$transaction(async (tx) => {
+      const attempt = await tx.challengeQuizAttempt.create({ data: input });
+      await tx.challengeQuestion.updateMany({
+        where: { id: { in: input.questionIds } },
+        data: { timesServed: { increment: 1 } },
+      });
+      return attempt;
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return db.challengeQuizAttempt.findUniqueOrThrow({
+        where: {
+          participantId_devotionalId: {
+            participantId: input.participantId,
+            devotionalId: input.devotionalId,
+          },
+        },
+      });
+    }
+    throw error;
+  }
+}
+
+export function replaceQuizLeaves(
+  attemptId: string,
+  leaves: Date[],
+): Promise<QuizAttemptRow> {
+  return db.challengeQuizAttempt.update({
+    where: { id: attemptId },
+    data: { leaves },
+  });
+}
+
+/** What grading writes. */
+export interface QuizAttemptGrade {
+  submittedAt: Date;
+  answers: (number | null)[];
+  correctCount: number;
+  correctPoints: number;
+  penaltyPoints: number;
+  points: number;
+  flagReason: string | null;
+}
+
+/**
+ * Closes an open attempt with its grade and counts the hits on the bank questions. `false` when it
+ * was closed in the meantime (a double submit): the first grade stands and nothing is counted twice.
+ */
+export function closeQuizAttempt(
+  attemptId: string,
+  grade: QuizAttemptGrade,
+  correctQuestionIds: readonly string[],
+): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    const { count } = await tx.challengeQuizAttempt.updateMany({
+      where: { id: attemptId, submittedAt: null },
+      data: grade,
+    });
+    if (count !== 1) return false;
+    await tx.challengeQuestion.updateMany({
+      where: { id: { in: [...correctQuestionIds] } },
+      data: { timesCorrect: { increment: 1 } },
+    });
+    return true;
+  });
+}
+
+/** What the adaptive level reads of an attempt. */
+export interface GradedAttemptRow {
+  level: number;
+  questions: unknown;
+  answers: unknown;
+}
+
+/**
+ * The participant's latest graded attempts in an edition, newest first: what decides their level.
+ * A handful is enough, since only the last ten answers count.
+ */
+export function listGradedAttemptsForLevel(
+  participantId: string,
+  editionId: string,
+  take: number,
+): Promise<GradedAttemptRow[]> {
+  return db.challengeQuizAttempt.findMany({
+    where: {
+      participantId,
+      submittedAt: { not: null },
+      devotional: { editionId },
+    },
+    orderBy: { submittedAt: "desc" },
+    take,
+    select: { level: true, questions: true, answers: true },
+  });
+}
+
+/** The attempts of a participant among `devotionalIds`, as scoring reads them. */
+export async function listScoredAttempts(
+  participantId: string,
+): Promise<ScoredAttemptRow[]> {
+  const rows = await db.challengeQuizAttempt.findMany({
+    where: { participantId },
+    select: scoredAttemptSelect,
+  });
+  return rows.map(toScoredAttemptRow);
+}
+
+export const scoredAttemptSelect = {
+  devotionalId: true,
+  level: true,
+  correctCount: true,
+  correctPoints: true,
+  answers: true,
+  leaves: true,
+  submittedAt: true,
+} satisfies Prisma.ChallengeQuizAttemptSelect;
+
+export function toScoredAttemptRow(
+  row: Prisma.ChallengeQuizAttemptGetPayload<{
+    select: typeof scoredAttemptSelect;
+  }>,
+): ScoredAttemptRow {
+  return {
+    devotionalId: row.devotionalId,
+    level: row.level,
+    correctCount: row.correctCount,
+    correctPoints: row.correctPoints,
+    answeredCount: parseStoredAnswers(row.answers).filter(
+      (answer) => answer !== null,
+    ).length,
+    leaves: row.leaves.length,
+    submitted: row.submittedAt !== null,
+  };
+}
+
+export interface FlaggedAttemptRow {
+  id: string;
+  participantId: string;
+  devotionalId: string;
+  level: number;
+  flagReason: string | null;
+  leaves: Date[];
+  points: number;
+  submittedAt: Date | null;
+  participant: { displayName: string | null; email: string | null };
+}
+
+/** The newest graded attempts of an edition that the server marked as irregular. */
+export function listFlaggedAttemptRows(
+  organizationId: string,
+  editionId: string,
+  take: number,
+): Promise<FlaggedAttemptRow[]> {
+  return db.challengeQuizAttempt.findMany({
+    where: {
+      flagReason: { not: null },
+      submittedAt: { not: null },
+      devotional: { organizationId, editionId },
+    },
+    orderBy: [{ submittedAt: "desc" }, { id: "asc" }],
+    take,
+    select: {
+      id: true,
+      participantId: true,
+      devotionalId: true,
+      level: true,
+      flagReason: true,
+      leaves: true,
+      points: true,
+      submittedAt: true,
+      participant: { select: { displayName: true, email: true } },
+    },
+  });
+}

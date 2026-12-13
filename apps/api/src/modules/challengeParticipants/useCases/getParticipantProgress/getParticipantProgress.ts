@@ -1,5 +1,5 @@
 import type { ParticipantProgressDto } from "@ancla/contracts";
-import { listProgressRows } from "../../data";
+import { listProgressRows, listScoredAttempts } from "../../data";
 import { scoreParticipantWeeks } from "../../domain";
 import { loadEditionDays } from "../loadEditionDays";
 
@@ -14,25 +14,35 @@ export async function getParticipantProgress(input: {
   locale: string;
   now: Date;
 }): Promise<ParticipantProgressDto> {
-  const [{ edition, days, defaultLocale }, rows] = await Promise.all([
+  const [{ edition, days, defaultLocale }, rows, attempts] = await Promise.all([
     loadEditionDays(input.organizationId, input.now),
     listProgressRows(input.participantId),
+    listScoredAttempts(input.participantId),
   ]);
   const dayOf = new Map(days.map((day) => [day.devotionalId, day.day]));
+  const attemptOf = new Map(
+    attempts.map((attempt) => [attempt.devotionalId, attempt]),
+  );
   const entries = rows.flatMap((row) => {
     const day = dayOf.get(row.devotionalId);
     if (day === undefined) return [];
+    const quizAnswers = isAnswerList(row.quizAnswers) ? row.quizAnswers : null;
+    const attempt = attemptOf.get(row.devotionalId);
     return [
       {
         day,
         readAt: row.readAt.toISOString(),
-        quizAnswers: isAnswerList(row.quizAnswers) ? row.quizAnswers : null,
+        quizAnswers,
+        // A server-graded attempt, once it has an answer, is the day's quiz; else the old answers.
+        quizAnswered: attempt
+          ? attempt.submitted && attempt.answeredCount > 0
+          : quizAnswers !== null,
       },
     ];
   });
   const weeks = scoreParticipantWeeks(
     days.map((day) => day.scored),
-    { locale: input.locale, progress: rows },
+    { locale: input.locale, progress: rows, attempts },
     defaultLocale,
   );
   return {

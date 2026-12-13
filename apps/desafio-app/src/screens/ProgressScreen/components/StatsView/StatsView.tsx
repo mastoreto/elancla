@@ -4,6 +4,7 @@ import {
   challengeWeeksIn,
 } from '@ancla/contracts/challenges/challengeWeek';
 import { dayStatus } from '@ancla/contracts/challenges/dayStatus';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { quizStats } from '@ancla/contracts/challenges/quizStats';
 import { StyleSheet, Text, View } from 'react-native';
 import { Icon } from '../../../../components/Icon';
@@ -87,21 +88,17 @@ export function StatsView({
         .filter((item) => item.kind === 'article')
         .map((item) => item.day)
     ),
-    totalPoints: standing.points,
   });
   const statuses = Array.from({ length: days.totalDays }, (_, index) =>
     dayStatus(index + 1, standing)
   );
   const tiles: [string, string, string][] = [
-    [participant.points, String(standing.points), challengeColors.skyTint],
     [
-      text.correctAnswers,
-      interpolate(text.correctValue, {
-        right: quizzes.right,
-        total: quizzes.answered,
-      }),
-      challengeColors.sunTint,
+      participant.points,
+      formatPoints(standing.points, locale),
+      challengeColors.skyTint,
     ],
+    [messages.nav.readings, String(quizzes.readings), challengeColors.sunTint],
     [text.quizzes, String(quizzes.quizzes), challengeColors.sunTint],
     [
       text.weeksComplete,

@@ -9,6 +9,7 @@ import {
 import { Icon } from '../../../../components/Icon';
 import { Button } from '../../../../components/ui';
 import { challengeColors, font, shadows } from '../../../../theme';
+import { wrapTitle } from '../../../../utils/wrapTitle';
 
 interface TodayCardProps {
   slug: string | null;
@@ -92,8 +93,13 @@ export function TodayCard({
         </View>
       </View>
       <View style={todayCardStyles.body}>
-        <Text accessibilityRole="header" style={todayCardStyles.title}>
-          {title}
+        <Text
+          // Titles wrap whole words: Android would otherwise hyphenate them.
+          accessibilityRole="header"
+          android_hyphenationFrequency="none"
+          style={todayCardStyles.title}
+        >
+          {wrapTitle(title)}
         </Text>
         <Text style={todayCardStyles.meta}>{meta}</Text>
         {quizLabel || pointsLabel ? (

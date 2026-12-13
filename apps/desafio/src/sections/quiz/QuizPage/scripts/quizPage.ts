@@ -1,249 +1,209 @@
+import type { QuizAttemptDto, QuizResultDto } from '@ancla/contracts';
+import { QUIZ_LEAVE_PENALTY } from '@ancla/contracts/challenges/challengeScore';
 import {
-  CORRECT_ANSWER_POINTS,
-  QUIZ_POINTS,
-} from '@ancla/contracts/challenges/challengeScore';
-import { loadProgress, markDayRead } from 'src/scripts/challengeApi';
+  createLeaveTracker,
+  formatCountdown,
+  formatPoints,
+} from '@ancla/contracts/challenges/quizFairPlay';
+import {
+  ChallengeApiError,
+  leaveQuiz,
+  loadQuiz,
+  startQuiz,
+  submitQuiz,
+} from 'src/scripts/challengeApi';
 import { fillTemplate } from 'src/utils/fillTemplate';
-import { pluralize } from 'src/utils/pluralize';
+import type { OpenQuiz, QuizMessages } from '../types';
+import { renderQuizResult } from './quizResult';
+import { type QuizSteps, renderQuizSteps } from './quizSteps';
 
-interface QuizMessages {
-  correct: string;
-  incorrect: string;
-  correctAnswer: string;
-  score: string;
-  questionOf: string;
-  points: string;
-  resultGood: string;
-  resultDone: string;
-  rightAnswers: string;
-  rightAnswersOne: string;
-  yourAnswer: string;
-  rightOption: string;
-  reviewWrong: string;
-}
+const MS_PER_SECOND = 1000;
+const NOT_FOUND = 404;
+/** The timer turns red for the last minute. */
+const LOW_TIME_SECONDS = 60;
 
-type OptionState = 'correct' | 'answer' | 'incorrect' | 'dimmed';
-
-const optionText = (option: Element | undefined): string =>
-  option?.querySelector('[data-option-text]')?.textContent?.trim() ?? '';
-
-function optionState(
-  index: number,
-  choice: number,
-  correct: number
-): OptionState {
-  if (index === choice) return index === correct ? 'correct' : 'incorrect';
-  return index === correct ? 'answer' : 'dimmed';
-}
+type View = 'gate' | 'steps' | 'result';
 
 /**
- * The quiz one question at a time, graded in the browser (D-62: the answer travels with the
- * question; the points come from the API), then its result. Finishing it saves the answers, which
- * also marks the day as read. Without the script every question shows at once.
+ * The server-graded quiz of a day (plan 1.14): a warning first; once started, the questions come
+ * without answers, every time the visitor leaves the page (hidden tab or lost focus) is reported
+ * and costs points, the answers go when the time runs out, and the graded result shows last.
+ * An open attempt is picked up again (the server counts coming back as a leave); a submitted one
+ * opens straight on its result.
  */
 export function initQuizPage(root: HTMLElement): void {
   const day = Number(root.dataset.day);
   const locale = root.dataset.locale ?? 'es';
+  const readingPoints = Number(root.dataset.readingPoints ?? 0);
   const messages = JSON.parse(root.dataset.messages ?? '{}') as QuizMessages;
-  const questions = [
-    ...root.querySelectorAll<HTMLElement>('[data-quiz-question]'),
-  ];
-  const segments = [
-    ...root.querySelectorAll<HTMLElement>('[data-quiz-segment]'),
-  ];
-  const steps = root.querySelector<HTMLElement>('[data-quiz-steps]');
-  const result = root.querySelector<HTMLElement>('[data-quiz-result]');
-  const status = root.querySelector<HTMLElement>('[data-read-status]');
-  const error = root.querySelector<HTMLElement>('[data-save-error]');
-  const answers: (number | null)[] = questions.map(() => null);
-  let current = 0;
-
-  const set = (selector: string, text: string): void => {
-    const element = root.querySelector<HTMLElement>(selector);
-    if (element) element.textContent = text;
+  const part = <T extends HTMLElement = HTMLElement>(selector: string) =>
+    root.querySelector<T>(selector);
+  const views: Record<View, HTMLElement | null> = {
+    gate: part('[data-quiz-gate]'),
+    steps: part('[data-quiz-steps]'),
+    result: part('[data-quiz-result]'),
   };
-  const correctOf = (index: number): number =>
-    Number(questions[index]?.dataset.correct);
-  const allAnswered = (): boolean =>
-    answers.length > 0 && answers.every((answer) => answer !== null);
-  const rightCount = (): number =>
-    answers.filter((answer, index) => answer === correctOf(index)).length;
-  const earned = (): number =>
-    answers.some((answer) => answer !== null)
-      ? QUIZ_POINTS + rightCount() * CORRECT_ANSWER_POINTS
-      : 0;
+  const startButton = part<HTMLButtonElement>('[data-quiz-start]');
+  const timer = part('[data-quiz-timer]');
 
-  /** Shows the current question, or the result once every one is answered. */
-  function showStep(): void {
-    const done = current >= questions.length;
-    questions.forEach((question, index) => {
-      question.hidden = index !== current;
-    });
-    segments.forEach((segment, index) => {
-      segment.dataset.reached = String(index <= current);
-    });
-    set(
-      '[data-quiz-counter]',
-      fillTemplate(messages.questionOf, {
-        current: Math.min(current + 1, questions.length),
-        total: questions.length,
+  const tracker = createLeaveTracker();
+  let attemptId: string | null = null;
+  let steps: QuizSteps | null = null;
+  let deadline = 0;
+  let countdown: ReturnType<typeof setInterval> | undefined;
+  // Leaves are sent one after the other, and sending the answers waits for them.
+  let pending: Promise<unknown> = Promise.resolve();
+  let finished = false;
+
+  function showView(view: View): void {
+    for (const [name, element] of Object.entries(views))
+      if (element) element.hidden = name !== view;
+    window.scrollTo({ top: 0 });
+  }
+
+  function showText(selector: string, text: string | null): void {
+    const element = part(selector);
+    if (!element) return;
+    element.textContent = text ?? '';
+    element.hidden = text === null;
+  }
+
+  function showLeaves(leaves: number, penaltyPoints: number): void {
+    showText(
+      '[data-quiz-left-warning]',
+      leaves === 0
+        ? null
+        : fillTemplate(messages.leftWarning, {
+            penalty: formatPoints(QUIZ_LEAVE_PENALTY, locale),
+            total: formatPoints(penaltyPoints, locale),
+          })
+    );
+  }
+
+  function startCountdown(): void {
+    clearInterval(countdown);
+    const tick = () => {
+      const left = Math.ceil((deadline - Date.now()) / MS_PER_SECOND);
+      if (timer) {
+        timer.textContent = formatCountdown(left);
+        timer.dataset.low = String(left <= LOW_TIME_SECONDS);
+      }
+      if (left > 0) return;
+      clearInterval(countdown);
+      void send(true);
+    };
+    tick();
+    countdown = setInterval(tick, MS_PER_SECOND);
+  }
+
+  function reportLeave(): void {
+    const id = attemptId;
+    if (!id || finished) return;
+    pending = pending
+      .then(() => leaveQuiz(id))
+      .then((leave) => {
+        if (leave && !finished) showLeaves(leave.leaves, leave.penaltyPoints);
       })
-    );
-    if (steps) steps.hidden = done;
-    if (result) result.hidden = !done;
-    if (done) showResult();
+      // A closed or missing attempt has nothing left to record; sending the answers will say so.
+      .catch(() => undefined);
   }
 
-  function showAnswer(questionIndex: number, choice: number): void {
-    const question = questions[questionIndex];
-    if (!question) return;
-    const correct = correctOf(questionIndex);
-    answers[questionIndex] = choice;
-    const options = [
-      ...question.querySelectorAll<HTMLButtonElement>('[data-quiz-option]'),
-    ];
-    for (const option of options) {
-      const index = Number(option.dataset.quizOption);
-      const state = optionState(index, choice, correct);
-      option.disabled = true;
-      option.setAttribute('aria-pressed', String(index === choice));
-      option.dataset.state = state;
-      const tag = option.querySelector<HTMLElement>('[data-option-tag]');
-      if (tag)
-        tag.textContent =
-          index === choice
-            ? messages.yourAnswer
-            : state === 'answer'
-              ? messages.rightOption
-              : '';
-    }
-    const isRight = choice === correct;
-    question
-      .querySelector<HTMLElement>('[data-feedback-top]')
-      ?.setAttribute('data-correct', String(isRight));
-    const title = question.querySelector<HTMLElement>('[data-feedback-title]');
-    if (title)
-      title.textContent = isRight ? messages.correct : messages.incorrect;
-    const answer = question.querySelector<HTMLElement>(
-      '[data-feedback-answer]'
-    );
-    if (answer) {
-      answer.textContent = isRight
-        ? ''
-        : fillTemplate(messages.correctAnswer, {
-            answer: optionText(options[correct]),
-          });
-      answer.hidden = isRight;
-    }
-    question.querySelector('[data-quiz-hint]')?.setAttribute('hidden', '');
-    question.querySelector('[data-quiz-feedback]')?.removeAttribute('hidden');
-    question.querySelector('[data-quiz-next]')?.removeAttribute('hidden');
-    set(
-      '[data-quiz-points]',
-      fillTemplate(messages.points, { points: earned() })
-    );
+  const onVisibility = () => {
+    if (document.hidden) tracker.markAway(Date.now());
+    else if (tracker.markBack(Date.now())) reportLeave();
+  };
+  const onBlur = () => tracker.markAway(Date.now());
+  const onFocus = () => {
+    if (tracker.markBack(Date.now())) reportLeave();
+  };
+  function watchLeaving(): void {
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+  }
+  function stopWatching(): void {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    clearInterval(countdown);
   }
 
-  function reviewItem(question: HTMLElement, index: number): Node | null {
-    const template = root.querySelector<HTMLTemplateElement>(
-      '[data-quiz-review-item]'
-    );
-    const item = template?.content.firstElementChild?.cloneNode(true);
-    if (!(item instanceof HTMLElement)) return null;
-    const options = question.querySelectorAll('[data-quiz-option]');
-    const choice = answers[index] ?? -1;
-    const isRight = choice === correctOf(index);
-    item.dataset.correct = String(isRight);
-    const prompt = item.querySelector('[data-review-question]');
-    if (prompt)
-      prompt.textContent = question.querySelector('h2')?.textContent ?? '';
-    const answer = item.querySelector('[data-review-answer]');
-    if (answer)
-      answer.textContent = isRight
-        ? optionText(options[choice])
-        : fillTemplate(messages.reviewWrong, {
-            chosen: optionText(options[choice]),
-            answer: optionText(options[correctOf(index)]),
-          });
-    return item;
-  }
-
-  function showResult(): void {
-    const right = rightCount();
-    set(
-      '[data-result-title]',
-      right * 2 >= questions.length ? messages.resultGood : messages.resultDone
-    );
-    set(
-      '[data-quiz-score]',
-      fillTemplate(messages.score, { right, total: questions.length })
-    );
-    set(
-      '[data-points-correct-label]',
-      fillTemplate(
-        pluralize(locale, right, {
-          one: messages.rightAnswersOne,
-          other: messages.rightAnswers,
-        }),
-        { count: right }
-      )
-    );
-    set('[data-points-correct]', `+${right * CORRECT_ANSWER_POINTS}`);
-    // An article's quiz also brings its reading's points (`data-reading-points`).
-    const total = Number(root.dataset.readingPoints ?? 0) + earned();
-    set('[data-points-total]', `+${total}`);
-    root
-      .querySelector('[data-quiz-review]')
-      ?.replaceChildren(
-        ...questions.flatMap(
-          (question, index) => reviewItem(question, index) ?? []
-        )
-      );
-  }
-
-  async function save(): Promise<void> {
-    if (error) error.hidden = true;
-    try {
-      await markDayRead(day, locale, answers as number[]);
-      if (status) status.hidden = false;
-    } catch {
-      if (error) error.hidden = false;
-    }
-  }
-
-  questions.forEach((question, questionIndex) => {
-    question.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      if (target.closest('[data-quiz-next]')) {
-        current = questionIndex + 1;
-        showStep();
-        window.scrollTo({ top: 0 });
-        return;
-      }
-      const option = target.closest<HTMLElement>('[data-quiz-option]');
-      if (!option || answers[questionIndex] !== null) return;
-      showAnswer(questionIndex, Number(option.dataset.quizOption));
-      if (allAnswered()) void save();
+  function open(quiz: OpenQuiz): void {
+    attemptId = quiz.attemptId;
+    finished = false;
+    steps = renderQuizSteps(root, quiz, {
+      messages,
+      locale,
+      onSubmit: () => void send(false),
     });
-  });
-  root
-    .querySelector('[data-save-retry]')
-    ?.addEventListener('click', () => void save());
-  if (questions.length > 0) showStep();
+    showLeaves(quiz.leaves, quiz.penaltyPoints);
+    showText('[data-quiz-send-error]', null);
+    showView('steps');
+    deadline = Date.now() + quiz.remainingSeconds * MS_PER_SECOND;
+    startCountdown();
+    watchLeaving();
+  }
 
-  void loadProgress()
-    .then((progress) => {
-      const entry = progress?.entries.find((item) => item.day === day);
-      if (!entry?.quizAnswers) return;
-      entry.quizAnswers.forEach((choice, index) => {
-        if (index < questions.length) showAnswer(index, choice);
-      });
-      if (status) status.hidden = false;
-      // Back on a finished quiz: straight to its result.
-      if (allAnswered()) {
-        current = questions.length;
-        showStep();
-      }
+  function finish(result: QuizResultDto, timeUp: boolean): void {
+    finished = true;
+    stopWatching();
+    renderQuizResult(root, result, { messages, locale, readingPoints, timeUp });
+    showView('result');
+  }
+
+  function render(quiz: QuizAttemptDto | null): void {
+    if (quiz?.status === 'open') open(quiz);
+    else if (quiz?.status === 'submitted') finish(quiz.result, false);
+  }
+
+  async function send(timeUp: boolean): Promise<void> {
+    const id = attemptId;
+    if (!id || finished || !steps) return;
+    finished = true;
+    stopWatching();
+    steps.setSending(true);
+    showText('[data-quiz-send-error]', null);
+    try {
+      await pending;
+      const graded = await submitQuiz(id, steps.answers());
+      if (graded?.status !== 'submitted') throw new Error('Quiz not graded');
+      finish(graded.result, timeUp);
+    } catch {
+      // Nothing was graded: the visitor can send again while there is time left.
+      finished = false;
+      watchLeaving();
+      if (Date.now() < deadline) startCountdown();
+      steps.setSending(false);
+      showText('[data-quiz-send-error]', messages.sendError);
+    }
+  }
+
+  startButton?.addEventListener('click', async () => {
+    const idleLabel = startButton.textContent ?? messages.start;
+    startButton.disabled = true;
+    startButton.textContent = messages.starting;
+    showText('[data-quiz-error]', null);
+    try {
+      render(await startQuiz(day, locale));
+    } catch (error) {
+      const missing =
+        error instanceof ChallengeApiError && error.status === NOT_FOUND;
+      showText(
+        '[data-quiz-error]',
+        missing ? messages.unavailable : messages.loadError
+      );
+    } finally {
+      startButton.disabled = false;
+      startButton.textContent = idleLabel;
+    }
+  });
+
+  void loadQuiz(day)
+    .then((quiz) => {
+      if (quiz.status === 'submitted') return render(quiz);
+      if (quiz.status !== 'open') return;
+      part('[data-quiz-resume]')?.removeAttribute('hidden');
+      if (startButton) startButton.textContent = messages.resume;
     })
     .catch(() => undefined);
 }

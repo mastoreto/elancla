@@ -21,3 +21,14 @@ test('joins the text of a verse range across paragraphs', () => {
   expect(quoteVerses(blocks, 28, 28)).toBe('Vengan a Mí, todos.');
   expect(quoteVerses(blocks, 28, 29)).toBe('Vengan a Mí, todos. Lleven');
 });
+
+test('keeps words apart where a paragraph ends without a space', () => {
+  const blocks = [
+    {
+      kind: 'paragraph' as const,
+      spans: [{ text: '1', verse: 1 }, { text: 'de Dios:' }],
+    },
+    { kind: 'paragraph' as const, spans: [{ text: 'A los santos' }] },
+  ];
+  expect(quoteVerses(blocks, 1, 1)).toBe('de Dios: A los santos');
+});

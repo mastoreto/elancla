@@ -1,8 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { challengeColors, font } from '../../../../theme';
 
-/** How an option looks: waiting for an answer, or after it (right, wrong pick, the others). */
-export type QuizOptionState = 'idle' | 'correct' | 'wrong' | 'dimmed';
+/** How an option looks: waiting, picked while the quiz is open, or graded (right, wrong pick, the others). */
+export type QuizOptionState =
+  | 'idle'
+  | 'selected'
+  | 'correct'
+  | 'wrong'
+  | 'dimmed';
 
 interface QuizOptionProps {
   letter: string;
@@ -18,6 +23,11 @@ const rowTone = StyleSheet.create({
     backgroundColor: challengeColors.surface,
     borderColor: 'rgba(31,42,48,0.14)',
     boxShadow: '0 3px 0 rgba(31,42,48,0.08)',
+  },
+  selected: {
+    backgroundColor: challengeColors.skyTint,
+    borderColor: challengeColors.ink,
+    boxShadow: `0 3px 0 ${challengeColors.ink}`,
   },
   correct: {
     backgroundColor: challengeColors.sky,
@@ -36,6 +46,7 @@ const rowTone = StyleSheet.create({
 
 const chipTone = StyleSheet.create({
   idle: { backgroundColor: challengeColors.sunTint },
+  selected: { backgroundColor: challengeColors.sky },
   correct: { backgroundColor: challengeColors.paper },
   wrong: { backgroundColor: challengeColors.paper },
   dimmed: { backgroundColor: 'rgba(31,42,48,0.06)' },
@@ -72,7 +83,7 @@ const quizOptionStyles = StyleSheet.create({
   tag: { ...font.extrabold, color: challengeColors.ink, fontSize: 12 },
 });
 
-/** One option of a question with its letter chip; after answering it shows how it went. */
+/** One option of a question with its letter chip; once graded it shows how it went. */
 export function QuizOption({
   letter,
   text,
@@ -80,12 +91,17 @@ export function QuizOption({
   tag,
   onPress,
 }: QuizOptionProps): React.JSX.Element {
+  const pickable = state === 'idle' || state === 'selected';
   return (
     <Pressable
       accessibilityLabel={tag ? `${text}, ${tag}` : text}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: state !== 'idle' }}
-      disabled={state !== 'idle'}
+      accessibilityRole="radio"
+      // While the quiz is open a pick can change; once graded the options only show the result.
+      accessibilityState={{
+        checked: state === 'selected',
+        disabled: !pickable,
+      }}
+      disabled={!pickable}
       onPress={onPress}
       style={[quizOptionStyles.row, rowTone[state]]}
     >

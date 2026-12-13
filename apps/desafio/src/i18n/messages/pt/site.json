@@ -46,8 +46,7 @@
     "saveError": "Não conseguimos salvar seu progresso. Tente de novo.",
     "seeProgress": "Ver meu progresso",
     "quizTitle": "Para pensar",
-    "quizIntro": "Responda e veja como foi. Cada questionário soma 5 pontos e cada acerto outros 5.",
-    "quizIncorrect": "A resposta certa era: {answer}",
+    "quizIntro": "Você tem {minutes} minutos e não pode sair da tela. Responder soma {answered} pontos e cada acerto de {min} a {max}, conforme o nível.",
     "quizScore": "Você acertou {right} de {total}.",
     "seoDescription": "Seu progresso, suas sequências e suas conquistas no Desafio de verão.",
     "currentStreak": "Sequência atual",
@@ -87,7 +86,7 @@
     "deleteConfirm": "Tem certeza de que quer apagar todo o seu progresso do Desafio?",
     "deleted": "Pronto: apagamos seus dados.",
     "points": "Pontos",
-    "rankingText": "Ler vale 10 pontos, responder um questionário 5 e cada acerto mais 5. Cada conteúdo conta na semana do seu dia.",
+    "rankingText": "Ler vale 10 pontos e responder um questionário 5; cada acerto vale de 5 a 10 conforme o nível da pergunta. Sair da tela durante um questionário tira 7,5. Cada conteúdo conta na semana do seu dia.",
     "rankingWeekLabel": "Período",
     "rankingTotal": "Total",
     "rankingAnonymous": "Anônimo",
@@ -118,7 +117,6 @@
     "positionValue": "{position}º",
     "todayReading": "Leitura de hoje",
     "quizChip": "Questionário · {count} perguntas",
-    "maxPoints": "até +{points} pts",
     "readCta": "Ler o devocional",
     "quizCta": "Responder o questionário",
     "thisWeek": "Semana {week}",
@@ -128,7 +126,9 @@
     "pendingMeta": "{date} · ainda soma pontos",
     "done": "Feito",
     "dayRead": "Lido",
-    "dayToday": "Hoje"
+    "dayToday": "Hoje",
+    "readPoints": "+{points} pts por ler",
+    "quizPoints": "+{answered} e até +{max} por acerto"
   },
   "readingsIndex": {
     "progress": "{read} de {total} lidas",
@@ -164,35 +164,48 @@
     "back": "Voltar",
     "textSize": "Tamanho do texto",
     "byline": "por {name} · {date}",
-    "quizSummary": "{count} perguntas · até +{points} pts",
+    "quizSummary": "{count} perguntas · +{answered} e até +{max} por acerto",
     "otherDays": "Outros dias",
     "nextSoon": "Disponível amanhã"
   },
   "quiz": {
     "questionOf": "Pergunta {current} de {total}",
-    "correct": "Correto! +{points} pts",
-    "incorrect": "Não foi essa",
     "nextQuestion": "Próxima pergunta",
-    "seeResult": "Ver resultado",
     "resultGood": "Muito bem!",
     "resultDone": "Você terminou!",
     "resultOf": "Dia {day} · resultado",
-    "hint": "Toque numa opção: a resposta aparece na hora.",
-    "points": "+{points} pts",
+    "hint": "Escolha uma opção. As respostas certas aparecem no final.",
     "pointsLabel": "Pontos de hoje",
     "pointsAnswered": "Questionário respondido",
     "rightAnswers": "{count} acertos",
     "rightAnswersOne": "{count} acerto",
     "pointsTotal": "Hoje você somou",
     "saved": "Salvo no seu progresso",
-    "retry": "Tentar de novo",
     "yourAnswers": "Suas respostas",
-    "yourAnswer": "Sua resposta",
-    "rightOption": "Correta",
     "reviewWrong": "Você escolheu «{chosen}». Era: «{answer}»",
     "seeRanking": "Ver ranking",
     "done": "Pronto",
-    "close": "Sair do questionário"
+    "close": "Sair do questionário",
+    "warningTitle": "Antes de começar",
+    "warning": "Em edições anteriores vimos alguns irmãos consultando outras fontes em vez da revelação que o Senhor lhes deu pela Sua Palavra 👀. Depois que você começar, não saia desta tela: cada saída custa uma pergunta e meia (−{penalty} pontos). Responda com o que você leu.",
+    "factTime": "{minutes} minutos para responder",
+    "factPoints": "+{answered} por responder e de +{min} a +{max} por acerto, conforme o nível",
+    "factLeave": "Cada saída da tela: −{penalty}",
+    "resumeNote": "Seu questionário continua aberto. Voltar conta como uma saída (−{penalty} pontos).",
+    "start": "Começar, que o Senhor me guie",
+    "resume": "Voltar ao questionário",
+    "starting": "Preparando…",
+    "timeLeft": "Tempo restante",
+    "questionMeta": "Nível {level} · Vale {points} pontos",
+    "submit": "Enviar respostas",
+    "submitting": "Enviando…",
+    "leftWarning": "Você saiu da tela 👀. Essa saída custou {penalty} pontos; no total você está em −{total}.",
+    "timeUp": "O tempo acabou: enviamos o que você tinha respondido.",
+    "penalty": "Saídas da tela",
+    "reviewBlank": "Sem resposta. Era: «{answer}»",
+    "loadError": "Não conseguimos carregar o questionário. Tente de novo.",
+    "sendError": "Não conseguimos enviar suas respostas. Tente de novo.",
+    "unavailable": "Este dia não tem questionário."
   },
   "ranking": {
     "gap": "A {points} pts do {position}º lugar",
@@ -215,7 +228,6 @@
     "legendPending": "Pendente",
     "countValue": "{current} de {target}",
     "totals": "Totais",
-    "correctAnswers": "Acertos",
     "quizzes": "Questionários",
     "weeksComplete": "Semanas completas",
     "byWeek": "Por semana",
@@ -225,7 +237,8 @@
     "earnedCount": "{earned} de {total} conquistadas",
     "earnedOn": "Conquistada no dia {day}",
     "badgeToGo": "Faltam {count}.",
-    "seoTitle": "Meu progresso"
+    "seoTitle": "Meu progresso",
+    "readings": "Leituras"
   },
   "settings": {
     "account": "Conta",
@@ -308,5 +321,9 @@
     "compareToday": "leitura de hoje",
     "compareFirst": "primeiro versículo"
   },
-  "close": "Fechar"
+  "close": "Fechar",
+  "passage": {
+    "title": "A passagem",
+    "hint": "Leia a passagem até o final para marcar"
+  }
 }

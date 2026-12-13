@@ -1,5 +1,5 @@
 ---
-import { getDevotional, type PublicChallenge } from '@ancla/content';
+import type { PublicChallenge } from '@ancla/content';
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
 import { cn } from '@ancla/utils';
 import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
@@ -29,10 +29,6 @@ const days = challengeDays(devotionals);
 const current = devotionals.find(
   (item) => item.day === days.latestAvailableDay
 );
-// The full devotional only for its number of questions (the summary does not carry the quiz).
-const currentFull = current?.slug
-  ? await getDevotional(current.slug, locale).catch(() => null)
-  : null;
 const week = challengeWeekOf(Math.max(days.latestAvailableDay, 1));
 const weekDays = devotionals
   .filter((item) => challengeWeekOf(item.day) === week)
@@ -88,7 +84,7 @@ const todayPage = {
         {current && (
           <section aria-labelledby="today-reading" class={todayPage.section}>
             <h2 class={todayPage.heading} id="today-reading">{messages.today.todayReading}</h2>
-            <TodayCard devotional={current} locale={locale} quizQuestions={currentFull?.quiz?.length ?? null} />
+            <TodayCard devotional={current} locale={locale} />
           </section>
         )}
         {weekDays.length > 0 && <WeekStrip days={weekDays} locale={locale} />}

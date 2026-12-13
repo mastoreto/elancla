@@ -56,7 +56,7 @@ export function initReadingsPage(root: HTMLElement): void {
     if (status === 'missed') return 'missed';
     if (status !== 'read') return 'pending';
     const quizAnswered = standing.progress?.entries.some(
-      (entry) => entry.day === day && entry.quizAnswers !== null
+      (entry) => entry.day === day && entry.quizAnswered
     );
     return row.dataset.hasQuiz === 'true' && !quizAnswered ? 'read' : 'done';
   }
@@ -90,8 +90,7 @@ export function initReadingsPage(root: HTMLElement): void {
     const quizzes =
       standing.progress?.entries.filter(
         (entry) =>
-          entry.quizAnswers !== null &&
-          weekRows.some((row) => dayOf(row) === entry.day)
+          entry.quizAnswered && weekRows.some((row) => dayOf(row) === entry.day)
       ).length ?? 0;
     week.dataset.complete = String(size > 0 && read === size);
     // A week not out yet keeps its "Desde el …" line.

@@ -46,6 +46,17 @@ EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
 Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
 "el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
 
+## Texto bíblico (YouVersion)
+
+La app no llama a YouVersion: lee el texto por el BFF del sitio, `GET /api/bible/{versión}/{libro}/{capítulo}`,
+que guarda la App Key del lado del servidor (D-63; addendum de D-66). Con eso:
+
+- el devocional muestra el pasaje completo y habilita "Marcar como leído" cuando se vio su final y pasó
+  un tiempo mínimo (D-66); si el texto no carga, el botón funciona como antes;
+- la pestaña Biblia lee cualquier capítulo en NBLA (por defecto), NVI o LBLA.
+
+La app no necesita variables de YouVersion; el sitio sí (`YOUVERSION_APP_KEY` o `PUBLIC_YOUVERSION_APP_KEY`).
+
 ## Ingreso con Google
 
 El botón "Continuar con Google" usa `@react-native-google-signin/google-signin` (sin Firebase). Toma el

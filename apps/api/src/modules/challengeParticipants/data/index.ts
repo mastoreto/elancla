@@ -22,6 +22,7 @@ export {
   updateParticipantRow,
 } from "./participantsRepository";
 export {
+  findProgressRow,
   listProgressRows,
   type ProgressRow,
   saveProgressRow,
@@ -34,3 +35,19 @@ export {
   markPushSent,
   savePushSubscriptionRow,
 } from "./pushSubscriptionsRepository";
+export {
+  closeQuizAttempt,
+  createQuizAttempt,
+  type FlaggedAttemptRow,
+  findQuizAttempt,
+  findQuizAttemptById,
+  type GradedAttemptRow,
+  listFlaggedAttemptRows,
+  listGradedAttemptsForLevel,
+  listScoredAttempts,
+  type QuizAttemptGrade,
+  type QuizAttemptRow,
+  replaceQuizLeaves,
+  scoredAttemptSelect,
+  toScoredAttemptRow,
+} from "./quizAttemptsRepository";

@@ -91,7 +91,7 @@
     "deleted": "Done: your data was deleted.",
     "points": "Points",
     "rankingTitle": "Ranking",
-    "rankingText": "Reading earns 10 points, answering a quiz 5, and every correct answer another 5. Each item counts in the week of its day.",
+    "rankingText": "Reading adds 10 points and answering a quiz 5. Each right answer is worth 5 to 10 by the question's level, and leaving the quiz takes off 7.5. Each piece counts in the week of its day.",
     "rankingTotal": "Total",
     "rankingWeek": "Week {week}",
     "rankingAnonymous": "Anonymous",
@@ -122,7 +122,35 @@
     "changeHour": "Change time",
     "stayAnonymous": "Stay anonymous",
     "anonymousHint": "Your progress stays on this phone. You can create your account any time from the person icon.",
-    "signUpWithEmail": "Sign up with my email"
+    "signUpWithEmail": "Sign up with my email",
+    "readOnList": "Read",
+    "quizCorrect": "Correct!",
+    "quizWarningTitle": "Before you start",
+    "quizWarning": "In past editions we saw some brothers and sisters look to other sources instead of the revelation the Lord gave them through His Word 👀. Once you start, do not leave this screen: each exit costs you a question and a half (−7.5 points). Answer with what you read.",
+    "quizResumeNote": "Your quiz is still open. Coming back counts as an exit (−7.5 points).",
+    "quizStart": "Start, may the Lord guide me",
+    "quizStarting": "Getting ready…",
+    "quizTimeLeft": "Time: {time}",
+    "quizSubmit": "Send answers",
+    "quizSubmitting": "Sending…",
+    "quizLeftWarning": "You left the screen 👀. That exit cost you {penalty} points; so far you are at −{total}.",
+    "quizTimeUp": "Time is up: we sent what you had answered.",
+    "quizPoints": "You earned {points} points in the quiz.",
+    "quizPenaltyNote": "Leaving the screen took {penalty} points off.",
+    "quizLevel": "Level {level}",
+    "quizQuestionWorth": "Worth {points} points",
+    "quizLoadError": "We could not load the quiz. Try again.",
+    "quizUnavailable": "This day has no quiz.",
+    "daysRead": "Days read",
+    "daysReadValue": "{read} of {total}",
+    "achievementsTitle": "Achievements",
+    "achievementLocked": "Not yet",
+    "rankingWeekLabel": "Period",
+    "rankingMe": "Your place: {position} · {points} pts",
+    "teaserStart": "Mark each reading and follow your progress.",
+    "teaserProgress": "You're at {read} of {total} days · streak: {streak}.",
+    "seeProgress": "See my progress",
+    "remindersOff": "Turn off reminder"
   },
   "cancel": "Cancel",
   "nav": {
@@ -220,7 +248,17 @@
     "yourAnswer": "Your answer",
     "correctTag": "Right",
     "pointsPill": "+{points} pts",
-    "hint": "Tap an option: the answer shows right away."
+    "hint": "Tap an option: the answer shows right away.",
+    "factQuestions": "{count} questions",
+    "factQuestionsOne": "{count} question",
+    "factMinutes": "{minutes} minutes",
+    "factLeave": "Leaving costs {penalty} pts",
+    "levelWorth": "Level {level} · worth {points} pts",
+    "pointsPenalty": "Leaving the screen",
+    "leftTitle": "You left the screen",
+    "previousQuestion": "Back",
+    "quizMeta": "Quiz · {count} questions",
+    "pointsRange": "+5 and up to +10 per right answer"
   },
   "ranking": {
     "you": "You",
@@ -330,5 +368,13 @@
       "acts": "Acts and Paul’s letters",
       "general": "General letters and Revelation"
     }
+  },
+  "answerQuiz": "Answer the quiz",
+  "tabHome": "Home",
+  "tabMyChallenge": "My challenge",
+  "passage": {
+    "title": "The passage",
+    "loading": "Loading the passage…",
+    "hint": "Read the passage to mark it"
   }
 }

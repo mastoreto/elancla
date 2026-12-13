@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import type { BibleBlock } from '@ancla/content/bibleText';
-import { passageVersesIn, trimQuotes, verseText } from './bibleVerses';
+import {
+  passageChapters,
+  passageVersesIn,
+  trimQuotes,
+  versesInRange,
+  verseText,
+} from './bibleVerses';
 
 const BLOCKS: BibleBlock[] = [
   {
@@ -58,5 +64,39 @@ describe('trimQuotes', () => {
     expect(trimQuotes('»Ustedes son la sal «de la tierra».')).toBe(
       'Ustedes son la sal «de la tierra».'
     );
+  });
+});
+
+describe('versesInRange', () => {
+  const titled: BibleBlock[] = [
+    { kind: 'title', spans: [{ text: 'La creación' }] },
+    ...BLOCKS,
+    { kind: 'paragraph', spans: [{ text: '3', verse: 3 }, { text: 'Y dijo' }] },
+  ];
+
+  test('keeps only the verses of the range, across blocks, without titles', () => {
+    expect(versesInRange(titled, { from: 2, to: 2 })).toEqual([
+      {
+        kind: 'paragraph',
+        spans: [{ text: '2', verse: 2 }, { text: 'La tierra' }],
+      },
+      { kind: 'poetry', spans: [{ text: 'estaba desordenada.' }] },
+    ]);
+  });
+
+  test('runs to the end of the chapter when the range is open', () => {
+    expect(versesInRange(titled, { from: 3, to: null })).toEqual([
+      {
+        kind: 'paragraph',
+        spans: [{ text: '3', verse: 3 }, { text: 'Y dijo' }],
+      },
+    ]);
+  });
+});
+
+describe('passageChapters', () => {
+  test('one chapter, or every chapter of a range', () => {
+    expect(passageChapters({ chapter: 3, verseFrom: 16 })).toEqual([3]);
+    expect(passageChapters({ chapter: 3, chapterTo: 5 })).toEqual([3, 4, 5]);
   });
 });

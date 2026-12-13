@@ -11,6 +11,7 @@ import {
   publicChallengeDto,
   publicChallengeQuery,
   publicDevotionalDto,
+  publicDevotionalQuery,
   publicLiveDto,
   publicLocaleQuery,
   publicMinistriesDto,
@@ -425,7 +426,7 @@ const devotionalRoute = createRoute({
   middleware: [requireChallengeSiteKey],
   request: {
     params: churchParams.extend({ slug: z.string() }),
-    query: publicChallengeQuery,
+    query: publicDevotionalQuery,
   },
   responses: {
     200: jsonResponse("The devotional", publicDevotionalDto),
@@ -720,6 +721,7 @@ export const publicRoutes = createRouter()
       organizationId as string,
       c.req.valid("param").slug,
       c.req.valid("query").locale,
+      { hideQuiz: c.req.valid("query").grading === "server" },
     );
     c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
     return c.json(devotional, 200);

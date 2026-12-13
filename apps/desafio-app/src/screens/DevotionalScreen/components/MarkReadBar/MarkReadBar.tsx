@@ -8,7 +8,9 @@ interface MarkReadBarProps {
   isRead: boolean;
   saving: boolean;
   failed: boolean;
-  labels: { mark: string; read: string; saveError: string };
+  /** The passage has not been read yet (D-66): the button waits, with `labels.locked` as hint. */
+  locked?: boolean;
+  labels: { mark: string; read: string; saveError: string; locked?: string };
   onMark: () => void;
 }
 
@@ -44,6 +46,7 @@ export function MarkReadBar({
   saving,
   failed,
   labels,
+  locked = false,
   onMark,
 }: MarkReadBarProps): React.JSX.Element {
   const { bottom } = useSafeAreaInsets();
@@ -61,9 +64,10 @@ export function MarkReadBar({
         </View>
       ) : (
         <Button
-          icon="check"
+          disabled={locked}
+          icon={locked ? 'book' : 'check'}
           iconPosition="start"
-          label={labels.mark}
+          label={locked && labels.locked ? labels.locked : labels.mark}
           loading={saving}
           onPress={onMark}
           variant="sun"

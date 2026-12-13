@@ -1,4 +1,5 @@
 import type { PublicChallengeRankingEntryDto } from '@ancla/contracts';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { rankingGap } from '@ancla/contracts/challenges/rankingGap';
 import { loadRanking } from 'src/scripts/challengeApi';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
@@ -21,6 +22,7 @@ const TINTS = 3;
 /** The podium and the top 10 of the chosen period, with the visitor's own place. */
 export function initRankingPage(root: HTMLElement): void {
   const messages = JSON.parse(root.dataset.messages ?? '{}') as RankingMessages;
+  const locale = root.dataset.locale ?? 'es';
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-period]')];
   const list = root.querySelector<HTMLElement>('[data-ranking-list]');
   const template =
@@ -42,7 +44,7 @@ export function initRankingPage(root: HTMLElement): void {
   const nameOf = (entry: PublicChallengeRankingEntryDto) =>
     entry.name ?? messages.anonymous;
   const pointsOf = (points: number) =>
-    fillTemplate(messages.points, { points });
+    fillTemplate(messages.points, { points: formatPoints(points, locale) });
   const selectedPeriod = (): number | undefined => {
     const value =
       tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset
@@ -91,7 +93,10 @@ export function initRankingPage(root: HTMLElement): void {
       !me
         ? messages.noPoints
         : above
-          ? fillTemplate(messages.gap, { ...above })
+          ? fillTemplate(messages.gap, {
+              position: above.position,
+              points: formatPoints(above.points, locale),
+            })
           : messages.leader
     );
   }

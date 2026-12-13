@@ -8,7 +8,7 @@ import {
   saveBibleVersion,
   storedBibleVersion,
 } from 'src/scripts/bibleVersion';
-import { renderBibleBlocks } from '../utils/renderBibleBlocks';
+import { renderBibleBlocks } from 'src/utils/renderBibleBlocks';
 import {
   chapterKey,
   type ReaderContext,

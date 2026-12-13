@@ -1,10 +1,7 @@
 ---
 import { formatPassageIn, type PublicDevotionalSummary } from '@ancla/content';
-import {
-  CORRECT_ANSWER_POINTS,
-  QUIZ_POINTS,
-  READING_POINTS,
-} from '@ancla/contracts/challenges/challengeScore';
+import { QUIZ_QUESTIONS_PER_ATTEMPT } from '@ancla/contracts/challenges/challengeConstants';
+import { READING_POINTS } from '@ancla/contracts/challenges/challengeScore';
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
 import ResponsiveImage from 'src/components/ResponsiveImage';
@@ -15,20 +12,26 @@ import {
   interpolate,
   type Locale,
 } from 'src/i18n';
+import { quizRules } from 'src/utils/quizRules';
 
 interface Props {
   devotional: PublicDevotionalSummary;
-  /** How many questions its quiz has; `null` without one. */
-  quizQuestions: number | null;
   locale: Locale;
 }
 
-const { devotional, quizQuestions, locale } = Astro.props;
+const { devotional, locale } = Astro.props;
 const messages = getMessages(locale);
 const isQuiz = devotional.kind === 'quiz';
-const maxPoints =
-  (isQuiz ? 0 : READING_POINTS) +
-  (quizQuestions ? QUIZ_POINTS + quizQuestions * CORRECT_ANSWER_POINTS : 0);
+// A hit is worth 5 to 10 by the level the server assigns (plan 1.14): the card says so instead
+// of promising a total.
+const pointChips = [
+  isQuiz
+    ? null
+    : interpolate(messages.today.readPoints, { points: READING_POINTS }),
+  devotional.hasQuiz
+    ? interpolate(messages.today.quizPoints, { ...quizRules(locale) })
+    : null,
+].filter((chip): chip is string => chip !== null);
 const meta = [
   formatPassageIn(devotional.passage, locale),
   devotional.readingMinutes
@@ -81,16 +84,14 @@ const todayCard = {
     <p class={todayCard.meta}>{meta}</p>
     <div class={todayCard.chips}>
       {
-        quizQuestions && (
+        devotional.hasQuiz && (
           <span class={cn(todayCard.chip, todayCard.quizChip)}>
             <Icon name="quiz" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
-            {interpolate(messages.today.quizChip, { count: quizQuestions })}
+            {interpolate(messages.today.quizChip, { count: QUIZ_QUESTIONS_PER_ATTEMPT })}
           </span>
         )
       }
-      <span class={cn(todayCard.chip, todayCard.pointsChip)}>
-        {interpolate(messages.today.maxPoints, { points: maxPoints })}
-      </span>
+      {pointChips.map((chip) => <span class={cn(todayCard.chip, todayCard.pointsChip)}>{chip}</span>)}
       <span class={cn(todayCard.chip, todayCard.doneChip)} data-today-done hidden>
         <Icon name="check" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
         {messages.today.done}

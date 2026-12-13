@@ -91,7 +91,7 @@
     "deleted": "Pronto: apagamos seus dados.",
     "points": "Pontos",
     "rankingTitle": "Ranking",
-    "rankingText": "Ler vale 10 pontos, responder um questionário 5 e cada acerto mais 5. Cada conteúdo conta na semana do seu dia.",
+    "rankingText": "Ler soma 10 pontos e responder um questionário, 5. Cada acerto vale de 5 a 10 conforme o nível da pergunta, e sair do questionário tira 7,5. Cada conteúdo conta na semana do seu dia.",
     "rankingTotal": "Total",
     "rankingWeek": "Semana {week}",
     "rankingAnonymous": "Anônimo",
@@ -122,7 +122,35 @@
     "changeHour": "Mudar horário",
     "stayAnonymous": "Continuar anônimo",
     "anonymousHint": "Seu progresso fica salvo neste celular. Você pode criar sua conta quando quiser pelo ícone de pessoa.",
-    "signUpWithEmail": "Cadastrar com meu e-mail"
+    "signUpWithEmail": "Cadastrar com meu e-mail",
+    "readOnList": "Lido",
+    "quizCorrect": "Correto!",
+    "quizWarningTitle": "Antes de começar",
+    "quizWarning": "Em edições anteriores vimos alguns irmãos consultando outras fontes em vez da revelação que o Senhor lhes deu pela Sua Palavra 👀. Depois que você começar, não saia desta tela: cada saída custa uma pergunta e meia (−7,5 pontos). Responda com o que você leu.",
+    "quizResumeNote": "Seu questionário continua aberto. Voltar conta como uma saída (−7,5 pontos).",
+    "quizStart": "Começar, que o Senhor me guie",
+    "quizStarting": "Preparando…",
+    "quizTimeLeft": "Tempo: {time}",
+    "quizSubmit": "Enviar respostas",
+    "quizSubmitting": "Enviando…",
+    "quizLeftWarning": "Você saiu da tela 👀. Essa saída custou {penalty} pontos; no total você está em −{total}.",
+    "quizTimeUp": "O tempo acabou: enviamos o que você tinha respondido.",
+    "quizPoints": "Você somou {points} pontos no questionário.",
+    "quizPenaltyNote": "Sair da tela descontou {penalty} pontos.",
+    "quizLevel": "Nível {level}",
+    "quizQuestionWorth": "Vale {points} pontos",
+    "quizLoadError": "Não conseguimos carregar o questionário. Tente de novo.",
+    "quizUnavailable": "Este dia não tem questionário.",
+    "daysRead": "Dias lidos",
+    "daysReadValue": "{read} de {total}",
+    "achievementsTitle": "Conquistas",
+    "achievementLocked": "Ainda não",
+    "rankingWeekLabel": "Período",
+    "rankingMe": "Sua posição: {position} · {points} pts",
+    "teaserStart": "Marque cada leitura e acompanhe seu progresso.",
+    "teaserProgress": "Você está em {read} de {total} dias · sequência de {streak}.",
+    "seeProgress": "Ver meu progresso",
+    "remindersOff": "Desativar lembrete"
   },
   "cancel": "Cancelar",
   "nav": {
@@ -220,7 +248,17 @@
     "yourAnswer": "Sua resposta",
     "correctTag": "Correta",
     "pointsPill": "+{points} pts",
-    "hint": "Toque numa opção: a resposta aparece na hora."
+    "hint": "Toque numa opção: a resposta aparece na hora.",
+    "factQuestions": "{count} perguntas",
+    "factQuestionsOne": "{count} pergunta",
+    "factMinutes": "{minutes} minutos",
+    "factLeave": "Sair tira {penalty} pts",
+    "levelWorth": "Nível {level} · vale {points} pts",
+    "pointsPenalty": "Saídas da tela",
+    "leftTitle": "Você saiu da tela",
+    "previousQuestion": "Anterior",
+    "quizMeta": "Questionário · {count} perguntas",
+    "pointsRange": "+5 e até +10 por acerto"
   },
   "ranking": {
     "you": "Você",
@@ -330,5 +368,13 @@
       "acts": "Atos e cartas de Paulo",
       "general": "Cartas gerais e Apocalipse"
     }
+  },
+  "answerQuiz": "Responder o questionário",
+  "tabHome": "Início",
+  "tabMyChallenge": "Meu desafio",
+  "passage": {
+    "title": "A passagem",
+    "loading": "Carregando a passagem…",
+    "hint": "Leia a passagem para marcar"
   }
 }

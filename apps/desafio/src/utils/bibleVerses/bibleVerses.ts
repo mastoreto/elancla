@@ -6,7 +6,7 @@ export interface VerseRange {
   to: number | null;
 }
 
-interface PassageInput {
+export interface PassageInput {
   chapter: number;
   verseFrom?: number | null;
   chapterTo?: number | null;
@@ -36,6 +36,15 @@ export function verseText(
   return parts.join('').replace(/\s+/g, ' ').trim();
 }
 
+/** Every chapter a passage touches, in order. */
+export function passageChapters(passage: PassageInput): number[] {
+  const last = passage.chapterTo ?? passage.chapter;
+  return Array.from(
+    { length: Math.max(1, last - passage.chapter + 1) },
+    (_, index) => passage.chapter + index
+  );
+}
+
 /** The verses of a passage that fall in `chapter`, or `null` when the passage is elsewhere. */
 export function passageVersesIn(
   passage: PassageInput,
@@ -48,6 +57,31 @@ export function passageVersesIn(
   // "Mateo 11:28" without an end is that verse alone; "Mateo 11" is the whole chapter.
   const single = passage.verseFrom && !passage.verseTo && !passage.chapterTo;
   return { from, to: single ? from : to };
+}
+
+const inRange = (verse: number | null, range: VerseRange): boolean =>
+  verse !== null &&
+  verse >= range.from &&
+  (range.to === null || verse <= range.to);
+
+/**
+ * The blocks of a chapter cut to the verses of `range`: the paragraphs and poetry lines that hold
+ * them, each with only those verses' spans. Section titles are left out.
+ */
+export function versesInRange(
+  blocks: readonly BibleBlock[],
+  range: VerseRange
+): BibleBlock[] {
+  let current: number | null = null;
+  const result: BibleBlock[] = [];
+  for (const block of blocks) {
+    const spans = block.spans.filter((span) => {
+      if (span.verse !== undefined) current = span.verse;
+      return block.kind !== 'title' && inRange(current, range);
+    });
+    if (spans.length > 0) result.push({ ...block, spans });
+  }
+  return result;
 }
 
 // Quotation marks the version opens or closes a speech with, which a quote of one verse cuts.

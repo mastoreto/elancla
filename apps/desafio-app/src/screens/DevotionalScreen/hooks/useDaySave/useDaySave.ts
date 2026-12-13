@@ -3,12 +3,10 @@ import { useParticipant } from '../../../../context';
 
 interface DaySave {
   isRead: boolean;
-  /** The answers saved for the day's quiz, or `null` when it was not answered. */
-  savedAnswers: readonly number[] | null;
   saving: boolean;
   failed: boolean;
-  /** Marks the day read, with the quiz answers when it has a quiz. */
-  save: (quizAnswers?: number[]) => Promise<boolean>;
+  /** Marks the day read (a quiz is marked by sending it). */
+  save: () => Promise<boolean>;
 }
 
 /** Where a day stands for the participant, and how to save it (D-62: the API scores it). */
@@ -18,11 +16,11 @@ export function useDaySave(day: number): DaySave {
   const [failed, setFailed] = useState(false);
   const entry = progress?.entries.find((item) => item.day === day);
 
-  async function save(quizAnswers?: number[]): Promise<boolean> {
+  async function save(): Promise<boolean> {
     setSaving(true);
     setFailed(false);
     try {
-      await markRead(day, quizAnswers);
+      await markRead(day);
       return true;
     } catch {
       setFailed(true);
@@ -34,7 +32,6 @@ export function useDaySave(day: number): DaySave {
 
   return {
     isRead: Boolean(entry),
-    savedAnswers: entry?.quizAnswers ?? null,
     saving,
     failed,
     save,

@@ -1,8 +1,13 @@
 import { formatPassageIn } from '@ancla/content/bibleBooks';
-import type { PublicDevotionalDto } from '@ancla/contracts';
+import {
+  minReadingSeconds,
+  type PublicDevotionalDto,
+  passageVerseCount,
+  QUIZ_QUESTIONS_PER_ATTEMPT,
+} from '@ancla/contracts';
 import { READING_POINTS } from '@ancla/contracts/challenges/challengeScore';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Image,
   type NativeScrollEvent,
@@ -20,8 +25,10 @@ import { formatLongDay } from '../../../../utils/formatDate';
 import { interpolate } from '../../../../utils/interpolate';
 import { maxPoints } from '../../../../utils/maxPoints';
 import { resolveMediaUrl } from '../../../../utils/resolveMediaUrl';
+import { wrapTitle } from '../../../../utils/wrapTitle';
 import { useDaySave } from '../../hooks/useDaySave';
-import { usePassageQuote } from '../../hooks/usePassageQuote';
+import { usePassageReading } from '../../hooks/usePassageReading';
+import { usePassageText } from '../../hooks/usePassageText';
 import { DayNav } from '../DayNav';
 import { MarkReadBar } from '../MarkReadBar';
 import { PassageCard } from '../PassageCard';
@@ -78,13 +85,40 @@ export function ArticleView({
   timezone,
 }: ArticleViewProps): React.JSX.Element {
   const router = useRouter();
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { locale, messages } = useMessages();
   const { version } = useBibleVersion();
   const [scale, setScale] = usePreference<number>('reading-size', 1, isScale);
   const [progress, setProgress] = useState(0);
-  const quote = usePassageQuote(devotional.passage, version);
+  const passage = usePassageText(devotional.passage, version);
+  // D-66: "mark as read" waits until the passage's end was on screen for long enough; without the
+  // text (offline, unlicensed version) it works as before.
+  const [markerY, setMarkerY] = useState<number | null>(null);
+  const [bodyTop, setBodyTop] = useState(0);
+  const [viewport, setViewport] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  const [reachedEnd, setReachedEnd] = useState(false);
+  // The passage's end in the scroll, once its text is there; the sticky bar covers the bottom.
+  const passageEnd =
+    passage.status === 'ready' && markerY !== null ? bodyTop + markerY : null;
+  const visibleBottom = scrollY + viewport - BOTTOM_BAR_SPACE - bottom;
+  const minSeconds = minReadingSeconds(passageVerseCount(devotional.passage));
   const day = useDaySave(devotional.day);
+  const passageRead = usePassageReading(
+    passage.status === 'ready' && !day.isRead,
+    reachedEnd,
+    minSeconds
+  );
+  // Waits while the text loads too; only a text that failed to load leaves the button free.
+  const locked =
+    !day.isRead &&
+    (passage.status === 'loading' ||
+      (passage.status === 'ready' && !passageRead));
+
+  useEffect(() => {
+    if (viewport > 0 && passageEnd !== null && visibleBottom >= passageEnd)
+      setReachedEnd(true);
+  }, [passageEnd, visibleBottom, viewport]);
   const { reader } = messages;
   const coverVariant = devotional.cover?.image.at(-1);
   const minutes = devotional.readingMinutes ?? 0;
@@ -93,7 +127,7 @@ export function ArticleView({
     devotional.linkedDevotional?.kind === 'quiz'
       ? devotional.linkedDevotional
       : null;
-  const questions = devotional.quiz?.length ?? 0;
+  const questions = devotional.hasQuiz ? QUIZ_QUESTIONS_PER_ATTEMPT : 0;
 
   function onScroll({
     nativeEvent,
@@ -103,6 +137,7 @@ export function ArticleView({
     setProgress(
       scrollable > 0 ? Math.min(nativeEvent.contentOffset.y / scrollable, 1) : 1
     );
+    setScrollY(nativeEvent.contentOffset.y);
   }
 
   return (
@@ -112,6 +147,7 @@ export function ArticleView({
           paddingTop: top + READING_TOP_BAR_HEIGHT + 16,
           paddingBottom: BOTTOM_BAR_SPACE + 32,
         }}
+        onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
         onScroll={onScroll}
         scrollEventThrottle={32}
       >
@@ -140,8 +176,13 @@ export function ArticleView({
               </View>
             ) : null}
           </View>
-          <Text accessibilityRole="header" style={articleViewStyles.title}>
-            {devotional.title}
+          <Text
+            // Titles wrap whole words: Android would otherwise hyphenate them.
+            accessibilityRole="header"
+            android_hyphenationFrequency="none"
+            style={articleViewStyles.title}
+          >
+            {wrapTitle(devotional.title)}
           </Text>
           <Text style={articleViewStyles.byline}>
             {[
@@ -158,14 +199,24 @@ export function ArticleView({
               .join(' · ')}
           </Text>
         </View>
-        <View style={articleViewStyles.body}>
+        <View
+          onLayout={({ nativeEvent }) => setBodyTop(nativeEvent.layout.y)}
+          style={articleViewStyles.body}
+        >
           <PassageCard
             book={devotional.passage.book}
             chapter={devotional.passage.chapter}
             openLabel={reader.openChapter}
-            quote={quote}
+            copyright={passage.status === 'ready' ? passage.copyright : null}
+            quote={passage.status === 'ready' ? passage.text : null}
             reference={`${formatPassageIn(devotional.passage, locale)} (${version})`}
           />
+          {/* Where the passage ends in the scroll: reaching it is half of reading it. */}
+          {passage.status === 'ready' ? (
+            <View
+              onLayout={({ nativeEvent }) => setMarkerY(nativeEvent.layout.y)}
+            />
+          ) : null}
           {devotional.body ? (
             <RichBody
               doc={devotional.body}
@@ -180,7 +231,7 @@ export function ArticleView({
                 questions > 0
                   ? interpolate(reader.quizMeta, {
                       count: questions,
-                      points: maxPoints('quiz', questions),
+                      points: maxPoints('quiz', true),
                     })
                   : (linkedQuiz?.title ?? '')
               }
@@ -231,15 +282,15 @@ export function ArticleView({
           failed={day.failed}
           isRead={day.isRead}
           labels={{
+            locked: messages.passage.hint,
             mark: interpolate(reader.markReadPoints, {
               points: READING_POINTS,
             }),
             read: interpolate(reader.readDone, { points: READING_POINTS }),
             saveError: messages.participant.saveError,
           }}
-          onMark={() =>
-            void day.save(day.savedAnswers ? [...day.savedAnswers] : undefined)
-          }
+          locked={locked}
+          onMark={() => void day.save()}
           saving={day.saving}
         />
       </View>

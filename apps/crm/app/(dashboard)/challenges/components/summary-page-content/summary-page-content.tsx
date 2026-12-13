@@ -7,6 +7,8 @@ import { ChallengeRankingCard } from "../challenge-ranking-card";
 import { ChallengeStats } from "../challenge-stats";
 import { EditionSummaryCard } from "../edition-summary-card";
 import { EditionYearSelect } from "../edition-year-select";
+import { FlaggedAttemptsCard } from "../flagged-attempts-card";
+import { HardQuestionsCard } from "../hard-questions-card";
 import { UpcomingDaysCard } from "../upcoming-days-card";
 import type { SummaryPageContentProps } from "./types";
 
@@ -27,6 +29,8 @@ export function SummaryPageContent({
   upcoming,
   stats,
   ranking,
+  hardest,
+  flagged,
   canViewRanking,
   canCreate,
   canEdit,
@@ -77,6 +81,8 @@ export function SummaryPageContent({
           year={selected.year}
         />
       ) : null}
+      <HardQuestionsCard hardest={hardest} />
+      {canViewRanking ? <FlaggedAttemptsCard attempts={flagged} /> : null}
       <UpcomingDaysCard items={upcoming} timezone={site.timezone} />
     </div>
   );

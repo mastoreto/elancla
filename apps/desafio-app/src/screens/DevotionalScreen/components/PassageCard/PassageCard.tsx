@@ -6,6 +6,8 @@ import { challengeColors, font } from '../../../../theme';
 interface PassageCardProps {
   /** The verses of the passage, when they could be loaded. */
   quote: string | null;
+  /** The version's notice, shown with its text as the license asks. */
+  copyright?: string | null;
   /** "Mateo 11:28 (NBLA)". */
   reference: string;
   book: string;
@@ -26,6 +28,13 @@ const passageCardStyles = StyleSheet.create({
     color: challengeColors.ink,
     fontSize: 20,
     lineHeight: 29,
+  },
+  copyright: {
+    ...font.regular,
+    color: challengeColors.bark,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 12,
   },
   caption: {
     flexDirection: 'row',
@@ -52,9 +61,10 @@ const passageCardStyles = StyleSheet.create({
   openText: { ...font.extrabold, color: challengeColors.ink, fontSize: 13 },
 });
 
-/** The day's passage in the chosen version, and the way to its chapter in the Bible tab. */
+/** The day's whole passage in the chosen version, and the way to its chapter in the Bible tab. */
 export function PassageCard({
   quote,
+  copyright,
   reference,
   book,
   chapter,
@@ -64,6 +74,9 @@ export function PassageCard({
   return (
     <View style={passageCardStyles.container}>
       {quote ? <Text style={passageCardStyles.quote}>“{quote}”</Text> : null}
+      {quote && copyright ? (
+        <Text style={passageCardStyles.copyright}>{copyright}</Text>
+      ) : null}
       <View
         style={[
           passageCardStyles.caption,

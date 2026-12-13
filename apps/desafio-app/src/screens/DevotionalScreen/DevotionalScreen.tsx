@@ -58,8 +58,7 @@ export function DevotionalScreen({
 
   const { devotional } = state;
   const showQuiz =
-    devotional.kind === 'quiz' ||
-    (modo === QUIZ_MODE && (devotional.quiz?.length ?? 0) > 0);
+    devotional.kind === 'quiz' || (modo === QUIZ_MODE && devotional.hasQuiz);
   return showQuiz ? (
     <QuizView devotional={devotional} key={`${slug}-quiz`} />
   ) : (

@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 import { maxPoints } from './maxPoints';
 
-test('reading, quiz and right answers', () => {
-  expect(maxPoints('article', 0)).toBe(10);
-  expect(maxPoints('article', 3)).toBe(30);
-  expect(maxPoints('quiz', 3)).toBe(20);
+test('reading, quiz and every hit at the hardest level', () => {
+  expect(maxPoints('article', false)).toBe(10);
+  // 10 reading + 5 quiz + 5 questions × 10
+  expect(maxPoints('article', true)).toBe(65);
+  expect(maxPoints('quiz', true)).toBe(55);
 });

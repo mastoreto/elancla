@@ -124,3 +124,54 @@ describe("rankChallengeParticipants", () => {
     ).toBe(0);
   });
 });
+
+describe("rankChallengeParticipants with quiz attempts", () => {
+  const attempt = (leaves: number) => ({
+    devotionalId: "q8",
+    level: 1,
+    correctCount: 2,
+    answeredCount: 2,
+    leaves,
+    submitted: true,
+  });
+  const row = [{ devotionalId: "q8", readAt: at(2), quizAnswers: null }];
+
+  test("scores half points and orders by them", () => {
+    const rows = rank([
+      person("clean", row, { attempts: [attempt(0)] }),
+      person("left", row, { attempts: [attempt(1)] }),
+    ]);
+    expect(rows.map((item) => [item.participantId, item.points])).toEqual([
+      ["clean", 15],
+      ["left", 7.5],
+    ]);
+  });
+
+  test("a participant at the floor still ranks, with zero", () => {
+    const [only] = rank([person("floor", row, { attempts: [attempt(4)] })]);
+    expect(only).toMatchObject({ points: 0, quizzes: 1, correctAnswers: 2 });
+  });
+
+  test("reports each person's leaves and what they took off, even at the floor", () => {
+    const rows = rank([
+      person("clean", row, { attempts: [attempt(0)] }),
+      person("left", row, { attempts: [attempt(1)] }),
+      person("floor", row, { attempts: [attempt(4)] }),
+    ]);
+    const byId = new Map(rows.map((item) => [item.participantId, item]));
+    expect(byId.get("clean")).toMatchObject({ leaves: 0, penaltyPoints: 0 });
+    expect(byId.get("left")).toMatchObject({ leaves: 1, penaltyPoints: 7.5 });
+    expect(byId.get("floor")).toMatchObject({ leaves: 4, penaltyPoints: 30 });
+  });
+
+  test("an open attempt counts no leaves, and a week filter counts only its leaves", () => {
+    const open = { ...attempt(2), submitted: false };
+    const [openRow] = rank([person("open", row, { attempts: [open] })]);
+    expect(openRow).toMatchObject({ leaves: 0, penaltyPoints: 0 });
+    const [otherWeek] = rank(
+      [person("left", row, { attempts: [attempt(1)] })],
+      1,
+    );
+    expect(otherWeek).toMatchObject({ leaves: 0, penaltyPoints: 0 });
+  });
+});

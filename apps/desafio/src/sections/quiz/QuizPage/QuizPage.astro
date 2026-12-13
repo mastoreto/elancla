@@ -1,13 +1,14 @@
 ---
 import type { PublicDevotional } from '@ancla/content';
+import { READING_POINTS } from '@ancla/contracts/challenges/challengeScore';
 import {
-  CORRECT_ANSWER_POINTS,
-  READING_POINTS,
-} from '@ancla/contracts/challenges/challengeScore';
+  formatCountdown,
+  QUIZ_TIME_LIMIT_SECONDS,
+} from '@ancla/contracts/challenges/quizFairPlay';
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
-import LinkedDevotional from 'src/components/LinkedDevotional';
 import { getMessages, interpolate, type Locale } from 'src/i18n';
+import QuizGate from './components/QuizGate';
 import QuizQuestion from './components/QuizQuestion';
 import QuizResult from './components/QuizResult';
 
@@ -21,24 +22,30 @@ interface Props {
 const { devotional, closeHref, locale } = Astro.props;
 const messages = getMessages(locale);
 const text = messages.quiz;
-const quiz = devotional.quiz ?? [];
 const isQuizDay = devotional.kind === 'quiz';
 const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
 // What the script writes; the rest of the copy is already in the markup.
 const scriptMessages = {
-  correct: interpolate(text.correct, { points: CORRECT_ANSWER_POINTS }),
-  incorrect: text.incorrect,
-  correctAnswer: messages.participant.quizIncorrect,
-  score: messages.participant.quizScore,
   questionOf: text.questionOf,
-  points: text.points,
+  questionMeta: text.questionMeta,
+  nextQuestion: text.nextQuestion,
+  submit: text.submit,
+  submitting: text.submitting,
+  start: text.start,
+  resume: text.resume,
+  starting: text.starting,
+  leftWarning: text.leftWarning,
+  loadError: text.loadError,
+  sendError: text.sendError,
+  unavailable: text.unavailable,
+  score: messages.participant.quizScore,
   resultGood: text.resultGood,
   resultDone: text.resultDone,
   rightAnswers: text.rightAnswers,
   rightAnswersOne: text.rightAnswersOne,
-  yourAnswer: text.yourAnswer,
-  rightOption: text.rightOption,
+  penalty: text.penalty,
   reviewWrong: text.reviewWrong,
+  reviewBlank: text.reviewBlank,
 };
 
 const quizPage = {
@@ -53,15 +60,20 @@ const quizPage = {
     'focus-visible:outline-2 focus-visible:outline-challenge-ink'
   ),
   counter: cn('text-[15px] font-extrabold'),
-  points: cn(
-    'inline-flex h-8 items-center rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold'
+  timer: cn(
+    'inline-flex h-8 items-center rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold tabular-nums',
+    'data-[low=true]:bg-challenge-ember'
   ),
   segments: cn('grid gap-1.5 px-1'),
   segment: cn(
     'h-2 rounded-full bg-challenge-ink/18 data-[reached=true]:bg-challenge-ink'
   ),
   main: cn('relative mx-4 -mt-[76px] flex flex-col gap-5'),
-  linked: cn('mt-2'),
+  leftWarning: cn(
+    'rounded-[20px] bg-challenge-ember px-4 py-3 text-[15px] leading-[1.45] font-bold',
+    'shadow-[0_8px_20px_rgba(31,42,48,0.12)]'
+  ),
+  error: cn('text-center text-sm font-semibold text-challenge-ember'),
 } satisfies Record<string, unknown>;
 ---
 
@@ -75,31 +87,27 @@ const quizPage = {
   data-testid="devotional-quiz"
 >
   <h1 class="sr-only">{devotional.title}</h1>
-  <div data-quiz-steps>
+  <QuizGate closeHref={closeHref} context={context} linked={isQuizDay ? devotional.linkedDevotional : null} locale={locale} />
+  <div data-quiz-steps hidden>
     <header class={quizPage.header}>
       <div class={quizPage.top}>
         <a aria-label={text.close} class={quizPage.close} href={closeHref}>
           <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
         </a>
-        <span class={quizPage.counter} data-quiz-counter>
-          {interpolate(text.questionOf, { current: 1, total: quiz.length })}
+        <span class={quizPage.counter} data-quiz-counter></span>
+        <span aria-label={text.timeLeft} class={quizPage.timer} data-quiz-timer role="timer">
+          {formatCountdown(QUIZ_TIME_LIMIT_SECONDS)}
         </span>
-        <span class={quizPage.points} data-quiz-points>{interpolate(text.points, { points: 0 })}</span>
       </div>
-      <div aria-hidden="true" class={quizPage.segments} style={`grid-template-columns: repeat(${quiz.length}, minmax(0, 1fr))`}>
-        {quiz.map((_, index) => <span class={quizPage.segment} data-quiz-segment data-reached={String(index === 0)} />)}
-      </div>
+      <div aria-hidden="true" class={quizPage.segments} data-quiz-segments></div>
+      <template data-quiz-segment-template><span class={quizPage.segment} data-reached="false"></span></template>
     </header>
     <div class={quizPage.main}>
-      {
-        quiz.map((question, index) => (
-          <QuizQuestion context={context} index={index} isLast={index === quiz.length - 1} locale={locale} question={question} />
-        ))
-      }
-      {isQuizDay && devotional.linkedDevotional && (
-        <LinkedDevotional class={quizPage.linked} linked={devotional.linkedDevotional} locale={locale} />
-      )}
+      <p class={quizPage.leftWarning} data-quiz-left-warning data-testid="devotional-quiz-left-warning" hidden role="alert"></p>
+      <div data-quiz-questions></div>
+      <p class={quizPage.error} data-quiz-send-error hidden role="alert"></p>
     </div>
+    <QuizQuestion context={context} locale={locale} />
   </div>
   <QuizResult closeHref={closeHref} countsReading={!isQuizDay} day={devotional.day} locale={locale} />
 </div>

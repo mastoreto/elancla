@@ -3,6 +3,7 @@ import {
   QUIZ_POINTS,
   READING_POINTS,
 } from '@ancla/contracts/challenges/challengeScore';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { QUIZ_RESULT_BADGE } from '@ancla/site-ui/challengeIcons';
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
@@ -48,10 +49,8 @@ const quizResult = {
   saved: cn(
     'flex items-center gap-1.5 text-[13px] font-semibold text-challenge-bark'
   ),
-  error: cn(
-    'flex flex-wrap items-center gap-2 text-sm font-semibold text-challenge-ember'
-  ),
-  retry: cn('underline underline-offset-3'),
+  penalty: cn('text-challenge-ember'),
+  note: cn('text-sm font-semibold text-challenge-bark'),
   review: cn('flex flex-col gap-2'),
   reviewTitle: cn('mt-1 mb-0.5 text-lg font-extrabold'),
   reviewList: cn('flex flex-col gap-2'),
@@ -69,6 +68,7 @@ const quizResult = {
   reviewAnswer: cn(
     'text-[13px] leading-[1.4] font-semibold text-challenge-bark'
   ),
+  reviewExplanation: cn('text-[13px] leading-[1.45] empty:hidden'),
   actions: cn('mt-1 grid grid-cols-2 gap-2.5'),
   action: cn(
     'flex h-[52px] items-center justify-center rounded-full border-2 border-challenge-ink text-[15px] font-extrabold',
@@ -101,30 +101,31 @@ const quizResult = {
         countsReading && (
           <p class={quizResult.line}>
             <span>{messages.reading}</span>
-            <span class={quizResult.lineValue}>+{READING_POINTS}</span>
+            <span class={quizResult.lineValue}>+{formatPoints(READING_POINTS, locale)}</span>
           </p>
         )
       }
       <p class={quizResult.line}>
         <span>{text.pointsAnswered}</span>
-        <span class={quizResult.lineValue}>+{QUIZ_POINTS}</span>
+        <span class={quizResult.lineValue} data-points-answered>+{formatPoints(QUIZ_POINTS, locale)}</span>
       </p>
       <p class={quizResult.line}>
         <span data-points-correct-label></span>
         <span class={quizResult.lineValue} data-points-correct>+0</span>
       </p>
+      <p class={cn(quizResult.line, quizResult.penalty)} data-quiz-penalty data-testid="devotional-quiz-penalty" hidden>
+        <span data-penalty-label></span>
+        <span class={quizResult.lineValue} data-penalty-value></span>
+      </p>
       <div aria-hidden="true" class={quizResult.divider}></div>
       <p class={quizResult.total}>
         <span class={quizResult.totalLabel}>{text.pointsTotal}</span>
-        <span class={quizResult.totalValue} data-points-total>+{QUIZ_POINTS}</span>
+        <span class={quizResult.totalValue} data-points-total data-testid="devotional-quiz-points"></span>
       </p>
+      <p class={quizResult.note} data-quiz-time-up hidden>{text.timeUp}</p>
       <p class={quizResult.saved} data-read-status data-testid="devotional-read-status" hidden>
         <Icon name="check" size={16} stroke={ICON_COLOR.bark} strokeWidth={2.6} />
         {text.saved}
-      </p>
-      <p class={quizResult.error} data-save-error hidden role="alert">
-        {messages.participant.saveError}
-        <button class={quizResult.retry} data-save-retry type="button">{text.retry}</button>
       </p>
     </section>
     <section aria-labelledby="quiz-review-title" class={quizResult.review}>
@@ -139,6 +140,7 @@ const quizResult = {
           <span class={quizResult.reviewText}>
             <span class={quizResult.reviewQuestion} data-review-question></span>
             <span class={quizResult.reviewAnswer} data-review-answer></span>
+            <span class={quizResult.reviewExplanation} data-review-explanation></span>
           </span>
         </li>
       </template>

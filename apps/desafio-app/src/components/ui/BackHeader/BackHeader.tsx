@@ -46,7 +46,12 @@ export function BackHeader({
         }
         strokeWidth={icon === 'close' ? 2.6 : 2.4}
       />
-      <Text accessibilityRole="header" style={backHeaderStyles.title}>
+      <Text
+        // Titles wrap whole words: Android would otherwise hyphenate them.
+        accessibilityRole="header"
+        android_hyphenationFrequency="none"
+        style={backHeaderStyles.title}
+      >
         {title}
       </Text>
     </View>

@@ -11,8 +11,18 @@ test('summarizes the participant against the published days', () => {
   const result = editionProgress(devotionals, {
     year: 2027,
     entries: [
-      { day: 1, readAt: '2027-01-01T10:00:00Z', quizAnswers: null },
-      { day: 2, readAt: '2027-01-02T10:00:00Z', quizAnswers: [1] },
+      {
+        day: 1,
+        readAt: '2027-01-01T10:00:00Z',
+        quizAnswers: null,
+        quizAnswered: false,
+      },
+      {
+        day: 2,
+        readAt: '2027-01-02T10:00:00Z',
+        quizAnswers: [1],
+        quizAnswered: true,
+      },
     ],
     points: { total: 25, byWeek: { '1': 25 } },
   });

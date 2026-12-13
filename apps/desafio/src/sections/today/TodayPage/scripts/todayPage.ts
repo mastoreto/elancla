@@ -1,3 +1,4 @@
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { loadRanking } from 'src/scripts/challengeApi';
 import { loadStanding, paintDayStatuses } from 'src/scripts/loadStanding';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
@@ -34,7 +35,7 @@ export function initTodayPage(root: HTMLElement): void {
       })
     );
     const points = standing.progress?.points.total ?? 0;
-    setStat('points', String(points));
+    setStat('points', formatPoints(points, locale));
     paintDayStatuses(root, standing);
 
     const latestDay = Number(root.dataset.latestDay);

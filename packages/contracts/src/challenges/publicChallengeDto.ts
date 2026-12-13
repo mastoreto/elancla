@@ -16,6 +16,15 @@ import { devotionalQuiz } from "./devotionalQuiz";
 
 export const publicChallengeQuery = publicLocaleQuery;
 
+/**
+ * `?grading=server` is what the clients that grade the quiz on the server send (the site and the
+ * app from 0.3.0): the devotional then comes without its quiz, because its answers must not reach
+ * the device. The app up to 0.2.2 grades on the device and does not send it (plan 1.14).
+ */
+export const publicDevotionalQuery = publicLocaleQuery.extend({
+  grading: z.enum(["server"]).optional(),
+});
+
 const imageSet = z.array(publicBlogImageDto);
 
 export const PUBLIC_DEVOTIONAL_STATES = ["published", "next"] as const;

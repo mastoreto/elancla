@@ -29,7 +29,7 @@ export function editionProgress(
   const days = challengeDays(devotionals);
   const entries = progress?.entries ?? [];
   const quizDays = entries
-    .filter((entry) => entry.quizAnswers !== null)
+    .filter((entry) => entry.quizAnswered)
     .map((entry) => entry.day);
   const readDays = new Set(entries.map((entry) => entry.day));
   const summary = summarizeAchievements({

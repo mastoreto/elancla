@@ -1,0 +1,1 @@
+export { loadQuizDay } from "./loadQuizDay";

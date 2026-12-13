@@ -5,6 +5,8 @@ import {
   challengeRankingQuery,
   challengeStatsDto,
   challengeStatsQuery,
+  flaggedAttemptsDto,
+  flaggedAttemptsQuery,
   PERMISSIONS,
   type Permission,
 } from "@ancla/contracts";
@@ -23,6 +25,7 @@ import {
   deleteParticipant,
   getChallengeStats,
   listChallengeRanking,
+  listFlaggedAttempts,
   listRegisteredParticipants,
 } from "./useCases";
 
@@ -88,6 +91,21 @@ const rankingRoute = createRoute({
   },
 });
 
+const flaggedAttemptsRoute = createRoute({
+  method: "get",
+  path: "/challenges/quiz-attempts/flagged",
+  tags: TAGS,
+  summary:
+    "The newest quiz attempts of an edition that look irregular, with who made them. Each read is audited.",
+  middleware: can(PERMISSIONS.challengeParticipants.view),
+  request: { query: flaggedAttemptsQuery },
+  responses: {
+    200: jsonResponse("The flagged attempts", flaggedAttemptsDto),
+    404: problemResponse("Not found"),
+    ...guardedResponses,
+  },
+});
+
 export const challengeParticipantsCrmRoutes = createRouter()
   .openapi(listRoute, async (c) => {
     const ctx = asAuthenticated(c.get("ctx"));
@@ -99,6 +117,13 @@ export const challengeParticipantsCrmRoutes = createRouter()
   .openapi(rankingRoute, async (c) => {
     const ctx = asAuthenticated(c.get("ctx"));
     return c.json(await listChallengeRanking(ctx, c.req.valid("query")), 200);
+  })
+  .openapi(flaggedAttemptsRoute, async (c) => {
+    const ctx = asAuthenticated(c.get("ctx"));
+    return c.json(
+      await listFlaggedAttempts(ctx, c.req.valid("query").editionId),
+      200,
+    );
   })
   .openapi(deleteRoute, async (c) => {
     const ctx = asAuthenticated(c.get("ctx"));

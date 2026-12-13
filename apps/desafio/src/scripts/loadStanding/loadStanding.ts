@@ -31,7 +31,7 @@ export async function loadStanding(root: HTMLElement): Promise<Standing> {
     latestAvailableDay,
     totalDays,
     quizDays: entries
-      .filter((entry) => entry.quizAnswers !== null)
+      .filter((entry) => entry.quizAnswered)
       .map((entry) => entry.day),
   });
   return {

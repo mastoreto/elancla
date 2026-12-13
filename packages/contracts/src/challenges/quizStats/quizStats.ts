@@ -1,43 +1,24 @@
-import {
-  CORRECT_ANSWER_POINTS,
-  QUIZ_POINTS,
-  READING_POINTS,
-} from "../challengeScore";
-
 interface QuizStatsInput {
-  entries: readonly { day: number; quizAnswers: readonly number[] | null }[];
+  entries: readonly { day: number; quizAnswered: boolean }[];
   /** Days whose content is an article (a reading worth points). */
   articleDays: ReadonlySet<number>;
-  totalPoints: number;
 }
 
 export interface QuizStats {
+  /** Quizzes answered: graded by the server or, before it, on the device. */
   quizzes: number;
-  answered: number;
-  right: number;
+  /** Articles read. */
+  readings: number;
 }
 
 /**
- * Quizzes done, questions answered and right answers. The app never holds the answer keys of past
- * quizzes, so the right answers come back out of the points: they are what readings and quizzes
- * do not explain (`scoreProgress`).
+ * Quizzes answered and articles read. Right answers are not counted here: the server grades the
+ * quizzes (plan 1.14) and a hit is worth 5, 7 or 10 by level, so they no longer come out of the
+ * points.
  */
-export function quizStats({
-  entries,
-  articleDays,
-  totalPoints,
-}: QuizStatsInput): QuizStats {
-  const quizEntries = entries.filter((entry) => entry.quizAnswers !== null);
-  const readings = entries.filter((entry) => articleDays.has(entry.day)).length;
-  const answered = quizEntries.reduce(
-    (sum, entry) => sum + (entry.quizAnswers?.length ?? 0),
-    0,
-  );
-  const leftover =
-    totalPoints - readings * READING_POINTS - quizEntries.length * QUIZ_POINTS;
-  const right = Math.min(
-    answered,
-    Math.max(0, Math.floor(leftover / CORRECT_ANSWER_POINTS)),
-  );
-  return { quizzes: quizEntries.length, answered, right };
+export function quizStats({ entries, articleDays }: QuizStatsInput): QuizStats {
+  return {
+    quizzes: entries.filter((entry) => entry.quizAnswered).length,
+    readings: entries.filter((entry) => articleDays.has(entry.day)).length,
+  };
 }

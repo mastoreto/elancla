@@ -31,6 +31,7 @@ const readBar = {
     'flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sky-tint text-base font-extrabold'
   ),
   statusLink: cn('underline underline-offset-3'),
+  hint: cn('text-center text-sm font-semibold text-challenge-bark'),
   error: cn('text-center text-sm font-semibold text-challenge-ember'),
 } satisfies Record<string, unknown>;
 ---
@@ -52,6 +53,7 @@ const readBar = {
       {messages.participant.read} ·
       <a class={readBar.statusLink} href={localizePath('/progreso', locale)}>{messages.participant.seeProgress}</a>
     </p>
+    <p class={readBar.hint} data-reading-hint hidden>{messages.passage.hint}</p>
     <p class={readBar.error} data-save-error hidden role="alert">{messages.participant.saveError}</p>
   </div>
 </div>

@@ -1,4 +1,5 @@
 import { db } from "@ancla/db";
+import { scoredAttemptSelect } from "./quizAttemptsRepository";
 
 /** Registered participants of a church, with their days read among `devotionalIds`. */
 export async function listRegisteredParticipantRows(input: {
@@ -88,6 +89,10 @@ export function listRankingParticipantRows(
       progress: {
         where: { devotionalId: { in: devotionalIds } },
         select: { devotionalId: true, readAt: true, quizAnswers: true },
+      },
+      quizAttempts: {
+        where: { devotionalId: { in: devotionalIds } },
+        select: scoredAttemptSelect,
       },
     },
   });

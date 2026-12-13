@@ -1,4 +1,5 @@
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
+import { createServerChallengeQuestionsApiClient } from "@/lib/api/createServerChallengeQuestionsApiClient";
 import { createServerChallengesApiClient } from "@/lib/api/createServerChallengesApiClient";
 import { loadChallengeSite } from "../../lib/loadChallengeSite";
 import { loadDevotionals } from "../../lib/loadDevotionals";
@@ -7,6 +8,8 @@ import { loadDevotionalAuthors } from "../lib/loadDevotionalAuthors";
 import { linkableArticles } from "../utils/linkableArticles";
 import { DevotionalForm } from "./components/devotional-form";
 import { loadDevotionalStatus } from "./lib/loadDevotionalStatus";
+import { loadEditionRepetition } from "./lib/loadEditionRepetition";
+import { loadQuestionBank } from "./lib/loadQuestionBank";
 
 interface EditDevotionalPageProps {
   params: Promise<{ id: string }>;
@@ -17,18 +20,25 @@ export default async function EditDevotionalPage({ params }: EditDevotionalPageP
   const { id } = await params;
   const api = await createServerApiClient();
   const challenges = await createServerChallengesApiClient();
-  const [status, devotional, site, authors] = await Promise.all([
+  const questionsApi = await createServerChallengeQuestionsApiClient();
+  const [status, devotional, site, authors, questions] = await Promise.all([
     loadDevotionalStatus(api, id),
     loadDevotional(challenges, id),
     loadChallengeSite(api),
     loadDevotionalAuthors(api),
+    loadQuestionBank(questionsApi, id),
   ]);
-  const siblings = await loadDevotionals(challenges, devotional.editionId);
+  const [siblings, repetition] = await Promise.all([
+    loadDevotionals(challenges, devotional.editionId),
+    loadEditionRepetition(questionsApi, devotional.editionId, id),
+  ]);
   return (
     <DevotionalForm
       articles={linkableArticles(siblings)}
       authors={authors}
       devotional={devotional}
+      questions={questions}
+      repetition={repetition}
       site={site}
       status={status}
     />

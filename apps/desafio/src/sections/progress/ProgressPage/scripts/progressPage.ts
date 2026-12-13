@@ -1,6 +1,7 @@
 import { achievementProgress } from '@ancla/contracts/challenges/achievementProgress';
 import type { AchievementId } from '@ancla/contracts/challenges/challengeAchievements';
 import { challengeWeeksIn } from '@ancla/contracts/challenges/challengeWeek';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { quizStats } from '@ancla/contracts/challenges/quizStats';
 import {
   loadStanding,
@@ -71,11 +72,7 @@ export function initProgressPage(root: HTMLElement): void {
 
   function paintStats(standing: Standing): void {
     const { summary, readDays, progress } = standing;
-    const quizzes = quizStats({
-      entries: progress?.entries ?? [],
-      articleDays,
-      totalPoints: progress?.points.total ?? 0,
-    });
+    const stats = quizStats({ entries: progress?.entries ?? [], articleDays });
     setStat('current', daysCount(summary.currentStreak));
     setStat(
       'longest',
@@ -84,9 +81,9 @@ export function initProgressPage(root: HTMLElement): void {
       })
     );
     setStat('read', count(readDays.size, totalDays));
-    setStat('points', String(progress?.points.total ?? 0));
-    setStat('right', count(quizzes.right, quizzes.answered));
-    setStat('quizzes', String(quizzes.quizzes));
+    setStat('points', formatPoints(progress?.points.total ?? 0, locale));
+    setStat('readings', String(stats.readings));
+    setStat('quizzes', String(stats.quizzes));
     setStat(
       'weeks',
       count(summary.completedWeeks.length, challengeWeeksIn(totalDays))
@@ -118,7 +115,7 @@ export function initProgressPage(root: HTMLElement): void {
     const earned = new Set<string>(summary.achievements);
     const quizDays = new Set(
       (progress?.entries ?? [])
-        .filter((entry) => entry.quizAnswers !== null)
+        .filter((entry) => entry.quizAnswered)
         .map((entry) => entry.day)
     );
     const input = {

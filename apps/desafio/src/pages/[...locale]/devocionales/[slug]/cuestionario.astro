@@ -18,7 +18,7 @@ const [devotional, challenge] = await Promise.all([
 ]);
 if (!devotional) return Astro.redirect(localizePath('/', locale), 302);
 const articlePath = devotionalPath(devotional.slug, locale);
-if (devotional.kind === 'quiz' || !devotional.quiz)
+if (devotional.kind === 'quiz' || !devotional.hasQuiz)
   return Astro.redirect(articlePath, 302);
 if (devotional.slug !== slug)
   return Astro.redirect(`${articlePath}${QUIZ_PATH}`, 301);

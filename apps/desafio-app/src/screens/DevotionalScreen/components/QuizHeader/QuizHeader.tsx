@@ -7,6 +7,8 @@ interface QuizHeaderProps {
   title: string;
   /** "+5 pts": what the current question gives. */
   points: string;
+  /** What screen readers say for the pill ("Tiempo: 9:41"). */
+  pointsLabel?: string;
   total: number;
   /** How many segments are filled (answered plus the current one). */
   filled: number;
@@ -51,6 +53,7 @@ const quizHeaderStyles = StyleSheet.create({
 export function QuizHeader({
   title,
   points,
+  pointsLabel,
   total,
   filled,
   closeLabel,
@@ -71,7 +74,11 @@ export function QuizHeader({
         <Text accessibilityRole="header" style={quizHeaderStyles.title}>
           {title}
         </Text>
-        <View style={quizHeaderStyles.points}>
+        <View
+          accessibilityLabel={pointsLabel}
+          accessible={Boolean(pointsLabel)}
+          style={quizHeaderStyles.points}
+        >
           <Text style={quizHeaderStyles.pointsText}>{points}</Text>
         </View>
       </View>

@@ -5,6 +5,8 @@ import type {
   PublicChallengeDto,
   PublicChallengeRankingDto,
   PublicDevotionalDto,
+  QuizAttemptDto,
+  QuizLeaveDto,
 } from '@ancla/contracts';
 import type { TokenStore } from '../tokenStore';
 
@@ -42,6 +44,8 @@ export interface ChallengeClientOptions {
 interface CallOptions {
   locale?: string;
   body?: unknown;
+  /** Extra query parameters, after the locale. */
+  query?: Record<string, string>;
 }
 
 export type ChallengeClient = ReturnType<typeof createChallengeClient>;
@@ -55,9 +59,11 @@ export function createChallengeClient(options: ChallengeClientOptions) {
     path: string,
     callOptions: CallOptions = {}
   ): Promise<T | null> {
-    const query = callOptions.locale
-      ? `?locale=${encodeURIComponent(callOptions.locale)}`
-      : '';
+    const params = new URLSearchParams();
+    if (callOptions.locale) params.set('locale', callOptions.locale);
+    for (const [name, value] of Object.entries(callOptions.query ?? {}))
+      params.set(name, value);
+    const query = params.size > 0 ? `?${params}` : '';
     const token = await tokenStore.get();
     const headers: Record<string, string> = {
       [CLIENT_HEADER]: APP_CLIENT,
@@ -185,7 +191,8 @@ export function createChallengeClient(options: ChallengeClientOptions) {
         return await call<PublicDevotionalDto>(
           'GET',
           `devotionals/${encodeURIComponent(slug)}`,
-          { locale }
+          // The quiz is graded on the server: its answers are not sent to the app (plan 1.14).
+          { locale, query: { grading: 'server' } }
         );
       } catch (error) {
         if (error instanceof ChallengeApiError && error.status === 404)
@@ -212,10 +219,32 @@ export function createChallengeClient(options: ChallengeClientOptions) {
         body: { showNameInRanking },
       }),
 
-    markDayRead: (day: number, locale: string, quizAnswers?: number[]) =>
+    /** Marks the day read. A quiz is graded by `submitQuiz`, which marks its day read itself. */
+    markDayRead: (day: number, locale: string) =>
       call<ParticipantProgressDto>('PUT', `progress/${day}`, {
         locale,
-        body: quizAnswers ? { quizAnswers } : {},
+        body: {},
+      }),
+
+    /** The quiz of a day as this participant stands in it; `not_started` without a participant. */
+    async loadQuiz(day: number): Promise<QuizAttemptDto> {
+      const quiz = await orNullWhenUnknown(
+        call<QuizAttemptDto>('GET', `quiz/${day}`)
+      );
+      return quiz ?? { status: 'not_started' };
+    },
+
+    /** Starts the quiz of a day, or picks up the open one (coming back counts as a leave). */
+    startQuiz: (day: number, locale: string) =>
+      call<QuizAttemptDto>('POST', `quiz/${day}/start`, { locale, body: {} }),
+
+    leaveQuiz: (attemptId: string) =>
+      call<QuizLeaveDto>('POST', `quiz/${attemptId}/leave`, { body: {} }),
+
+    /** `null` = the question was left blank. */
+    submitQuiz: (attemptId: string, answers: (number | null)[]) =>
+      call<QuizAttemptDto>('POST', `quiz/${attemptId}/submit`, {
+        body: { answers },
       }),
 
     requestEmailCode: (email: string, displayName: string, locale: string) =>

@@ -1,0 +1,82 @@
+---
+import type { BibleVersion } from '@ancla/content';
+import type { SermonPassage } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+import { type PassageChapterText, passageHtml } from './utils/passageHtml';
+
+interface Props {
+  passage: SermonPassage;
+  /** The passage's chapters in `version`; `null` when the text could not be read. */
+  chapters: readonly PassageChapterText[] | null;
+  version: BibleVersion;
+  /** "Mateo 11:28-30". */
+  reference: string;
+  bookName: string;
+  /** Least time on the text before it counts as read (D-66). */
+  minSeconds: number;
+  chapterHref: string;
+  locale: Locale;
+}
+
+const {
+  passage,
+  chapters,
+  version,
+  reference,
+  bookName,
+  minSeconds,
+  chapterHref,
+  locale,
+} = Astro.props;
+const messages = getMessages(locale);
+const chapterLabel = (chapter: number): string => `${bookName} ${chapter}`;
+const html = chapters ? passageHtml(passage, chapters, chapterLabel) : '';
+
+// The verses come from the Bible reader's renderer: here they are only read, not tapped.
+const passageCard = {
+  container: cn(
+    'mx-4 mt-7 flex flex-col gap-3 rounded-[28px] bg-challenge-sky-tint px-[22px] py-6'
+  ),
+  title: cn('text-sm font-extrabold'),
+  reference: cn('text-xl leading-[1.3] font-extrabold'),
+  text: cn(
+    'text-[calc(17px*var(--text-scale,1))] leading-[1.7]',
+    '[&_[data-verse]]:cursor-auto'
+  ),
+  link: cn(
+    'inline-flex h-9 items-center gap-1.5 self-start rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<section
+  aria-labelledby="passage-title"
+  class={passageCard.container}
+  data-book={passage.book}
+  data-book-name={bookName}
+  data-min-seconds={minSeconds}
+  data-passage={JSON.stringify(passage)}
+  data-passage-card
+  data-testid="devotional-passage"
+  data-version={version}
+>
+  <h2 class={passageCard.title} id="passage-title">{messages.passage.title}</h2>
+  <p class={passageCard.reference}>{reference} (<span data-passage-version>{version}</span>)</p>
+  {html && <div class={passageCard.text} data-passage-text set:html={html} />}
+  <div aria-hidden="true" data-passage-end></div>
+  <a class={passageCard.link} href={chapterHref}>
+    {messages.reader.openChapter}
+    <Icon name="chevronRight" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+  </a>
+</section>
+
+<script>
+  import { initPassageCard } from './scripts/passageCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-passage-card]')) {
+    initPassageCard(root);
+  }
+</script>

@@ -443,7 +443,8 @@ export function createPublicClient(options: PublicClientOptions): PublicClient {
     },
     async getDevotional(slug, locale) {
       const body = await getJson(
-        `/challenge/devotionals/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+        // The site never needs the quiz's answers: its quiz is graded on the server.
+        `/challenge/devotionals/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}&grading=server`,
         { nullOn404: true },
       );
       if (body === null) return null;

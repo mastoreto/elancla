@@ -17,6 +17,10 @@ export async function getPublicDevotional(
   organizationId: string,
   slug: string,
   requestedLocale: string | undefined,
+  options: {
+    /** The caller grades the quiz on the server: the questions (with answers) are not sent. */
+    hideQuiz?: boolean;
+  } = {},
   now: Date = new Date(),
 ): Promise<PublicDevotionalDto> {
   const corpus = await loadChallengeCorpus({
@@ -69,7 +73,7 @@ export async function getPublicDevotional(
     body: entry.translation.body
       ? toPublicBlogBody(entry.translation.body, figures)
       : null,
-    quiz: entry.translation.quiz ?? null,
+    quiz: options.hideQuiz ? null : (entry.translation.quiz ?? null),
     seoDescription: entry.translation.seoDescription ?? null,
     author: {
       ...toPublicDevotionalAuthorDto(entry.snapshot.authorProfileId, corpus),

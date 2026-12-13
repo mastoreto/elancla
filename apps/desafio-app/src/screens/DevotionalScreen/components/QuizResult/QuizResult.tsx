@@ -18,8 +18,12 @@ interface QuizResultProps {
   title: string;
   heading: string;
   score: string;
-  /** Label and points of each line ("Lectura +10"); the last one is the total. */
+  /** Label and points of each line ("Cuestionario respondido +5"); a penalty is negative. */
   lines: { label: string; points: number }[];
+  /** The day's points as the server counted them. */
+  total: number;
+  /** Writes points the way the locale does (halves included: "7,5"). */
+  formatPoints: (points: number) => string;
   totalLabel: string;
   reviewTitle: string;
   review: QuizReviewItem[];
@@ -154,6 +158,8 @@ export function QuizResult({
   heading,
   score,
   lines,
+  total,
+  formatPoints,
   totalLabel,
   reviewTitle,
   review,
@@ -161,7 +167,8 @@ export function QuizResult({
 }: QuizResultProps): React.JSX.Element {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
-  const total = lines.reduce((sum, line) => sum + line.points, 0);
+  const signed = (points: number): string =>
+    `${points < 0 ? '−' : '+'}${formatPoints(Math.abs(points))}`;
   return (
     <ScrollView
       contentContainerStyle={{ paddingBottom: bottom + 32 }}
@@ -193,13 +200,15 @@ export function QuizResult({
           {lines.map((line) => (
             <View key={line.label} style={quizResultStyles.line}>
               <Text style={quizResultStyles.lineLabel}>{line.label}</Text>
-              <Text style={quizResultStyles.lineValue}>+{line.points}</Text>
+              <Text style={quizResultStyles.lineValue}>
+                {signed(line.points)}
+              </Text>
             </View>
           ))}
           <View style={quizResultStyles.divider} />
           <View style={quizResultStyles.totalRow}>
             <Text style={quizResultStyles.totalLabel}>{totalLabel}</Text>
-            <Text style={quizResultStyles.totalValue}>+{total}</Text>
+            <Text style={quizResultStyles.totalValue}>{signed(total)}</Text>
           </View>
         </View>
         <Text accessibilityRole="header" style={quizResultStyles.reviewTitle}>
