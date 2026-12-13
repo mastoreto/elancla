@@ -30,6 +30,12 @@ const MS_PER_SECOND = 1000;
 
 const quizOpenStyles = StyleSheet.create({
   container: { gap: 20 },
+  level: {
+    color: challengeColors.ember,
+    fontSize: 14,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
   timer: { color: challengeColors.bark, fontSize: 16, fontWeight: '800' },
   leftWarning: {
     borderRadius: radii.card,
@@ -114,6 +120,9 @@ export function QuizOpen({
   const text = messages;
   return (
     <View style={quizOpenStyles.container}>
+      <Text style={quizOpenStyles.level}>
+        {interpolate(text.quizLevel, { level: quiz.level })}
+      </Text>
       <Text style={quizOpenStyles.timer}>
         {interpolate(text.quizTimeLeft, { time: formatCountdown(left) })}
       </Text>
@@ -146,6 +155,9 @@ export function QuizOpen({
           options={question.options}
           prompt={question.prompt}
           selected={answers[index] ?? null}
+          worth={interpolate(text.quizQuestionWorth, {
+            points: formatPoints(question.points, locale),
+          })}
         />
       ))}
       {failed ? (

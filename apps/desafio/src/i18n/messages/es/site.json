@@ -74,6 +74,8 @@
     "quizTimeUp": "Se acabó el tiempo: enviamos lo que tenías respondido.",
     "quizPoints": "Sumaste {points} puntos en el cuestionario.",
     "quizPenaltyNote": "Las salidas de la pantalla te descontaron {penalty} puntos.",
+    "quizLevel": "Nivel {level}",
+    "quizQuestionWorth": "Vale {points} puntos",
     "quizLoadError": "No pudimos cargar el cuestionario. Probá de nuevo.",
     "quizUnavailable": "Este día no tiene cuestionario.",
     "seoTitle": "Mi desafío",

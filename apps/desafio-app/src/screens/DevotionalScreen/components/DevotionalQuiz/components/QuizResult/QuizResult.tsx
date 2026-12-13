@@ -14,6 +14,12 @@ interface QuizResultProps {
 
 const quizResultStyles = StyleSheet.create({
   container: { gap: 20 },
+  level: {
+    color: challengeColors.ember,
+    fontSize: 14,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
   score: { color: challengeColors.ink, fontSize: 16, fontWeight: '800' },
   detail: { color: challengeColors.bark, fontSize: 15, fontWeight: '700' },
 });
@@ -26,6 +32,9 @@ export function QuizResult({
 }: QuizResultProps): React.JSX.Element {
   return (
     <View style={quizResultStyles.container}>
+      <Text style={quizResultStyles.level}>
+        {interpolate(messages.quizLevel, { level: result.level })}
+      </Text>
       {result.questions.map((question, index) => (
         <QuizQuestion
           grade={{
@@ -38,6 +47,9 @@ export function QuizResult({
           options={question.options}
           prompt={question.prompt}
           selected={question.answer}
+          worth={interpolate(messages.quizQuestionWorth, {
+            points: formatPoints(question.points, locale),
+          })}
         />
       ))}
       <Text style={quizResultStyles.score}>

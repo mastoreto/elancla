@@ -28,6 +28,8 @@ interface QuizMessages {
   quizTimeUp: string;
   quizPoints: string;
   quizPenaltyNote: string;
+  quizLevel: string;
+  quizQuestionWorth: string;
   quizLoadError: string;
   quizUnavailable: string;
 }
@@ -93,8 +95,22 @@ export function initDevotionalQuiz(root: HTMLElement): void {
     return node as T;
   }
 
+  function showLevel(selector: string, level: number): void {
+    const label = part(selector);
+    if (label) label.textContent = fillTemplate(messages.quizLevel, { level });
+  }
+
+  function showWorth(node: HTMLElement, points: number): void {
+    const worth = node.querySelector('[data-quiz-worth]');
+    if (worth)
+      worth.textContent = fillTemplate(messages.quizQuestionWorth, {
+        points: formatPoints(points, locale),
+      });
+  }
+
   function renderOpen(quiz: OpenQuiz): void {
     attemptId = quiz.attemptId;
+    showLevel('[data-quiz-level]', quiz.level);
     answers = quiz.questions.map(() => null);
     questionsHost?.replaceChildren();
     quiz.questions.forEach((question, questionIndex) => {
@@ -105,6 +121,7 @@ export function initDevotionalQuiz(root: HTMLElement): void {
       const prompt = node.querySelector('[data-quiz-prompt]');
       if (prompt)
         prompt.textContent = `${questionIndex + 1}. ${question.prompt}`;
+      showWorth(node, question.points);
       const options = node.querySelector('[data-quiz-options]');
       question.options.forEach((text, optionIndex) => {
         const option = cloneFrom<HTMLButtonElement>(
@@ -203,6 +220,7 @@ export function initDevotionalQuiz(root: HTMLElement): void {
     stopWatching();
     clearInterval(countdown);
     resultHost?.replaceChildren();
+    showLevel('[data-quiz-result-level]', result.level);
     result.questions.forEach((question, questionIndex) => {
       const node = cloneFrom<HTMLElement>(
         questionTemplate,
@@ -211,6 +229,7 @@ export function initDevotionalQuiz(root: HTMLElement): void {
       const prompt = node.querySelector('[data-quiz-prompt]');
       if (prompt)
         prompt.textContent = `${questionIndex + 1}. ${question.prompt}`;
+      showWorth(node, question.points);
       const options = node.querySelector('[data-quiz-options]');
       question.options.forEach((text, optionIndex) => {
         const option = cloneFrom<HTMLButtonElement>(

@@ -5,6 +5,8 @@ import { interpolate } from '../../../../../../utils/interpolate';
 interface QuizQuestionProps {
   index: number;
   prompt: string;
+  /** What a correct answer is worth, already worded ("Worth 7 points"). */
+  worth?: string;
   options: readonly string[];
   /** The option picked, or `null` while unanswered. */
   selected: number | null;
@@ -41,6 +43,7 @@ const quizQuestionStyles = StyleSheet.create({
   },
   optionText: { color: challengeColors.ink, fontSize: 16 },
   feedback: { color: challengeColors.ink, fontSize: 15, fontWeight: '700' },
+  worth: { color: challengeColors.bark, fontSize: 13, fontWeight: '700' },
   explanation: { color: challengeColors.bark, fontSize: 14, lineHeight: 20 },
 });
 
@@ -51,6 +54,7 @@ const quizQuestionStyles = StyleSheet.create({
 export function QuizQuestion({
   index,
   prompt,
+  worth,
   options,
   selected,
   onSelect,
@@ -63,6 +67,7 @@ export function QuizQuestion({
       <Text style={quizQuestionStyles.prompt}>
         {index + 1}. {prompt}
       </Text>
+      {worth ? <Text style={quizQuestionStyles.worth}>{worth}</Text> : null}
       {options.map((option, optionIndex) => {
         const isCorrect = grade?.correctIndex === optionIndex;
         const isPicked = optionIndex === selected;
