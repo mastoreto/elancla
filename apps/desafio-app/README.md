@@ -1,12 +1,30 @@
 # Desafío de verano — app Android
 
-App Expo del Desafío (D-65), id `uy.elancla.desafio`. Por ahora es el **teaser "Próximamente"**
-(tramo WS0 de la [fase 1.13](../../docs/implementation/phases/1-content/1.13-challenge-participants.md)):
-una sola pantalla para abrir la prueba cerrada de Google Play. La app funcional (WS4) la reemplaza
-como actualización.
+App Expo del Desafío (D-65), id `uy.elancla.desafio`: la app funcional de la
+[fase 1.13](../../docs/implementation/phases/1-content/1.13-challenge-participants.md) (WS4), con las
+mismas funciones que el sitio `desafio.elancla.uy`: inicio con la edición y sus lecturas, los días
+(artículos y cuestionarios sueltos o vinculados), progreso y logros, puntos y ranking semanal, cuenta
+con código por email o con Google, recordatorio diario y borrado de datos.
 
 Solo Android: iOS se cubre con la PWA del sitio (D-64). `android/` se genera (CNG) y no se commitea;
 todo lo nativo se configura en `app.json` y en `plugins/`.
+
+## Cómo funciona
+
+- Habla **solo** con `desafio.elancla.uy` (D-63), por el BFF del sitio (`/api/challenge/*`). La site
+  key nunca va en el APK. La app manda `x-desafio-client: android` y el token del participante en
+  `x-participant-token`; lo guarda en el almacén seguro del teléfono (`expo-secure-store`).
+- El contenido (edición y días) sale de `GET /api/challenge/content` y `/devotionals/{slug}`. El cuerpo
+  del día es un documento de texto enriquecido (JSON de Tiptap): se dibuja nativo, sin WebView.
+- Recordatorios (D-64): notificaciones **locales** fechadas, una por día que queda de la edición, a la
+  hora elegida (hora del teléfono). No hay servidor, ni Firebase, ni FCM. Marcar leído el día de hoy
+  quita la de hoy; fuera del período de la edición no se programa nada.
+- Idioma: el del teléfono (es, en, pt), con español por defecto. Los textos están en
+  `src/i18n/messages/{es,en,pt}/app.json`.
+- Tipografía: sistema en negrita hasta que PP Woodland tenga licencia para la app. El único punto para
+  cambiarla es `src/theme/typography.ts` (`displayFont`).
+- Lógica pura compartida: se importa de `@ancla/contracts` por ruta profunda (`tsconfig` paths) para no
+  cargar zod en el bundle, y los pasajes de `@ancla/content/bibleBooks`.
 
 ## Desarrollo
 
@@ -15,6 +33,51 @@ bun run start            # Metro; abrir con un development build o un emulador
 bun run check-types
 bun run test
 ```
+
+Para probar contra el sitio local (`apps/desafio` en el puerto 4322) con el teléfono por USB o en la
+misma red:
+
+```bash
+cd apps/desafio && bun run dev -- --host          # el sitio, visible en la red
+cd apps/desafio-app
+EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
+```
+
+Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
+"el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
+
+## Texto bíblico (YouVersion)
+
+La app no llama a YouVersion: lee el texto por el BFF del sitio, `GET /api/bible/{versión}/{libro}/{capítulo}`,
+que guarda la App Key del lado del servidor (D-63; addendum de D-66). Con eso:
+
+- el devocional muestra el pasaje completo y habilita "Marcar como leído" cuando se vio su final y pasó
+  un tiempo mínimo (D-66); si el texto no carga, el botón funciona como antes;
+- la pestaña Biblia lee cualquier capítulo en NBLA (por defecto), NVI o LBLA.
+
+La app no necesita variables de YouVersion; el sitio sí (`YOUVERSION_APP_KEY` o `PUBLIC_YOUVERSION_APP_KEY`).
+
+## Ingreso con Google
+
+El botón "Continuar con Google" usa `@react-native-google-signin/google-signin` (sin Firebase). Toma el
+ID token del teléfono y lo manda al BFF (`POST /api/challenge/google`); la API lo valida (D-63: ningún
+secreto va en la app, el client ID es público). Sin `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` el botón no aparece.
+
+1. En Google Cloud Console, crear un cliente OAuth **web** (su ID es el `webClientId`) y uno **Android**
+   con el paquete `uy.elancla.desafio` y las huellas SHA-1 de abajo.
+2. Compilar con el ID web: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=<id>.apps.googleusercontent.com bun run prebuild`
+   (y `bundleRelease`/`assembleDebug`); la variable se incrusta al empaquetar el JS.
+3. Cargar el mismo ID web en `GOOGLE_OAUTH_CLIENT_IDS` de la API (ver `docs/runbooks/challenge.md`).
+
+Huellas SHA-1 (no son secretas):
+
+| Clave | SHA-1 |
+|---|---|
+| Debug (la del template de `expo prebuild`) | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
+| Subida (`desafio-upload.jks`) | `1E:A4:D3:90:CF:8E:1E:C6:5A:52:8A:28:2E:A0:2C:E7:2D:F3:6D:50` |
+| Firma de Play | Play Console → Integridad de la app → Firma de apps |
+
+Para recalcularlas: `keytool -list -v -keystore <archivo> -alias <alias>`.
 
 ## Compilar el release (local)
 

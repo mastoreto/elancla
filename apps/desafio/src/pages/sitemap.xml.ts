@@ -2,7 +2,7 @@ import { getChallenge } from '@ancla/content';
 import type { APIRoute } from 'astro';
 import { devotionalPath, locales, localizePath } from 'src/i18n';
 
-/** Home in every language plus the published devotionals of the active edition. */
+/** Home and readings in every language (the Bible's text is licensed: never indexed) plus the published devotionals of the active edition. */
 export const GET: APIRoute = async ({ url, site }) => {
   const origin = (site ?? url).origin;
   const challenges = await Promise.all(
@@ -12,7 +12,8 @@ export const GET: APIRoute = async ({ url, site }) => {
   challenges.forEach((challenge, index) => {
     const locale = locales[index];
     if (!locale || !challenge.edition) return;
-    paths.add(localizePath('/', locale));
+    for (const path of ['/', '/lecturas'])
+      paths.add(localizePath(path, locale));
     for (const devotional of challenge.devotionals) {
       if (devotional.slug && devotional.locale === locale) {
         paths.add(devotionalPath(devotional.slug, locale));

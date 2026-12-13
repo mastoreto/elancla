@@ -1,0 +1,44 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).today;
+
+const statsCard = {
+  container: cn(
+    'relative mx-4 -mt-[52px] grid grid-cols-3 rounded-3xl bg-challenge-paper px-2 py-4',
+    'shadow-[0_12px_28px_rgba(31,42,48,0.14)]'
+  ),
+  stat: cn(
+    'flex flex-col items-center gap-0.5',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  middle: cn('border-x border-challenge-ink/12'),
+  value: cn('font-woodland text-[22px]'),
+  label: cn('text-xs font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-label={messages.statsLabel} class={statsCard.container} data-testid="today-stats">
+  <a class={statsCard.stat} href={localizePath('/progreso', locale)}>
+    <Icon fill={ICON_COLOR.ember} name="flame" size={22} stroke="none" />
+    <span class={statsCard.value} data-stat="streak">—</span>
+    <span class={statsCard.label} data-stat="streak-label">{messages.streakDays}</span>
+  </a>
+  <a class={cn(statsCard.stat, statsCard.middle)} href={localizePath('/progreso', locale)}>
+    <Icon fill={ICON_COLOR.sun} name="coin" overlay="coinMark" size={22} stroke={ICON_COLOR.ink} strokeWidth={1.5} />
+    <span class={statsCard.value} data-stat="points">0</span>
+    <span class={statsCard.label}>{messages.points}</span>
+  </a>
+  <a class={statsCard.stat} href={localizePath('/ranking', locale)}>
+    <Icon name="trophy" size={22} stroke={ICON_COLOR.ink} />
+    <span class={statsCard.value} data-stat="position">—</span>
+    <span class={statsCard.label}>{messages.position}</span>
+  </a>
+</section>

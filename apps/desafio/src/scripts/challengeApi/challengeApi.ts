@@ -2,6 +2,8 @@ import type {
   ParticipantMeDto,
   ParticipantProgressDto,
   PublicChallengeRankingDto,
+  QuizAttemptDto,
+  QuizLeaveDto,
 } from '@ancla/contracts';
 
 /*
@@ -73,21 +75,57 @@ export function loadRanking(
   return call('GET', week === undefined ? 'ranking' : `ranking/${week}`);
 }
 
+/** The name the visitor goes by (in the ranking, when they show it); `null` clears it. */
+export function updateDisplayName(
+  displayName: string | null
+): Promise<ParticipantMeDto | null> {
+  return call('PATCH', 'me', { body: { displayName } });
+}
+
 export function updateShowNameInRanking(
   showNameInRanking: boolean
 ): Promise<ParticipantMeDto | null> {
   return call('PATCH', 'preferences', { body: { showNameInRanking } });
 }
 
+/** Marks the day read. A quiz is graded by `submitQuiz`, which marks its day read itself. */
 export function markDayRead(
   day: number,
-  locale: string,
-  quizAnswers?: number[]
+  locale: string
 ): Promise<ParticipantProgressDto | null> {
-  return call('PUT', `progress/${day}`, {
-    locale,
-    body: quizAnswers ? { quizAnswers } : {},
-  });
+  return call('PUT', `progress/${day}`, { locale, body: {} });
+}
+
+/** The visitor's quiz of a day, or `not_started` before they have a participant. */
+export async function loadQuiz(day: number): Promise<QuizAttemptDto> {
+  try {
+    const quiz = await call<QuizAttemptDto>('GET', `quiz/${day}`);
+    return quiz ?? { status: 'not_started' };
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === 401)
+      return { status: 'not_started' };
+    throw error;
+  }
+}
+
+/** Starts the quiz of a day, or picks up the open one (coming back counts as a leave). */
+export function startQuiz(
+  day: number,
+  locale: string
+): Promise<QuizAttemptDto | null> {
+  return call('POST', `quiz/${day}/start`, { locale, body: {} });
+}
+
+export function leaveQuiz(attemptId: string): Promise<QuizLeaveDto | null> {
+  return call('POST', `quiz/${attemptId}/leave`, { body: {} });
+}
+
+/** `null` = the question was left blank. */
+export function submitQuiz(
+  attemptId: string,
+  answers: (number | null)[]
+): Promise<QuizAttemptDto | null> {
+  return call('POST', `quiz/${attemptId}/submit`, { body: { answers } });
 }
 
 export function requestEmailCode(
@@ -107,6 +145,14 @@ export function verifyEmailCode(
   locale: string
 ): Promise<unknown> {
   return call('POST', 'email-code/verify', { locale, body: { email, code } });
+}
+
+/** The ID token Google issued to this browser; the API checks it and links or merges the email. */
+export function signInWithGoogle(
+  idToken: string,
+  locale: string
+): Promise<unknown> {
+  return call('POST', 'google', { locale, body: { idToken } });
 }
 
 export function deleteMe(): Promise<null> {

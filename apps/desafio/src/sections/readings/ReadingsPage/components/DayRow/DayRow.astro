@@ -1,0 +1,76 @@
+---
+import { formatPassageIn, type PublicDevotionalSummary } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+
+interface Props {
+  devotional: PublicDevotionalSummary;
+  locale: Locale;
+}
+
+const { devotional, locale } = Astro.props;
+const messages = getMessages(locale);
+const isQuiz = devotional.kind === 'quiz';
+const passage = formatPassageIn(devotional.passage, locale);
+const minutes = devotional.readingMinutes
+  ? interpolate(messages.readingsIndex.minutes, {
+      minutes: devotional.readingMinutes,
+    })
+  : null;
+
+// `data-row-state` (pending, today, done, read, missed) is set by the page script.
+const dayRow = {
+  item: cn('list-none'),
+  row: cn(
+    'group flex items-center gap-3.5 rounded-[20px] bg-white px-3.5 py-3',
+    'shadow-[0_2px_8px_rgba(31,42,48,0.06)]',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink',
+    'data-[row-state=today]:bg-challenge-sun data-[row-state=today]:shadow-[0_8px_18px_rgba(255,185,56,0.35)]'
+  ),
+  tile: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-challenge-ink/6 font-woodland text-xl',
+    'group-data-[row-state=done]:bg-challenge-sky group-data-[row-state=read]:bg-challenge-sky',
+    'group-data-[row-state=missed]:bg-challenge-ember-tint group-data-[row-state=today]:bg-challenge-paper'
+  ),
+  text: cn('flex min-w-0 flex-1 flex-col gap-[3px]'),
+  title: cn('text-base leading-tight font-bold'),
+  meta: cn('text-[13px] font-semibold text-challenge-bark'),
+  badge: cn(
+    'shrink-0 rounded-full px-2.5 py-[5px] text-xs font-extrabold empty:hidden',
+    'group-data-[row-state=done]:bg-challenge-sky-tint group-data-[row-state=read]:bg-challenge-sun-tint',
+    'group-data-[row-state=missed]:bg-challenge-ember-tint',
+    'group-data-[row-state=today]:bg-challenge-ink group-data-[row-state=today]:text-challenge-paper'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<li
+  class={dayRow.item}
+  data-challenge-day={devotional.day}
+  data-has-quiz={String(isQuiz || devotional.hasQuiz)}
+  data-kind={devotional.kind}
+  data-search={`${devotional.title} ${passage}`}
+  data-testid="challenge-devotional"
+>
+  <a class={dayRow.row} data-row-state="pending" href={devotionalPath(devotional.slug as string, locale)}>
+    <span aria-hidden="true" class={dayRow.tile}>{devotional.day}</span>
+    <span class={dayRow.text}>
+      <span class={dayRow.title}>
+        <span class="sr-only">{interpolate(messages.day, { day: devotional.day })}: </span>
+        {devotional.title}
+      </span>
+      <span class={dayRow.meta}>
+        {isQuiz && <span data-testid="quiz-badge">{messages.quizBadge}</span>}
+        {isQuiz && ' · '}
+        {passage}
+        {minutes && ` · ${minutes}`}
+      </span>
+    </span>
+    <span class={dayRow.badge} data-row-badge></span>
+  </a>
+</li>

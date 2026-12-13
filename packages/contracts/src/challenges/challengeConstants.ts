@@ -43,6 +43,10 @@ export type ChallengeDevotionalKind =
 
 export const DEVOTIONAL_QUIZ_MIN_QUESTIONS = 2;
 export const DEVOTIONAL_QUIZ_MAX_QUESTIONS = 4;
+/** Questions a participant answers in one attempt, picked from the day's bank (plan 1.14). */
+export const QUIZ_QUESTIONS_PER_ATTEMPT = 5;
+/** The most answers an attempt can carry: the bank's picks or the author's whole quiz. */
+export const QUIZ_ATTEMPT_MAX_QUESTIONS = 10;
 export const DEVOTIONAL_QUIZ_MIN_OPTIONS = 2;
 export const DEVOTIONAL_QUIZ_MAX_OPTIONS = 4;
 export const DEVOTIONAL_QUIZ_PROMPT_MAX_LENGTH = 240;

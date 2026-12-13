@@ -1,0 +1,54 @@
+---
+import {
+  bibleBookName,
+  DEFAULT_BIBLE_VERSION,
+  getChallenge,
+} from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import { loadBibleChapter } from 'src/lib/bibleChapter';
+import BibleReaderPage from 'src/sections/bible/BibleReaderPage';
+import { parseBibleRequest } from 'src/utils/parseBibleRequest';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const locale = resolvePageLocale(Astro.params.locale);
+const request = parseBibleRequest({
+  version: DEFAULT_BIBLE_VERSION,
+  book: Astro.params.libro,
+  chapter: Astro.params.capitulo,
+});
+if (!locale || !request) return Astro.rewrite('/404');
+
+const { book, chapter } = request;
+const path = `/biblia/${book}/${chapter}`;
+const [challenge, text] = await Promise.all([
+  getChallenge(locale),
+  loadBibleChapter(DEFAULT_BIBLE_VERSION, book, chapter),
+]);
+const messages = getMessages(locale).bible;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(path, code)])
+);
+// Licensed text (YouVersion): shown, never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  current="bible"
+  description={messages.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(path, locale)}
+  title={`${bibleBookName(book, locale)} ${chapter}`}
+>
+  <BibleReaderPage
+    book={book}
+    challenge={challenge}
+    chapter={chapter}
+    isEntry={false}
+    locale={locale}
+    text={text}
+    version={DEFAULT_BIBLE_VERSION}
+  />
+</Layout>

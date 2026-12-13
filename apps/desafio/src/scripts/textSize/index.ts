@@ -1,0 +1,1 @@
+export { initTextSize } from './textSize';

@@ -9,6 +9,9 @@ const apiEnvSchema = z.object({
   // Empty or missing disables Google sign-in, so local work and tests do not need credentials.
   GOOGLE_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
+  // OAuth client IDs (comma separated: web, and Android if it differs) whose Google ID tokens the
+  // challenge sign-in accepts as `aud`. Empty turns "Continue with Google" off (503).
+  GOOGLE_OAUTH_CLIENT_IDS: z.string().default(""),
   // Empty or missing disables the video platform (`getVideoPlatform()` is null): lookup answers
   // 503 and the live check says "not live".
   YOUTUBE_API_KEY: z.string().default(""),
@@ -26,6 +29,12 @@ const apiEnvSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(""),
   VAPID_PRIVATE_KEY: z.string().default(""),
   VAPID_SUBJECT: z.string().default(""),
+  // Question bank generation (plan 1.14). Server-only: the key never reaches the sites or the app.
+  // Without it, generating questions fails with a clear error (503) and nothing else is affected.
+  OPENAI_API_KEY: z.string().default(""),
+  OPENAI_QUESTION_MODEL: z.string().min(1).default("gpt-6-luna"),
+  // `fake` writes deterministic questions with no network: tests, CI and e2e (.env.test).
+  QUESTION_GENERATOR: z.enum(["openai", "fake"]).default("openai"),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

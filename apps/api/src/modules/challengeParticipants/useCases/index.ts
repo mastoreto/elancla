@@ -6,7 +6,9 @@ export { getChallengeStats } from "./getChallengeStats";
 export { getParticipantProgress } from "./getParticipantProgress";
 export { getPublicChallengeRanking } from "./getPublicChallengeRanking";
 export { getPushPublicKey } from "./getPushPublicKey";
+export { getQuizAttempt } from "./getQuizAttempt";
 export { listChallengeRanking } from "./listChallengeRanking";
+export { listFlaggedAttempts } from "./listFlaggedAttempts";
 export { listRegisteredParticipants } from "./listRegisteredParticipants";
 export {
   type EditionDay,
@@ -18,6 +20,7 @@ export {
   ANONYMOUS_RETENTION_DAYS,
   purgeAnonymousParticipants,
 } from "./purgeAnonymousParticipants";
+export { recordQuizLeave } from "./recordQuizLeave";
 export { requestEmailCode } from "./requestEmailCode";
 export { savePushSubscription } from "./savePushSubscription";
 export {
@@ -25,6 +28,10 @@ export {
   type ReminderRun,
   sendChallengeReminders,
 } from "./sendChallengeReminders";
+export { settleVerifiedEmail } from "./settleVerifiedEmail";
+export { signInWithGoogle } from "./signInWithGoogle";
+export { startQuizAttempt } from "./startQuizAttempt";
+export { submitQuizAttempt } from "./submitQuizAttempt";
 export { toParticipantMe } from "./toParticipantMe";
 export { updateParticipant } from "./updateParticipant";
 export { updateParticipantPreferences } from "./updateParticipantPreferences";

@@ -1,0 +1,31 @@
+---
+import { getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import ReadingsPage from 'src/sections/readings/ReadingsPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/lecturas';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+if (!challenge.edition) return Astro.redirect(localizePath('/', locale));
+const messages = getMessages(locale).readingsIndex;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+---
+
+<Layout
+  church={challenge.church}
+  current="readings"
+  description={messages.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  path={localizePath(PATH, locale)}
+  title={messages.seoTitle}
+>
+  <ReadingsPage challenge={challenge} locale={locale} />
+</Layout>

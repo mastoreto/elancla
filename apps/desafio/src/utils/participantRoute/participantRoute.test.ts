@@ -17,6 +17,16 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('DELETE', 'me')?.clearsToken).toBe(true);
   });
 
+  test('forwards Google sign-in as a session-issuing write', () => {
+    expect(matchParticipantRoute('POST', 'google')).toEqual({
+      method: 'POST',
+      upstreamPath: '/participants/google',
+      access: 'create',
+      issuesToken: true,
+    });
+    expect(matchParticipantRoute('GET', 'google')).toBeNull();
+  });
+
   test('forwards the ranking, with the week in the path', () => {
     expect(matchParticipantRoute('GET', 'ranking')).toEqual({
       method: 'GET',
@@ -54,6 +64,45 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('GET', 'devotionals/Volver')).toBeNull();
   });
 
+  test('forwards the server-graded quiz routes', () => {
+    const attempt = '0197c0de-1234-7abc-8def-0123456789ab';
+    expect(matchParticipantRoute('GET', 'quiz/3')).toEqual({
+      method: 'GET',
+      upstreamPath: '/participants/quiz/3',
+      access: 'existing',
+    });
+    expect(matchParticipantRoute('POST', 'quiz/3/start')).toEqual({
+      method: 'POST',
+      upstreamPath: '/participants/quiz/3/start',
+      access: 'create',
+    });
+    expect(matchParticipantRoute('POST', `quiz/${attempt}/leave`)).toEqual({
+      method: 'POST',
+      upstreamPath: `/participants/quiz/${attempt}/leave`,
+      access: 'existing',
+    });
+    expect(matchParticipantRoute('POST', `quiz/${attempt}/submit`)).toEqual({
+      method: 'POST',
+      upstreamPath: `/participants/quiz/${attempt}/submit`,
+      access: 'existing',
+    });
+    expect(matchParticipantRoute('POST', 'quiz/abc/submit')).toBeNull();
+    expect(matchParticipantRoute('POST', `quiz/${attempt}`)).toBeNull();
+    expect(matchParticipantRoute('PUT', 'quiz/3/start')).toBeNull();
+    expect(matchParticipantRoute('POST', `quiz/${attempt}/start`)).toBeNull();
+  });
+
+  test('asks for server grading of the devotional only when the caller does', () => {
+    expect(
+      matchParticipantRoute('GET', 'devotionals/volver', 'es', {
+        serverGrading: true,
+      })?.upstreamPath
+    ).toBe('/devotionals/volver?locale=es&grading=server');
+    expect(
+      matchParticipantRoute('GET', 'devotionals/volver', 'es')?.upstreamPath
+    ).toBe('/devotionals/volver?locale=es');
+  });
+
   test('refuses other methods and paths', () => {
     expect(matchParticipantRoute('POST', 'me')).toBeNull();
     expect(matchParticipantRoute('PUT', 'progress/abc')).toBeNull();
@@ -63,5 +112,73 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('GET', 'ranking/3?week=9')).toBeNull();
     expect(matchParticipantRoute('POST', 'ranking')).toBeNull();
     expect(matchParticipantRoute('PUT', 'preferences')).toBeNull();
+  });
+
+  test('the table holds exactly the allowed routes, and content is read only', () => {
+    const methods = [
+      'GET',
+      'HEAD',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ];
+    const paths = [
+      'me',
+      'progress',
+      'progress/1',
+      'preferences',
+      'ranking',
+      'ranking/2',
+      'quiz/3',
+      'quiz/3/start',
+      'quiz/0197c0de-1234-7abc-8def-0123456789ab/leave',
+      'quiz/0197c0de-1234-7abc-8def-0123456789ab/submit',
+      'email-code',
+      'email-code/verify',
+      'push-public-key',
+      'push-subscription',
+      'content',
+      'devotionals/volver-a-casa',
+      // Nothing outside the table: other API areas must stay unreachable with the site key.
+      'participants',
+      'participants/me',
+      'devotionals',
+      'devotionals/a/b',
+      'challenge',
+      'posts',
+      'settings',
+      'admin',
+      '',
+    ];
+    const allowed = methods
+      .flatMap((method) => paths.map((path) => [method, path] as const))
+      .filter(([method, path]) => matchParticipantRoute(method, path) !== null)
+      .map(([method, path]) => `${method} ${path}`)
+      .sort();
+    expect(allowed).toEqual(
+      [
+        'GET me',
+        'PATCH me',
+        'DELETE me',
+        'GET progress',
+        'PUT progress/1',
+        'PATCH preferences',
+        'GET ranking',
+        'GET ranking/2',
+        'GET quiz/3',
+        'POST quiz/3/start',
+        'POST quiz/0197c0de-1234-7abc-8def-0123456789ab/leave',
+        'POST quiz/0197c0de-1234-7abc-8def-0123456789ab/submit',
+        'POST email-code',
+        'POST email-code/verify',
+        'GET push-public-key',
+        'PUT push-subscription',
+        'DELETE push-subscription',
+        'GET content',
+        'GET devotionals/volver-a-casa',
+      ].sort()
+    );
   });
 });

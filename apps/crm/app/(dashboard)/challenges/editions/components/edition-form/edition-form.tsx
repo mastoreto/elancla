@@ -8,6 +8,7 @@ import {
   CHALLENGE_SUBTITLE_MAX_LENGTH,
   CHALLENGE_TITLE_MAX_LENGTH,
   type ChallengeEditionDto,
+  type EditionQuestionsDto,
   PERMISSIONS,
 } from "@ancla/contracts";
 import { useState } from "react";
@@ -48,6 +49,7 @@ import {
 import { buildHourOptions } from "../../utils/hourOptions";
 import { BadgeField } from "../badge-field";
 import { EditionDatesField } from "../edition-dates-field";
+import { EditionQuestionsCard } from "../edition-questions-card";
 import { ReadingsEditor } from "../readings-editor";
 import { ReleaseSettingsField } from "../release-settings-field";
 
@@ -60,10 +62,12 @@ const REMINDER_HOUR_OPTIONS = buildHourOptions(CHALLENGE_REMINDER_HOUR_MAX);
 interface EditionFormProps {
   edition: ChallengeEditionDto | null;
   site: ChallengeSite;
+  /** The question bank of the edition; `null` for a new edition or a role that cannot read it. */
+  questions?: EditionQuestionsDto | null;
 }
 
 /** Creates or edits an edition: year, dates, texts by language, readings, cover and badge. */
-export function EditionForm({ edition, site }: EditionFormProps) {
+export function EditionForm({ edition, site, questions = null }: EditionFormProps) {
   const access = useAccess();
   const canEdit = can(
     access,
@@ -110,7 +114,9 @@ export function EditionForm({ edition, site }: EditionFormProps) {
   return (
     <div className={editionFormChallengesPage.container}>
       <BoardTabs
-        items={EDITION_FORM_TABS.map((item) => ({
+        items={EDITION_FORM_TABS.filter(
+          (item) => item.value !== "preguntas" || (edition && questions),
+        ).map((item) => ({
           ...item,
           invalid: invalidTabs.includes(item.value),
         }))}
@@ -261,6 +267,9 @@ export function EditionForm({ edition, site }: EditionFormProps) {
             />
           </BoardFormSections>
         </BoardFormCard>
+      ) : null}
+      {tab === "preguntas" && edition && questions ? (
+        <EditionQuestionsCard canEdit={canEdit} editionId={edition.id} questions={questions} />
       ) : null}
       <BoardFormFooter>
         <BoardButton href={getChurchRoutePath("challenges", "editions")} variant="ghost">

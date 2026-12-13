@@ -1,0 +1,41 @@
+---
+import { getChallenge, getDevotional } from '@ancla/content';
+import { devotionalPath, getMessages, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import QuizPage from 'src/sections/quiz/QuizPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+// The quiz at the end of an article, full screen. A quiz day is its own devotional page.
+const QUIZ_PATH = '/cuestionario';
+
+const locale = resolvePageLocale(Astro.params.locale);
+const slug = Astro.params.slug ?? '';
+if (!locale) return Astro.rewrite('/404');
+
+const [devotional, challenge] = await Promise.all([
+  getDevotional(slug, locale),
+  getChallenge(locale),
+]);
+if (!devotional) return Astro.redirect(localizePath('/', locale), 302);
+const articlePath = devotionalPath(devotional.slug, locale);
+if (devotional.kind === 'quiz' || !devotional.hasQuiz)
+  return Astro.redirect(articlePath, 302);
+if (devotional.slug !== slug)
+  return Astro.redirect(`${articlePath}${QUIZ_PATH}`, 301);
+
+const messages = getMessages(locale);
+---
+
+<Layout
+  church={challenge.church}
+  current="readings"
+  description={devotional.seoDescription ?? devotional.excerpt ?? devotional.title}
+  languageLinks={{ [locale]: `${articlePath}${QUIZ_PATH}` }}
+  locale={locale}
+  noindex={true}
+  path={`${articlePath}${QUIZ_PATH}`}
+  tabBar={false}
+  title={`${messages.quizBadge} · ${devotional.title}`}
+>
+  <QuizPage closeHref={articlePath} devotional={devotional} locale={locale} />
+</Layout>

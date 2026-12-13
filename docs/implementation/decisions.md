@@ -970,4 +970,31 @@ site key `CHALLENGE` y reenvían a la API pública (`/public/v1/{churchSlug}/cha
 - Se publica primero un teaser "Próximamente" en prueba cerrada para cumplir los 14 días que Google
   exige a cuentas personales nuevas; la app funcional lo reemplaza como actualización.
 
+## D-66 — Lectura del pasaje dentro del Desafío (YouVersion)
+
+**Aceptada.** Excepción deliberada a D-63, solo para el texto bíblico.
+
+- El devocional muestra el pasaje del día (web y app) y "Marcar como leído" se habilita cuando el final
+  del texto se vio y pasó un tiempo mínimo proporcional al largo (~4 s por versículo, entre 30 s y 3 min).
+  Si el texto no carga (sin clave, versión sin licencia, sin red) el botón queda habilitado como antes.
+- **Web**: `@youversion/platform-react-ui` (`BibleTextView`) en una isla React (`client:visible`) que
+  se envuelve en su `YouVersionProvider`. La atribución (copyright de la versión) la mostramos nosotros.
+- **App**: los paquetes `@youversion/platform-react-native-expo-*` piden `expo >=57 <58` (la app es Expo 58),
+  más reanimated/nitro/webview fijados. No se forzó la instalación ni se bajó Expo: la app llama por
+  `fetch` a `GET /v1/bibles/{id}/passages/{usfm}?format=text` y renderiza el texto con componentes propios.
+  Se reevalúa cuando el SDK declare soporte para Expo 58.
+- La App Key de YouVersion es un identificador visible por diseño (docs de YouVersion), no un secreto:
+  `PUBLIC_YOUVERSION_APP_KEY` / `PUBLIC_YOUVERSION_BIBLE_ID` en `apps/desafio` y
+  `EXPO_PUBLIC_YOUVERSION_APP_KEY` / `EXPO_PUBLIC_YOUVERSION_BIBLE_ID` en la app. Es el único tráfico
+  de la app que no pasa por el BFF.
+- **Licencia**: solo mostrar. No se guarda el texto, no hay descarga masiva ni caché propia (solo
+  `Cache-Control` de la API), siempre se muestra el copyright y no se autoalojan las fuentes de YouVersion.
+- Un pasaje que cruza capítulos se pide capítulo por capítulo (`toUsfm`, en `@ancla/contracts`).
+- CSP del sitio: `https://api.youversion.com` en `connect-src` y `style-src`, y `https://cdn.youversion.com`
+  (hoja de estilos de la Biblia) en `style-src` y `font-src`.
+- **Addendum (2026-12-13, rediseño del Desafío):** la app y el lector de Biblia del sitio leen el texto por
+  el BFF del sitio (`GET /api/bible/{versión}/{libro}/{capítulo}`, caché de 1 h), que usa la App Key del
+  servidor. La app vuelve a no tener tráfico fuera del BFF y ya no lleva `EXPO_PUBLIC_YOUVERSION_*`. La
+  regla de "Marcar como leído" no cambia. Versiones: NBLA (por defecto), NVI y LBLA.
+
 Desarrollo: [`phases/1-content/1.13-challenge-participants.md`](./phases/1-content/1.13-challenge-participants.md).

@@ -36,43 +36,45 @@ model Organization {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  siteSettings          SiteSettings?
-  documentSequences     DocumentSequence[]
-  invitations           Invitation[]
-  roles                 Role[]
-  ministries            Ministry[]
-  auditLogs             AuditLog[]
-  mediaFiles            MediaFile[]
-  sites                 Site[]
-  siteApiKeys           SiteApiKey[]
-  contentRevisions      ContentRevision[]
-  editorialSettings     EditorialSettings[]
-  personProfiles        PersonProfile[]
-  visitFaqs             VisitFaq[]
-  simplePages           SimplePage[]
-  posts                 Post[]
-  categories            Category[]
-  ministryCategories    MinistryCategory[]
-  series                Series[]
-  scheduleSets          ScheduleSet[]
-  recurringActivities   RecurringActivity[]
-  scheduleExceptions    ScheduleException[]
-  places                Place[]
-  calendarYears         CalendarYear[]
-  events                Event[]
-  calendarReminders     CalendarReminderSettings[]
-  sermons               Sermon[]
-  sermonSeries          SermonSeries[]
-  platformLinks         PlatformLink[]
-  podcastShows          PodcastShow[]
-  podcastEpisodes       PodcastEpisode[]
-  announcements         Announcement[]
-  challengeEditions     ChallengeEdition[]
-  challengeDevotionals  ChallengeDevotional[]
-  challengeParticipants ChallengeParticipant[]
-  challengeEmailCodes   ChallengeEmailCode[]
-  newsletterSubscribers NewsletterSubscriber[]
-  newsletterIssues      NewsletterIssue[]
+  siteSettings             SiteSettings?
+  documentSequences        DocumentSequence[]
+  invitations              Invitation[]
+  roles                    Role[]
+  ministries               Ministry[]
+  auditLogs                AuditLog[]
+  mediaFiles               MediaFile[]
+  sites                    Site[]
+  siteApiKeys              SiteApiKey[]
+  contentRevisions         ContentRevision[]
+  editorialSettings        EditorialSettings[]
+  personProfiles           PersonProfile[]
+  visitFaqs                VisitFaq[]
+  simplePages              SimplePage[]
+  posts                    Post[]
+  categories               Category[]
+  ministryCategories       MinistryCategory[]
+  series                   Series[]
+  scheduleSets             ScheduleSet[]
+  recurringActivities      RecurringActivity[]
+  scheduleExceptions       ScheduleException[]
+  places                   Place[]
+  calendarYears            CalendarYear[]
+  events                   Event[]
+  calendarReminders        CalendarReminderSettings[]
+  sermons                  Sermon[]
+  sermonSeries             SermonSeries[]
+  platformLinks            PlatformLink[]
+  podcastShows             PodcastShow[]
+  podcastEpisodes          PodcastEpisode[]
+  announcements            Announcement[]
+  challengeEditions        ChallengeEdition[]
+  challengeDevotionals     ChallengeDevotional[]
+  challengeParticipants    ChallengeParticipant[]
+  challengeEmailCodes      ChallengeEmailCode[]
+  challengeQuestions       ChallengeQuestion[]
+  challengeQuestionBatches ChallengeQuestionBatch[]
+  newsletterSubscribers    NewsletterSubscriber[]
+  newsletterIssues         NewsletterIssue[]
 
   @@map("organizations")
 }
@@ -1444,6 +1446,7 @@ model ChallengeEdition {
   version             Int                           @default(1)
   translations        ChallengeEditionTranslation[]
   devotionals         ChallengeDevotional[]
+  questionBatches     ChallengeQuestionBatch[]
   createdAt           DateTime                      @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime                      @updatedAt @db.Timestamptz(3)
 
@@ -1469,20 +1472,123 @@ model ChallengeEditionTranslation {
 /// A devotional of an edition. Its content lives in the snapshots of its ContentRevision
 /// (editorial workflow, `CHALLENGE_DEVOTIONAL`).
 model ChallengeDevotional {
-  id               String              @id @default(uuid(7)) @db.Uuid
-  organizationId   String              @db.Uuid
-  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  editionId        String              @db.Uuid
-  edition          ChallengeEdition    @relation(fields: [editionId], references: [id], onDelete: Restrict)
-  firstLiveAt      DateTime?           @db.Timestamptz(3)
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  organizationId   String                 @db.Uuid
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId        String                 @db.Uuid
+  edition          ChallengeEdition       @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  firstLiveAt      DateTime?              @db.Timestamptz(3)
   /// The Sanity document it was imported from: makes the import idempotent.
   sanityDocumentId String?
-  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
   progress         ChallengeProgress[]
+  quizAttempts     ChallengeQuizAttempt[]
+  questions        ChallengeQuestion[]
 
   @@unique([organizationId, sanityDocumentId])
   @@index([organizationId, editionId])
   @@map("challenge_devotionals")
+}
+
+enum ChallengeQuestionSource {
+  AI
+  AUTHOR
+}
+
+/// PENDING waits for the pastoral review; only APPROVED questions reach participants.
+enum ChallengeQuestionStatus {
+  PENDING
+  APPROVED
+  DISCARDED
+}
+
+/// A question of the bank of a day (plan 1.14): the pastoral reviews what the model writes, and the
+/// quizzes the author wrote migrate here as AUTHOR + APPROVED. The correct answer never leaves the
+/// server for new attempts. `timesServed` / `timesCorrect` measure repetition and difficulty.
+model ChallengeQuestion {
+  id             String                  @id @default(uuid(7)) @db.Uuid
+  organizationId String                  @db.Uuid
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  devotionalId   String                  @db.Uuid
+  devotional     ChallengeDevotional     @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  locale         String
+  /// 1 literal, 2 comprehension, 3 application and inference.
+  level          Int
+  prompt         String
+  options        String[]
+  correctIndex   Int
+  /// With the verse it cites; an author question may lack it.
+  explanation    String?
+  source         ChallengeQuestionSource
+  status         ChallengeQuestionStatus @default(PENDING)
+  /// The model that wrote it; null for an author question.
+  model          String?
+  /// The batch it came from, when it was not generated on the spot.
+  batchId        String?                 @db.Uuid
+  batch          ChallengeQuestionBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  timesServed    Int                     @default(0)
+  timesCorrect   Int                     @default(0)
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                @updatedAt @db.Timestamptz(3)
+
+  @@index([devotionalId, level, status])
+  @@index([batchId])
+  @@map("challenge_questions")
+}
+
+enum ChallengeQuestionBatchStatus {
+  SUBMITTED
+  COMPLETED
+  FAILED
+}
+
+/// A batch of question requests sent to the provider for a whole edition (one request per day and
+/// level). The collector polls it and stores the answers as PENDING questions.
+model ChallengeQuestionBatch {
+  id              String                       @id @default(uuid(7)) @db.Uuid
+  organizationId  String                       @db.Uuid
+  organization    Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId       String                       @db.Uuid
+  edition         ChallengeEdition             @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  /// The provider's own id of the batch (OpenAI `batch_...`, or a fake one in tests).
+  providerBatchId String                       @unique
+  model           String
+  status          ChallengeQuestionBatchStatus @default(SUBMITTED)
+  /// Why it failed, when it did.
+  error           String?
+  createdAt       DateTime                     @default(now()) @db.Timestamptz(3)
+  completedAt     DateTime?                    @db.Timestamptz(3)
+  requests        ChallengeQuestionRequest[]
+  questions       ChallengeQuestion[]
+
+  @@index([organizationId, editionId])
+  @@map("challenge_question_batches")
+}
+
+enum ChallengeQuestionRequestStatus {
+  PENDING
+  COLLECTED
+  FAILED
+}
+
+/// One request of a batch: the questions of a level of a day. `customId` is the line id in the
+/// provider's file, so its answer finds its way back here.
+model ChallengeQuestionRequest {
+  id           String                         @id @default(uuid(7)) @db.Uuid
+  batchId      String                         @db.Uuid
+  batch        ChallengeQuestionBatch         @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  customId     String
+  devotionalId String                         @db.Uuid
+  locale       String
+  level        Int
+  /// How many questions the request asked for.
+  count        Int
+  status       ChallengeQuestionRequestStatus @default(PENDING)
+  error        String?
+
+  @@unique([batchId, customId])
+  @@index([devotionalId, level, status])
+  @@map("challenge_question_requests")
 }
 
 enum ChallengeParticipantClient {
@@ -1509,6 +1615,7 @@ model ChallengeParticipant {
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
   tokens            ChallengeParticipantToken[]
   progress          ChallengeProgress[]
+  quizAttempts      ChallengeQuizAttempt[]
   pushSubscriptions ChallengePushSubscription[]
 
   @@index([organizationId, lastSeenAt])
@@ -1540,6 +1647,49 @@ model ChallengeProgress {
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
   @@map("challenge_progress")
+}
+
+/// One graded quiz of a participant on one day (plan 1.14). The server grades it: the questions are
+/// frozen here when it starts (the correct answers never reach the device) and a participant has a
+/// single attempt per day. Points are stored doubled (`points` 15 = 7.5) because a leave costs 7.5.
+model ChallengeQuizAttempt {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  participantId String               @db.Uuid
+  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  devotionalId  String               @db.Uuid
+  devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  /// The language the questions were served in.
+  locale        String
+  /// The difficulty level assigned to the participant when it started (adaptive, 1 to 3). The
+  /// questions can come from the neighbouring level when the bank is thin; each carries its own.
+  level         Int                  @default(1)
+  /// The bank questions assigned, in order (empty when the day fell back to the author's quiz or
+  /// for an attempt from before the bank). Serve and hit counters hang from them.
+  questionIds   String[]             @default([]) @db.Uuid
+  /// The questions as served, with `correctIndex` and `explanation`: [{ id?, level?, prompt, options, correctIndex, explanation? }].
+  questions     Json
+  startedAt     DateTime             @db.Timestamptz(3)
+  /// When the time limit ends; an answer sent after it is graded but flagged.
+  expiresAt     DateTime             @db.Timestamptz(3)
+  submittedAt   DateTime?            @db.Timestamptz(3)
+  /// The option picked for each question (null = left blank); set on submit.
+  answers       Json?
+  correctCount  Int                  @default(0)
+  /// What the correct answers are worth together (each by its question's level); null for an
+  /// attempt graded before levels, whose hits are all worth the attempt's level.
+  correctPoints Int?
+  /// When the participant left the quiz (each one costs the penalty).
+  leaves        DateTime[]           @db.Timestamptz(3)
+  /// Doubled: what the leaves took off.
+  penaltyPoints Int                  @default(0)
+  /// Doubled: the quiz's points once graded, never below 0.
+  points        Int                  @default(0)
+  /// Why the attempt looks irregular, for the CRM to review; null when it does not.
+  flagReason    String?
+
+  @@unique([participantId, devotionalId])
+  @@index([devotionalId])
+  @@map("challenge_quiz_attempts")
 }
 
 /// A browser's Web Push subscription (D-64). The endpoint is opaque and carries no personal data.
@@ -1574,4 +1724,21 @@ model ChallengeEmailCode {
 
   @@index([organizationId, email])
   @@map("challenge_email_codes")
+}
+
+// ─── Bible text ──────────────────────────────────────────────────────────────
+
+/// One verse of a Bible translation (plan 1.14). Global reference data, not tenant data: no
+/// organizationId, loaded once by the importer (apps/api import:bible). `book` is the OSIS code
+/// the sermon passages already use ("John", "1Cor"); `version` is the translation ("RV1909").
+model BibleVerse {
+  id      String @id @default(uuid(7)) @db.Uuid
+  version String
+  book    String
+  chapter Int
+  verse   Int
+  text    String
+
+  @@unique([version, book, chapter, verse])
+  @@map("bible_verses")
 }

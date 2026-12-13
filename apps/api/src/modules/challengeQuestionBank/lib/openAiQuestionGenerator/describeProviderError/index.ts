@@ -1,0 +1,1 @@
+export { describeProviderError } from "./describeProviderError";

@@ -1,0 +1,120 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { cn } from '@ancla/utils';
+import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+import {
+  formatLongDay,
+  formatWeekdayDay,
+  formatWeekdayInitial,
+} from 'src/utils/formatDate';
+import ComingSoon from './components/ComingSoon';
+import PendingRow from './components/PendingRow';
+import StatsCard from './components/StatsCard';
+import TodayCard from './components/TodayCard';
+import TodayHeader from './components/TodayHeader';
+import WeekStrip from './components/WeekStrip';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale);
+const { edition, devotionals, timezone } = challenge;
+const days = challengeDays(devotionals);
+const current = devotionals.find(
+  (item) => item.day === days.latestAvailableDay
+);
+const week = challengeWeekOf(Math.max(days.latestAvailableDay, 1));
+const weekDays = devotionals
+  .filter((item) => challengeWeekOf(item.day) === week)
+  .map((item) => ({
+    day: item.day,
+    slug: item.state === 'published' ? item.slug : null,
+    initial: formatWeekdayInitial(item.publishAt, locale, timezone),
+  }));
+const earlier = devotionals.filter(
+  (item) =>
+    item.state === 'published' &&
+    item.slug !== null &&
+    item.day < days.latestAvailableDay
+);
+const dateLine = current
+  ? `${formatLongDay(current.publishAt, locale, timezone)} · ${interpolate(messages.today.thisWeek, { week })}`
+  : null;
+const title =
+  days.latestAvailableDay > 0
+    ? interpolate(messages.today.dayOf, {
+        day: days.latestAvailableDay,
+        total: days.totalDays,
+      })
+    : (edition?.title ?? messages.title);
+const scriptMessages = {
+  streakDays: messages.today.streakDays,
+  streakDaysOne: messages.today.streakDaysOne,
+  positionValue: messages.today.positionValue,
+};
+
+const todayPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  main: cn('flex flex-col gap-7 px-4 pt-7'),
+  section: cn('flex flex-col gap-3'),
+  heading: cn('text-xl font-extrabold'),
+  pendingList: cn('flex flex-col gap-2.5'),
+} satisfies Record<string, unknown>;
+---
+
+{
+  edition ? (
+    <div
+      class={todayPage.container}
+      data-latest-day={days.latestAvailableDay}
+      data-locale={locale}
+      data-messages={JSON.stringify(scriptMessages)}
+      data-today-page
+      data-total-days={days.totalDays}
+    >
+      <TodayHeader dateLine={dateLine} locale={locale} title={title} />
+      <StatsCard locale={locale} />
+      <div class={todayPage.main}>
+        {current && (
+          <section aria-labelledby="today-reading" class={todayPage.section}>
+            <h2 class={todayPage.heading} id="today-reading">{messages.today.todayReading}</h2>
+            <TodayCard devotional={current} locale={locale} />
+          </section>
+        )}
+        {weekDays.length > 0 && <WeekStrip days={weekDays} locale={locale} />}
+        {earlier.length > 0 && (
+          <section aria-labelledby="today-pending" class={todayPage.section} data-pending-section hidden>
+            <h2 class={todayPage.heading} id="today-pending">{messages.today.pending}</h2>
+            <ul class={todayPage.pendingList}>
+              {earlier.map((devotional) => (
+                <PendingRow
+                  date={formatWeekdayDay(devotional.publishAt, locale, timezone)}
+                  day={devotional.day}
+                  locale={locale}
+                  slug={devotional.slug as string}
+                  title={devotional.title}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  ) : (
+    <ComingSoon churchUrl={challenge.church.url || CHURCH_URL_FALLBACK} locale={locale} />
+  )
+}
+
+<script>
+  import { initTodayPage } from './scripts/todayPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-today-page]')) {
+    initTodayPage(root);
+  }
+</script>

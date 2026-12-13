@@ -17,6 +17,7 @@ const PARTICIPANT_TOKEN_HEADER = 'x-participant-token';
 const CLIENT_HEADER = 'x-desafio-client';
 const APP_CLIENT = 'android';
 const CLIENT_IP_HEADER = 'x-challenge-client-ip';
+const GOOGLE_TOKEN_INVALID_CODE = 'google_token_invalid';
 
 interface UpstreamConfig {
   baseUrl: string;
@@ -161,6 +162,18 @@ async function createParticipant(
   return token;
 }
 
+/**
+ * A bad Google ID token is also a 401, but the participant is fine: replacing it with a new
+ * anonymous one would lose the visitor's progress.
+ */
+async function isRejectedGoogleToken(response: Response): Promise<boolean> {
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: string } | null;
+  return body?.code === GOOGLE_TOKEN_INVALID_CODE;
+}
+
 async function passThrough(response: Response): Promise<Response> {
   const body = response.status === 204 ? null : await response.text();
   return new Response(body, {
@@ -224,7 +237,11 @@ async function forward(
     token: route.access === 'none' ? undefined : token,
   });
   // The participant was erased (by the CRM or another device): start a new anonymous one.
-  if (response.status === 401 && route.access === 'create') {
+  if (
+    response.status === 401 &&
+    route.access === 'create' &&
+    !(await isRejectedGoogleToken(response))
+  ) {
     const created = await createParticipant(config, input, handout);
     if (created instanceof Response) return created;
     response = await callUpstream(config, { ...call, token: created });

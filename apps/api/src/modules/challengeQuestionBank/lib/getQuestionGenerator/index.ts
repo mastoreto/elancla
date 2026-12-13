@@ -1,0 +1,1 @@
+export { getQuestionGenerator } from "./getQuestionGenerator";

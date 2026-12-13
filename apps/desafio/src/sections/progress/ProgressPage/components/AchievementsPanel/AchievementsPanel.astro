@@ -1,0 +1,147 @@
+---
+import type { PublicChallengeEdition } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+import { getMessages, type Locale } from 'src/i18n';
+import {
+  achievementLabel,
+  editionAchievements,
+} from 'src/utils/achievementLabels';
+import { achievementMedal } from '../../utils/achievementMedals';
+
+interface Props {
+  totalDays: number;
+  badge: PublicChallengeEdition['badge'];
+  locale: Locale;
+}
+
+const { totalDays, badge, locale } = Astro.props;
+const messages = getMessages(locale);
+const { participant, progress: text } = messages;
+const achievements = editionAchievements(totalDays).map((id) => ({
+  id,
+  label: achievementLabel(id, participant),
+  ...achievementMedal(id),
+}));
+
+const achievementsPanel = {
+  container: cn('flex flex-col gap-6'),
+  badge: cn(
+    'flex items-center gap-[18px] rounded-[28px] bg-challenge-ink p-[22px] text-challenge-paper'
+  ),
+  badgeMedal: cn(
+    'group flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full',
+    'border-[3px] border-dashed border-challenge-paper/50',
+    'data-[earned=true]:border-solid data-[earned=true]:border-challenge-sun data-[earned=true]:bg-challenge-sun'
+  ),
+  badgeLock: cn('flex group-data-[earned=true]:hidden'),
+  badgeEarned: cn(
+    'hidden size-full items-center justify-center group-data-[earned=true]:flex'
+  ),
+  badgeImage: cn('size-full object-cover'),
+  badgeText: cn('flex flex-1 flex-col gap-2'),
+  badgeTitle: cn('text-lg font-extrabold'),
+  badgeNote: cn('text-sm leading-[1.45] text-challenge-paper/85'),
+  badgeTrack: cn('h-2 overflow-hidden rounded-full bg-challenge-paper/18'),
+  badgeFill: cn('block h-full w-0 rounded-full bg-challenge-sun'),
+  section: cn('flex flex-col gap-3'),
+  heading: cn('text-xl font-extrabold'),
+  earnedGrid: cn('grid grid-cols-2 gap-2.5'),
+  earned: cn(
+    'flex flex-col items-center gap-2.5 rounded-3xl bg-white px-3.5 py-4 text-center',
+    'shadow-[0_4px_12px_rgba(31,42,48,0.06)]'
+  ),
+  medal: cn(
+    'flex size-16 items-center justify-center rounded-full border-[3px] border-challenge-ink',
+    'shadow-[0_4px_0_rgba(31,42,48,0.18)]'
+  ),
+  medalTone: {
+    sky: cn('bg-challenge-sky'),
+    sun: cn('bg-challenge-sun'),
+    ember: cn('bg-challenge-ember'),
+  },
+  earnedLabel: cn('text-[15px] leading-tight font-extrabold'),
+  earnedWhen: cn('text-xs font-bold text-challenge-bark'),
+  none: cn('font-semibold text-challenge-bark'),
+  next: cn('flex flex-col gap-2.5'),
+  nextRow: cn(
+    'flex items-center gap-3.5 rounded-[22px] border-2 border-challenge-ink/10 px-3.5 py-3'
+  ),
+  nextIcon: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-full bg-challenge-ink/6'
+  ),
+  nextText: cn('flex flex-1 flex-col gap-1.5'),
+  nextHead: cn('flex justify-between gap-2 text-[15px] font-bold'),
+  nextCount: cn('shrink-0 text-[13px] text-challenge-bark'),
+  track: cn('h-2 overflow-hidden rounded-full bg-challenge-ink/8'),
+  fill: cn('block h-full w-0 rounded-full bg-challenge-sun'),
+} satisfies Record<string, unknown>;
+---
+
+<section
+  aria-label={text.achievements}
+  class={achievementsPanel.container}
+  data-progress-panel="achievements"
+  hidden
+  id="progress-achievements"
+  role="tabpanel"
+>
+  <section aria-labelledby="progress-badge" class={achievementsPanel.badge}>
+    <div class={achievementsPanel.badgeMedal} data-badge-medal data-earned="false">
+      <span class={achievementsPanel.badgeLock}>
+        <Icon name="lock" size={40} stroke={ICON_COLOR.sun} />
+      </span>
+      <span class={achievementsPanel.badgeEarned}>
+        {
+          badge ? (
+            <ResponsiveImage alt={badge.name} class={achievementsPanel.badgeImage} image={badge.image} sizes="96px" />
+          ) : (
+            <Icon name="star" size={44} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+          )
+        }
+      </span>
+    </div>
+    <div class={achievementsPanel.badgeText}>
+      <h2 class={achievementsPanel.badgeTitle} id="progress-badge">{badge?.name ?? participant.badgeTitle}</h2>
+      <p class={achievementsPanel.badgeNote} data-badge-note>{participant.badgeLocked}</p>
+      <span class={achievementsPanel.badgeTrack}><span class={achievementsPanel.badgeFill} data-badge-bar /></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="progress-earned" class={achievementsPanel.section}>
+    <h2 class={achievementsPanel.heading} id="progress-earned">{text.earned}</h2>
+    <ul class={achievementsPanel.earnedGrid}>
+      {achievements.map(({ id, label, icon, tone }) => (
+        <li class={achievementsPanel.earned} data-achievement={id} data-earned="false" data-testid="my-challenge-achievement" hidden>
+          <span class={cn(achievementsPanel.medal, achievementsPanel.medalTone[tone])}>
+            <Icon name={icon} size={28} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+          </span>
+          <span class={achievementsPanel.earnedLabel}>{label}</span>
+          <span class={achievementsPanel.earnedWhen} data-achievement-when></span>
+        </li>
+      ))}
+    </ul>
+    <p class={achievementsPanel.none} data-achievements-none>{text.noneYet}</p>
+  </section>
+
+  <section aria-labelledby="progress-next" class={achievementsPanel.section} data-achievements-next>
+    <h2 class={achievementsPanel.heading} id="progress-next">{text.upcoming}</h2>
+    <ul class={achievementsPanel.next}>
+      {achievements.map(({ id, label, icon }) => (
+        <li class={achievementsPanel.nextRow} data-achievement-next={id}>
+          <span class={achievementsPanel.nextIcon}>
+            <Icon name={icon} size={22} stroke={ICON_COLOR.bark} strokeWidth={2.2} />
+          </span>
+          <span class={achievementsPanel.nextText}>
+            <span class={achievementsPanel.nextHead}>
+              <span>{label}</span>
+              <span class={achievementsPanel.nextCount} data-achievement-count></span>
+            </span>
+            <span class={achievementsPanel.track}><span class={achievementsPanel.fill} data-achievement-bar /></span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</section>

@@ -2,7 +2,7 @@
 import { getChallenge } from '@ancla/content';
 import { devotionalPath, getMessages, locales, localizePath } from 'src/i18n';
 import Layout from 'src/layouts/Layout';
-import HomePage from 'src/sections/home/HomePage';
+import TodayPage from 'src/sections/today/TodayPage';
 import { buildHomeJsonLd } from 'src/utils/buildJsonLd';
 import { resolvePageLocale } from 'src/utils/resolvePageLocale';
 
@@ -20,6 +20,7 @@ const languageLinks = Object.fromEntries(
 
 <Layout
   church={challenge.church}
+  current="today"
   description={edition?.seoDescription ?? edition?.description ?? messages.description}
   jsonLd={
     edition
@@ -36,5 +37,5 @@ const languageLinks = Object.fromEntries(
   path={localizePath('/', locale)}
   title={edition ? `${edition.title} ${edition.year}` : messages.title}
 >
-  <HomePage challenge={challenge} locale={locale} />
+  <TodayPage challenge={challenge} locale={locale} />
 </Layout>

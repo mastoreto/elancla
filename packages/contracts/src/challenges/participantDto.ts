@@ -19,6 +19,9 @@ export const CHALLENGE_CLIENT_IP_HEADER = "x-challenge-client-ip";
 export const PARTICIPANT_CLIENTS = ["web", "android"] as const;
 export type ParticipantClient = (typeof PARTICIPANT_CLIENTS)[number];
 
+// A Google ID token is a JWT of about 1 KB; this leaves room without accepting arbitrary blobs.
+const GOOGLE_ID_TOKEN_MAX_LENGTH = 4096;
+
 const locale = z.string().regex(PUBLIC_LOCALE_PATTERN);
 const displayName = z
   .string()
@@ -95,3 +98,13 @@ export const verifyEmailCodeBody = z.strictObject({
   code: z.string().regex(new RegExp(`^\\d{${PARTICIPANT_EMAIL_CODE_LENGTH}}$`)),
 });
 export type VerifyEmailCodeBody = z.infer<typeof verifyEmailCodeBody>;
+
+/**
+ * `POST participants/google`: the ID token Google issued to this device. It does what a verified
+ * email code does, with the email the token proves. `name` is a fallback for tokens without one.
+ */
+export const googleSignInBody = z.strictObject({
+  idToken: z.string().min(1).max(GOOGLE_ID_TOKEN_MAX_LENGTH),
+  name: displayName.optional(),
+});
+export type GoogleSignInBody = z.infer<typeof googleSignInBody>;

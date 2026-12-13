@@ -14,6 +14,8 @@ const TABLES_WITHOUT_TENANT = new Set([
   "verifications",
   "two_factors",
   "rate_limits",
+  // Global reference data (the RV1909 text), shared by every church.
+  "bible_verses",
   // Children reach the tenant through their parent row.
   "site_settings_translations",
   "person_profile_translations",
@@ -27,6 +29,9 @@ const TABLES_WITHOUT_TENANT = new Set([
   // Reached through their participant (D-62), which carries the church.
   "challenge_participant_tokens",
   "challenge_progress",
+  "challenge_quiz_attempts",
+  // Requests of a question batch, reached through their batch.
+  "challenge_question_requests",
   "challenge_push_subscriptions",
   "sermon_series_translations",
   "podcast_show_translations",

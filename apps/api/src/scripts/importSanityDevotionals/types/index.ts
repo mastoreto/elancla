@@ -31,6 +31,8 @@ export interface DevotionalImportOptions {
   project: string;
   dataset: string;
   dryRun: boolean;
+  /** Imports text only: no cover, no body figures and no author photos (no bucket needed). */
+  skipImages?: boolean;
   /** Injectable for tests. */
   fetch?: typeof globalThis.fetch;
 }

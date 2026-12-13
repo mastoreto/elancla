@@ -1,11 +1,8 @@
 import type { Locale } from '../utils/pickLocale';
-import en from './en/teaser.json';
-import es from './es/teaser.json';
-import pt from './pt/teaser.json';
+import en from './en/app.json';
+import es from './es/app.json';
+import pt from './pt/app.json';
 
-export type TeaserMessages = typeof es;
+export type AppMessages = typeof es;
 
-export const teaserMessages = { es, en, pt } satisfies Record<
-  Locale,
-  TeaserMessages
->;
+export const appMessages = { es, en, pt } satisfies Record<Locale, AppMessages>;

@@ -1,0 +1,1 @@
+export { toLegacyQuizResult } from "./toLegacyQuizResult";

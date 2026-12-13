@@ -1,0 +1,145 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import SettingsLink from 'src/components/SettingsLink';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+import WeekBlock from './components/WeekBlock';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const FILTERS = ['all', 'pending', 'quiz'] as const;
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.readingsIndex;
+const { devotionals, timezone } = challenge;
+const days = challengeDays(devotionals);
+const weeks = [
+  ...new Set(devotionals.map((item) => challengeWeekOf(item.day))),
+].sort((a, b) => a - b);
+const filterLabels = {
+  all: text.filterAll,
+  pending: text.filterPending,
+  quiz: text.filterQuiz,
+};
+const scriptMessages = {
+  progress: text.progress,
+  percent: text.percent,
+  weekMeta: text.weekMeta,
+  weekCompleteMeta: text.weekCompleteMeta,
+  quizzesCount: text.quizzesCount,
+  quizzesCountOne: text.quizzesCountOne,
+  badgeToday: text.badgeToday,
+  badgeRead: messages.today.dayRead,
+  badgeQuizDone: text.badgeQuizDone,
+  badgeQuizPending: text.badgeQuizPending,
+  badgeMissed: text.badgeMissed,
+};
+
+const readingsPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn('flex flex-col gap-4 px-4 pt-5 pb-2'),
+  top: cn('flex items-center justify-between'),
+  title: cn('font-woodland text-[32px] leading-none'),
+  progress: cn('flex flex-col gap-2'),
+  progressText: cn('flex justify-between text-sm font-bold'),
+  percent: cn('text-challenge-bark'),
+  track: cn('h-2.5 overflow-hidden rounded-full bg-challenge-ink/10'),
+  fill: cn(
+    'h-full w-0 rounded-full bg-challenge-sky motion-safe:transition-[width]'
+  ),
+  search: cn(
+    'flex h-12 items-center gap-2.5 rounded-full bg-white px-4 shadow-[0_2px_8px_rgba(31,42,48,0.08)]',
+    'focus-within:outline-2 focus-within:outline-challenge-ink'
+  ),
+  searchInput: cn(
+    'min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-challenge-bark/80'
+  ),
+  filters: cn('flex gap-2 overflow-x-auto'),
+  filter: cn(
+    'h-[38px] shrink-0 rounded-full border-[1.5px] border-challenge-ink/20 px-4 text-sm font-bold',
+    'aria-pressed:border-challenge-ink aria-pressed:bg-challenge-ink aria-pressed:text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  weeks: cn('flex flex-col gap-[22px] px-4 pt-3'),
+  empty: cn('text-center font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={readingsPage.container}
+  data-latest-day={days.latestAvailableDay}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-readings-page
+  data-total-days={days.totalDays}
+>
+  <header class={readingsPage.header}>
+    <div class={readingsPage.top}>
+      <h1 class={readingsPage.title}>{messages.nav.readings}</h1>
+      <SettingsLink locale={locale} />
+    </div>
+    <div class={readingsPage.progress}>
+      <p class={readingsPage.progressText}>
+        <span data-readings-progress data-testid="readings-progress">
+          {interpolate(text.progress, { read: 0, total: days.totalDays })}
+        </span>
+        <span class={readingsPage.percent} data-readings-percent>{interpolate(text.percent, { percent: 0 })}</span>
+      </p>
+      <div
+        aria-label={text.progressLabel}
+        aria-valuemax={days.totalDays}
+        aria-valuemin="0"
+        aria-valuenow="0"
+        class={readingsPage.track}
+        data-readings-meter
+        role="progressbar"
+      >
+        <div class={readingsPage.fill} data-readings-bar></div>
+      </div>
+    </div>
+    <label class={readingsPage.search}>
+      <Icon name="search" size={18} stroke={ICON_COLOR.bark} strokeWidth={2.2} />
+      <span class="sr-only">{text.search}</span>
+      <input class={readingsPage.searchInput} data-readings-search placeholder={text.search} type="search" />
+    </label>
+    <div aria-label={text.filterLabel} class={readingsPage.filters} role="group">
+      {
+        FILTERS.map((filter) => (
+          <button aria-pressed={filter === 'all' ? 'true' : 'false'} class={readingsPage.filter} data-filter={filter} type="button">
+            {filterLabels[filter]}
+            {filter === 'pending' && <span data-filter-count />}
+          </button>
+        ))
+      }
+    </div>
+  </header>
+  <div class={readingsPage.weeks}>
+    <p class={readingsPage.empty} data-readings-empty hidden>{text.empty}</p>
+    {
+      weeks.map((week) => (
+        <WeekBlock
+          devotionals={devotionals.filter((item) => challengeWeekOf(item.day) === week)}
+          latestDay={days.latestAvailableDay}
+          locale={locale}
+          timezone={timezone}
+          week={week}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { initReadingsPage } from './scripts/readingsPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-readings-page]')) {
+    initReadingsPage(root);
+  }
+</script>

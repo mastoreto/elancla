@@ -1,0 +1,62 @@
+---
+import type { BibleVersion } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  /** "Mateo 11". */
+  reference: string;
+  version: BibleVersion;
+  pickerHref: string;
+  searchHref: string;
+  locale: Locale;
+}
+
+const { reference, version, pickerHref, searchHref, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.bible;
+
+const readerHeader = {
+  container: cn(
+    'sticky top-0 z-20 bg-challenge-paper shadow-[0_1px_0_rgba(31,42,48,0.08)]'
+  ),
+  row: cn('mx-auto flex max-w-xl items-center gap-2 px-3 py-2.5'),
+  passage: cn(
+    'flex h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-challenge-sky',
+    'text-base font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  passageText: cn('truncate'),
+  pill: cn(
+    'flex h-[46px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-challenge-ink/18 bg-white',
+    'text-[13px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  version: cn('px-3'),
+  round: cn('w-[46px] text-[15px]'),
+} satisfies Record<string, unknown>;
+---
+
+<header class={readerHeader.container}>
+  <div class={readerHeader.row}>
+    <a aria-label={`${text.choosePassage}: ${reference}`} class={readerHeader.passage} href={pickerHref}>
+      <Icon name="book" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+      <span class={readerHeader.passageText}>{reference}</span>
+      <Icon name="chevronDown" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+    </a>
+    <button
+      aria-haspopup="dialog"
+      aria-label={text.changeVersion}
+      class={cn(readerHeader.pill, readerHeader.version)}
+      data-version-open
+      type="button"
+    >
+      <span data-version-label>{version}</span>
+    </button>
+    <a aria-label={text.search} class={cn(readerHeader.pill, readerHeader.round)} href={searchHref}>
+      <Icon name="search" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <button aria-label={messages.reader.textSize} class={cn(readerHeader.pill, readerHeader.round)} data-text-size type="button">
+      Aa
+    </button>
+  </div>
+</header>

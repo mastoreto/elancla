@@ -1,0 +1,115 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import {
+  challengeWeekOf,
+  challengeWeeksIn,
+} from '@ancla/contracts/challenges/challengeWeek';
+import { cn } from '@ancla/utils';
+import SettingsLink from 'src/components/SettingsLink';
+import { getMessages, type Locale } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+import AchievementsPanel from './components/AchievementsPanel';
+import StatsPanel from './components/StatsPanel';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const TABS = ['stats', 'achievements'] as const;
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale);
+const { participant, progress: text } = messages;
+const { devotionals, edition } = challenge;
+const days = challengeDays(devotionals);
+const weeks = Array.from(
+  { length: challengeWeeksIn(days.totalDays) },
+  (_, index) => ({
+    week: index + 1,
+    days: devotionals
+      .filter((item) => challengeWeekOf(item.day) === index + 1)
+      .map((item) => item.day),
+  })
+);
+const articleDays = devotionals
+  .filter((item) => item.kind === 'article')
+  .map((item) => item.day);
+const tabLabels = { stats: text.stats, achievements: text.achievements };
+const scriptMessages = {
+  daysCount: participant.daysCount,
+  daysCountOne: participant.daysCountOne,
+  countValue: text.countValue,
+  bestStreak: text.bestStreak,
+  earnedCount: text.earnedCount,
+  earnedOn: text.earnedOn,
+  badgeLocked: participant.badgeLocked,
+  badgeToGo: text.badgeToGo,
+  badgeEarned: participant.badgeEarned,
+};
+
+const progressPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn('flex items-center justify-between px-4 pt-5 pb-1'),
+  titles: cn('flex flex-col gap-1'),
+  title: cn('font-woodland text-[32px] leading-none'),
+  subtitle: cn('text-sm font-bold text-challenge-bark'),
+  tabs: cn('mx-4 mt-3.5 flex gap-1 rounded-full bg-challenge-ink/8 p-1'),
+  tab: cn(
+    'flex h-10 flex-1 items-center justify-center rounded-full text-sm font-extrabold',
+    'aria-selected:bg-challenge-ink aria-selected:text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  main: cn('px-4 pt-4'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={progressPage.container}
+  data-article-days={JSON.stringify(articleDays)}
+  data-latest-day={days.latestAvailableDay}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-progress-page
+  data-total-days={days.totalDays}
+>
+  <header class={progressPage.header}>
+    <div class={progressPage.titles}>
+      <h1 class={progressPage.title}>
+        <span data-progress-title="stats">{text.statsTitle}</span>
+        <span data-progress-title="achievements" hidden>{text.achievements}</span>
+      </h1>
+      <span class={progressPage.subtitle} data-progress-title="achievements" data-earned-count hidden></span>
+    </div>
+    <SettingsLink locale={locale} />
+  </header>
+  <div aria-label={messages.nav.progress} class={progressPage.tabs} role="tablist">
+    {
+      TABS.map((tab) => (
+        <button
+          aria-controls={`progress-${tab}`}
+          aria-selected={tab === 'stats'}
+          class={progressPage.tab}
+          data-progress-tab={tab}
+          role="tab"
+          tabindex={tab === 'stats' ? 0 : -1}
+          type="button"
+        >
+          {tabLabels[tab]}
+        </button>
+      ))
+    }
+  </div>
+  <div class={progressPage.main}>
+    <StatsPanel locale={locale} totalDays={days.totalDays} weeks={weeks} />
+    <AchievementsPanel badge={edition?.badge ?? null} locale={locale} totalDays={days.totalDays} />
+  </div>
+</div>
+
+<script>
+  import { initProgressPage } from './scripts/progressPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-progress-page]')) {
+    initProgressPage(root);
+  }
+</script>

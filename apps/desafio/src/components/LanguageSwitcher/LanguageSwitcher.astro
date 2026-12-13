@@ -7,9 +7,11 @@ interface Props {
   /** The address of this page in each language. */
   links: Partial<Record<Locale, string>>;
   label: string;
+  /** `dark` on the ink footer. */
+  tone?: 'light' | 'dark';
 }
 
-const { current, links, label } = Astro.props;
+const { current, links, label, tone = 'light' } = Astro.props;
 
 const languageSwitcher = {
   list: cn('flex items-center gap-1 text-xs font-bold uppercase'),
@@ -17,8 +19,11 @@ const languageSwitcher = {
     'rounded-full px-2.5 py-1 transition-colors',
     'hover:bg-challenge-sun/40 focus-visible:outline-2 focus-visible:outline-challenge-ember'
   ),
-  current: cn('bg-challenge-ink text-challenge-paper'),
-};
+  current: {
+    light: cn('bg-challenge-ink text-challenge-paper'),
+    dark: cn('bg-challenge-paper text-challenge-ink'),
+  },
+} satisfies Record<string, unknown>;
 ---
 
 <nav aria-label={label}>
@@ -31,7 +36,7 @@ const languageSwitcher = {
           <li>
             <a
               aria-current={locale === current ? 'true' : undefined}
-              class={cn(languageSwitcher.link, locale === current && languageSwitcher.current)}
+              class={cn(languageSwitcher.link, locale === current && languageSwitcher.current[tone])}
               href={href}
               hreflang={locale}
             >

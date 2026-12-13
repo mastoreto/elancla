@@ -1,0 +1,121 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import { READING_POINTS } from '@ancla/contracts/challenges/challengeScore';
+import {
+  formatCountdown,
+  QUIZ_TIME_LIMIT_SECONDS,
+} from '@ancla/contracts/challenges/quizFairPlay';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import QuizGate from './components/QuizGate';
+import QuizQuestion from './components/QuizQuestion';
+import QuizResult from './components/QuizResult';
+
+interface Props {
+  devotional: PublicDevotional;
+  /** Where the close button leads: the reading, or the readings index for a quiz day. */
+  closeHref: string;
+  locale: Locale;
+}
+
+const { devotional, closeHref, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.quiz;
+const isQuizDay = devotional.kind === 'quiz';
+const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
+// What the script writes; the rest of the copy is already in the markup.
+const scriptMessages = {
+  questionOf: text.questionOf,
+  questionMeta: text.questionMeta,
+  nextQuestion: text.nextQuestion,
+  submit: text.submit,
+  submitting: text.submitting,
+  start: text.start,
+  resume: text.resume,
+  starting: text.starting,
+  leftWarning: text.leftWarning,
+  loadError: text.loadError,
+  sendError: text.sendError,
+  unavailable: text.unavailable,
+  score: messages.participant.quizScore,
+  resultGood: text.resultGood,
+  resultDone: text.resultDone,
+  rightAnswers: text.rightAnswers,
+  rightAnswersOne: text.rightAnswersOne,
+  penalty: text.penalty,
+  reviewWrong: text.reviewWrong,
+  reviewBlank: text.reviewBlank,
+};
+
+const quizPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn(
+    'flex flex-col gap-3.5 rounded-b-[36px] bg-challenge-sky px-3 pt-3 pb-24',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-center justify-between'),
+  close: cn(
+    'flex size-11 items-center justify-center rounded-full bg-challenge-paper/55',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  counter: cn('text-[15px] font-extrabold'),
+  timer: cn(
+    'inline-flex h-8 items-center rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold tabular-nums',
+    'data-[low=true]:bg-challenge-ember'
+  ),
+  segments: cn('grid gap-1.5 px-1'),
+  segment: cn(
+    'h-2 rounded-full bg-challenge-ink/18 data-[reached=true]:bg-challenge-ink'
+  ),
+  main: cn('relative mx-4 -mt-[76px] flex flex-col gap-5'),
+  leftWarning: cn(
+    'rounded-[20px] bg-challenge-ember px-4 py-3 text-[15px] leading-[1.45] font-bold',
+    'shadow-[0_8px_20px_rgba(31,42,48,0.12)]'
+  ),
+  error: cn('text-center text-sm font-semibold text-challenge-ember'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={quizPage.container}
+  data-day={devotional.day}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-quiz-page
+  data-reading-points={isQuizDay ? 0 : READING_POINTS}
+  data-testid="devotional-quiz"
+>
+  <h1 class="sr-only">{devotional.title}</h1>
+  <QuizGate closeHref={closeHref} context={context} linked={isQuizDay ? devotional.linkedDevotional : null} locale={locale} />
+  <div data-quiz-steps hidden>
+    <header class={quizPage.header}>
+      <div class={quizPage.top}>
+        <a aria-label={text.close} class={quizPage.close} href={closeHref}>
+          <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+        </a>
+        <span class={quizPage.counter} data-quiz-counter></span>
+        <span aria-label={text.timeLeft} class={quizPage.timer} data-quiz-timer role="timer">
+          {formatCountdown(QUIZ_TIME_LIMIT_SECONDS)}
+        </span>
+      </div>
+      <div aria-hidden="true" class={quizPage.segments} data-quiz-segments></div>
+      <template data-quiz-segment-template><span class={quizPage.segment} data-reached="false"></span></template>
+    </header>
+    <div class={quizPage.main}>
+      <p class={quizPage.leftWarning} data-quiz-left-warning data-testid="devotional-quiz-left-warning" hidden role="alert"></p>
+      <div data-quiz-questions></div>
+      <p class={quizPage.error} data-quiz-send-error hidden role="alert"></p>
+    </div>
+    <QuizQuestion context={context} locale={locale} />
+  </div>
+  <QuizResult closeHref={closeHref} countsReading={!isQuizDay} day={devotional.day} locale={locale} />
+</div>
+
+<script>
+  import { initQuizPage } from './scripts/quizPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quiz-page]')) {
+    initQuizPage(root);
+  }
+</script>

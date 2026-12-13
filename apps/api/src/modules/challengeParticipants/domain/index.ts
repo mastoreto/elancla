@@ -1,3 +1,19 @@
+export {
+  ADAPTIVE_LOWER_AT,
+  ADAPTIVE_MIN_ANSWERS,
+  ADAPTIVE_RAISE_AT,
+  ADAPTIVE_WINDOW,
+  FIRST_LEVEL,
+  type GradedAttemptHistory,
+  LAST_LEVEL,
+  levelFromHistory,
+  nextAdaptiveLevel,
+} from "./adaptiveLevel";
+export {
+  type AssignableQuestion,
+  assignQuestions,
+  type RandomSource,
+} from "./assignQuestions";
 export { clampReadAt } from "./clampReadAt";
 export {
   EMAIL_CODE_MAX_ACTIVE,
@@ -9,23 +25,57 @@ export {
 } from "./emailCode";
 export {
   DayNotAvailableError,
+  GoogleTokenInvalidError,
+  GoogleUnavailableError,
   InvalidEmailCodeError,
   PushUnavailableError,
+  QuizAttemptClosedError,
+  QuizAttemptNotFoundError,
+  QuizNotAvailableError,
 } from "./errors";
+export {
+  flagQuizAttempt,
+  QUIZ_FLAG_MIN_SECONDS,
+  QUIZ_FLAG_NEAR_FULL_RATIO,
+  QUIZ_SUBMIT_GRACE_SECONDS,
+  type QuizFlagReason,
+} from "./flagQuizAttempt";
+export {
+  correctQuestionIds,
+  countCorrectAnswers,
+  findInvalidAnswer,
+  type GradedQuiz,
+  gradeQuizAttempt,
+  parseStoredAnswers,
+  parseStoredQuestions,
+  type QuizAnswers,
+  type StoredQuizQuestion,
+  sumCorrectPoints,
+  toQuizResult,
+  toServedQuestions,
+} from "./gradeQuizAttempt";
 export { hourIn, isReminderDue } from "./isReminderDue";
 export {
   hashParticipantToken,
   issueParticipantToken,
 } from "./participantToken";
 export {
+  type AttemptQuestions,
+  pickAttemptQuestions,
+} from "./pickAttemptQuestions";
+export { addQuizLeave, QUIZ_MAX_LEAVES } from "./quizLeaves";
+export {
   type RankableParticipant,
   type RankedParticipant,
   rankChallengeParticipants,
 } from "./rankChallengeParticipants";
 export {
+  type ScoredAttemptRow,
   type ScoredContent,
   type ScoredParticipant,
   type ScoredProgressRow,
   scoreParticipantWeeks,
   type WeekScore,
 } from "./scoreParticipantWeeks";
+export { toLegacyQuizResult } from "./toLegacyQuizResult";
+export { type QuizAttemptSource, toQuizAttemptDto } from "./toQuizAttemptDto";

@@ -1,0 +1,51 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+
+interface Props {
+  /** The released article or quiz paired with the devotional being read. */
+  linked: NonNullable<PublicDevotional['linkedDevotional']>;
+  locale: Locale;
+  class?: string;
+}
+
+const { linked, locale, class: className } = Astro.props;
+const messages = getMessages(locale);
+const isQuiz = linked.kind === 'quiz';
+
+const linkedDevotional = {
+  container: cn(
+    'relative flex items-center gap-3.5 rounded-[20px] bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(31,42,48,0.06)]',
+    className
+  ),
+  tile: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-challenge-sun-tint'
+  ),
+  text: cn('flex min-w-0 flex-1 flex-col gap-0.5'),
+  label: cn('text-[13px] font-semibold text-challenge-bark'),
+  link: cn(
+    'text-base font-bold after:absolute after:inset-0',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<aside class={linkedDevotional.container} data-testid="linked-devotional">
+  <span class={linkedDevotional.tile}>
+    <Icon name={isQuiz ? 'quiz' : 'book'} size={22} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+  </span>
+  <span class={linkedDevotional.text}>
+    <span class={linkedDevotional.label}>
+      {isQuiz ? messages.articleQuiz : messages.aboutArticle} · {interpolate(messages.day, { day: linked.day })}
+    </span>
+    <a class={linkedDevotional.link} href={devotionalPath(linked.slug, locale)}>{linked.title}</a>
+  </span>
+  <Icon name="chevronRight" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+</aside>

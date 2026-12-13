@@ -5,6 +5,7 @@ export const EDITION_FORM_TABS = [
   { value: "textos", label: "Textos" },
   { value: "plan", label: "Plan de lectura" },
   { value: "insignia", label: "Insignia y recordatorio" },
+  { value: "preguntas", label: "Preguntas" },
 ] as const;
 
 export type EditionFormTab = (typeof EDITION_FORM_TABS)[number]["value"];

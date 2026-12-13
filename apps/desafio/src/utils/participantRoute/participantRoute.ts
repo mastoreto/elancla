@@ -26,8 +26,23 @@ export interface ParticipantRoute {
 
 interface RouteSpec extends Omit<ParticipantRoute, 'upstreamPath'> {
   pattern: RegExp;
-  upstream: (match: RegExpMatchArray, locale: string) => string;
+  upstream: (
+    match: RegExpMatchArray,
+    locale: string,
+    options: RouteOptions
+  ) => string;
 }
+
+export interface RouteOptions {
+  /**
+   * The caller grades the quiz on the server (`?grading=server`: the site and the app from
+   * 0.3.0). Without it a devotional still carries its quiz with the answers, for the app up to
+   * 0.2.2, which grades on the device (plan 1.14).
+   */
+  serverGrading?: boolean;
+}
+
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 const ROUTES: readonly RouteSpec[] = [
   {
@@ -40,8 +55,8 @@ const ROUTES: readonly RouteSpec[] = [
   {
     method: 'GET',
     pattern: /^devotionals\/([a-z0-9]+(?:-[a-z0-9]+)*)$/,
-    upstream: (match, locale) =>
-      `/devotionals/${match[1]}?locale=${encodeURIComponent(locale)}`,
+    upstream: (match, locale, options) =>
+      `/devotionals/${match[1]}?locale=${encodeURIComponent(locale)}${options.serverGrading ? '&grading=server' : ''}`,
     access: 'none',
   },
   {
@@ -76,6 +91,31 @@ const ROUTES: readonly RouteSpec[] = [
     access: 'create',
   },
   {
+    // The quiz of a day, graded on the server (plan 1.14): its state, then start, leave, submit.
+    method: 'GET',
+    pattern: /^quiz\/(\d{1,3})$/,
+    upstream: (match) => `/participants/quiz/${match[1]}`,
+    access: 'existing',
+  },
+  {
+    method: 'POST',
+    pattern: /^quiz\/(\d{1,3})\/start$/,
+    upstream: (match) => `/participants/quiz/${match[1]}/start`,
+    access: 'create',
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^quiz/(${UUID})/leave$`),
+    upstream: (match) => `/participants/quiz/${match[1]}/leave`,
+    access: 'existing',
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^quiz/(${UUID})/submit$`),
+    upstream: (match) => `/participants/quiz/${match[1]}/submit`,
+    access: 'existing',
+  },
+  {
     method: 'PATCH',
     pattern: /^preferences$/,
     upstream: () => '/participants/preferences',
@@ -98,6 +138,14 @@ const ROUTES: readonly RouteSpec[] = [
     method: 'POST',
     pattern: /^email-code\/verify$/,
     upstream: () => '/participants/email-code/verify',
+    access: 'create',
+    issuesToken: true,
+  },
+  {
+    // "Continue with Google": the ID token in the body, the same session answer as the code.
+    method: 'POST',
+    pattern: /^google$/,
+    upstream: () => '/participants/google',
     access: 'create',
     issuesToken: true,
   },
@@ -125,14 +173,15 @@ const ROUTES: readonly RouteSpec[] = [
 export function matchParticipantRoute(
   method: string,
   path: string,
-  locale = 'es'
+  locale = 'es',
+  options: RouteOptions = {}
 ): ParticipantRoute | null {
   for (const route of ROUTES) {
     if (route.method !== method) continue;
     const match = path.match(route.pattern);
     if (!match) continue;
     const { pattern: _pattern, upstream, ...rest } = route;
-    return { ...rest, upstreamPath: upstream(match, locale) };
+    return { ...rest, upstreamPath: upstream(match, locale, options) };
   }
   return null;
 }

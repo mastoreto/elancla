@@ -1,0 +1,47 @@
+---
+import { cn } from '@ancla/utils';
+import SettingsLink from 'src/components/SettingsLink';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  /** "Sábado 12 de diciembre · Semana 2". */
+  dateLine: string | null;
+  /** "Día 12 de 40". */
+  title: string;
+}
+
+const { locale, dateLine, title } = Astro.props;
+const messages = getMessages(locale);
+
+const todayHeader = {
+  container: cn(
+    'flex flex-col gap-5 rounded-b-[36px] bg-challenge-sky px-5 pt-5 pb-[72px]',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-start justify-between'),
+  // The app's wordmark on the sky: the outlined top line over the solid bottom one, in ink.
+  wordmark: cn('flex flex-col font-woodland leading-[0.9]'),
+  wordmarkTop: cn(
+    'text-lg text-transparent [-webkit-text-stroke:1.5px_var(--color-challenge-ink)]'
+  ),
+  wordmarkBottom: cn('text-[34px]'),
+  intro: cn('flex flex-col gap-1'),
+  date: cn('text-sm font-bold'),
+  title: cn('font-woodland text-[32px] leading-[1.05] tracking-[-0.01em]'),
+} satisfies Record<string, unknown>;
+---
+
+<header class={todayHeader.container}>
+  <div class={todayHeader.top}>
+    <p class={todayHeader.wordmark}>
+      <span class={todayHeader.wordmarkTop}>{messages.wordmarkTop}</span>
+      <span class={todayHeader.wordmarkBottom}>{messages.wordmarkBottom}</span>
+    </p>
+    <SettingsLink locale={locale} tone="sky" />
+  </div>
+  <div class={todayHeader.intro}>
+    {dateLine && <p class={todayHeader.date}>{dateLine}</p>}
+    <h1 class={todayHeader.title}>{title}</h1>
+  </div>
+</header>

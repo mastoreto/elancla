@@ -1,0 +1,1 @@
+export { settleVerifiedEmail } from "./settleVerifiedEmail";

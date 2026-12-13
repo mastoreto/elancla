@@ -1,0 +1,52 @@
+---
+import { bibleBookName } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import type { ChapterRef } from '../../utils/adjacentChapter';
+
+interface Props {
+  previous: ChapterRef | null;
+  next: ChapterRef | null;
+  /** `/biblia` in the page's language. */
+  basePath: string;
+  locale: Locale;
+}
+
+const { previous, next, basePath, locale } = Astro.props;
+const messages = getMessages(locale);
+const href = (ref: ChapterRef) => `${basePath}/${ref.book}/${ref.chapter}`;
+const name = (ref: ChapterRef) =>
+  `${bibleBookName(ref.book, locale)} ${ref.chapter}`;
+
+const chapterNav = {
+  container: cn('mt-3 grid grid-cols-2 gap-2.5'),
+  card: cn(
+    'flex flex-col gap-0.5 rounded-[20px] px-3.5 py-3',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  previous: cn('border-[1.5px] border-challenge-ink/16'),
+  next: cn('col-start-2 bg-challenge-ink text-right text-challenge-paper'),
+  label: cn('text-xs font-bold text-challenge-bark'),
+  nextLabel: cn('text-challenge-paper/75'),
+  title: cn('text-[15px] font-extrabold'),
+} satisfies Record<string, unknown>;
+---
+
+<nav aria-label={messages.bible.chaptersNav} class={chapterNav.container}>
+  {
+    previous && (
+      <a class={cn(chapterNav.card, chapterNav.previous)} href={href(previous)} rel="prev">
+        <span class={chapterNav.label}>← {messages.previous}</span>
+        <span class={chapterNav.title}>{name(previous)}</span>
+      </a>
+    )
+  }
+  {
+    next && (
+      <a class={cn(chapterNav.card, chapterNav.next)} href={href(next)} rel="next">
+        <span class={cn(chapterNav.label, chapterNav.nextLabel)}>{messages.next} →</span>
+        <span class={chapterNav.title}>{name(next)}</span>
+      </a>
+    )
+  }
+</nav>

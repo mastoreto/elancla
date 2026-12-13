@@ -1,10 +1,15 @@
-import { type TeaserMessages, teaserMessages } from './messages';
-import { pickLocale } from './utils/pickLocale';
+import { getLocales } from 'expo-localization';
+import { type AppMessages, appMessages } from './messages';
+import { type Locale, pickLocale } from './utils/pickLocale';
 
-export type { TeaserMessages } from './messages';
+export type { AppMessages } from './messages';
+export type { Locale } from './utils/pickLocale';
 
-/** Messages in the device language. Hermes' Intl reports the device locale. */
-export function getTeaserMessages(): TeaserMessages {
-  const deviceLocale = Intl.DateTimeFormat().resolvedOptions().locale;
-  return teaserMessages[pickLocale(deviceLocale)];
+/** The app's language: the device's first language when supported, Spanish otherwise. */
+export function getAppLocale(): Locale {
+  return pickLocale(getLocales()[0]?.languageTag);
+}
+
+export function getMessages(locale: Locale): AppMessages {
+  return appMessages[locale];
 }

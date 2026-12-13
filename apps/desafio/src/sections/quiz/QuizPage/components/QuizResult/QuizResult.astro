@@ -1,0 +1,153 @@
+---
+import {
+  QUIZ_POINTS,
+  READING_POINTS,
+} from '@ancla/contracts/challenges/challengeScore';
+import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
+import { QUIZ_RESULT_BADGE } from '@ancla/site-ui/challengeIcons';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  day: number;
+  /** An article's quiz also counts its reading. */
+  countsReading: boolean;
+  closeHref: string;
+  locale: Locale;
+}
+
+const { day, countsReading, closeHref, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.quiz;
+const badge = QUIZ_RESULT_BADGE;
+
+const quizResult = {
+  header: cn(
+    'flex flex-col items-center gap-2 rounded-b-[36px] bg-challenge-sun px-3 pt-3 pb-[92px]',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-center justify-between self-stretch'),
+  close: cn(
+    'flex size-11 items-center justify-center rounded-full bg-challenge-paper/60',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  topLabel: cn('text-[15px] font-extrabold'),
+  spacer: cn('w-11'),
+  title: cn('font-woodland text-[34px] leading-none'),
+  score: cn('text-base font-bold'),
+  main: cn('relative mx-4 -mt-16 flex flex-col gap-4'),
+  points: cn(
+    'flex flex-col gap-2.5 rounded-[28px] bg-white p-5 shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
+  ),
+  line: cn('flex justify-between text-[15px] font-semibold'),
+  lineValue: cn('font-extrabold'),
+  divider: cn('h-px bg-challenge-ink/10'),
+  total: cn('flex items-baseline justify-between'),
+  totalLabel: cn('text-base font-extrabold'),
+  totalValue: cn('font-woodland text-[30px]'),
+  saved: cn(
+    'flex items-center gap-1.5 text-[13px] font-semibold text-challenge-bark'
+  ),
+  penalty: cn('text-challenge-ember'),
+  note: cn('text-sm font-semibold text-challenge-bark'),
+  review: cn('flex flex-col gap-2'),
+  reviewTitle: cn('mt-1 mb-0.5 text-lg font-extrabold'),
+  reviewList: cn('flex flex-col gap-2'),
+  reviewItem: cn(
+    'group flex items-start gap-3 rounded-[20px] bg-white px-3.5 py-3'
+  ),
+  reviewDot: cn(
+    'flex size-7 shrink-0 items-center justify-center rounded-full bg-challenge-sky',
+    'group-data-[correct=false]:bg-challenge-ember'
+  ),
+  reviewRight: cn('flex group-data-[correct=false]:hidden'),
+  reviewWrong: cn('hidden group-data-[correct=false]:flex'),
+  reviewText: cn('flex flex-1 flex-col gap-[3px]'),
+  reviewQuestion: cn('text-[15px] leading-[1.35] font-bold'),
+  reviewAnswer: cn(
+    'text-[13px] leading-[1.4] font-semibold text-challenge-bark'
+  ),
+  reviewExplanation: cn('text-[13px] leading-[1.45] empty:hidden'),
+  actions: cn('mt-1 grid grid-cols-2 gap-2.5'),
+  action: cn(
+    'flex h-[52px] items-center justify-center rounded-full border-2 border-challenge-ink text-[15px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  done: cn('bg-challenge-ink text-challenge-paper'),
+} satisfies Record<string, unknown>;
+---
+
+<div data-quiz-result hidden>
+  <header class={quizResult.header}>
+    <div class={quizResult.top}>
+      <a aria-label={messages.quiz.close} class={quizResult.close} href={closeHref}>
+        <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      </a>
+      <span class={quizResult.topLabel}>{interpolate(text.resultOf, { day })}</span>
+      <span aria-hidden="true" class={quizResult.spacer}></span>
+    </div>
+    <svg aria-hidden="true" height={badge.size} viewBox={`0 0 ${badge.size} ${badge.size}`} width={badge.size}>
+      <path d={badge.rays} fill="none" stroke={ICON_COLOR.ember} stroke-linecap="round" stroke-width="5" />
+      <circle cx="56" cy="56" fill={ICON_COLOR.paper} r="30" stroke={ICON_COLOR.ink} stroke-width="3" />
+      <path d={badge.check} fill="none" stroke={ICON_COLOR.ink} stroke-linecap="round" stroke-linejoin="round" stroke-width="5" />
+    </svg>
+    <h2 class={quizResult.title} data-result-title></h2>
+    <p class={quizResult.score} data-quiz-score data-testid="devotional-quiz-score"></p>
+  </header>
+  <div class={quizResult.main}>
+    <section aria-label={text.pointsLabel} class={quizResult.points}>
+      {
+        countsReading && (
+          <p class={quizResult.line}>
+            <span>{messages.reading}</span>
+            <span class={quizResult.lineValue}>+{formatPoints(READING_POINTS, locale)}</span>
+          </p>
+        )
+      }
+      <p class={quizResult.line}>
+        <span>{text.pointsAnswered}</span>
+        <span class={quizResult.lineValue} data-points-answered>+{formatPoints(QUIZ_POINTS, locale)}</span>
+      </p>
+      <p class={quizResult.line}>
+        <span data-points-correct-label></span>
+        <span class={quizResult.lineValue} data-points-correct>+0</span>
+      </p>
+      <p class={cn(quizResult.line, quizResult.penalty)} data-quiz-penalty data-testid="devotional-quiz-penalty" hidden>
+        <span data-penalty-label></span>
+        <span class={quizResult.lineValue} data-penalty-value></span>
+      </p>
+      <div aria-hidden="true" class={quizResult.divider}></div>
+      <p class={quizResult.total}>
+        <span class={quizResult.totalLabel}>{text.pointsTotal}</span>
+        <span class={quizResult.totalValue} data-points-total data-testid="devotional-quiz-points"></span>
+      </p>
+      <p class={quizResult.note} data-quiz-time-up hidden>{text.timeUp}</p>
+      <p class={quizResult.saved} data-read-status data-testid="devotional-read-status" hidden>
+        <Icon name="check" size={16} stroke={ICON_COLOR.bark} strokeWidth={2.6} />
+        {text.saved}
+      </p>
+    </section>
+    <section aria-labelledby="quiz-review-title" class={quizResult.review}>
+      <h2 class={quizResult.reviewTitle} id="quiz-review-title">{text.yourAnswers}</h2>
+      <ol class={quizResult.reviewList} data-quiz-review></ol>
+      <template data-quiz-review-item>
+        <li class={quizResult.reviewItem}>
+          <span class={quizResult.reviewDot}>
+            <span class={quizResult.reviewRight}><Icon name="check" size={16} stroke={ICON_COLOR.ink} strokeWidth={3} /></span>
+            <span class={quizResult.reviewWrong}><Icon name="close" size={16} stroke={ICON_COLOR.ink} strokeWidth={3} /></span>
+          </span>
+          <span class={quizResult.reviewText}>
+            <span class={quizResult.reviewQuestion} data-review-question></span>
+            <span class={quizResult.reviewAnswer} data-review-answer></span>
+            <span class={quizResult.reviewExplanation} data-review-explanation></span>
+          </span>
+        </li>
+      </template>
+    </section>
+    <div class={quizResult.actions}>
+      <a class={quizResult.action} href={localizePath('/ranking', locale)}>{text.seeRanking}</a>
+      <a class={cn(quizResult.action, quizResult.done)} href={localizePath('/', locale)}>{text.done}</a>
+    </div>
+  </div>
+</div>

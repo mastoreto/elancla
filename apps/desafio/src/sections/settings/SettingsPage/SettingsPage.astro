@@ -1,0 +1,90 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import InfoPopover from 'src/components/InfoPopover';
+import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import AccountCard from './components/AccountCard';
+import DeleteDataCard from './components/DeleteDataCard';
+import InfoLinks, { type InfoLink } from './components/InfoLinks';
+import RankingNameSwitch from './components/RankingNameSwitch';
+import RemindersCard from './components/RemindersCard';
+import SettingsSection from './components/SettingsSection';
+import { formStyles } from './styles';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const POINTS_INFO_ID = 'settings-points-info';
+const ABOUT_INFO_ID = 'settings-about-info';
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.settings;
+const edition = challenge.edition;
+const churchUrl = challenge.church.url || CHURCH_URL_FALLBACK;
+const about = edition?.description ?? null;
+const links: InfoLink[] = [
+  { label: text.howPoints, icon: 'info', target: { popover: POINTS_INFO_ID } },
+  ...(about
+    ? [
+        {
+          label: text.about,
+          icon: 'sun',
+          target: { popover: ABOUT_INFO_ID },
+        } as const,
+      ]
+    : []),
+  { label: text.churchSite, icon: 'pin', target: { href: churchUrl } },
+  {
+    label: text.privacy,
+    icon: 'shield',
+    target: { href: `${churchUrl}/privacidad` },
+  },
+];
+
+const settingsPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn('flex h-[60px] items-center gap-1 px-2'),
+  back: cn(
+    'flex size-11 items-center justify-center rounded-full',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  title: cn('font-woodland text-[26px] leading-none'),
+  main: cn('flex flex-col gap-6 px-4 pt-3'),
+} satisfies Record<string, unknown>;
+---
+
+<div class={settingsPage.container}>
+  <header class={settingsPage.header}>
+    <a aria-label={messages.reader.back} class={settingsPage.back} href={localizePath('/', locale)}>
+      <Icon name="chevronLeft" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <h1 class={settingsPage.title}>{messages.nav.settings}</h1>
+  </header>
+  <div class={settingsPage.main}>
+    <SettingsSection id="settings-account" title={text.account}>
+      <AccountCard locale={locale} />
+      {edition && <div aria-hidden="true" class={formStyles.divider} />}
+      {edition && <RankingNameSwitch locale={locale} />}
+    </SettingsSection>
+    {
+      edition && (
+        <SettingsSection id="settings-reminder" title={messages.participant.remindersTitle}>
+          <RemindersCard defaultHour={edition.reminderDefaultHour} locale={locale} />
+        </SettingsSection>
+      )
+    }
+    <SettingsSection id="settings-info" layout="list" title={text.info}>
+      <InfoLinks links={links} />
+    </SettingsSection>
+    <SettingsSection id="settings-data" title={text.yourData} tone="danger">
+      <DeleteDataCard locale={locale} />
+    </SettingsSection>
+  </div>
+  <InfoPopover id={POINTS_INFO_ID} locale={locale} text={messages.participant.rankingText} title={messages.ranking.pointsTitle} />
+  {about && edition && <InfoPopover id={ABOUT_INFO_ID} locale={locale} text={about} title={edition.title} />}
+</div>

@@ -3,6 +3,8 @@ import {
   createParticipantBody,
   deletePushSubscriptionBody,
   emailCodeAcceptedDto,
+  googleSignInBody,
+  leaveQuizBody,
   markDayReadBody,
   participantMeDto,
   participantProgressDto,
@@ -10,8 +12,12 @@ import {
   publicChallengeRankingDto,
   publicChallengeRankingQuery,
   pushPublicKeyDto,
+  quizAttemptDto,
+  quizAttemptParams,
+  quizLeaveDto,
   requestEmailCodeBody,
   savePushSubscriptionBody,
+  submitQuizBody,
   updateParticipantBody,
   updateParticipantPreferencesBody,
   verifyEmailCodeBody,
@@ -37,9 +43,14 @@ import {
   getParticipantProgress,
   getPublicChallengeRanking,
   getPushPublicKey,
+  getQuizAttempt,
   markDayRead,
+  recordQuizLeave,
   requestEmailCode,
   savePushSubscription,
+  signInWithGoogle,
+  startQuizAttempt,
+  submitQuizAttempt,
   toParticipantMe,
   updateParticipant,
   updateParticipantPreferences,
@@ -70,6 +81,11 @@ const CODE_LIMIT = {
 };
 const VERIFY_LIMIT = {
   name: "challenge-email-verify",
+  max: 20,
+  windowSeconds: TEN_MINUTES,
+};
+const GOOGLE_LIMIT = {
+  name: "challenge-google-sign-in",
   max: 20,
   windowSeconds: TEN_MINUTES,
 };
@@ -221,6 +237,78 @@ const markReadRoute = createRoute({
   },
 });
 
+const attemptParams = churchParams.extend(quizAttemptParams.shape);
+
+const quizStateRoute = createRoute({
+  method: "get",
+  path: `${BASE}/quiz/{day}`,
+  tags: TAGS,
+  summary:
+    "The quiz of a day as this participant stands in it: not started, open (questions without answers) or submitted (result with explanations). Starts nothing.",
+  middleware: participant(),
+  request: { params: dayParams },
+  responses: {
+    200: jsonResponse("The quiz of the day", quizAttemptDto),
+    404: problemResponse(
+      "That day is not published in the active edition (day_not_available)",
+    ),
+    ...unauthorized,
+  },
+});
+
+const quizStartRoute = createRoute({
+  method: "post",
+  path: `${BASE}/quiz/{day}/start`,
+  tags: TAGS,
+  summary:
+    "Starts the quiz of a day (one attempt per day) or picks up the open one; once it is submitted it returns the result. The questions carry no correct answer.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: dayParams, ...json(leaveQuizBody) },
+  responses: {
+    200: jsonResponse("The attempt", quizAttemptDto),
+    404: problemResponse(
+      "The day is not published (day_not_available) or has no quiz (quiz_not_available)",
+    ),
+    ...unauthorized,
+  },
+});
+
+const quizLeaveRoute = createRoute({
+  method: "post",
+  path: `${BASE}/quiz/{attemptId}/leave`,
+  tags: TAGS,
+  summary:
+    "Records that the participant left the open quiz; each leave costs 7.5 points when graded.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: attemptParams, ...json(leaveQuizBody) },
+  responses: {
+    200: jsonResponse("The leaves so far", quizLeaveDto),
+    404: problemResponse(
+      "The attempt is not this participant's (attempt_not_found)",
+    ),
+    409: problemResponse("The quiz is already closed (attempt_closed)"),
+    ...unauthorized,
+  },
+});
+
+const quizSubmitRoute = createRoute({
+  method: "post",
+  path: `${BASE}/quiz/{attemptId}/submit`,
+  tags: TAGS,
+  summary:
+    "Grades the quiz on the server and answers with the result, the correct answers and the explanations. Also marks the day as read.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: attemptParams, ...json(submitQuizBody) },
+  responses: {
+    200: jsonResponse("The graded quiz", quizAttemptDto),
+    400: problemResponse("The answers do not fit the quiz"),
+    404: problemResponse(
+      "The attempt is not this participant's (attempt_not_found)",
+    ),
+    ...unauthorized,
+  },
+});
+
 const requestCodeRoute = createRoute({
   method: "post",
   path: `${BASE}/email-code`,
@@ -252,6 +340,27 @@ const verifyCodeRoute = createRoute({
     ),
     429: problemResponse("Too many requests from that address"),
     ...unauthorized,
+  },
+});
+
+const googleRoute = createRoute({
+  method: "post",
+  path: `${BASE}/google`,
+  tags: TAGS,
+  summary:
+    "Signs in with a Google ID token: attaches its verified email to this participant, or signs this device in as the owner of a known one (with a new token).",
+  middleware: participant(GOOGLE_LIMIT),
+  request: { params: churchParams, ...json(googleSignInBody) },
+  responses: {
+    200: jsonResponse("Signed in", participantSessionDto),
+    400: problemResponse("The body is not valid"),
+    401: problemResponse(
+      "The token is not valid, or the site key or participant token is missing (google_token_invalid)",
+    ),
+    429: problemResponse("Too many requests from that address"),
+    503: problemResponse(
+      "Google sign-in is not configured (google_unavailable)",
+    ),
   },
 });
 
@@ -353,6 +462,44 @@ export const challengeParticipantsPublicRoutes = createRouter()
     });
     return c.json(progress, 200);
   })
+  .openapi(quizStateRoute, async (c) => {
+    const quiz = await getQuizAttempt({
+      organizationId: orgOf(c),
+      participantId: participantOf(c).participant.id,
+      locale: participantOf(c).participant.locale,
+      day: c.req.valid("param").day,
+      now: new Date(),
+    });
+    return c.json(quiz, 200);
+  })
+  .openapi(quizStartRoute, async (c) => {
+    const quiz = await startQuizAttempt({
+      organizationId: orgOf(c),
+      participantId: participantOf(c).participant.id,
+      locale: participantOf(c).participant.locale,
+      day: c.req.valid("param").day,
+      now: new Date(),
+    });
+    return c.json(quiz, 200);
+  })
+  .openapi(quizLeaveRoute, async (c) => {
+    const leaves = await recordQuizLeave({
+      participantId: participantOf(c).participant.id,
+      attemptId: c.req.valid("param").attemptId,
+      now: new Date(),
+    });
+    return c.json(leaves, 200);
+  })
+  .openapi(quizSubmitRoute, async (c) => {
+    const quiz = await submitQuizAttempt({
+      organizationId: orgOf(c),
+      participantId: participantOf(c).participant.id,
+      attemptId: c.req.valid("param").attemptId,
+      body: c.req.valid("json"),
+      now: new Date(),
+    });
+    return c.json(quiz, 200);
+  })
   .openapi(requestCodeRoute, async (c) => {
     await requestEmailCode({
       organizationId: orgOf(c),
@@ -365,6 +512,18 @@ export const challengeParticipantsPublicRoutes = createRouter()
   .openapi(verifyCodeRoute, async (c) => {
     const { participant: caller, token } = participantOf(c);
     const session = await verifyEmailCode({
+      organizationId: orgOf(c),
+      participant: caller,
+      token,
+      body: c.req.valid("json"),
+      source: anonymousAuditSource(c.req.raw.headers, orgOf(c)),
+      now: new Date(),
+    });
+    return c.json(session, 200);
+  })
+  .openapi(googleRoute, async (c) => {
+    const { participant: caller, token } = participantOf(c);
+    const session = await signInWithGoogle({
       organizationId: orgOf(c),
       participant: caller,
       token,

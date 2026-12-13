@@ -8,6 +8,7 @@ describe("readImportArguments", () => {
       project: "876cr2rq",
       dataset: "production",
       dryRun: false,
+      skipImages: false,
     });
   });
 
@@ -22,5 +23,11 @@ describe("readImportArguments", () => {
       "--dry-run",
     ]);
     expect(parsed).toMatchObject({ project: "p", dataset: "d", dryRun: true });
+  });
+
+  test("reads --skip-images", () => {
+    expect(
+      readImportArguments(["--org", "x", "--skip-images"]).skipImages,
+    ).toBe(true);
   });
 });

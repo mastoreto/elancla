@@ -1,0 +1,1 @@
+export { ensureBibleVerses } from "./ensureBibleVerses";

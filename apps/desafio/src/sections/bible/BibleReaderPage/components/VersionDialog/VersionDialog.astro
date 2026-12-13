@@ -1,0 +1,101 @@
+---
+import { BIBLE_VERSIONS, type BibleVersion } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  version: BibleVersion;
+  locale: Locale;
+}
+
+const { version, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.bible;
+
+const versionDialog = {
+  dialog: cn(
+    'm-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-[32px] bg-challenge-paper p-0',
+    'text-challenge-ink shadow-[0_-10px_30px_rgba(31,42,48,0.25)] backdrop:bg-challenge-ink/55',
+    'md:mx-auto md:mb-4 md:max-w-xl md:rounded-[32px]'
+  ),
+  sheet: cn(
+    'flex flex-col gap-4 px-4 pt-2.5 pb-[max(1.75rem,env(safe-area-inset-bottom))]'
+  ),
+  handle: cn('h-[5px] w-11 self-center rounded-full bg-challenge-ink/20'),
+  top: cn('flex items-center justify-between px-1'),
+  title: cn('font-woodland text-[26px] leading-none'),
+  close: cn(
+    'flex size-10 items-center justify-center rounded-full bg-challenge-ink/6',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  options: cn('flex flex-col gap-2'),
+  option: cn(
+    'group flex min-h-16 cursor-pointer items-center gap-3 rounded-[20px] border-2 border-transparent bg-white',
+    'py-2.5 pr-3.5 pl-2.5 has-checked:border-challenge-ink has-checked:bg-challenge-sky-tint',
+    'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-challenge-ink'
+  ),
+  radio: cn('sr-only'),
+  code: cn(
+    'flex h-10 min-w-16 shrink-0 items-center justify-center rounded-xl bg-challenge-sun-tint px-2 text-[13px] font-extrabold',
+    'group-has-checked:bg-challenge-sky'
+  ),
+  names: cn('flex flex-1 flex-col gap-0.5'),
+  name: cn('text-[15px] font-extrabold'),
+  note: cn('text-xs font-semibold text-challenge-bark'),
+  check: cn(
+    'invisible flex size-[26px] shrink-0 items-center justify-center rounded-full bg-challenge-sky',
+    'group-has-checked:visible'
+  ),
+  compare: cn('flex flex-col gap-3 rounded-3xl bg-white p-4'),
+  compareTop: cn('flex items-baseline justify-between gap-3'),
+  compareTitle: cn('text-[15px] font-extrabold'),
+  compareNote: cn('shrink-0 text-xs font-bold text-challenge-bark'),
+  compareRow: cn('flex items-start gap-2.5'),
+  compareCode: cn('w-[58px] shrink-0 pt-[3px] text-xs font-extrabold'),
+  compareText: cn('text-[15px] leading-[1.55]'),
+} satisfies Record<string, unknown>;
+---
+
+<dialog aria-labelledby="version-title" class={versionDialog.dialog} data-version-dialog>
+  <form class={versionDialog.sheet} method="dialog">
+    <span aria-hidden="true" class={versionDialog.handle}></span>
+    <div class={versionDialog.top}>
+      <h2 class={versionDialog.title} id="version-title">{text.version}</h2>
+      <button aria-label={messages.close} class={versionDialog.close} type="submit">
+        <Icon name="close" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      </button>
+    </div>
+    <div aria-labelledby="version-title" class={versionDialog.options} role="radiogroup">
+      {
+        BIBLE_VERSIONS.map((code) => (
+          <label class={versionDialog.option}>
+            <input checked={code === version} class={versionDialog.radio} name="version" type="radio" value={code} />
+            <span class={versionDialog.code}>{code}</span>
+            <span class={versionDialog.names}>
+              <span class={versionDialog.name}>{text.versionNames[code]}</span>
+              <span class={versionDialog.note}>{text.versions[code]}</span>
+            </span>
+            <span aria-hidden="true" class={versionDialog.check}>
+              <Icon name="check" size={14} stroke={ICON_COLOR.ink} strokeWidth={3.2} />
+            </span>
+          </label>
+        ))
+      }
+    </div>
+    <section aria-labelledby="version-compare" class={versionDialog.compare}>
+      <div class={versionDialog.compareTop}>
+        <h3 class={versionDialog.compareTitle} data-compare-title id="version-compare"></h3>
+        <span class={versionDialog.compareNote} data-compare-note></span>
+      </div>
+      {
+        BIBLE_VERSIONS.map((code) => (
+          <div class={versionDialog.compareRow}>
+            <span class={versionDialog.compareCode}>{code}</span>
+            <p class={versionDialog.compareText} data-compare-version={code}>…</p>
+          </div>
+        ))
+      }
+    </section>
+  </form>
+</dialog>

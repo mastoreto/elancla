@@ -165,6 +165,40 @@ describe('proxyParticipantRequest, app mode', () => {
     expect(web.jar.get('desafio_participant')).toBe('device-token');
   });
 
+  test('Google sign-in hands the session over like the code does', async () => {
+    const calls = mockUpstream(session);
+    const app = await run('POST', 'google', {
+      headers: { 'x-desafio-client': 'android', 'x-participant-token': 't' },
+      body: { idToken: 'jwt' },
+    });
+    expect(calls[0]?.url).toEndWith('/participants/google');
+    expect(await app.response.json()).toEqual({
+      id: 'p1',
+      token: 'device-token',
+    });
+    const web = await run('POST', 'google', {
+      cookies: { desafio_participant: 't' },
+      body: { idToken: 'jwt' },
+    });
+    expect(web.jar.get('desafio_participant')).toBe('device-token');
+  });
+
+  test('a rejected Google token keeps the participant instead of replacing it', async () => {
+    const calls = mockUpstream(
+      () =>
+        new Response(JSON.stringify({ code: 'google_token_invalid' }), {
+          status: 401,
+        })
+    );
+    const { response, jar } = await run('POST', 'google', {
+      cookies: { desafio_participant: 'mine' },
+      body: { idToken: 'forged' },
+    });
+    expect(response.status).toBe(401);
+    expect(calls).toHaveLength(1);
+    expect(jar.get('desafio_participant')).toBe('mine');
+  });
+
   test('answers 401 to an existing-participant call without any token', async () => {
     mockUpstream(() => new Response('{}', { status: 200 }));
     const { response } = await run('GET', 'me');
