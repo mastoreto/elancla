@@ -6,13 +6,13 @@ import {
   type PublicChallenge,
   type PublicChallengeEdition,
 } from '@ancla/content';
+import { countdownTarget } from '@ancla/contracts/challenges/countdownTarget';
 import { cn } from '@ancla/utils';
 import { getMessages, type Locale, localizePath } from 'src/i18n';
 import ActionRow from '../ActionRow';
 import Countdown from './components/Countdown';
 import FeatureTiles from './components/FeatureTiles';
 import UpcomingHeader from './components/UpcomingHeader';
-import { countdownTarget } from './utils/countdownTarget';
 
 interface Props {
   edition: PublicChallengeEdition;

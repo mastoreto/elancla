@@ -4,6 +4,7 @@ import {
   QUIZ_QUESTIONS_PER_ATTEMPT,
 } from '@ancla/contracts';
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { countdownTarget } from '@ancla/contracts/challenges/countdownTarget';
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -31,7 +32,6 @@ import { TodayHeader } from './components/TodayHeader';
 import { TodayStats } from './components/TodayStats';
 import { UpcomingEdition, UpcomingHeader } from './components/UpcomingEdition';
 import { WeekStrip } from './components/WeekStrip';
-import { firstReleaseAt } from './utils/countdown';
 
 const PODIUM_SIZE = 3;
 
@@ -167,7 +167,11 @@ export function TodayScreen(): React.JSX.Element {
   }
 
   if (latestAvailableDay === 0) {
-    const releaseAt = firstReleaseAt(devotionals);
+    const releaseAt = countdownTarget({
+      devotionals,
+      startsOn: edition.startsOn,
+      timezone,
+    }).toISOString();
     return (
       <Screen
         header={
@@ -201,9 +205,7 @@ export function TodayScreen(): React.JSX.Element {
           onRemind={() => router.push('/configuracion')}
           releaseAt={releaseAt}
           startsLine={interpolate(between.startsOn, {
-            date: releaseAt
-              ? formatLongDay(releaseAt, locale, timezone)
-              : formatCalendarDay(edition.startsOn, locale),
+            date: formatLongDay(releaseAt, locale, timezone),
           })}
         />
       </Screen>

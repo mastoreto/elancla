@@ -1,7 +1,7 @@
 const MS_PER_MINUTE = 60_000;
 
 interface CountdownTargetInput {
-  devotionals: readonly { state: 'published' | 'next'; publishAt: string }[];
+  devotionals: readonly { state: "published" | "next"; publishAt: string }[];
   /** The edition's first day, `YYYY-MM-DD`. */
   startsOn: string;
   /** The church's time zone, where `startsOn` begins. */
@@ -10,32 +10,32 @@ interface CountdownTargetInput {
 
 /** Minutes `timeZone` is ahead of UTC at `instant` (negative west of Greenwich). */
 function zoneOffsetMinutes(instant: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
   }).formatToParts(new Date(instant));
   const value = (type: Intl.DateTimeFormatPartTypes): number =>
     Number(parts.find((part) => part.type === type)?.value);
   const wallClock = Date.UTC(
-    value('year'),
-    value('month') - 1,
-    value('day'),
-    value('hour'),
-    value('minute'),
-    value('second')
+    value("year"),
+    value("month") - 1,
+    value("day"),
+    value("hour"),
+    value("minute"),
+    value("second"),
   );
   return Math.round((wallClock - instant) / MS_PER_MINUTE);
 }
 
 /** The instant a calendar day starts (00:00) in `timeZone`. */
 export function zonedMidnight(date: string, timeZone: string): Date {
-  const [year, month, day] = date.split('-').map(Number);
+  const [year, month, day] = date.split("-").map(Number);
   const asUtc = Date.UTC(year, month - 1, day);
   const guess = asUtc - zoneOffsetMinutes(asUtc, timeZone) * MS_PER_MINUTE;
   // A second pass settles the offset when a DST change falls between the guess and midnight.
@@ -52,7 +52,7 @@ export function countdownTarget({
   timezone,
 }: CountdownTargetInput): Date {
   const releases = devotionals
-    .filter((item) => item.state === 'next')
+    .filter((item) => item.state === "next")
     .map((item) => Date.parse(item.publishAt));
   if (releases.length > 0) return new Date(Math.min(...releases));
   return zonedMidnight(startsOn, timezone);

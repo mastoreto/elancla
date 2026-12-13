@@ -1,5 +1,1 @@
-export {
-  type CountdownParts,
-  countdownParts,
-  firstReleaseAt,
-} from './countdown';
+export { type CountdownParts, countdownParts } from './countdown';

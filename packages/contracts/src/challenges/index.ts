@@ -102,6 +102,7 @@ export {
   type ReadingsFilter,
 } from "./challengeSearch";
 export { challengeWeekOf, challengeWeeksIn } from "./challengeWeek";
+export { countdownTarget, zonedMidnight } from "./countdownTarget";
 export { type DayStatus, dayStatus } from "./dayStatus";
 export {
   type DevotionalQuiz,
