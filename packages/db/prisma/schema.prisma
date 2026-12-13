@@ -1660,9 +1660,13 @@ model ChallengeQuizAttempt {
   devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
   /// The language the questions were served in.
   locale        String
-  /// Difficulty of the questions: 1 until the adaptive levels arrive.
+  /// The difficulty level assigned to the participant when it started (adaptive, 1 to 3). The
+  /// questions can come from the neighbouring level when the bank is thin; each carries its own.
   level         Int                  @default(1)
-  /// The questions as served, with `correctIndex` and `explanation`: [{ prompt, options, correctIndex, explanation? }].
+  /// The bank questions assigned, in order (empty when the day fell back to the author's quiz or
+  /// for an attempt from before the bank). Serve and hit counters hang from them.
+  questionIds   String[]             @default([]) @db.Uuid
+  /// The questions as served, with `correctIndex` and `explanation`: [{ id?, level?, prompt, options, correctIndex, explanation? }].
   questions     Json
   startedAt     DateTime             @db.Timestamptz(3)
   /// When the time limit ends; an answer sent after it is graded but flagged.
@@ -1671,6 +1675,9 @@ model ChallengeQuizAttempt {
   /// The option picked for each question (null = left blank); set on submit.
   answers       Json?
   correctCount  Int                  @default(0)
+  /// What the correct answers are worth together (each by its question's level); null for an
+  /// attempt graded before levels, whose hits are all worth the attempt's level.
+  correctPoints Int?
   /// When the participant left the quiz (each one costs the penalty).
   leaves        DateTime[]           @db.Timestamptz(3)
   /// Doubled: what the leaves took off.

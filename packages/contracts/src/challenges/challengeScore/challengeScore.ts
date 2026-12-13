@@ -41,6 +41,11 @@ export interface ScoreContent {
 export interface ScoredQuizAttempt {
   level: number;
   correctCount: number;
+  /**
+   * What the correct answers are worth together, when the questions had levels of their own (a
+   * level that borrowed questions from its neighbour). Absent: every hit is worth the `level`'s.
+   */
+  correctPoints?: number | null;
   /** Questions with an answer (not left blank). */
   answeredCount: number;
   /** Times the participant left the quiz. */
@@ -97,15 +102,17 @@ export interface QuizAttemptScore {
 
 /**
  * The quiz points of a server-graded attempt: 5 for answering (at least one answer), plus the
- * level's points for each correct answer, minus 7.5 for each leave, never below 0.
+ * points of each correct answer (its question's level), minus 7.5 for each leave, never below 0.
  */
 export function scoreQuizAttempt(attempt: ScoredQuizAttempt): QuizAttemptScore {
   const penalty = attempt.leaves * QUIZ_LEAVE_PENALTY;
   if (!attempt.submitted || attempt.answeredCount === 0) {
     return { points: 0, penalty };
   }
-  const gross =
-    QUIZ_POINTS + attempt.correctCount * correctAnswerPoints(attempt.level);
+  const hits =
+    attempt.correctPoints ??
+    attempt.correctCount * correctAnswerPoints(attempt.level);
+  const gross = QUIZ_POINTS + hits;
   return { points: Math.max(0, gross - penalty), penalty };
 }
 
