@@ -1,0 +1,108 @@
+---
+import { formatPassageIn, type PublicDevotionalSummary } from '@ancla/content';
+import {
+  CORRECT_ANSWER_POINTS,
+  QUIZ_POINTS,
+  READING_POINTS,
+} from '@ancla/contracts/challenges/challengeScore';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import ResponsiveImage from 'src/components/ResponsiveImage';
+import { DEFAULT_COVER } from 'src/data/defaultCover';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+
+interface Props {
+  devotional: PublicDevotionalSummary;
+  /** How many questions its quiz has; `null` without one. */
+  quizQuestions: number | null;
+  locale: Locale;
+}
+
+const { devotional, quizQuestions, locale } = Astro.props;
+const messages = getMessages(locale);
+const isQuiz = devotional.kind === 'quiz';
+const maxPoints =
+  (isQuiz ? 0 : READING_POINTS) +
+  (quizQuestions ? QUIZ_POINTS + quizQuestions * CORRECT_ANSWER_POINTS : 0);
+const meta = [
+  formatPassageIn(devotional.passage, locale),
+  devotional.readingMinutes
+    ? interpolate(messages.readingTime, { minutes: devotional.readingMinutes })
+    : null,
+]
+  .filter(Boolean)
+  .join(' · ');
+
+const todayCard = {
+  container: cn(
+    'overflow-hidden rounded-[28px] bg-white shadow-[0_8px_20px_rgba(31,42,48,0.08)]'
+  ),
+  media: cn('relative'),
+  cover: cn('block h-40 w-full object-cover md:h-52'),
+  dayPill: cn(
+    'absolute top-3 left-3 rounded-full bg-challenge-sun px-3 py-1.5 text-[13px] font-extrabold'
+  ),
+  body: cn('flex flex-col gap-2.5 px-5 pt-[18px] pb-5'),
+  title: cn('font-woodland text-[26px] leading-[1.08]'),
+  meta: cn('text-sm font-semibold text-challenge-bark'),
+  chips: cn('flex flex-wrap gap-2'),
+  chip: cn(
+    'inline-flex items-center gap-1.5 rounded-full px-3 py-[5px] text-[13px] font-bold'
+  ),
+  quizChip: cn('border-[1.5px] border-challenge-ink/20'),
+  pointsChip: cn('bg-challenge-sun-tint'),
+  doneChip: cn('bg-challenge-sky'),
+  cta: cn(
+    'mt-1.5 flex h-[52px] items-center justify-center gap-2 rounded-full bg-challenge-ink',
+    'text-base font-bold text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<article class={todayCard.container} data-testid="today-card">
+  <div class={todayCard.media}>
+    <ResponsiveImage
+      alt={devotional.cover?.alt ?? ''}
+      class={todayCard.cover}
+      image={devotional.cover?.image ?? DEFAULT_COVER}
+      loading="eager"
+      sizes="(min-width: 640px) 576px, 100vw"
+    />
+    <span class={todayCard.dayPill}>{interpolate(messages.day, { day: devotional.day })}</span>
+  </div>
+  <div class={todayCard.body}>
+    <h3 class={todayCard.title}>{devotional.title}</h3>
+    <p class={todayCard.meta}>{meta}</p>
+    <div class={todayCard.chips}>
+      {
+        quizQuestions && (
+          <span class={cn(todayCard.chip, todayCard.quizChip)}>
+            <Icon name="quiz" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+            {interpolate(messages.today.quizChip, { count: quizQuestions })}
+          </span>
+        )
+      }
+      <span class={cn(todayCard.chip, todayCard.pointsChip)}>
+        {interpolate(messages.today.maxPoints, { points: maxPoints })}
+      </span>
+      <span class={cn(todayCard.chip, todayCard.doneChip)} data-today-done hidden>
+        <Icon name="check" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+        {messages.today.done}
+      </span>
+    </div>
+    {
+      devotional.slug && (
+        <a class={todayCard.cta} href={devotionalPath(devotional.slug, locale)}>
+          {isQuiz ? messages.today.quizCta : messages.today.readCta}
+          <Icon name="arrowRight" size={18} stroke={ICON_COLOR.paper} strokeWidth={2.4} />
+        </a>
+      )
+    }
+  </div>
+</article>

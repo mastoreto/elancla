@@ -1,0 +1,35 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+
+interface Props {
+  /** "Día 13 · mañana". */
+  title: string;
+  /** "Se publica el domingo 13 a las 6:00". */
+  meta: string;
+}
+
+const { title, meta } = Astro.props;
+
+const lockedRow = {
+  item: cn(
+    'flex list-none items-center gap-3.5 rounded-[20px] border-2 border-dashed border-challenge-ink/18 px-3.5 py-3'
+  ),
+  tile: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-challenge-ink/6'
+  ),
+  text: cn('flex flex-1 flex-col gap-0.5'),
+  title: cn('text-base font-bold'),
+  meta: cn('text-[13px] font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<li class={lockedRow.item} data-locked-row>
+  <span class={lockedRow.tile}>
+    <Icon name="lock" size={20} stroke={ICON_COLOR.bark} strokeWidth={2.2} />
+  </span>
+  <span class={lockedRow.text}>
+    <span class={lockedRow.title}>{title}</span>
+    <span class={lockedRow.meta}>{meta}</span>
+  </span>
+</li>

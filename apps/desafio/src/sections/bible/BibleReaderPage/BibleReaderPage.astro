@@ -1,0 +1,152 @@
+---
+import {
+  type BibleChapterDto,
+  type BibleVersion,
+  bibleBookName,
+  type PublicChallenge,
+} from '@ancla/content';
+import { BIBLE_BOOKS } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+  localizePath,
+} from 'src/i18n';
+import { passageVersesIn } from 'src/utils/bibleVerses';
+import { challengeDays } from 'src/utils/challengeDays';
+import ChapterNav from './components/ChapterNav';
+import ReaderHeader from './components/ReaderHeader';
+import VerseSheet from './components/VerseSheet';
+import VersionDialog from './components/VersionDialog';
+import { adjacentChapter } from './utils/adjacentChapter';
+import { renderBibleBlocks } from './utils/renderBibleBlocks';
+
+interface Props {
+  book: string;
+  chapter: number;
+  /** The chapter in `version`; `null` when it could not be read (the script tries again). */
+  text: BibleChapterDto | null;
+  version: BibleVersion;
+  challenge: PublicChallenge;
+  /** `/biblia` itself: the script may move on to where the visitor left off. */
+  isEntry: boolean;
+  locale: Locale;
+}
+
+const { book, chapter, text, version, challenge, isEntry, locale } =
+  Astro.props;
+const messages = getMessages(locale);
+const bibleText = messages.bible;
+const basePath = localizePath('/biblia', locale);
+const bookName = bibleBookName(book, locale);
+const reference = `${bookName} ${chapter}`;
+const pickerQuery = `libro=${encodeURIComponent(book)}&capitulo=${chapter}`;
+const current = { book, chapter };
+const previous = adjacentChapter(BIBLE_BOOKS, current, -1);
+const next = adjacentChapter(BIBLE_BOOKS, current, 1);
+
+// Today's devotional, when its passage is in this chapter: a banner and its verses marked.
+const days = challengeDays(challenge.devotionals);
+const today = challenge.devotionals.find(
+  (item) => item.day === days.latestAvailableDay && item.slug
+);
+const todayRange =
+  today && today.passage.book === book
+    ? passageVersesIn(today.passage, chapter)
+    : null;
+const bannerText = !todayRange
+  ? ''
+  : todayRange.to === null && todayRange.from === 1
+    ? bibleText.todayChapter
+    : todayRange.to === todayRange.from
+      ? interpolate(bibleText.todayVerse, { verse: todayRange.from })
+      : interpolate(bibleText.todayVerses, {
+          from: todayRange.from,
+          to: todayRange.to ?? bibleText.chapterEnd,
+        });
+const scriptMessages = {
+  copied: bibleText.copied,
+  saved: bibleText.saved,
+  save: bibleText.save,
+  copy: bibleText.copy,
+  compareTitle: bibleText.compareTitle,
+  compareChosen: bibleText.compareChosen,
+  compareToday: bibleText.compareToday,
+  compareFirst: bibleText.compareFirst,
+  unavailable: bibleText.unavailable,
+};
+
+const bibleReaderPage = {
+  container: cn(
+    'mx-auto flex w-full max-w-xl flex-col gap-[18px] px-6 pt-5 pb-10'
+  ),
+  banner: cn(
+    'flex items-center gap-2.5 rounded-[18px] bg-challenge-sun-tint px-3.5 py-2.5',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  bannerDot: cn('size-2.5 shrink-0 rounded-full bg-challenge-ember'),
+  bannerText: cn('flex-1 text-[13px] leading-[1.4] font-bold'),
+  bannerLink: cn(
+    'shrink-0 text-[13px] font-extrabold underline underline-offset-3'
+  ),
+  heading: cn('flex items-baseline gap-3'),
+  number: cn('font-woodland text-[64px] leading-[0.9]'),
+  book: cn('text-[15px] font-bold text-challenge-bark'),
+  text: cn('text-[calc(18px*var(--text-scale,1))] leading-[1.75]'),
+  unavailable: cn('font-semibold text-challenge-bark'),
+  copyright: cn('mt-2 text-xs leading-snug text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<ReaderHeader
+  locale={locale}
+  pickerHref={`${basePath}/libros?${pickerQuery}`}
+  reference={reference}
+  searchHref={`${basePath}/libros?${pickerQuery}&buscar=1`}
+  version={version}
+/>
+<div
+  class={bibleReaderPage.container}
+  data-base-path={basePath}
+  data-bible-reader
+  data-book={book}
+  data-book-name={bookName}
+  data-chapter={chapter}
+  data-entry={String(isEntry)}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-today-from={todayRange?.from ?? ''}
+  data-today-to={todayRange ? (todayRange.to ?? '') : ''}
+  data-version={text ? version : ''}
+>
+  {
+    todayRange && today?.slug && (
+      <a class={bibleReaderPage.banner} href={devotionalPath(today.slug, locale)}>
+        <span aria-hidden="true" class={bibleReaderPage.bannerDot}></span>
+        <span class={bibleReaderPage.bannerText}>{bannerText}</span>
+        <span class={bibleReaderPage.bannerLink}>{interpolate(bibleText.goToDay, { day: today.day })}</span>
+      </a>
+    )
+  }
+  <h1 class={bibleReaderPage.heading}>
+    <span class={bibleReaderPage.number}>{chapter}</span>
+    <span class={bibleReaderPage.book}>{bookName}</span>
+  </h1>
+  <div class={bibleReaderPage.text} data-bible-text set:html={text ? renderBibleBlocks(text.blocks) : ''} />
+  <p class={bibleReaderPage.unavailable} data-bible-unavailable hidden={text !== null}>{bibleText.unavailable}</p>
+  <ChapterNav basePath={basePath} locale={locale} next={next} previous={previous} />
+  <p class={bibleReaderPage.copyright} data-bible-copyright>{text?.copyright}</p>
+</div>
+<VerseSheet locale={locale} />
+<VersionDialog locale={locale} version={version} />
+
+<script>
+  import { initTextSize } from 'src/scripts/textSize';
+  import { initBibleReader } from './scripts/bibleReader';
+
+  initTextSize();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bible-reader]')) {
+    void initBibleReader(root);
+  }
+</script>

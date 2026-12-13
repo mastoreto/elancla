@@ -1,0 +1,56 @@
+---
+import { DEFAULT_BIBLE_VERSION, getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import { loadBibleChapter } from 'src/lib/bibleChapter';
+import BibleReaderPage from 'src/sections/bible/BibleReaderPage';
+import { challengeDays } from 'src/utils/challengeDays';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/biblia';
+// Before the first devotional there is no reading to open on.
+const FALLBACK_CHAPTER = { book: 'Matt', chapter: 1 };
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const days = challengeDays(challenge.devotionals);
+const today = challenge.devotionals.find(
+  (item) => item.day === days.latestAvailableDay
+);
+const opening = today
+  ? { book: today.passage.book, chapter: today.passage.chapter }
+  : FALLBACK_CHAPTER;
+const text = await loadBibleChapter(
+  DEFAULT_BIBLE_VERSION,
+  opening.book,
+  opening.chapter
+);
+const messages = getMessages(locale).bible;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+// Licensed text (YouVersion): shown, never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  current="bible"
+  description={messages.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(PATH, locale)}
+  title={messages.seoTitle}
+>
+  <BibleReaderPage
+    book={opening.book}
+    challenge={challenge}
+    chapter={opening.chapter}
+    isEntry={true}
+    locale={locale}
+    text={text}
+    version={DEFAULT_BIBLE_VERSION}
+  />
+</Layout>

@@ -1,34 +1,50 @@
 ---
 import { cn } from '@ancla/utils';
+import LanguageSwitcher from 'src/components/LanguageSwitcher';
 import { getMessages, type Locale } from 'src/i18n';
 
 interface Props {
   locale: Locale;
   churchName: string;
   churchUrl: string;
+  /** The address of this page in each language (phones switch language here). */
+  languageLinks: Partial<Record<Locale, string>>;
+  /** Leaves room below for the fixed tab bar of phones. */
+  withTabBar?: boolean;
 }
 
-const { locale, churchName, churchUrl } = Astro.props;
+const {
+  locale,
+  churchName,
+  churchUrl,
+  languageLinks,
+  withTabBar = false,
+} = Astro.props;
 const messages = getMessages(locale);
 const year = new Date().getFullYear();
 
 const siteFooter = {
-  container: cn('mt-24 bg-challenge-ink text-challenge-paper'),
+  container: cn('mt-16 bg-challenge-ink text-challenge-paper'),
   inner: cn(
     'mx-auto flex max-w-6xl flex-col gap-3 px-5 py-10 text-sm',
     'md:flex-row md:items-center md:justify-between'
   ),
-  links: cn('flex flex-wrap gap-4'),
+  withTabBar: cn('pb-32 md:pb-10'),
+  links: cn('flex flex-wrap items-center gap-4'),
   link: cn('underline-offset-4 hover:text-challenge-sun hover:underline'),
-};
+  language: cn('md:hidden'),
+} satisfies Record<string, unknown>;
 ---
 
 <footer class={siteFooter.container}>
-  <div class={siteFooter.inner}>
+  <div class={cn(siteFooter.inner, withTabBar && siteFooter.withTabBar)}>
     <p>© {year} {churchName}</p>
     <div class={siteFooter.links}>
       <a class={siteFooter.link} href={churchUrl}>{messages.visitChurch}</a>
       <a class={siteFooter.link} href={`${churchUrl}/privacidad`}>{messages.privacy}</a>
+      <div class={siteFooter.language}>
+        <LanguageSwitcher current={locale} label={messages.language} links={languageLinks} tone="dark" />
+      </div>
     </div>
   </div>
 </footer>

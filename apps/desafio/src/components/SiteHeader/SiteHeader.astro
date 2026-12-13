@@ -2,28 +2,33 @@
 import AnchorMark from '@ancla/site-ui/AnchorMark';
 import LogoText from '@ancla/site-ui/LogoText';
 import { cn } from '@ancla/utils';
+import Icon from 'src/components/Icon';
 import LanguageSwitcher from 'src/components/LanguageSwitcher';
+import TabBar from 'src/components/TabBar';
+import type { NavSection } from 'src/data/navSections';
 import { getMessages, type Locale, localizePath } from 'src/i18n';
 
 interface Props {
   locale: Locale;
   languageLinks: Partial<Record<Locale, string>>;
+  current?: NavSection;
 }
 
-const { locale, languageLinks } = Astro.props;
+const { locale, languageLinks, current } = Astro.props;
 const messages = getMessages(locale);
 
 const siteHeader = {
+  // Phones get the app's own page headers and the bottom tab bar instead.
   container: cn(
-    'mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5'
+    'mx-auto hidden w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 md:flex'
   ),
   brand: cn('flex items-center gap-3 text-challenge-ink'),
   anchor: cn('h-10 w-8 shrink-0'),
   logo: cn('text-lg'),
-  actions: cn('flex items-center gap-4'),
-  myChallenge: cn(
-    'rounded-full bg-challenge-sky/25 px-4 py-2 text-sm font-bold text-challenge-ink',
-    'hover:bg-challenge-sky/40 focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  actions: cn('flex items-center gap-3'),
+  settings: cn(
+    'grid size-11 place-items-center rounded-full bg-white text-challenge-ink',
+    'shadow-[0_2px_8px_rgba(31,42,48,0.08)] focus-visible:outline-2 focus-visible:outline-challenge-ember'
   ),
 };
 ---
@@ -33,10 +38,16 @@ const siteHeader = {
     <AnchorMark class={siteHeader.anchor} id="header-anchor" outline={false} />
     <LogoText class={siteHeader.logo} label={messages.church} name="El Ancla" />
   </a>
+  <TabBar current={current} locale={locale} variant="inline" />
   <div class={siteHeader.actions}>
-    <a class={siteHeader.myChallenge} href={localizePath('/mi-desafio', locale)}>
-      {messages.participant.myChallenge}
-    </a>
     <LanguageSwitcher current={locale} label={messages.language} links={languageLinks} />
+    <a
+      aria-label={messages.nav.settings}
+      class={siteHeader.settings}
+      data-testid="settings-link"
+      href={localizePath('/configuracion', locale)}
+    >
+      <Icon name="settings" size={22} />
+    </a>
   </div>
 </header>

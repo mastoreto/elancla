@@ -1,0 +1,237 @@
+---
+import {
+  bibleBookName,
+  challengeChapters,
+  type PublicChallenge,
+} from '@ancla/content';
+import { BIBLE_BOOKS } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
+import { BOOK_GROUPS, type Testament } from './data';
+
+interface Props {
+  challenge: PublicChallenge;
+  /** The chapter the reader was on: its book opens and the chapter is marked. */
+  current: { book: string; chapter: number } | null;
+  /** Opened from the reader's search button: the search gets the focus. */
+  focusSearch: boolean;
+  locale: Locale;
+}
+
+const TESTAMENTS: readonly Testament[] = ['old', 'new'];
+
+const { challenge, current, focusSearch, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.bible;
+const basePath = localizePath('/biblia', locale);
+const marked = challengeChapters([
+  ...(challenge.edition?.readings ?? []).map((reading) => reading.passage),
+  ...challenge.devotionals.map((devotional) => devotional.passage),
+]);
+const books = BIBLE_BOOKS.map((book) => ({
+  code: book.code,
+  chapters: book.chapters,
+  name: bibleBookName(book.code, locale),
+}));
+const bookIndex = (code: string) =>
+  books.findIndex((book) => book.code === code);
+const groups = BOOK_GROUPS.map((group) => ({
+  ...group,
+  books: books.slice(bookIndex(group.from), bookIndex(group.to) + 1),
+}));
+const currentTestament =
+  groups.find((group) =>
+    group.books.some((book) => book.code === current?.book)
+  )?.testament ?? 'new';
+const closeHref = current
+  ? `${basePath}/${current.book}/${current.chapter}`
+  : basePath;
+const testamentLabels = { old: text.oldTestament, new: text.newTestament };
+const scriptMessages = { goTo: text.goTo };
+
+const bibleBooksPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-6'),
+  header: cn('flex flex-col gap-3.5 px-3 pt-2.5'),
+  top: cn('flex items-center gap-1'),
+  close: cn(
+    'flex size-11 items-center justify-center rounded-full',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  title: cn('font-woodland text-[26px] leading-none'),
+  search: cn(
+    'mx-1 flex h-[50px] items-center gap-2.5 rounded-full bg-white px-4 shadow-[0_2px_8px_rgba(31,42,48,0.08)]',
+    'focus-within:outline-2 focus-within:outline-challenge-ink'
+  ),
+  searchInput: cn(
+    'min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-challenge-bark/80'
+  ),
+  citation: cn(
+    'mx-1 flex h-12 items-center justify-between gap-3 rounded-[18px] bg-challenge-sky px-4 text-[15px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  recent: cn('mx-1 flex flex-wrap gap-2'),
+  chip: cn(
+    'inline-flex h-9 items-center gap-1.5 rounded-full bg-challenge-sun-tint px-3.5 text-[13px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  tabs: cn('mx-1 flex gap-1 rounded-full bg-challenge-ink/8 p-1'),
+  tab: cn(
+    'h-10 flex-1 rounded-full text-sm font-extrabold',
+    'aria-selected:bg-challenge-ink aria-selected:text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  main: cn('px-4 pt-4'),
+  group: cn('mt-5 first:mt-0'),
+  groupTitle: cn('mx-1 mb-2 text-[13px] font-extrabold text-challenge-bark'),
+  card: cn('overflow-hidden rounded-3xl bg-white'),
+  book: cn(
+    'group border-t border-challenge-ink/7 first:border-t-0 open:bg-challenge-sky-tint'
+  ),
+  summary: cn(
+    'flex min-h-14 cursor-pointer list-none items-center gap-3 px-[18px] [&::-webkit-details-marker]:hidden',
+    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  bookName: cn('flex-1 text-base font-bold group-open:font-extrabold'),
+  count: cn('text-[13px] font-semibold text-challenge-bark'),
+  chevron: cn('motion-safe:transition-transform group-open:rotate-180'),
+  chapters: cn('grid grid-cols-6 gap-2 px-3.5 pb-4'),
+  chapter: cn(
+    'flex aspect-square items-center justify-center rounded-[14px] bg-white text-[15px] font-extrabold',
+    'data-[marked=true]:bg-challenge-sky aria-[current=page]:bg-challenge-ink aria-[current=page]:text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  legend: cn('flex flex-wrap gap-4 px-[18px] pb-4 text-xs font-bold'),
+  legendItem: cn('inline-flex items-center gap-1.5'),
+  swatchMarked: cn(
+    'size-3 rounded-[4px] border-[1.5px] border-challenge-ink/25 bg-challenge-sky'
+  ),
+  swatchCurrent: cn('inline-block size-3 rounded-[4px] bg-challenge-ink'),
+  empty: cn('py-6 text-center font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={bibleBooksPage.container}
+  data-base-path={basePath}
+  data-bible-books
+  data-books={JSON.stringify(books)}
+  data-focus-search={String(focusSearch)}
+  data-has-current={String(current !== null)}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+>
+  <header class={bibleBooksPage.header}>
+    <div class={bibleBooksPage.top}>
+      <a aria-label={messages.close} class={bibleBooksPage.close} href={closeHref}>
+        <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      </a>
+      <h1 class={bibleBooksPage.title}>{text.goToPassage}</h1>
+    </div>
+    <label class={bibleBooksPage.search}>
+      <Icon name="search" size={18} stroke={ICON_COLOR.bark} strokeWidth={2.2} />
+      <span class="sr-only">{text.searchLabel}</span>
+      <input class={bibleBooksPage.searchInput} data-bible-search placeholder={text.searchPlaceholder} type="search" />
+    </label>
+    <a class={bibleBooksPage.citation} data-citation hidden href={basePath}>
+      <span data-citation-label></span>
+      <Icon name="arrowRight" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <div aria-label={text.recent} class={bibleBooksPage.recent} data-recent hidden role="group"></div>
+    <template data-recent-chip>
+      <a class={bibleBooksPage.chip}>
+        <Icon name="history" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+        <span data-chip-label></span>
+      </a>
+    </template>
+    <div aria-label={text.testament} class={bibleBooksPage.tabs} data-testament-tabs role="tablist">
+      {
+        TESTAMENTS.map((testament) => (
+          <button
+            aria-controls={`testament-${testament}`}
+            aria-selected={testament === currentTestament}
+            class={bibleBooksPage.tab}
+            data-testament-tab={testament}
+            role="tab"
+            type="button"
+          >
+            {testamentLabels[testament]}
+          </button>
+        ))
+      }
+    </div>
+  </header>
+  <div class={bibleBooksPage.main}>
+    {
+      TESTAMENTS.map((testament) => (
+        <div
+          aria-label={testamentLabels[testament]}
+          data-testament={testament}
+          hidden={testament !== currentTestament}
+          id={`testament-${testament}`}
+          role="tabpanel"
+        >
+          {groups
+            .filter((group) => group.testament === testament)
+            .map((group) => (
+              <section aria-label={text.groups[group.id]} class={bibleBooksPage.group} data-book-group>
+                <h2 class={bibleBooksPage.groupTitle}>{text.groups[group.id]}</h2>
+                <div class={bibleBooksPage.card}>
+                  {group.books.map((book) => {
+                    const bookMarks = marked.get(book.code);
+                    return (
+                      <details class={bibleBooksPage.book} data-book={book.code} data-book-item data-search={book.name} name="bible-book" open={book.code === current?.book}>
+                        <summary class={bibleBooksPage.summary}>
+                          <span class={bibleBooksPage.bookName}>{book.name}</span>
+                          <span class={bibleBooksPage.count}>{interpolate(text.chaptersShort, { count: book.chapters })}</span>
+                          <span class={bibleBooksPage.chevron}>
+                            <Icon name="chevronDown" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+                          </span>
+                        </summary>
+                        <ol aria-label={interpolate(text.chaptersOf, { book: book.name })} class={bibleBooksPage.chapters}>
+                          {Array.from({ length: book.chapters }, (_, index) => index + 1).map((chapter) => (
+                            <li>
+                              <a
+                                aria-current={book.code === current?.book && chapter === current.chapter ? 'page' : undefined}
+                                aria-label={`${book.name} ${chapter}`}
+                                class={bibleBooksPage.chapter}
+                                data-chapter={chapter}
+                                data-marked={String(
+                                  !(book.code === current?.book && chapter === current.chapter) &&
+                                    (bookMarks?.has(chapter) ?? false)
+                                )}
+                                href={`${basePath}/${book.code}/${chapter}`}
+                              >
+                                {chapter}
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                        <div class={bibleBooksPage.legend}>
+                          {bookMarks && (
+                            <span class={bibleBooksPage.legendItem}><span class={bibleBooksPage.swatchMarked} />{text.inChallenge}</span>
+                          )}
+                          {book.code === current?.book && (
+                            <span class={bibleBooksPage.legendItem}><span class={bibleBooksPage.swatchCurrent} />{text.openNow}</span>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+        </div>
+      ))
+    }
+    <p class={bibleBooksPage.empty} data-bible-empty hidden>{text.noResults}</p>
+  </div>
+</div>
+
+<script>
+  import { initBibleBooks } from './scripts/bibleBooks';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bible-books]')) {
+    initBibleBooks(root);
+  }
+</script>

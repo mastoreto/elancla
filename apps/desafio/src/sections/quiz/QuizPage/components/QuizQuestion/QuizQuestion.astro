@@ -1,0 +1,101 @@
+---
+import type { DevotionalQuizQuestion } from '@ancla/contracts';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  question: DevotionalQuizQuestion;
+  index: number;
+  isLast: boolean;
+  /** "Día 12 · Descansar en Él", over the question. */
+  context: string;
+  locale: Locale;
+}
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const { question, index, isLast, context, locale } = Astro.props;
+const messages = getMessages(locale).quiz;
+const promptId = `quiz-question-${index}`;
+
+// `data-state` of an option once answered: correct (picked and right), answer (the right one,
+// not picked), incorrect (picked and wrong) or dimmed.
+const quizQuestion = {
+  container: cn('flex flex-col gap-3'),
+  card: cn(
+    'mb-2 flex flex-col gap-2.5 rounded-[28px] bg-white px-[22px] py-6',
+    'shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
+  ),
+  context: cn('text-[13px] font-bold text-challenge-bark'),
+  prompt: cn('text-[22px] leading-[1.35] font-extrabold'),
+  options: cn('flex flex-col gap-3'),
+  option: cn(
+    'group flex min-h-[60px] w-full items-center gap-3.5 rounded-[22px] border-2 border-challenge-ink/14 bg-white',
+    'py-2.5 pr-4 pl-2.5 text-left shadow-[0_3px_0_rgba(31,42,48,0.08)] disabled:cursor-default',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink',
+    'data-[state=correct]:border-challenge-ink data-[state=correct]:bg-challenge-sky data-[state=correct]:shadow-[0_3px_0_var(--color-challenge-ink)]',
+    'data-[state=answer]:border-challenge-ink data-[state=answer]:bg-challenge-sky data-[state=answer]:shadow-[0_3px_0_var(--color-challenge-ink)]',
+    'data-[state=incorrect]:border-challenge-ink data-[state=incorrect]:bg-challenge-ember data-[state=incorrect]:shadow-[0_3px_0_var(--color-challenge-ink)]',
+    'data-[state=dimmed]:border-challenge-ink/10 data-[state=dimmed]:text-challenge-ink/62 data-[state=dimmed]:shadow-none'
+  ),
+  letter: cn(
+    'flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-challenge-sun-tint text-base font-extrabold',
+    'group-data-[state=correct]:bg-challenge-paper group-data-[state=answer]:bg-challenge-paper',
+    'group-data-[state=incorrect]:bg-challenge-paper group-data-[state=dimmed]:bg-challenge-ink/6'
+  ),
+  text: cn('flex-1 text-base leading-[1.35] font-semibold'),
+  tag: cn('shrink-0 text-xs font-extrabold empty:hidden'),
+  hint: cn('mt-4 text-center text-sm font-semibold text-challenge-bark'),
+  feedback: cn(
+    'mt-2 flex flex-col gap-1.5 rounded-3xl bg-challenge-ink px-5 py-[18px] text-challenge-paper'
+  ),
+  feedbackTop: cn('group flex items-center gap-2.5'),
+  dot: cn(
+    'flex size-8 shrink-0 items-center justify-center rounded-full bg-challenge-sky',
+    'group-data-[correct=false]:bg-challenge-ember'
+  ),
+  dotRight: cn('flex group-data-[correct=false]:hidden'),
+  dotWrong: cn('hidden group-data-[correct=false]:flex'),
+  feedbackTitle: cn('text-lg font-extrabold'),
+  feedbackText: cn('text-[15px] leading-[1.55] text-challenge-paper/86'),
+  next: cn(
+    'mt-1.5 flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sun text-base font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-labelledby={promptId} class={quizQuestion.container} data-correct={question.correctIndex} data-quiz-question={index}>
+  <div class={quizQuestion.card}>
+    <span aria-hidden="true" class={quizQuestion.context}>{context}</span>
+    <h2 class={quizQuestion.prompt} id={promptId}>{question.prompt}</h2>
+  </div>
+  <div aria-labelledby={promptId} class={quizQuestion.options} role="group">
+    {
+      question.options.map((option, optionIndex) => (
+        <button aria-pressed="false" class={quizQuestion.option} data-quiz-option={optionIndex} type="button">
+          <span aria-hidden="true" class={quizQuestion.letter}>{OPTION_LETTERS[optionIndex]}</span>
+          <span class={quizQuestion.text} data-option-text>{option}</span>
+          <span class={quizQuestion.tag} data-option-tag></span>
+        </button>
+      ))
+    }
+  </div>
+  <p class={quizQuestion.hint} data-quiz-hint>{messages.hint}</p>
+  <div aria-live="polite" class={quizQuestion.feedback} data-quiz-feedback hidden>
+    <div class={quizQuestion.feedbackTop} data-feedback-top>
+      <span class={quizQuestion.dot}>
+        <span class={quizQuestion.dotRight}><Icon name="check" size={18} stroke={ICON_COLOR.ink} strokeWidth={3} /></span>
+        <span class={quizQuestion.dotWrong}><Icon name="close" size={18} stroke={ICON_COLOR.ink} strokeWidth={3} /></span>
+      </span>
+      <strong class={quizQuestion.feedbackTitle} data-feedback-title></strong>
+    </div>
+    <p class={quizQuestion.feedbackText} data-feedback-answer hidden></p>
+    {question.explanation && <p class={quizQuestion.feedbackText}>{question.explanation}</p>}
+  </div>
+  <button class={quizQuestion.next} data-quiz-next hidden type="button">
+    {isLast ? messages.seeResult : messages.nextQuestion}
+    <Icon name="arrowRight" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+  </button>
+</section>

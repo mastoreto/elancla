@@ -1,0 +1,113 @@
+---
+import type { PublicDevotional } from '@ancla/content';
+import {
+  CORRECT_ANSWER_POINTS,
+  READING_POINTS,
+} from '@ancla/contracts/challenges/challengeScore';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import LinkedDevotional from 'src/components/LinkedDevotional';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import QuizQuestion from './components/QuizQuestion';
+import QuizResult from './components/QuizResult';
+
+interface Props {
+  devotional: PublicDevotional;
+  /** Where the close button leads: the reading, or the readings index for a quiz day. */
+  closeHref: string;
+  locale: Locale;
+}
+
+const { devotional, closeHref, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.quiz;
+const quiz = devotional.quiz ?? [];
+const isQuizDay = devotional.kind === 'quiz';
+const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
+// What the script writes; the rest of the copy is already in the markup.
+const scriptMessages = {
+  correct: interpolate(text.correct, { points: CORRECT_ANSWER_POINTS }),
+  incorrect: text.incorrect,
+  correctAnswer: messages.participant.quizIncorrect,
+  score: messages.participant.quizScore,
+  questionOf: text.questionOf,
+  points: text.points,
+  resultGood: text.resultGood,
+  resultDone: text.resultDone,
+  rightAnswers: text.rightAnswers,
+  rightAnswersOne: text.rightAnswersOne,
+  yourAnswer: text.yourAnswer,
+  rightOption: text.rightOption,
+  reviewWrong: text.reviewWrong,
+};
+
+const quizPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn(
+    'flex flex-col gap-3.5 rounded-b-[36px] bg-challenge-sky px-3 pt-3 pb-24',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-center justify-between'),
+  close: cn(
+    'flex size-11 items-center justify-center rounded-full bg-challenge-paper/55',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  counter: cn('text-[15px] font-extrabold'),
+  points: cn(
+    'inline-flex h-8 items-center rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold'
+  ),
+  segments: cn('grid gap-1.5 px-1'),
+  segment: cn(
+    'h-2 rounded-full bg-challenge-ink/18 data-[reached=true]:bg-challenge-ink'
+  ),
+  main: cn('relative mx-4 -mt-[76px] flex flex-col gap-5'),
+  linked: cn('mt-2'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={quizPage.container}
+  data-day={devotional.day}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-quiz-page
+  data-reading-points={isQuizDay ? 0 : READING_POINTS}
+  data-testid="devotional-quiz"
+>
+  <h1 class="sr-only">{devotional.title}</h1>
+  <div data-quiz-steps>
+    <header class={quizPage.header}>
+      <div class={quizPage.top}>
+        <a aria-label={text.close} class={quizPage.close} href={closeHref}>
+          <Icon name="close" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+        </a>
+        <span class={quizPage.counter} data-quiz-counter>
+          {interpolate(text.questionOf, { current: 1, total: quiz.length })}
+        </span>
+        <span class={quizPage.points} data-quiz-points>{interpolate(text.points, { points: 0 })}</span>
+      </div>
+      <div aria-hidden="true" class={quizPage.segments} style={`grid-template-columns: repeat(${quiz.length}, minmax(0, 1fr))`}>
+        {quiz.map((_, index) => <span class={quizPage.segment} data-quiz-segment data-reached={String(index === 0)} />)}
+      </div>
+    </header>
+    <div class={quizPage.main}>
+      {
+        quiz.map((question, index) => (
+          <QuizQuestion context={context} index={index} isLast={index === quiz.length - 1} locale={locale} question={question} />
+        ))
+      }
+      {isQuizDay && devotional.linkedDevotional && (
+        <LinkedDevotional class={quizPage.linked} linked={devotional.linkedDevotional} locale={locale} />
+      )}
+    </div>
+  </div>
+  <QuizResult closeHref={closeHref} countsReading={!isQuizDay} day={devotional.day} locale={locale} />
+</div>
+
+<script>
+  import { initQuizPage } from './scripts/quizPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quiz-page]')) {
+    initQuizPage(root);
+  }
+</script>

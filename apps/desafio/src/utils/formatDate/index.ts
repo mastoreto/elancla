@@ -1,1 +1,9 @@
-export { formatCalendarDay, formatDay } from './formatDate';
+export {
+  formatCalendarDay,
+  formatDay,
+  formatLongDay,
+  formatShortDay,
+  formatTime,
+  formatWeekdayDay,
+  formatWeekdayInitial,
+} from './formatDate';

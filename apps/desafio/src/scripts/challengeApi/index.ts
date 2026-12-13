@@ -10,6 +10,7 @@ export {
   requestEmailCode,
   savePushSubscription,
   signInWithGoogle,
+  updateDisplayName,
   updateShowNameInRanking,
   verifyEmailCode,
 } from './challengeApi';

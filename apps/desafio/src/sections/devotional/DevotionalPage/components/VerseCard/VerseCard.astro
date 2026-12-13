@@ -1,0 +1,63 @@
+---
+import type { BibleVersion } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  book: string;
+  chapter: number;
+  verse: number;
+  /** "Mateo 11:28". */
+  reference: string;
+  /** The verse in `version`; `null` when the text could not be read (the card keeps the link). */
+  text: string | null;
+  version: BibleVersion;
+  chapterHref: string;
+  locale: Locale;
+}
+
+const { book, chapter, verse, reference, text, version, chapterHref, locale } =
+  Astro.props;
+const messages = getMessages(locale);
+
+const verseCard = {
+  container: cn(
+    'mx-4 mt-7 rounded-[28px] bg-challenge-sky-tint px-[22px] py-6'
+  ),
+  quote: cn('text-xl leading-[1.45] font-bold'),
+  caption: cn(
+    'flex items-center justify-between gap-3 text-sm font-extrabold [&:not(:first-child)]:mt-3'
+  ),
+  link: cn(
+    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-challenge-paper px-3 text-[13px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<figure
+  class={verseCard.container}
+  data-book={book}
+  data-chapter={chapter}
+  data-verse={verse}
+  data-verse-card
+  data-version={version}
+>
+  {text && <blockquote class={verseCard.quote} data-verse-text>“{text}”</blockquote>}
+  <figcaption class={verseCard.caption}>
+    <span>{reference} (<span data-verse-version>{version}</span>)</span>
+    <a class={verseCard.link} href={chapterHref}>
+      {messages.reader.openChapter}
+      <Icon name="chevronRight" size={14} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+    </a>
+  </figcaption>
+</figure>
+
+<script>
+  import { initVerseCard } from './scripts/verseCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-verse-card]')) {
+    void initVerseCard(root);
+  }
+</script>

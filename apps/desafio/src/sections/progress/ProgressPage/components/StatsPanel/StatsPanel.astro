@@ -1,0 +1,154 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+
+interface Props {
+  totalDays: number;
+  /** The days of each week, for its bar. */
+  weeks: readonly { week: number; days: readonly number[] }[];
+  locale: Locale;
+}
+
+const { totalDays, weeks, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.progress;
+const LEGEND = [
+  { status: 'read', label: messages.today.dayRead },
+  { status: 'missed', label: text.legendPending },
+  { status: 'today', label: messages.today.dayToday },
+] as const;
+
+const statsPanel = {
+  container: cn('flex flex-col gap-6'),
+  streak: cn('flex items-center gap-4 rounded-[28px] bg-challenge-ember p-5'),
+  streakText: cn('flex flex-1 flex-col gap-0.5'),
+  streakLabel: cn('text-sm font-extrabold'),
+  streakValue: cn('font-woodland text-[34px] leading-none'),
+  streakBest: cn('text-[13px] font-bold'),
+  section: cn('flex flex-col gap-3'),
+  sectionHead: cn('flex items-baseline justify-between'),
+  heading: cn('text-xl font-extrabold'),
+  count: cn('text-[15px] font-extrabold'),
+  card: cn('flex flex-col gap-3 rounded-3xl bg-white p-4'),
+  grid: cn('grid grid-cols-8 gap-1.5'),
+  // The four states of a day (`data-day-status`, painted by the page script).
+  cell: cn(
+    'flex aspect-square items-center justify-center rounded-[10px] text-xs font-extrabold',
+    'bg-challenge-ink/5 text-challenge-ink/45',
+    'data-[day-status=read]:bg-challenge-sky data-[day-status=read]:text-challenge-ink',
+    'data-[day-status=today]:bg-challenge-sun data-[day-status=today]:text-challenge-ink',
+    'data-[day-status=missed]:border-[1.5px] data-[day-status=missed]:border-dashed data-[day-status=missed]:border-challenge-ember',
+    'data-[day-status=missed]:bg-challenge-ember-tint data-[day-status=missed]:text-challenge-ink'
+  ),
+  legend: cn('flex flex-wrap gap-3.5 text-xs font-bold text-challenge-bark'),
+  legendItem: cn('inline-flex items-center gap-1.5'),
+  swatch: cn(
+    'inline-block size-3 rounded-[4px]',
+    'data-[day-status=read]:bg-challenge-sky data-[day-status=today]:bg-challenge-sun',
+    'data-[day-status=missed]:border-[1.5px] data-[day-status=missed]:border-dashed',
+    'data-[day-status=missed]:border-challenge-ember data-[day-status=missed]:bg-challenge-ember-tint'
+  ),
+  tiles: cn('grid grid-cols-2 gap-2.5'),
+  tile: cn('flex flex-col gap-1 rounded-3xl p-4'),
+  tileTone: {
+    sky: cn('bg-challenge-sky-tint'),
+    sun: cn('bg-challenge-sun-tint'),
+  },
+  tileLabel: cn('text-[13px] font-bold'),
+  tileValue: cn('font-woodland text-[28px] leading-none'),
+  weekRow: cn('flex flex-col gap-1.5'),
+  weekHead: cn('flex justify-between text-sm font-bold'),
+  weekCount: cn('text-challenge-bark'),
+  track: cn('h-3 overflow-hidden rounded-full bg-challenge-ink/8'),
+  fill: cn(
+    'block h-full w-0 rounded-full bg-challenge-sun data-[complete=true]:bg-challenge-sky'
+  ),
+} satisfies Record<string, unknown>;
+const TILES = [
+  {
+    stat: 'points',
+    label: messages.participant.points,
+    tone: 'sky',
+    testId: 'my-challenge-points',
+    value: '0',
+  },
+  {
+    stat: 'right',
+    label: text.correctAnswers,
+    tone: 'sun',
+    testId: undefined,
+    value: '—',
+  },
+  {
+    stat: 'quizzes',
+    label: text.quizzes,
+    tone: 'sun',
+    testId: undefined,
+    value: '0',
+  },
+  {
+    stat: 'weeks',
+    label: text.weeksComplete,
+    tone: 'sky',
+    testId: undefined,
+    value: '—',
+  },
+] as const;
+---
+
+<section aria-label={text.stats} class={statsPanel.container} data-progress-panel="stats" id="progress-stats" role="tabpanel">
+  <section aria-labelledby="progress-streak" class={statsPanel.streak}>
+    <Icon fill={ICON_COLOR.sun} name="flame" size={56} stroke={ICON_COLOR.ink} strokeWidth={1.4} />
+    <div class={statsPanel.streakText}>
+      <h2 class={statsPanel.streakLabel} id="progress-streak">{messages.participant.currentStreak}</h2>
+      <span class={statsPanel.streakValue} data-stat="current" data-testid="my-challenge-streak">—</span>
+      <span class={statsPanel.streakBest} data-stat="longest"></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="progress-calendar" class={statsPanel.section}>
+    <div class={statsPanel.sectionHead}>
+      <h2 class={statsPanel.heading} id="progress-calendar">{text.calendar}</h2>
+      <span class={statsPanel.count} data-stat="read" data-testid="my-challenge-days-read">
+        {interpolate(text.countValue, { current: 0, target: totalDays })}
+      </span>
+    </div>
+    <div class={statsPanel.card}>
+      <ol aria-label={interpolate(text.calendarLabel, { total: totalDays })} class={statsPanel.grid}>
+        {Array.from({ length: totalDays }, (_, index) => index + 1).map((day) => (
+          <li aria-label={interpolate(messages.day, { day })} class={statsPanel.cell} data-day={day} data-day-status="future">{day}</li>
+        ))}
+      </ol>
+      <ul class={statsPanel.legend}>
+        {LEGEND.map(({ status, label }) => (
+          <li class={statsPanel.legendItem}><span class={statsPanel.swatch} data-day-status={status} />{label}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section aria-label={text.totals} class={statsPanel.tiles}>
+    {TILES.map((tile) => (
+      <div class={cn(statsPanel.tile, statsPanel.tileTone[tile.tone])}>
+        <span class={statsPanel.tileLabel}>{tile.label}</span>
+        <span class={statsPanel.tileValue} data-stat={tile.stat} data-testid={tile.testId}>{tile.value}</span>
+      </div>
+    ))}
+  </section>
+
+  {weeks.length > 0 && (
+    <section aria-labelledby="progress-weeks" class={statsPanel.section}>
+      <h2 class={statsPanel.heading} id="progress-weeks">{text.byWeek}</h2>
+      {weeks.map(({ week, days }) => (
+        <div class={statsPanel.weekRow} data-progress-week={JSON.stringify(days)}>
+          <span class={statsPanel.weekHead}>
+            <span>{interpolate(messages.today.thisWeek, { week })}</span>
+            <span class={statsPanel.weekCount} data-week-count>{interpolate(text.countValue, { current: 0, target: days.length })}</span>
+          </span>
+          <span class={statsPanel.track}><span class={statsPanel.fill} data-week-bar /></span>
+        </div>
+      ))}
+    </section>
+  )}
+</section>

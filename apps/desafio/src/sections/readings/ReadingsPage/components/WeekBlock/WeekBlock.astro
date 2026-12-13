@@ -1,0 +1,113 @@
+---
+import type { PublicDevotionalSummary } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import {
+  formatShortDay,
+  formatTime,
+  formatWeekdayDay,
+} from 'src/utils/formatDate';
+import DayRow from '../DayRow';
+import LockedRow from '../LockedRow';
+
+interface Props {
+  week: number;
+  /** Every day of the week, published or not. */
+  devotionals: readonly PublicDevotionalSummary[];
+  latestDay: number;
+  locale: Locale;
+  timezone: string;
+}
+
+// A release closer than this is "tomorrow" (the next day of a daily edition).
+const TOMORROW_WINDOW_MS = 36 * 60 * 60 * 1000;
+
+const { week, devotionals, latestDay, locale, timezone } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.readingsIndex;
+const published = devotionals
+  .filter((item) => item.state === 'published' && item.slug)
+  .sort((a, b) => b.day - a.day);
+const upcoming = devotionals.filter((item) => item.state !== 'published');
+const isFuture = published.length === 0;
+// A week not out yet shows only its first day, as the next thing to come.
+const locked = isFuture ? upcoming.slice(0, 1) : upcoming;
+const first = devotionals[0];
+const last = devotionals.at(-1);
+const range =
+  first && last
+    ? interpolate(text.weekRange, {
+        from: formatShortDay(first.publishAt, locale, timezone),
+        to: formatShortDay(last.publishAt, locale, timezone),
+      })
+    : '';
+const headingMeta = isFuture
+  ? interpolate(text.weekFrom, {
+      date: first ? formatShortDay(first.publishAt, locale, timezone) : '',
+    })
+  : interpolate(text.weekMeta, { read: 0, total: devotionals.length, range });
+const now = Date.now();
+const lockedTitle = (item: PublicDevotionalSummary): string => {
+  const day = interpolate(messages.day, { day: item.day });
+  const wait = new Date(item.publishAt).getTime() - now;
+  const isTomorrow =
+    item.day === latestDay + 1 && wait > 0 && wait < TOMORROW_WINDOW_MS;
+  return isTomorrow ? `${day} · ${text.tomorrow}` : day;
+};
+const lockedMeta = (item: PublicDevotionalSummary): string =>
+  interpolate(text.releasesOn, {
+    date: formatWeekdayDay(item.publishAt, locale, timezone, false),
+    time: formatTime(item.publishAt, locale, timezone),
+  });
+const listId = `week-${week}-days`;
+
+const weekBlock = {
+  container: cn('flex flex-col gap-2.5'),
+  bar: cn(
+    'group flex w-full items-center gap-3 rounded-[20px] bg-challenge-sky px-4 py-3.5 text-left',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  barText: cn('flex flex-1 flex-col'),
+  barTitle: cn('text-base font-extrabold'),
+  barMeta: cn('text-[13px] font-semibold'),
+  barChevron: cn(
+    'motion-safe:transition-transform group-aria-expanded:rotate-180'
+  ),
+  heading: cn('flex items-baseline justify-between gap-3'),
+  title: cn('text-lg font-extrabold'),
+  futureTitle: cn('text-challenge-bark'),
+  meta: cn('text-[13px] font-bold text-challenge-bark'),
+  list: cn('flex flex-col gap-2'),
+} satisfies Record<string, unknown>;
+---
+
+<section
+  aria-labelledby={`week-${week}-title`}
+  class={weekBlock.container}
+  data-week={week}
+  data-week-future={String(isFuture)}
+  data-week-range={range}
+  data-week-size={devotionals.length}
+>
+  <button aria-controls={listId} aria-expanded="false" class={weekBlock.bar} data-week-bar hidden type="button">
+    <Icon name="check" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+    <span class={weekBlock.barText}>
+      <span class={weekBlock.barTitle}>{interpolate(text.weekComplete, { week })}</span>
+      <span class={weekBlock.barMeta} data-week-bar-meta></span>
+    </span>
+    <span class={weekBlock.barChevron}>
+      <Icon name="chevronDown" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </span>
+  </button>
+  <div class={weekBlock.heading} data-week-heading>
+    <h2 class={cn(weekBlock.title, isFuture && weekBlock.futureTitle)} id={`week-${week}-title`}>
+      {interpolate(messages.today.thisWeek, { week })}
+    </h2>
+    <span class={weekBlock.meta} data-week-meta>{headingMeta}</span>
+  </div>
+  <ol class={weekBlock.list} data-week-list id={listId}>
+    {published.map((devotional) => <DayRow devotional={devotional} locale={locale} />)}
+    {locked.map((item) => <LockedRow meta={lockedMeta(item)} title={lockedTitle(item)} />)}
+  </ol>
+</section>

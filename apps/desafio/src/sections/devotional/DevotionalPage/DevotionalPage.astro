@@ -1,35 +1,116 @@
 ---
-import { type PublicDevotional, renderBlogBody } from '@ancla/content';
+import {
+  bibleBookName,
+  DEFAULT_BIBLE_VERSION,
+  formatPassage,
+  type PublicDevotional,
+  renderBlogBody,
+} from '@ancla/content';
+import {
+  CORRECT_ANSWER_POINTS,
+  QUIZ_POINTS,
+} from '@ancla/contracts/challenges/challengeScore';
 import { cn } from '@ancla/utils';
-import ReadingProgress from 'src/components/ReadingProgress';
-import type { Locale } from 'src/i18n';
-import DevotionalActions from './components/DevotionalActions';
+import LinkedDevotional from 'src/components/LinkedDevotional';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+  localizePath,
+} from 'src/i18n';
+import { loadBibleChapter } from 'src/lib/bibleChapter';
+import { trimQuotes, verseText } from 'src/utils/bibleVerses';
 import DevotionalHeader from './components/DevotionalHeader';
 import DevotionalNavigator from './components/DevotionalNavigator';
-import LinkedDevotional from './components/LinkedDevotional';
+import QuizPrompt from './components/QuizPrompt';
+import ReadBar from './components/ReadBar';
+import TopBar from './components/TopBar';
+import VerseCard from './components/VerseCard';
 
 interface Props {
   devotional: PublicDevotional;
+  /** Whether a later day of the edition is still to be released. */
+  hasUpcoming: boolean;
   locale: Locale;
   timezone: string;
 }
 
-const { devotional, locale, timezone } = Astro.props;
+const { devotional, hasUpcoming, locale, timezone } = Astro.props;
+const messages = getMessages(locale);
+const { passage } = devotional;
+// The key verse is the first one of the passage, in the default version until the page script
+// switches it to the visitor's.
+const verse = passage.verseFrom ?? 1;
+const chapter = await loadBibleChapter(
+  DEFAULT_BIBLE_VERSION,
+  passage.book,
+  passage.chapter
+);
+const quoted = chapter ? trimQuotes(verseText(chapter.blocks, verse)) : '';
+const verseReference = formatPassage(
+  { chapter: passage.chapter, verseFrom: verse },
+  bibleBookName(passage.book, locale)
+);
+const linked = devotional.linkedDevotional;
+const quiz = devotional.quiz;
+const quizPrompt = quiz
+  ? {
+      href: localizePath(
+        `/devocionales/${devotional.slug}/cuestionario`,
+        locale
+      ),
+      subtitle: interpolate(messages.reader.quizSummary, {
+        count: quiz.length,
+        points: QUIZ_POINTS + quiz.length * CORRECT_ANSWER_POINTS,
+      }),
+    }
+  : linked?.kind === 'quiz'
+    ? {
+        href: devotionalPath(linked.slug, locale),
+        subtitle: `${interpolate(messages.day, { day: linked.day })} · ${linked.title}`,
+      }
+    : null;
+// The linked quiz already behind "Para pensar" needs no second card.
+const showLinked = linked && !(quizPrompt && !quiz);
 
 const devotionalPage = {
-  container: cn('mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-6'),
+  article: cn('mx-auto w-full max-w-xl pt-5'),
   body: cn(
-    'prose prose-lg max-w-none prose-headings:font-bold',
-    'prose-blockquote:border-challenge-sky prose-a:text-challenge-bark'
+    'prose max-w-[36em] px-6 pt-7 [&>:first-child]:mt-0 text-[calc(17px*var(--text-scale,1))] leading-[1.7]',
+    '[--tw-prose-body:var(--color-challenge-ink)] [--tw-prose-headings:var(--color-challenge-ink)]',
+    '[--tw-prose-bold:var(--color-challenge-ink)] [--tw-prose-links:var(--color-challenge-ink)]',
+    '[--tw-prose-quotes:var(--color-challenge-ink)] [--tw-prose-bullets:var(--color-challenge-bark)]',
+    'prose-p:my-5 prose-h2:mt-8 prose-h2:mb-0 prose-h2:text-[1.24em] prose-h2:leading-[1.3] prose-h2:font-extrabold',
+    'prose-strong:font-bold prose-blockquote:rounded-[28px] prose-blockquote:border-0',
+    'prose-blockquote:bg-challenge-sun-tint prose-blockquote:px-[22px] prose-blockquote:py-1 prose-blockquote:not-italic',
+    'prose-img:rounded-[28px]'
   ),
-};
+  linked: cn('mx-4 mt-4'),
+} satisfies Record<string, unknown>;
 ---
 
-<ReadingProgress />
-<article class={devotionalPage.container}>
+<TopBar
+  backHref={localizePath('/', locale)}
+  day={devotional.day}
+  locale={locale}
+  readingMinutes={devotional.readingMinutes}
+/>
+<article class={devotionalPage.article}>
   <DevotionalHeader devotional={devotional} locale={locale} timezone={timezone} />
+  <VerseCard
+    book={passage.book}
+    chapter={passage.chapter}
+    chapterHref={localizePath(`/biblia/${passage.book}/${passage.chapter}`, locale)}
+    locale={locale}
+    reference={verseReference}
+    text={quoted || null}
+    verse={verse}
+    version={DEFAULT_BIBLE_VERSION}
+  />
   {devotional.body && <div class={devotionalPage.body} set:html={renderBlogBody(devotional.body)} />}
-  {devotional.linkedDevotional && <LinkedDevotional linked={devotional.linkedDevotional} locale={locale} />}
-  <DevotionalActions day={devotional.day} kind={devotional.kind} locale={locale} quiz={devotional.quiz} />
-  <DevotionalNavigator locale={locale} next={devotional.next} previous={devotional.previous} />
+  {quizPrompt && <QuizPrompt href={quizPrompt.href} locale={locale} subtitle={quizPrompt.subtitle} />}
+  {showLinked && linked && <LinkedDevotional class={devotionalPage.linked} linked={linked} locale={locale} />}
+  <DevotionalNavigator hasUpcoming={hasUpcoming} locale={locale} next={devotional.next} previous={devotional.previous} />
 </article>
+<ReadBar day={devotional.day} locale={locale} />

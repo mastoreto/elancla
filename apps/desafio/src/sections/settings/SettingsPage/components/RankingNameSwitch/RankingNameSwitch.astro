@@ -1,0 +1,42 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { formStyles } from '../../styles';
+import Switch from '../Switch';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).participant;
+const scriptMessages = {
+  showNameSaved: messages.showNameSaved,
+  genericError: messages.genericError,
+};
+
+const rankingNameSwitch = {
+  container: cn('flex flex-col gap-2'),
+  row: cn('flex cursor-pointer items-center gap-3.5'),
+  text: cn('flex flex-1 flex-col gap-[3px]'),
+} satisfies Record<string, unknown>;
+---
+
+<div class={rankingNameSwitch.container} data-messages={JSON.stringify(scriptMessages)} data-name-switch>
+  <label class={rankingNameSwitch.row}>
+    <span class={rankingNameSwitch.text}>
+      <span class={formStyles.title}>{messages.showNameLabel}</span>
+      <span class={formStyles.note}>{messages.showNameHelp}</span>
+    </span>
+    <Switch data-show-name data-testid="my-challenge-show-name" />
+  </label>
+  <p class={formStyles.message} data-name-status data-testid="my-challenge-show-name-status" hidden role="status"></p>
+</div>
+
+<script>
+  import { initRankingNameSwitch } from './scripts/rankingNameSwitch';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-name-switch]')) {
+    initRankingNameSwitch(root);
+  }
+</script>

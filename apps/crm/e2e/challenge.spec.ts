@@ -143,8 +143,9 @@ test("the challenge site shows the published devotional, then 'coming soon' with
   page,
 }) => {
   test.setTimeout(TEST_TIMEOUT_MS);
+  // The readings index lists every day of the edition.
   await expect(async () => {
-    await page.goto(DESAFIO_URL);
+    await page.goto(`${DESAFIO_URL}/lecturas`);
     await expect(
       page.getByTestId("challenge-devotional").filter({ hasText: DEVOTIONAL_TITLE }),
     ).toBeVisible();

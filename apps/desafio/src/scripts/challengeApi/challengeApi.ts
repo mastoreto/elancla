@@ -73,6 +73,13 @@ export function loadRanking(
   return call('GET', week === undefined ? 'ranking' : `ranking/${week}`);
 }
 
+/** The name the visitor goes by (in the ranking, when they show it); `null` clears it. */
+export function updateDisplayName(
+  displayName: string | null
+): Promise<ParticipantMeDto | null> {
+  return call('PATCH', 'me', { body: { displayName } });
+}
+
 export function updateShowNameInRanking(
   showNameInRanking: boolean
 ): Promise<ParticipantMeDto | null> {

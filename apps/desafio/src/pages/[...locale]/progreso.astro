@@ -1,0 +1,32 @@
+---
+import { getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import ProgressPage from 'src/sections/progress/ProgressPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/progreso';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale);
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+// Personal page: the content comes from the browser, so it is never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  current="progress"
+  description={messages.participant.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(PATH, locale)}
+  title={messages.progress.seoTitle}
+>
+  <ProgressPage challenge={challenge} locale={locale} />
+</Layout>

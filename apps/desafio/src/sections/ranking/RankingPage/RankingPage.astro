@@ -1,0 +1,198 @@
+---
+import type { PublicChallenge } from '@ancla/content';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import InfoPopover from 'src/components/InfoPopover';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { challengeDays } from 'src/utils/challengeDays';
+import { challengeWeeks } from 'src/utils/challengeWeeks';
+
+interface Props {
+  challenge: PublicChallenge;
+  locale: Locale;
+}
+
+const TOTAL = 'total';
+// The podium as it stands: second, first, third.
+const PODIUM = [2, 1, 3] as const;
+const POINTS_INFO_ID = 'ranking-points-info';
+
+const { challenge, locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.ranking;
+const weeks = challengeWeeks(challengeDays(challenge.devotionals));
+const periods = [
+  { value: TOTAL, label: messages.participant.rankingTotal },
+  ...Array.from({ length: weeks.total }, (_, index) => ({
+    value: String(index + 1),
+    label: interpolate(text.weekShort, { week: index + 1 }),
+  })),
+];
+const selected = weeks.current === null ? TOTAL : String(weeks.current);
+const scriptMessages = {
+  anonymous: messages.participant.rankingAnonymous,
+  points: messages.participant.rankingPoints,
+  empty: messages.participant.rankingEmpty,
+  noPoints: messages.participant.rankingNoPoints,
+  error: messages.participant.rankingError,
+  gap: text.gap,
+  leader: text.leader,
+};
+
+const rankingPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-6'),
+  header: cn(
+    'flex flex-col gap-4 overflow-hidden rounded-b-[36px] bg-challenge-sky px-4 pt-5',
+    'md:mt-2 md:rounded-[36px]'
+  ),
+  top: cn('flex items-center justify-between'),
+  title: cn('font-woodland text-[32px] leading-none'),
+  info: cn(
+    'flex h-10 items-center gap-1.5 rounded-full bg-challenge-paper/60 px-3.5 text-[13px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  periods: cn(
+    'flex gap-1 overflow-x-auto rounded-full bg-challenge-ink/12 p-1'
+  ),
+  period: cn(
+    'h-[38px] min-w-fit flex-1 shrink-0 rounded-full px-3 text-[13px] font-extrabold',
+    'aria-selected:bg-challenge-paper focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  podium: cn('mt-2 grid grid-cols-3 items-end gap-2'),
+  place: cn('flex flex-col items-center gap-1.5'),
+  avatar: cn(
+    'flex items-center justify-center rounded-full border-[3px] border-challenge-ink font-extrabold'
+  ),
+  avatarFor: {
+    1: cn('size-16 bg-challenge-sun text-2xl'),
+    2: cn('size-[52px] bg-challenge-paper text-xl'),
+    3: cn('size-[52px] bg-challenge-ember text-xl'),
+  },
+  name: cn(
+    'max-w-full truncate text-center text-sm leading-tight font-extrabold'
+  ),
+  pts: cn(
+    'rounded-full bg-challenge-paper px-2.5 py-[3px] text-xs font-extrabold'
+  ),
+  block: cn(
+    'flex justify-center self-stretch rounded-t-[18px] pt-2.5 font-woodland'
+  ),
+  blockFor: {
+    1: cn('h-[104px] bg-challenge-paper/75 text-[40px]'),
+    2: cn('h-[76px] bg-challenge-paper/50 text-[30px]'),
+    3: cn('h-[60px] bg-challenge-paper/50 text-[30px]'),
+  },
+  main: cn('flex flex-col px-4 pt-4'),
+  list: cn('flex flex-col gap-1.5'),
+  row: cn(
+    'flex items-center gap-3 rounded-[20px] border-2 border-transparent bg-white px-3.5 py-2.5',
+    'data-[me=true]:border-challenge-ink data-[me=true]:bg-challenge-sun-tint'
+  ),
+  position: cn(
+    'w-7 text-center text-[15px] font-extrabold text-challenge-bark'
+  ),
+  // `data-tint` cycles the soft palette down the list.
+  rowAvatar: cn(
+    'flex size-10 shrink-0 items-center justify-center rounded-full font-extrabold',
+    'data-[tint=0]:bg-challenge-sky-tint data-[tint=1]:bg-challenge-sun-tint data-[tint=2]:bg-challenge-ember-tint'
+  ),
+  rowName: cn('min-w-0 flex-1 truncate text-base font-bold'),
+  rowPoints: cn('text-[15px] font-extrabold tabular-nums'),
+  status: cn('px-1 py-4 text-center font-semibold text-challenge-bark'),
+  note: cn('mx-1 mt-3.5 text-[13px] leading-normal text-challenge-bark'),
+  me: cn(
+    'sticky bottom-[calc(6.125rem+env(safe-area-inset-bottom))] z-30 mx-3 mt-4 md:bottom-4',
+    'flex items-center gap-3 rounded-[22px] bg-challenge-sun px-3.5 py-2.5',
+    'shadow-[0_8px_20px_rgba(31,42,48,0.18)]'
+  ),
+  mePosition: cn('w-7 text-center text-[15px] font-extrabold'),
+  meAvatar: cn(
+    'flex size-10 shrink-0 items-center justify-center rounded-full bg-challenge-paper font-extrabold'
+  ),
+  meText: cn('flex min-w-0 flex-1 flex-col'),
+  meName: cn('text-base font-extrabold'),
+  meGap: cn('text-xs font-bold'),
+  mePoints: cn('text-[15px] font-extrabold'),
+} satisfies Record<string, unknown>;
+---
+
+{
+  challenge.edition ? (
+    <div
+      class={rankingPage.container}
+      data-messages={JSON.stringify(scriptMessages)}
+      data-ranking-page
+      data-testid="my-challenge-ranking"
+    >
+      <header class={rankingPage.header}>
+        <div class={rankingPage.top}>
+          <h1 class={rankingPage.title}>{messages.nav.ranking}</h1>
+          <button aria-label={text.pointsTitle} class={rankingPage.info} popovertarget={POINTS_INFO_ID} type="button">
+            <Icon name="info" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+            {text.pointsButton}
+          </button>
+        </div>
+        <div aria-label={messages.participant.rankingWeekLabel} class={rankingPage.periods} data-testid="my-challenge-ranking-week" role="tablist">
+          {periods.map((period) => (
+            <button
+              aria-controls="ranking-list"
+              aria-selected={period.value === selected}
+              class={rankingPage.period}
+              data-period={period.value}
+              role="tab"
+              tabindex={period.value === selected ? 0 : -1}
+              type="button"
+            >
+              {period.label}
+            </button>
+          ))}
+        </div>
+        <ol aria-label={text.podium} class={rankingPage.podium} data-podium>
+          {PODIUM.map((place) => (
+            <li class={rankingPage.place} data-podium-place={place} data-testid="my-challenge-ranking-row" hidden>
+              <span aria-hidden="true" class={cn(rankingPage.avatar, rankingPage.avatarFor[place])} data-initial></span>
+              <span class={rankingPage.name} data-name></span>
+              <span class={rankingPage.pts} data-points></span>
+              <span class={cn(rankingPage.block, rankingPage.blockFor[place])}>
+                <span class="sr-only">{text.place} </span>{place}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </header>
+      <div class={rankingPage.main} id="ranking-list">
+        <ol class={rankingPage.list} data-ranking-list data-testid="my-challenge-ranking-list"></ol>
+        <template data-ranking-row>
+          <li class={rankingPage.row} data-testid="my-challenge-ranking-row">
+            <span class={rankingPage.position} data-position></span>
+            <span aria-hidden="true" class={rankingPage.rowAvatar} data-initial></span>
+            <span class={rankingPage.rowName} data-name></span>
+            <span class={rankingPage.rowPoints} data-points></span>
+          </li>
+        </template>
+        <p class={rankingPage.status} data-ranking-status hidden role="status"></p>
+        <p class={rankingPage.note}>{messages.participant.rankingText}</p>
+      </div>
+      <div class={rankingPage.me} data-ranking-me data-testid="my-challenge-ranking-me" hidden>
+        <span class={rankingPage.mePosition} data-me-position></span>
+        <span aria-hidden="true" class={rankingPage.meAvatar}>{text.you.charAt(0)}</span>
+        <span class={rankingPage.meText}>
+          <span class={rankingPage.meName}>{text.you}</span>
+          <span class={rankingPage.meGap} data-me-gap></span>
+        </span>
+        <span class={rankingPage.mePoints} data-me-points></span>
+      </div>
+      <InfoPopover id={POINTS_INFO_ID} locale={locale} text={messages.participant.rankingText} title={text.pointsTitle} />
+    </div>
+  ) : (
+    <p class={rankingPage.status}>{messages.comingSoonTitle}</p>
+  )
+}
+
+<script>
+  import { initRankingPage } from './scripts/rankingPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ranking-page]')) {
+    initRankingPage(root);
+  }
+</script>

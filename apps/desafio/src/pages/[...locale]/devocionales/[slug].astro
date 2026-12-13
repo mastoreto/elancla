@@ -3,6 +3,7 @@ import { getChallenge, getDevotional } from '@ancla/content';
 import { devotionalPath, localizePath } from 'src/i18n';
 import Layout from 'src/layouts/Layout';
 import DevotionalPage from 'src/sections/devotional/DevotionalPage';
+import QuizPage from 'src/sections/quiz/QuizPage';
 import { buildDevotionalJsonLd } from 'src/utils/buildJsonLd';
 import { resolvePageLocale } from 'src/utils/resolvePageLocale';
 
@@ -35,10 +36,16 @@ const languageLinks = {
   ),
 };
 const coverImage = devotional.cover?.image.at(-1)?.url;
+const hasUpcoming = challenge.devotionals.some((item) => item.state === 'next');
+// A quiz day is the quiz itself; it closes back to the article it is about, if any.
+const quizCloseHref = devotional.linkedDevotional
+  ? devotionalPath(devotional.linkedDevotional.slug, locale)
+  : localizePath('/lecturas', locale);
 ---
 
 <Layout
   church={challenge.church}
+  current="readings"
   description={devotional.seoDescription ?? devotional.excerpt ?? devotional.title}
   image={coverImage}
   imageAlt={devotional.cover?.alt}
@@ -46,8 +53,15 @@ const coverImage = devotional.cover?.image.at(-1)?.url;
   languageLinks={languageLinks}
   locale={locale}
   path={path}
+  tabBar={false}
   title={devotional.title}
   type="article"
 >
-  <DevotionalPage devotional={devotional} locale={locale} timezone={challenge.timezone} />
+  {
+    devotional.kind === 'quiz' ? (
+      <QuizPage closeHref={quizCloseHref} devotional={devotional} locale={locale} />
+    ) : (
+      <DevotionalPage devotional={devotional} hasUpcoming={hasUpcoming} locale={locale} timezone={challenge.timezone} />
+    )
+  }
 </Layout>
