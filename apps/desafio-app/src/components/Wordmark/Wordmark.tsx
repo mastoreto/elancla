@@ -7,6 +7,8 @@ interface WordmarkProps {
   bottom: string;
   /** `small` in the header of "Today", `large` on the "coming soon" page. */
   size?: 'large' | 'small';
+  /** `paper` on dark headers (an edition that ended). */
+  tone?: 'ink' | 'paper';
 }
 
 // The outlined top line needs a stroked text, which only SVG draws.
@@ -25,8 +27,10 @@ export function Wordmark({
   top,
   bottom,
   size = 'large',
+  tone = 'ink',
 }: WordmarkProps): React.JSX.Element {
   const metrics = SIZES[size];
+  const color = challengeColors[tone];
   const topHeight = metrics.top * 1.15;
   return (
     <View
@@ -39,7 +43,7 @@ export function Wordmark({
           fill="transparent"
           fontFamily="Woodland"
           fontSize={metrics.top}
-          stroke={challengeColors.ink}
+          stroke={color}
           strokeWidth={metrics.stroke}
           x={metrics.stroke}
           y={metrics.top * 0.92}
@@ -51,6 +55,7 @@ export function Wordmark({
         style={[
           wordmarkStyles.bottom,
           {
+            color,
             fontSize: metrics.bottom,
             lineHeight: metrics.bottom * LINE_HEIGHT + 4,
           },
