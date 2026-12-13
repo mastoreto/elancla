@@ -129,7 +129,7 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await page.getByRole("link", { name: "Responder el cuestionario" }).click();
   const quiz = page.getByTestId("devotional-quiz");
   await expect(quiz.getByTestId("devotional-quiz-gate")).toContainText(
-    "no salgas de esta pantalla",
+    "alguna que otra penalización por abandonar el cuestionario",
   );
   await expect(quiz.getByRole("button", { name: "La luz" })).toHaveCount(0);
   await quiz.getByRole("button", { name: START_QUIZ }).click();

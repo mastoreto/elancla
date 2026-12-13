@@ -186,11 +186,10 @@
     "seeRanking": "See ranking",
     "done": "Done",
     "close": "Leave the quiz",
-    "warningTitle": "Before you start",
-    "warning": "In past editions we saw some brothers and sisters look to other sources instead of the revelation the Lord gave them through His Word 👀. Once you start, do not leave this screen: each exit costs you a question and a half (−{penalty} points). Answer with what you read.",
+    "warningTitle": "Before you start 🙈",
+    "warning": "We love to compete, and we know it 🏆. But the challenge has a nicer goal: that all of us together dare to learn a little more.\n\nGot one wrong? Great: now you know where to keep learning and digging deeper.\n\nWe put a couple of eyes on the game 👀 and a penalty or two for leaving the quiz or going off to look up answers, to help us not give in to temptation 😅. But remember that in each of us there is One who sees much better 😉",
     "factTime": "{minutes} minutes to answer",
     "factPoints": "+{answered} for answering and +{min} to +{max} per correct answer, by level",
-    "factLeave": "Each exit from the screen: −{penalty}",
     "resumeNote": "Your quiz is still open. Coming back counts as an exit (−{penalty} points).",
     "start": "Start, may the Lord guide me",
     "resume": "Back to the quiz",
@@ -325,5 +324,23 @@
   "passage": {
     "title": "The passage",
     "hint": "Read the passage to the end to mark it"
+  },
+  "install": {
+    "label": "Install the Challenge",
+    "androidTitle": "Get the Challenge app",
+    "androidText": "Read, answer and earn points faster, with reminders.",
+    "androidCta": "Get it",
+    "iosTitle": "Keep the Challenge on your Home Screen",
+    "iosText": "Add it to your Home Screen and open it like an app.",
+    "iosOtherText": "Open it in Safari and add it to your Home Screen.",
+    "iosCta": "Show me how",
+    "dismiss": "Not now",
+    "stepsTitle": "Add it to your Home Screen",
+    "stepSafari": "Open desafio.elancla.uy in Safari.",
+    "stepShare": "Tap Share in Safari’s toolbar. If you don’t see it, it’s in the ··· menu.",
+    "stepAdd": "Choose “Add to Home Screen”.",
+    "stepConfirm": "Tap “Add” at the top right.",
+    "stepsDone": "Done! You’ll find it on your Home Screen, like any other app.",
+    "gotIt": "Got it"
   }
 }

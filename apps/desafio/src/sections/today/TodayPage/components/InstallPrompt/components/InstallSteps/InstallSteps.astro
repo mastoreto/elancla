@@ -1,0 +1,106 @@
+---
+// The bottom sheet with the steps to add the site to an iPhone's or iPad's Home Screen. The
+// "open it in Safari" step only shows on other iOS browsers (the prompt's script decides).
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { install: messages, close: closeLabel } = getMessages(locale);
+
+/** The glyphs Safari draws on its own buttons, so the steps look like what the visitor sees. */
+const SAFARI_GLYPH = {
+  share:
+    'M12 3v12M8.5 6.5 12 3l3.5 3.5M9 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-2',
+  addToHome:
+    'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM12 8v8M8 12h8',
+  safari: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
+} as const;
+
+const steps = [
+  { text: messages.stepSafari, glyph: SAFARI_GLYPH.safari, only: 'ios-other' },
+  { text: messages.stepShare, glyph: SAFARI_GLYPH.share },
+  { text: messages.stepAdd, glyph: SAFARI_GLYPH.addToHome },
+  { text: messages.stepConfirm, glyph: null },
+];
+
+const installSteps = {
+  sheet: cn(
+    'mx-auto mt-auto mb-0 w-full max-w-md rounded-t-[28px] bg-challenge-paper text-challenge-ink',
+    'shadow-[0_-10px_26px_rgba(31,42,48,0.2)] backdrop:bg-challenge-ink/55',
+    'transition-transform duration-300 ease-out starting:open:translate-y-full',
+    'motion-reduce:transition-none'
+  ),
+  body: cn(
+    'flex flex-col gap-5 px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]'
+  ),
+  grabber: cn('mx-auto block h-1.5 w-10 rounded-full bg-challenge-ink/15'),
+  top: cn('flex items-center justify-between gap-3'),
+  title: cn('font-woodland text-[26px] leading-none'),
+  close: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-full bg-challenge-ink/6',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  list: cn('flex flex-col gap-3'),
+  step: cn('flex items-center gap-3 rounded-2xl bg-white p-3'),
+  number: cn(
+    'flex size-8 shrink-0 items-center justify-center rounded-full bg-challenge-sun',
+    'text-sm font-extrabold'
+  ),
+  text: cn('flex-1 text-[15px] leading-snug font-semibold'),
+  glyph: cn(
+    'flex size-10 shrink-0 items-center justify-center rounded-xl bg-challenge-sky-tint'
+  ),
+  done: cn('text-sm font-semibold text-challenge-bark'),
+  cta: cn(
+    'flex h-[52px] items-center justify-center rounded-full bg-challenge-ink',
+    'text-base font-bold text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<dialog aria-labelledby="install-steps-title" class={installSteps.sheet} data-install-steps>
+  <div class={installSteps.body}>
+    <span aria-hidden="true" class={installSteps.grabber}></span>
+    <div class={installSteps.top}>
+      <h2 class={installSteps.title} id="install-steps-title">{messages.stepsTitle}</h2>
+      <button aria-label={closeLabel} class={installSteps.close} data-install-close type="button">
+        <Icon name="close" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      </button>
+    </div>
+    <ol class={installSteps.list}>
+      {
+        steps.map((step) => (
+          <li class={installSteps.step} data-install-only={step.only} hidden={Boolean(step.only)}>
+            <span class={installSteps.number} data-install-step-number />
+            <span class={installSteps.text}>{step.text}</span>
+            {step.glyph && (
+              <span class={installSteps.glyph}>
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="22"
+                  stroke={ICON_COLOR.ink}
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  viewBox="0 0 24 24"
+                  width="22"
+                >
+                  <path d={step.glyph} />
+                </svg>
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    <p class={installSteps.done}>{messages.stepsDone}</p>
+    <button class={installSteps.cta} data-install-close type="button">{messages.gotIt}</button>
+  </div>
+</dialog>

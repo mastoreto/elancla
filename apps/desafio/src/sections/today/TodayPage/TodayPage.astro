@@ -11,6 +11,7 @@ import {
   formatWeekdayInitial,
 } from 'src/utils/formatDate';
 import ComingSoon from './components/ComingSoon';
+import InstallPrompt from './components/InstallPrompt';
 import PendingRow from './components/PendingRow';
 import StatsCard from './components/StatsCard';
 import TodayCard from './components/TodayCard';
@@ -80,6 +81,7 @@ const todayPage = {
     >
       <TodayHeader dateLine={dateLine} locale={locale} title={title} />
       <StatsCard locale={locale} />
+      <InstallPrompt locale={locale} />
       <div class={todayPage.main}>
         {current && (
           <section aria-labelledby="today-reading" class={todayPage.section}>

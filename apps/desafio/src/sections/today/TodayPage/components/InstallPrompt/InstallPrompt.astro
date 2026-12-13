@@ -1,0 +1,82 @@
+---
+// Suggests installing the challenge on phones: the Play Store app on Android, "Add to Home Screen"
+// on iPhone and iPad. Rendered hidden; its script shows the right part only when it fits.
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+import InstallSteps from './components/InstallSteps';
+
+interface Props {
+  locale: Locale;
+}
+
+const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=uy.elancla.desafio';
+const APP_ICON = { src: '/icons/icon-192.png', size: 48 };
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).install;
+
+const installPrompt = {
+  card: cn(
+    'relative mx-4 mt-5 flex items-start gap-3 rounded-3xl bg-challenge-sky-tint p-4 pr-12'
+  ),
+  icon: cn(
+    'size-12 shrink-0 rounded-[14px] shadow-[0_4px_10px_rgba(31,42,48,0.12)]'
+  ),
+  copy: cn('flex flex-1 flex-col items-start gap-1'),
+  title: cn('text-[15px] leading-tight font-extrabold'),
+  text: cn('text-[13px] leading-snug font-medium text-challenge-bark'),
+  cta: cn(
+    'mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-challenge-ink px-4',
+    'text-sm font-bold text-challenge-paper',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  dismiss: cn(
+    'absolute top-2.5 right-2.5 flex size-8 items-center justify-center rounded-full',
+    'text-challenge-ink/60 hover:bg-challenge-ink/6',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<div data-install-prompt hidden>
+  <aside aria-label={messages.label} class={installPrompt.card}>
+    <img
+      alt=""
+      class={installPrompt.icon}
+      height={APP_ICON.size}
+      loading="lazy"
+      src={APP_ICON.src}
+      width={APP_ICON.size}
+    />
+    <div class={installPrompt.copy} data-install-only="android" hidden>
+      <p class={installPrompt.title}>{messages.androidTitle}</p>
+      <p class={installPrompt.text}>{messages.androidText}</p>
+      <a class={installPrompt.cta} href={PLAY_STORE_URL}>
+        {messages.androidCta}
+        <Icon name="arrowRight" size={16} stroke={ICON_COLOR.paper} strokeWidth={2.4} />
+      </a>
+    </div>
+    <div class={installPrompt.copy} data-install-only="ios-safari ios-other" hidden>
+      <p class={installPrompt.title}>{messages.iosTitle}</p>
+      <p class={installPrompt.text} data-install-only="ios-safari" hidden>{messages.iosText}</p>
+      <p class={installPrompt.text} data-install-only="ios-other" hidden>{messages.iosOtherText}</p>
+      <button aria-haspopup="dialog" class={installPrompt.cta} data-install-open type="button">
+        {messages.iosCta}
+      </button>
+    </div>
+    <button aria-label={messages.dismiss} class={installPrompt.dismiss} data-install-dismiss type="button">
+      <Icon name="close" size={14} strokeWidth={2.6} />
+    </button>
+  </aside>
+  <InstallSteps locale={locale} />
+</div>
+
+<script>
+  import { initInstallPrompt } from './scripts/installPrompt';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-install-prompt]')) {
+    initInstallPrompt(root);
+  }
+</script>
