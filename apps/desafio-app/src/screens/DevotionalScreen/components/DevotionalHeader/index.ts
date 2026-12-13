@@ -1,1 +1,0 @@
-export { DevotionalHeader } from './DevotionalHeader';

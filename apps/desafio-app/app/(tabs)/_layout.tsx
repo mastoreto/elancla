@@ -1,48 +1,42 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { TabBar } from '../../src/components/TabBar';
+import { useParticipant } from '../../src/context';
 import { useMessages } from '../../src/hooks';
-import { challengeColors } from '../../src/theme';
+import { loadPreference, savePreference } from '../../src/lib';
 
-const TAB_ICON_SIZE = 24;
+const isFlag = (value: unknown): value is boolean => typeof value === 'boolean';
 
 export default function TabsLayout(): React.JSX.Element {
+  const router = useRouter();
   const { messages } = useMessages();
+  const { loaded, me } = useParticipant();
+  const { nav } = messages;
+
+  // On the first run, offer the account once: Google, an email code, or staying anonymous.
+  useEffect(() => {
+    if (!loaded || me?.registered) return;
+    let cancelled = false;
+    void loadPreference('account-offered', isFlag).then((offered) => {
+      if (cancelled || offered) return;
+      void savePreference('account-offered', true).catch(() => undefined);
+      router.push('/cuenta');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loaded, me?.registered, router]);
+
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: challengeColors.ink,
-        tabBarInactiveTintColor: challengeColors.bark,
-        tabBarStyle: { backgroundColor: challengeColors.paper },
-        tabBarLabelStyle: { fontSize: 14, fontWeight: '700' },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <TabBar {...props} />}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: messages.tabHome,
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              color={focused ? challengeColors.ink : challengeColors.bark}
-              name={focused ? 'home' : 'home-outline'}
-              size={TAB_ICON_SIZE}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="mi-desafio"
-        options={{
-          title: messages.tabMyChallenge,
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              color={focused ? challengeColors.ink : challengeColors.bark}
-              name={focused ? 'trophy' : 'trophy-outline'}
-              size={TAB_ICON_SIZE}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: nav.today }} />
+      <Tabs.Screen name="lecturas" options={{ title: nav.readings }} />
+      <Tabs.Screen name="biblia" options={{ title: nav.bible }} />
+      <Tabs.Screen name="ranking" options={{ title: nav.ranking }} />
+      <Tabs.Screen name="progreso" options={{ title: nav.progress }} />
     </Tabs>
   );
 }

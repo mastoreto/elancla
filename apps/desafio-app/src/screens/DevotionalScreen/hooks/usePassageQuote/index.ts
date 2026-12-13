@@ -1,0 +1,1 @@
+export { usePassageQuote } from './usePassageQuote';

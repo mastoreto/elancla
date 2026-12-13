@@ -1,0 +1,1 @@
+export { WeekHeading } from './WeekHeading';

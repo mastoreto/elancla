@@ -1,7 +1,7 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { Button, Screen, SectionTitle } from '../../components/ui';
+import { BackHeader, Button, Screen } from '../../components/ui';
 import { useMessages } from '../../hooks';
-import { challengeColors } from '../../theme';
+import { challengeColors, font } from '../../theme';
 
 // Where people write to exercise their data rights (Ley 18.331), as the privacy policy says.
 const CONTACT_EMAIL = 'contacto@elancla.uy';
@@ -9,11 +9,17 @@ const PRIVACY_URL = 'https://elancla.uy/privacidad';
 
 const deleteAccountStyles = StyleSheet.create({
   block: { gap: 10 },
-  heading: { color: challengeColors.ink, fontSize: 20, fontWeight: '800' },
-  text: { color: challengeColors.ink, fontSize: 16, lineHeight: 24 },
+  heading: { ...font.extrabold, color: challengeColors.ink, fontSize: 20 },
+  text: {
+    ...font.regular,
+    color: challengeColors.ink,
+    fontSize: 16,
+    lineHeight: 24,
+  },
   step: { flexDirection: 'row', gap: 8 },
-  stepNumber: { color: challengeColors.bark, fontSize: 16, fontWeight: '800' },
+  stepNumber: { ...font.extrabold, color: challengeColors.bark, fontSize: 16 },
   stepText: {
+    ...font.regular,
     flex: 1,
     color: challengeColors.ink,
     fontSize: 16,
@@ -27,8 +33,8 @@ export function DeleteAccountScreen(): React.JSX.Element {
   const text = messages.deleteAccount;
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(text.emailSubject)}`;
   return (
-    <Screen clearStatusBar={false}>
-      <SectionTitle>{text.title}</SectionTitle>
+    <Screen>
+      <BackHeader title={text.title} />
       <Text style={deleteAccountStyles.text}>{text.intro}</Text>
       <View style={deleteAccountStyles.block}>
         <Text accessibilityRole="header" style={deleteAccountStyles.heading}>
@@ -64,7 +70,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
         accessibilityRole="link"
         label={text.privacyLink}
         onPress={() => void Linking.openURL(PRIVACY_URL)}
-        variant="secondary"
+        variant="outline"
       />
     </Screen>
   );

@@ -166,3 +166,26 @@ describe('createChallengeClient', () => {
     expect(store.value()).toBeNull();
   });
 });
+
+test('loads a Bible chapter from the BFF, null when it does not exist', async () => {
+  const urls: string[] = [];
+  const client = createChallengeClient({
+    baseUrl: 'https://desafio.test',
+    tokenStore: {
+      get: async () => null,
+      set: async () => undefined,
+      clear: async () => undefined,
+    },
+    fetchImpl: (async (url: string) => {
+      urls.push(url);
+      return url.endsWith('/99')
+        ? new Response(null, { status: 404 })
+        : Response.json({ reference: 'Mateo 11', blocks: [] });
+    }) as unknown as typeof fetch,
+  });
+  expect((await client.loadBibleChapter('NBLA', 'Matt', 11))?.reference).toBe(
+    'Mateo 11'
+  );
+  expect(await client.loadBibleChapter('NBLA', 'Matt', 99)).toBeNull();
+  expect(urls[0]).toBe('https://desafio.test/api/bible/NBLA/Matt/11');
+});
