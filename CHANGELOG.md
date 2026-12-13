@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.19](https://github.com/mastoreto/elancla/compare/v0.2.18...v0.2.19) (2026-12-13)
+
+### Features
+
+* **api:** between editions serve the last one that ran, archived; retry a cold public API ([0ea14fb](https://github.com/mastoreto/elancla/commit/0ea14fb1f5e1947708cb4443a3d790b5c6d43253))
+* **desafio-app:** between editions screens and a read-only archived edition (0.5.0, versionCode 9) ([58560cd](https://github.com/mastoreto/elancla/commit/58560cd1db1763bf13a9a2ffdbd1e10c5af7614a))
+* **desafio:** between editions, the upcoming countdown and the last edition read-only ([6e38abf](https://github.com/mastoreto/elancla/commit/6e38abfdba9dabe63cc768f2eb9bb797477043ab))
+
+### Bug Fixes
+
+* **desafio-app:** lowercase the start date mid-sentence and match the site's quiz tile ([f54a344](https://github.com/mastoreto/elancla/commit/f54a34449dc3f1e37385f55d357a243ef3358698))
+
+### Refactors
+
+* **desafio:** share the countdown target between the site and the app ([c971d94](https://github.com/mastoreto/elancla/commit/c971d94e4de932419b15713df8032132631831a4))
+
 ## [0.2.18](https://github.com/mastoreto/elancla/compare/v0.2.17...v0.2.18) (2026-12-13)
 
 ### Features
