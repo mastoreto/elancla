@@ -24,6 +24,8 @@ if (devotional.slug !== slug)
   return Astro.redirect(`${articlePath}${QUIZ_PATH}`, 301);
 
 const messages = getMessages(locale);
+// Between editions the quiz only says that it no longer scores.
+const archived = challenge.edition?.archived ?? false;
 ---
 
 <Layout
@@ -37,5 +39,5 @@ const messages = getMessages(locale);
   tabBar={false}
   title={`${messages.quizBadge} · ${devotional.title}`}
 >
-  <QuizPage closeHref={articlePath} devotional={devotional} locale={locale} />
+  <QuizPage archived={archived} closeHref={articlePath} devotional={devotional} locale={locale} />
 </Layout>

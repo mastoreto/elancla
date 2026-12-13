@@ -1,0 +1,43 @@
+---
+// How the visitor's edition ended. The page script fills the values; a visitor who never read
+// keeps the dashes.
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const NO_VALUE = '—';
+
+const { locale } = Astro.props;
+const text = getMessages(locale).archived;
+const stats = [
+  { name: 'days', label: text.daysRead, href: '/progreso' },
+  { name: 'points', label: text.points, href: '/progreso' },
+  { name: 'place', label: text.finalPlace, href: '/ranking' },
+] as const;
+
+const archivedStats = {
+  container: cn(
+    'relative mx-4 -mt-[52px] grid grid-cols-3 rounded-3xl bg-challenge-paper px-2 py-4',
+    'shadow-[0_12px_28px_rgba(31,42,48,0.14)]'
+  ),
+  stat: cn(
+    'flex flex-col items-center gap-0.5 px-1',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  middle: cn('border-x border-challenge-ink/12'),
+  value: cn('font-woodland text-2xl tabular-nums'),
+  label: cn('text-center text-xs font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-label={text.statsLabel} class={archivedStats.container} data-testid="today-archived-stats">
+  {stats.map((stat, index) => (
+    <a class={cn(archivedStats.stat, index === 1 && archivedStats.middle)} href={localizePath(stat.href, locale)}>
+      <span class={archivedStats.value} data-archived-stat={stat.name}>{NO_VALUE}</span>
+      <span class={archivedStats.label}>{stat.label}</span>
+    </a>
+  ))}
+</section>

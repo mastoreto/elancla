@@ -5,7 +5,7 @@ import { getStorageEnv } from "../../../../core/storage";
 import { figureMediaIds } from "../../../blog";
 import {
   type EditionRow,
-  findActiveEditionRow,
+  findShownEditionRow,
   listDevotionalRows,
 } from "../../../challenges";
 import { listLiveSnapshots } from "../../../editorial";
@@ -26,8 +26,10 @@ import { webpVariantsOf } from "../../mappers";
 export interface ChallengeCorpus {
   served: ServedLocales;
   timezone: string;
-  /** `null` when no edition is active: the site shows "coming soon". */
+  /** The active edition or, between editions, the last one that ran; `null` when none ever ran. */
   edition: EditionRow | null;
+  /** The edition already ended (shown read-only between editions). */
+  archived: boolean;
   /** The edition's published devotionals (scheduled ones included), by day. */
   entries: DevotionalEntry[];
   authors: ReadonlyMap<string, PublicDevotionalAuthorRow>;
@@ -57,12 +59,13 @@ export async function loadChallengeCorpus(input: {
     defaultLocale,
   };
   const publicBaseUrl = getStorageEnv().MEDIA_PUBLIC_BASE_URL;
-  const edition = await findActiveEditionRow(db, organizationId);
-  if (!edition) {
+  const shown = await findShownEditionRow(db, organizationId);
+  if (!shown) {
     return {
       served,
       timezone,
       edition: null,
+      archived: false,
       entries: [],
       authors: EMPTY_MAP,
       images: EMPTY_MAP,
@@ -70,6 +73,7 @@ export async function loadChallengeCorpus(input: {
     };
   }
 
+  const { edition, archived } = shown;
   const [rows, live] = await Promise.all([
     listDevotionalRows(organizationId, edition.id),
     listLiveSnapshots(organizationId, "CHALLENGE_DEVOTIONAL"),
@@ -105,6 +109,7 @@ export async function loadChallengeCorpus(input: {
     served,
     timezone,
     edition,
+    archived,
     entries,
     authors: new Map(authors.map((author) => [author.id, author])),
     images: new Map(

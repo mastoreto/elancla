@@ -122,6 +122,24 @@ export function findActiveEditionRow(client: Client, organizationId: string) {
   });
 }
 
+/**
+ * The edition the challenge site shows: the active one or, between editions, the last one that
+ * ran (activated once and since paused), read-only. A draft that was never activated never shows.
+ */
+export async function findShownEditionRow(
+  client: Client,
+  organizationId: string,
+): Promise<{ edition: EditionRow; archived: boolean } | null> {
+  const active = await findActiveEditionRow(client, organizationId);
+  if (active) return { edition: active, archived: false };
+  const last = await client.challengeEdition.findFirst({
+    where: { organizationId, isActive: false, firstActivatedAt: { not: null } },
+    orderBy: { endsOn: "desc" },
+    include: EDITION_INCLUDE,
+  });
+  return last ? { edition: last, archived: true } : null;
+}
+
 /** Clears the active edition (the partial unique index allows one per church). */
 export async function deactivateEditions(
   tx: Prisma.TransactionClient,

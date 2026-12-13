@@ -1,0 +1,20 @@
+---
+import { cn } from '@ancla/utils';
+
+interface Props {
+  /** "Sábado 12 de diciembre · Semana 2". */
+  dateLine: string | null;
+  /** "Día 12 de 40". */
+  title: string;
+}
+
+const { dateLine, title } = Astro.props;
+
+const dayIntro = {
+  date: cn('text-sm font-bold'),
+  title: cn('font-woodland text-[32px] leading-[1.05] tracking-[-0.01em]'),
+} satisfies Record<string, unknown>;
+---
+
+{dateLine && <p class={dayIntro.date}>{dateLine}</p>}
+<h1 class={dayIntro.title}>{title}</h1>

@@ -61,6 +61,16 @@ describe("createCachedLoader", () => {
     expect(calls.sort()).toEqual(["en", "es"]);
   });
 
+  test("before the first success a failure is retried within seconds, not a whole TTL", async () => {
+    const { get, calls, clock } = setup({ es: [new Error("cold"), "ok"] });
+    expect(await get("es")).toBe("fallback:es");
+    clock.now += 4_000;
+    expect(await get("es")).toBe("fallback:es");
+    expect(calls).toHaveLength(1);
+    clock.now += 2_000;
+    expect(await get("es")).toBe("ok");
+  });
+
   test("serves the fallback until the first success", async () => {
     const { get, clock } = setup({ es: [new Error("down"), "ok"] });
     expect(await get("es")).toBe("fallback:es");

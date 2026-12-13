@@ -37,6 +37,8 @@ const languageLinks = {
 };
 const coverImage = devotional.cover?.image.at(-1)?.url;
 const hasUpcoming = challenge.devotionals.some((item) => item.state === 'next');
+// Between editions the last one stays readable, but nothing scores: no marking, no quiz.
+const archived = challenge.edition?.archived ?? false;
 // A quiz day is the quiz itself; it closes back to the article it is about, if any.
 const quizCloseHref = devotional.linkedDevotional
   ? devotionalPath(devotional.linkedDevotional.slug, locale)
@@ -59,9 +61,9 @@ const quizCloseHref = devotional.linkedDevotional
 >
   {
     devotional.kind === 'quiz' ? (
-      <QuizPage closeHref={quizCloseHref} devotional={devotional} locale={locale} />
+      <QuizPage archived={archived} closeHref={quizCloseHref} devotional={devotional} locale={locale} />
     ) : (
-      <DevotionalPage devotional={devotional} hasUpcoming={hasUpcoming} locale={locale} timezone={challenge.timezone} />
+      <DevotionalPage archived={archived} devotional={devotional} hasUpcoming={hasUpcoming} locale={locale} timezone={challenge.timezone} />
     )
   }
 </Layout>

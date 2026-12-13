@@ -4,13 +4,15 @@ import Icon, { ICON_COLOR } from 'src/components/Icon';
 import { getMessages, interpolate, type Locale } from 'src/i18n';
 
 interface Props {
+  /** The edition ended: no day is "today", so the legend leaves it out. */
+  archived: boolean;
   totalDays: number;
   /** The days of each week, for its bar. */
   weeks: readonly { week: number; days: readonly number[] }[];
   locale: Locale;
 }
 
-const { totalDays, weeks, locale } = Astro.props;
+const { archived, totalDays, weeks, locale } = Astro.props;
 const messages = getMessages(locale);
 const text = messages.progress;
 const LEGEND = [
@@ -18,6 +20,9 @@ const LEGEND = [
   { status: 'missed', label: text.legendPending },
   { status: 'today', label: messages.today.dayToday },
 ] as const;
+const legend = archived
+  ? LEGEND.filter(({ status }) => status !== 'today')
+  : LEGEND;
 
 const statsPanel = {
   container: cn('flex flex-col gap-6'),
@@ -121,7 +126,7 @@ const TILES = [
         ))}
       </ol>
       <ul class={statsPanel.legend}>
-        {LEGEND.map(({ status, label }) => (
+        {legend.map(({ status, label }) => (
           <li class={statsPanel.legendItem}><span class={statsPanel.swatch} data-day-status={status} />{label}</li>
         ))}
       </ul>

@@ -46,6 +46,8 @@ const BOTTOM_BAR_SPACE = 110;
 interface ArticleViewProps {
   devotional: PublicDevotionalDto;
   timezone: string;
+  /** The edition ended: read-only, nothing to mark and no quiz to start. */
+  archived?: boolean;
 }
 
 const articleViewStyles = StyleSheet.create({
@@ -77,12 +79,26 @@ const articleViewStyles = StyleSheet.create({
   byline: { ...font.semibold, color: challengeColors.bark, fontSize: 14 },
   body: { gap: 28, paddingHorizontal: 24, paddingTop: 28 },
   bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  ended: {
+    margin: 16,
+    borderRadius: 999,
+    backgroundColor: challengeColors.ink,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+  },
+  endedText: {
+    ...font.bold,
+    color: challengeColors.paper,
+    fontSize: 14,
+    textAlign: 'center',
+  },
 });
 
 /** A reading (Lectura): cover, title, passage, body, its questions, the days around it and "mark as read". */
 export function ArticleView({
   devotional,
   timezone,
+  archived = false,
 }: ArticleViewProps): React.JSX.Element {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
@@ -224,7 +240,7 @@ export function ArticleView({
               watchVideoLabel={messages.watchVideo}
             />
           ) : null}
-          {questions > 0 || linkedQuiz ? (
+          {!archived && (questions > 0 || linkedQuiz) ? (
             <ThinkCard
               cta={messages.today.quizCta}
               meta={
@@ -278,21 +294,29 @@ export function ArticleView({
         }
       />
       <View style={articleViewStyles.bottomBar}>
-        <MarkReadBar
-          failed={day.failed}
-          isRead={day.isRead}
-          labels={{
-            locked: messages.passage.hint,
-            mark: interpolate(reader.markReadPoints, {
-              points: READING_POINTS,
-            }),
-            read: interpolate(reader.readDone, { points: READING_POINTS }),
-            saveError: messages.participant.saveError,
-          }}
-          locked={locked}
-          onMark={() => void day.save()}
-          saving={day.saving}
-        />
+        {archived ? (
+          <View style={articleViewStyles.ended}>
+            <Text style={articleViewStyles.endedText}>
+              {messages.between.ended}
+            </Text>
+          </View>
+        ) : (
+          <MarkReadBar
+            failed={day.failed}
+            isRead={day.isRead}
+            labels={{
+              locked: messages.passage.hint,
+              mark: interpolate(reader.markReadPoints, {
+                points: READING_POINTS,
+              }),
+              read: interpolate(reader.readDone, { points: READING_POINTS }),
+              saveError: messages.participant.saveError,
+            }}
+            locked={locked}
+            onMark={() => void day.save()}
+            saving={day.saving}
+          />
+        )}
       </View>
     </View>
   );

@@ -163,10 +163,19 @@ describe("challenge points and ranking", () => {
     expect(result.days.sort((a, b) => a - b)).toEqual([1, 2, 8]);
   });
 
-  test("with no active edition the public ranking is empty", async () => {
+  test("between editions the ranking is the last one's final ranking; without any, empty", async () => {
     await db.challengeEdition.updateMany({
       where: { organizationId: world.organizationId },
       data: { isActive: false },
+    });
+    const between = publicChallengeRankingDto.parse(
+      await (await ranking()).json(),
+    );
+    expect(between.top.length).toBeGreaterThan(0);
+
+    await db.challengeEdition.updateMany({
+      where: { organizationId: world.organizationId },
+      data: { firstActivatedAt: null },
     });
     const body = publicChallengeRankingDto.parse(
       await (await ranking()).json(),

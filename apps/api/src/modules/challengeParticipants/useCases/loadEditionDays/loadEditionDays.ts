@@ -1,6 +1,10 @@
 import { db } from "@ancla/db";
 import { NotFoundError } from "../../../../core/errors";
-import { findActiveEditionRow, listDevotionalRows } from "../../../challenges";
+import {
+  findActiveEditionRow,
+  findShownEditionRow,
+  listDevotionalRows,
+} from "../../../challenges";
 import { listLiveSnapshots } from "../../../editorial";
 import {
   buildDevotionalEntries,
@@ -26,6 +30,8 @@ export interface EditionDays {
     year: number;
     title: string;
     badgeName: string | null;
+    /** Ended: shown read-only between editions (only with `includeArchived`). */
+    archived: boolean;
   } | null;
   days: EditionDay[];
   timezone: string;
@@ -39,12 +45,19 @@ export interface EditionDays {
 export async function loadEditionDays(
   organizationId: string,
   now: Date,
+  /** Reads (progress, ranking) also see the last edition between editions; writes never do. */
+  options: { includeArchived?: boolean } = {},
 ): Promise<EditionDays> {
   const organization = await findOrganizationLocales(organizationId);
   if (!organization) throw new NotFoundError("The church was not found");
   const { defaultLocale, timezone } = organization;
-  const edition = await findActiveEditionRow(db, organizationId);
-  if (!edition) return { edition: null, days: [], timezone, defaultLocale };
+  const shown = options.includeArchived
+    ? await findShownEditionRow(db, organizationId)
+    : await findActiveEditionRow(db, organizationId).then((row) =>
+        row ? { edition: row, archived: false } : null,
+      );
+  if (!shown) return { edition: null, days: [], timezone, defaultLocale };
+  const { edition, archived } = shown;
   const [rows, live] = await Promise.all([
     listDevotionalRows(organizationId, edition.id),
     listLiveSnapshots(organizationId, "CHALLENGE_DEVOTIONAL"),
@@ -63,6 +76,7 @@ export async function loadEditionDays(
       year: edition.year,
       title: text?.title ?? String(edition.year),
       badgeName: text?.badgeName ?? null,
+      archived,
     },
     days: entries.map((entry) => ({
       devotionalId: entry.entityId,

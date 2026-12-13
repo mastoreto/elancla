@@ -4,6 +4,7 @@ import {
   QUIZ_QUESTIONS_PER_ATTEMPT,
 } from '@ancla/contracts';
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { countdownTarget } from '@ancla/contracts/challenges/countdownTarget';
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +16,7 @@ import { useMessages, useRanking } from '../../hooks';
 import { challengeColors, font } from '../../theme';
 import { editionProgress } from '../../utils/editionProgress';
 import {
+  formatCalendarDay,
   formatLongDay,
   formatWeekdayDay,
   weekdayInitial,
@@ -23,11 +25,21 @@ import { interpolate } from '../../utils/interpolate';
 import { maxPoints } from '../../utils/maxPoints';
 import { pluralize } from '../../utils/pluralize';
 import { resolveMediaUrl } from '../../utils/resolveMediaUrl';
+import { ArchivedEdition, ArchivedHeader } from './components/ArchivedEdition';
 import { ComingSoon } from './components/ComingSoon';
 import { TodayCard } from './components/TodayCard';
 import { TodayHeader } from './components/TodayHeader';
 import { TodayStats } from './components/TodayStats';
+import { UpcomingEdition, UpcomingHeader } from './components/UpcomingEdition';
 import { WeekStrip } from './components/WeekStrip';
+
+const PODIUM_SIZE = 3;
+
+/** A capitalized date inside a sentence: Spanish and Portuguese lowercase weekdays, English keeps them. */
+const midSentence = (date: string, locale: string): string =>
+  locale === 'en'
+    ? date
+    : date.charAt(0).toLocaleLowerCase(locale) + date.slice(1);
 
 const poolPhoto = require('../../../assets/images/pool-960.webp');
 const CHURCH_URL_FALLBACK = 'https://elancla.uy';
@@ -65,8 +77,10 @@ export function TodayScreen(): React.JSX.Element {
   const { state, reload } = useChallengeContent();
   const { progress } = useParticipant();
   const points = progress?.points.total ?? 0;
-  const ranking = useRanking(points > 0 ? null : undefined, points);
   const challenge = state.status === 'ready' ? state.challenge : null;
+  const archived = challenge?.edition?.archived ?? false;
+  // An edition that ended shows its final podium to everyone, with points or not.
+  const ranking = useRanking(points > 0 || archived ? null : undefined, points);
   const devotionals = challenge?.devotionals ?? [];
   const standing = editionProgress(devotionals, progress);
   const { latestAvailableDay, totalDays } = standing.days;
@@ -100,7 +114,113 @@ export function TodayScreen(): React.JSX.Element {
     );
   }
 
-  const { timezone } = challenge;
+  const { timezone, edition } = challenge;
+  const { between } = messages;
+  const passages = edition.readings
+    .map((reading) => formatPassageIn(reading.passage, locale))
+    .join(', ');
+
+  if (archived) {
+    const top = ranking.status === 'ready' ? ranking.ranking.top : [];
+    const place =
+      ranking.status === 'ready' ? ranking.ranking.me?.position : undefined;
+    return (
+      <Screen
+        header={
+          <ArchivedHeader
+            line={interpolate(between.archivedLine, {
+              count: totalDays,
+              date: formatCalendarDay(edition.endsOn, locale),
+            })}
+            pill={interpolate(between.archivedPill, { year: edition.year })}
+            title={edition.title}
+            wordmark={wordmark}
+          />
+        }
+        statusBar="light"
+        tabs
+      >
+        <ArchivedEdition
+          labels={{
+            ...between,
+            remind: between.remindShort,
+            rereadTitle: interpolate(between.rereadTitle, {
+              count: totalDays,
+              title: edition.title,
+            }),
+          }}
+          onRanking={() => router.navigate('/ranking')}
+          onRemind={() => router.push('/configuracion')}
+          onReread={() => router.navigate('/lecturas')}
+          podium={top.slice(0, PODIUM_SIZE).map((entry) => ({
+            position: entry.position,
+            name: entry.name ?? messages.participant.rankingAnonymous,
+            points: `${formatPoints(entry.points, locale)} pts`,
+          }))}
+          stats={[
+            { value: String(standing.readDays.size), label: between.daysRead },
+            { value: formatPoints(points, locale), label: today.pointsLabel },
+            {
+              value: place
+                ? interpolate(today.position, { position: place })
+                : '—',
+              label: between.finalPlace,
+            },
+          ]}
+        />
+      </Screen>
+    );
+  }
+
+  if (latestAvailableDay === 0) {
+    const releaseAt = countdownTarget({
+      devotionals,
+      startsOn: edition.startsOn,
+      timezone,
+    }).toISOString();
+    return (
+      <Screen
+        header={
+          <UpcomingHeader
+            pill={between.upcomingPill}
+            subtitle={[edition.title, passages].filter(Boolean).join(' · ')}
+            wordmark={wordmark}
+            year={edition.year}
+          />
+        }
+        tabs
+      >
+        <UpcomingEdition
+          labels={{
+            pill: between.upcomingPill,
+            days: between.days,
+            hours: between.hours,
+            minutes: between.minutes,
+            prepare: between.prepare,
+            remind: { title: between.remindTitle, text: between.remindText },
+            account: { title: between.accountTitle, text: between.accountText },
+            coming: between.coming,
+            tiles: [
+              { big: between.tileDailyBig, text: between.tileDaily },
+              { big: between.tileQuizBig, text: between.tileQuiz },
+              { big: between.tileBibleBig, text: between.tileBible },
+              { big: between.tileRankingBig, text: between.tileRanking },
+            ],
+          }}
+          onAccount={() => router.push('/cuenta')}
+          onRemind={() => router.push('/configuracion')}
+          releaseAt={releaseAt}
+          startsLine={interpolate(between.startsOn, {
+            date: midSentence(
+              formatLongDay(releaseAt, locale, timezone),
+              locale
+            ),
+          })}
+        />
+      </Screen>
+    );
+  }
+
   const week = challengeWeekOf(Math.max(latestAvailableDay, 1));
   const statusOf = (day: number) =>
     standing.readDays.has(day)

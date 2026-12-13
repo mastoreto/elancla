@@ -6,7 +6,10 @@ import {
 } from "../../mappers";
 import { loadChallengeCorpus } from "../loadChallengeCorpus";
 
-/** The challenge site's home: the active edition and its devotionals (scheduled ones as "next"). */
+/**
+ * The challenge site's home: the active edition and its devotionals (scheduled ones as "next"),
+ * or between editions the last one that ran, archived.
+ */
 export async function getPublicChallenge(
   organizationId: string,
   requestedLocale: string | undefined,
@@ -27,6 +30,7 @@ export async function getPublicChallenge(
           corpus.edition,
           corpus.served,
           corpus.images,
+          corpus.archived,
         )
       : null,
     devotionals: corpus.entries.map((entry) =>
