@@ -15,6 +15,7 @@ export {
   findEditionByYear,
   findEditionRow,
   findOrganizationTimezone,
+  findShownEditionRow,
   listDevotionalRows,
   listEditionRows,
   replaceEditionIfVersion,

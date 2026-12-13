@@ -18,6 +18,7 @@ export function toPublicChallengeEditionDto(
   edition: EditionRow,
   served: ServedLocales,
   images: ReadonlyMap<string, PublicBlogImageDto[]>,
+  archived = false,
 ): PublicChallengeEditionDto {
   const text = (key: EditionText): string | null =>
     pickLocalizedValue(edition.translations, served, (row) => row[key]);
@@ -44,5 +45,6 @@ export function toPublicChallengeEditionDto(
         ? { name: text("badgeName") ?? title, image: badge }
         : null,
     reminderDefaultHour: edition.reminderDefaultHour,
+    archived,
   };
 }

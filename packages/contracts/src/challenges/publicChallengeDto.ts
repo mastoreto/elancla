@@ -94,12 +94,20 @@ export const publicChallengeEditionDto = z.strictObject({
   /** Earned by completing every day (D-62); `null` when the edition has no badge image. */
   badge: z.strictObject({ name: z.string(), image: imageSet }).nullable(),
   reminderDefaultHour: reminderHour,
+  /**
+   * The edition already ended: between editions the site shows the last one that ran, read-only
+   * (nothing more scores). `false` for the active edition.
+   */
+  archived: z.boolean(),
 });
 export type PublicChallengeEditionDto = z.infer<
   typeof publicChallengeEditionDto
 >;
 
-/** `GET challenge`: the active edition (or `null`, the "coming soon" page) and its devotionals. */
+/**
+ * `GET challenge`: the active edition and its devotionals; between editions the last one that ran
+ * (`edition.archived`); `null` when no edition ever ran.
+ */
 export const publicChallengeDto = z.strictObject({
   locale: z.string(),
   /** The church, so the challenge site never needs the main site's settings. */

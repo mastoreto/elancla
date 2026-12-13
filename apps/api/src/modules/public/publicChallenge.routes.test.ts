@@ -143,7 +143,7 @@ describe("challenge public routes (D-60, D-61)", () => {
     }
   });
 
-  test("without an active edition the home has none and the main site gets no link", async () => {
+  test("between editions the home shows the last one that ran, archived; the main site gets no link", async () => {
     const link = async () =>
       (
         (await (
@@ -170,11 +170,25 @@ describe("challenge public routes (D-60, D-61)", () => {
       where: { id: activeId },
       data: { isActive: false },
     });
+    // Between editions the site shows the last one that ran, archived; the main site gets no link.
+    const between = publicChallengeDto.parse(
+      await (await get("/challenge")).json(),
+    );
+    expect(between.edition?.year).toBe(2026);
+    expect(between.edition?.archived).toBe(true);
+    expect(between.devotionals.map((item) => item.slug)).toContain("gracia");
+    expect((await get("/challenge/devotionals/gracia")).status).toBe(200);
+    expect(await link()).toBeNull();
+
+    // A draft that never ran (the 2025 one here) is never shown.
+    await db.challengeEdition.update({
+      where: { id: activeId },
+      data: { firstActivatedAt: null },
+    });
     const body = publicChallengeDto.parse(
       await (await get("/challenge")).json(),
     );
     expect(body.edition).toBeNull();
     expect(body.devotionals).toEqual([]);
-    expect(await link()).toBeNull();
   });
 });
