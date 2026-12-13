@@ -19,6 +19,13 @@ export interface BatchAnswer {
   customId: string;
   questions: unknown[] | null;
   error: string | null;
+  /** Tokens this request used, when the provider reports them: the cost is measured from these. */
+  usage?: TokenUsage;
+}
+
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
 }
 
 /**

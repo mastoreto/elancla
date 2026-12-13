@@ -8,6 +8,7 @@ export { getPublicChallengeRanking } from "./getPublicChallengeRanking";
 export { getPushPublicKey } from "./getPushPublicKey";
 export { getQuizAttempt } from "./getQuizAttempt";
 export { listChallengeRanking } from "./listChallengeRanking";
+export { listFlaggedAttempts } from "./listFlaggedAttempts";
 export { listRegisteredParticipants } from "./listRegisteredParticipants";
 export {
   type EditionDay,

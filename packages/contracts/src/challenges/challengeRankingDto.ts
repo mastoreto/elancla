@@ -28,6 +28,10 @@ export const challengeRankingRowDto = z.strictObject({
   readings: z.number().int().min(0),
   quizzes: z.number().int().min(0),
   correctAnswers: z.number().int().min(0),
+  /** Times the person left a quiz in the period. */
+  leaves: z.number().int().min(0),
+  /** What those leaves took off, leaves x 7.5 (before the floor of each quiz at 0). */
+  penaltyPoints: z.number().min(0).multipleOf(0.5),
   /** Multiples of 0.5: leaving a quiz costs 7.5. */
   points: z.number().min(0).multipleOf(0.5),
 });

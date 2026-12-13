@@ -183,3 +183,32 @@ export async function createAuthorQuestionRows(
     })),
   });
 }
+
+/** The approved questions of these days served at least `minServed` times, with their hit counters. */
+export function listServedQuestionRows(
+  organizationId: string,
+  devotionalIds: readonly string[],
+  minServed: number,
+): Promise<
+  Pick<
+    QuestionRow,
+    "id" | "devotionalId" | "level" | "prompt" | "timesServed" | "timesCorrect"
+  >[]
+> {
+  return db.challengeQuestion.findMany({
+    where: {
+      organizationId,
+      devotionalId: { in: [...devotionalIds] },
+      status: "APPROVED",
+      timesServed: { gte: minServed },
+    },
+    select: {
+      id: true,
+      devotionalId: true,
+      level: true,
+      prompt: true,
+      timesServed: true,
+      timesCorrect: true,
+    },
+  });
+}

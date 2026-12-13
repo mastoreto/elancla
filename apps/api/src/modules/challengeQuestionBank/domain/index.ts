@@ -25,10 +25,16 @@ export {
 export type { QuestionRequest } from "./questionRequest";
 export { parseQuestionRequestId, questionRequestId } from "./questionRequestId";
 export {
+  type HardQuestion,
+  type QuestionUsage,
+  rankHardQuestions,
+} from "./rankHardQuestions";
+export {
   type RepetitionRate,
   repetitionByLevel,
   type ServedQuiz,
 } from "./repetitionRate";
+export { repetitionReport } from "./repetitionReport";
 export { type RichTextNode, richTextToPlainText } from "./richTextToPlainText";
 export {
   type ScreenedQuestions,

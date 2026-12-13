@@ -8,7 +8,12 @@ const QUESTION = {
   explanation: "Ef 1:7.",
 };
 /** A recorded-shape output line (Batch API docs): id, custom_id, response{status_code, request_id, body}, error. */
-const outputLine = (customId: string, text: string, statusCode = 200) =>
+const outputLine = (
+  customId: string,
+  text: string,
+  statusCode = 200,
+  usage?: unknown,
+) =>
   JSON.stringify({
     id: `batch_req_${customId}`,
     custom_id: customId,
@@ -19,6 +24,7 @@ const outputLine = (customId: string, text: string, statusCode = 200) =>
         id: "resp_1",
         object: "response",
         status: "completed",
+        ...(usage ? { usage } : {}),
         output: [
           {
             id: "msg_1",
@@ -46,6 +52,20 @@ describe("parseBatchOutput", () => {
     const answers = parseBatchOutput(output, "", requests.slice(0, 2));
     expect(answers.map((answer) => answer.customId)).toEqual(["a:L1", "a:L2"]);
     expect(answers[1]?.questions).toEqual([QUESTION]);
+  });
+
+  test("carries the tokens a request used, when the provider reports them", () => {
+    const output = [
+      outputLine("a:L1", JSON.stringify({ questions: [] }), 200, {
+        input_tokens: 5200,
+        output_tokens: 9100,
+        total_tokens: 14300,
+      }),
+      outputLine("a:L2", JSON.stringify({ questions: [] })),
+    ].join("\n");
+    const [first, second] = parseBatchOutput(output, "", requests.slice(0, 2));
+    expect(first?.usage).toEqual({ inputTokens: 5200, outputTokens: 9100 });
+    expect(second?.usage).toBeUndefined();
   });
 
   test("a line the model could not answer fails only its own request", () => {

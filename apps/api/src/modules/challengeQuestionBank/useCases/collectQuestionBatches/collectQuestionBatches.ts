@@ -7,7 +7,12 @@ import {
   listSubmittedBatchRows,
   settleBatch,
 } from "../../data";
-import { getQuestionGenerator, type QuestionGenerator } from "../../lib";
+import {
+  type BatchAnswer,
+  getQuestionGenerator,
+  type QuestionGenerator,
+  type TokenUsage,
+} from "../../lib";
 import { storeQuestionAnswer } from "../storeQuestionAnswer";
 
 interface Scope {
@@ -18,6 +23,17 @@ interface Scope {
 
 interface Deps {
   generator?: QuestionGenerator;
+}
+
+/** The tokens a batch used, written in the audit so the real cost can be measured (runbook). */
+function sumTokenUsage(answers: readonly BatchAnswer[]): TokenUsage {
+  return answers.reduce<TokenUsage>(
+    (total, answer) => ({
+      inputTokens: total.inputTokens + (answer.usage?.inputTokens ?? 0),
+      outputTokens: total.outputTokens + (answer.usage?.outputTokens ?? 0),
+    }),
+    { inputTokens: 0, outputTokens: 0 },
+  );
 }
 
 type BatchOutcome = "waiting" | "finished";
@@ -64,12 +80,13 @@ async function collectOne(
       },
     );
   }
+  const usage = sumTokenUsage(answers);
   await db.$transaction(async (tx) => {
     await settleBatch(tx, batch.id, { status: "COMPLETED" });
     await writeAudit(tx, auditFor(batch.organizationId), {
       action: AUDIT_ACTIONS.challengeQuestion.batchCollected,
       entity: { type: "challengeQuestionBatch", id: batch.id },
-      after: { requests: waiting.length, created },
+      after: { requests: waiting.length, created, ...usage },
     });
   });
   return { outcome: "finished", created };

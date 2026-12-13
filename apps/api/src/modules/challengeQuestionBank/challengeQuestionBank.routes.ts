@@ -4,10 +4,12 @@ import {
   challengeQuestionBankDto,
   challengeQuestionDto,
   collectQuestionsResponse,
+  editionQuestionRepetitionDto,
   editionQuestionsDto,
   generateEditionQuestionsResponse,
   generateQuestionsBody,
   generateQuestionsResponse,
+  hardQuestionsDto,
   PERMISSIONS,
   type Permission,
   setQuestionStatusBody,
@@ -30,6 +32,8 @@ import {
   enqueueEditionQuestions,
   generateDayQuestions,
   getEditionQuestions,
+  getEditionRepetition,
+  getHardestQuestions,
   listQuestionBank,
   setQuestionStatus,
   updateQuestion,
@@ -148,6 +152,36 @@ const editionQuestionsRoute = createRoute({
   },
 });
 
+const editionRepetitionRoute = createRoute({
+  method: "get",
+  path: "/challenges/editions/{id}/questions/repetition",
+  tags: TAGS,
+  summary:
+    "The real repetition of each day by level: the share of a quiz two people of a level share, against the 30% target.",
+  middleware: can(PERMISSIONS.challenges.view),
+  request: { params: idParams },
+  responses: {
+    200: jsonResponse("The repetition", editionQuestionRepetitionDto),
+    404: problemResponse("Not found"),
+    ...guardedResponses,
+  },
+});
+
+const hardestQuestionsRoute = createRoute({
+  method: "get",
+  path: "/challenges/editions/{id}/questions/hardest",
+  tags: TAGS,
+  summary:
+    "The approved questions people miss the most (served enough times), to calibrate the levels.",
+  middleware: can(PERMISSIONS.challenges.view),
+  request: { params: idParams },
+  responses: {
+    200: jsonResponse("The most missed questions", hardQuestionsDto),
+    404: problemResponse("Not found"),
+    ...guardedResponses,
+  },
+});
+
 const generateEditionRoute = createRoute({
   method: "post",
   path: "/challenges/editions/{id}/questions/generate",
@@ -235,6 +269,24 @@ export const challengeQuestionBankRoutes = createRouter()
   .openapi(editionQuestionsRoute, async (c) =>
     c.json(
       await getEditionQuestions(
+        asAuthenticated(c.get("ctx")).organizationId,
+        c.req.valid("param").id,
+      ),
+      200,
+    ),
+  )
+  .openapi(editionRepetitionRoute, async (c) =>
+    c.json(
+      await getEditionRepetition(
+        asAuthenticated(c.get("ctx")).organizationId,
+        c.req.valid("param").id,
+      ),
+      200,
+    ),
+  )
+  .openapi(hardestQuestionsRoute, async (c) =>
+    c.json(
+      await getHardestQuestions(
         asAuthenticated(c.get("ctx")).organizationId,
         c.req.valid("param").id,
       ),

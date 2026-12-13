@@ -8,6 +8,7 @@ import { loadDevotionalAuthors } from "../lib/loadDevotionalAuthors";
 import { linkableArticles } from "../utils/linkableArticles";
 import { DevotionalForm } from "./components/devotional-form";
 import { loadDevotionalStatus } from "./lib/loadDevotionalStatus";
+import { loadEditionRepetition } from "./lib/loadEditionRepetition";
 import { loadQuestionBank } from "./lib/loadQuestionBank";
 
 interface EditDevotionalPageProps {
@@ -27,13 +28,17 @@ export default async function EditDevotionalPage({ params }: EditDevotionalPageP
     loadDevotionalAuthors(api),
     loadQuestionBank(questionsApi, id),
   ]);
-  const siblings = await loadDevotionals(challenges, devotional.editionId);
+  const [siblings, repetition] = await Promise.all([
+    loadDevotionals(challenges, devotional.editionId),
+    loadEditionRepetition(questionsApi, devotional.editionId, id),
+  ]);
   return (
     <DevotionalForm
       articles={linkableArticles(siblings)}
       authors={authors}
       devotional={devotional}
       questions={questions}
+      repetition={repetition}
       site={site}
       status={status}
     />

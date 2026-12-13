@@ -45,6 +45,8 @@ export interface WeekScore {
   readings: number;
   quizzes: number;
   correctAnswers: number;
+  /** Times the participant left a graded quiz. */
+  leaves: number;
   points: number;
   /** The latest `readAt` among the rows that counted; `null` when none did. */
   lastActivityAt: Date | null;
@@ -97,13 +99,16 @@ export function scoreParticipantWeeks(
       readings: 0,
       quizzes: 0,
       correctAnswers: 0,
+      leaves: 0,
       points: 0,
       lastActivityAt: null,
     };
+    const attempt = attemptOf.get(row.devotionalId);
     weeks.set(week, {
       readings: total.readings + score.readings,
       quizzes: total.quizzes + score.quizzes,
       correctAnswers: total.correctAnswers + score.correctAnswers,
+      leaves: total.leaves + (attempt?.submitted ? attempt.leaves : 0),
       points: total.points + score.points,
       lastActivityAt:
         total.lastActivityAt && total.lastActivityAt > row.readAt

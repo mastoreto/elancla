@@ -1,4 +1,8 @@
-import type { BatchAnswer, BatchRequestRef } from "../../questionGenerator";
+import type {
+  BatchAnswer,
+  BatchRequestRef,
+  TokenUsage,
+} from "../../questionGenerator";
 import {
   parseResponsesBody,
   type ResponsesResult,
@@ -26,6 +30,13 @@ function readLines(file: string): BatchOutputLine[] {
   return lines;
 }
 
+function usageOf(body: ResponsesResult): TokenUsage | null {
+  const input = body.usage?.input_tokens;
+  const output = body.usage?.output_tokens;
+  if (typeof input !== "number" || typeof output !== "number") return null;
+  return { inputTokens: input, outputTokens: output };
+}
+
 function answerOf(line: BatchOutputLine): BatchAnswer | null {
   if (!line.custom_id) return null;
   const customId = line.custom_id;
@@ -40,10 +51,12 @@ function answerOf(line: BatchOutputLine): BatchAnswer | null {
     };
   }
   try {
+    const usage = usageOf(line.response.body);
     return {
       customId,
       questions: parseResponsesBody(line.response.body),
       error: null,
+      ...(usage ? { usage } : {}),
     };
   } catch (error) {
     return {
