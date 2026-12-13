@@ -13,6 +13,7 @@ Qué hay y dónde vive cada secreto:
 | Client IDs de OAuth de Google (`GOOGLE_OAUTH_CLIENT_IDS`, lista separada por coma: web y Android si difiere) | Vercel, proyecto `crm` (la API valida el `aud` del ID token) | Públicos; sin ellos "Continuar con Google" responde 503 |
 | Client ID **web** de Google (`PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Vercel, proyecto `desafio` (público, va al navegador); sin él el botón no aparece | Público |
 | Client ID **web** de Google en la app (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Entorno donde se compila el AAB (ver `apps/desafio-app/README.md`) | Público, queda dentro del APK |
+| Clave de OpenAI (`OPENAI_API_KEY`) y modelo (`OPENAI_QUESTION_MODEL`, por defecto `gpt-6-luna`) | Vercel, proyecto `crm` (solo servidor; la API genera las preguntas) | Solo el servidor: nunca el sitio, la app ni el navegador del CRM |
 | Token del participante | Cookie `HttpOnly` (web) o almacén seguro del teléfono (app) | El propio dispositivo |
 | Clave de subida de Play | `~/.android-keys` y `~/.gradle/gradle.properties` de quien publica | Nunca en el repo |
 
@@ -97,6 +98,164 @@ como "Anónimo".
    ```
 
 2. Si reincide o es un caso grave, eliminar al participante (sección anterior).
+
+## Preguntas con IA (plan 1.14)
+
+Los cuestionarios se arman con un **banco de preguntas por día**: la IA escribe 25 por nivel (3 niveles) a
+partir del pasaje bíblico (Reina-Valera 1909) y del devocional del día, la pastoral las revisa y a cada
+participante le toca un cuestionario de 5 del banco aprobado, según su nivel. Cuando se sirve un cuestionario
+**no se llama a la IA**: no hay costo ni latencia por participante.
+
+### Cargar la clave de OpenAI
+
+1. Crear una API key en el panel de OpenAI (proyecto propio de la iglesia, con un tope de gasto mensual).
+2. Cargarla en Vercel, proyecto `crm`, entorno Production, como **Sensitive**:
+
+   ```bash
+   vercel env add OPENAI_API_KEY production      # pega la clave cuando la pida; no va en el historial
+   vercel env add OPENAI_QUESTION_MODEL production   # opcional: gpt-6-luna es el valor por defecto
+   ```
+
+   `QUESTION_GENERATOR` queda en su valor por defecto (`openai`); `fake` es solo para tests, CI y e2e.
+3. Redeployar `crm` (las variables se leen al arrancar).
+4. Verificar: CRM → Desafío → Contenido → un día con texto y pasaje → pestaña **Preguntas** → **Generar con IA**.
+   Sin clave, el CRM dice "falta la clave de OpenAI" (`question_generator_not_configured`) y todo lo demás
+   sigue andando.
+
+Es una variable **solo de servidor**: no lleva `PUBLIC_` ni `EXPO_PUBLIC_`, y CI revisa que `OPENAI_API_KEY` no
+aparezca en los assets del sitio ni en el bundle de la app (`scripts/ci/assertNoSecretsInBundles`). Rotarla es
+crear una nueva en OpenAI, cargarla, redeployar y revocar la vieja (ver `secrets-rotation.md`).
+
+### Costos
+
+Precios de `gpt-6-luna` (consultados el 2026-12-12): US$ 0,10 por millón de tokens de entrada y US$ 0,50 por
+millón de salida. Estimación del plan para la edición de 31 días, unos 930 mil tokens más un 30 % de
+regeneraciones:
+
+| Modelo | Normal | Con lotes (mitad de precio) |
+|---|---|---|
+| `gpt-6-luna` (el de la app) | ~US$ 0,52 | ~US$ 0,26 |
+| `gpt-6.2-sol` | ~US$ 10,50 | ~US$ 5,30 |
+| `gpt-6.2-astra` | ~US$ 42 | ~US$ 21 |
+| `claude-opus-5-5` (otro proveedor, no implementado) | ~US$ 21 | ~US$ 10,50 |
+
+**Medir el costo real.** Cada pedido de un lote devuelve cuántos tokens usó. Cuando el lote se recibe, la API
+suma esos tokens y los guarda en la auditoría: CRM → Configuración → Auditoría → acción "Preguntas de la edición
+recibidas" (`challengeQuestion.batchCollected`); al abrir la fila, "Después" trae
+`{ requests, created, inputTokens, outputTokens }`. El costo del lote es:
+
+```text
+costo (US$) = (inputTokens × 0,10 + outputTokens × 0,50) / 1.000.000 × 0,5   # el 0,5 es el descuento de lotes
+```
+
+Si el modelo cambia, usar sus precios (el panel de OpenAI → Usage muestra lo cobrado, y sirve para cruzar el
+cálculo). Los tokens de "Generar con IA" de un solo día (llamada directa, a precio normal) **no se guardan**:
+se ven solo en el panel de OpenAI.
+
+### Generar la edición
+
+1. Cargar y publicar los devocionales del mes, cada uno con su texto y su pasaje (sin ellos el día se saltea).
+2. CRM → Desafío → Ediciones → la edición → pestaña **Preguntas** → **Generar preguntas de la edición**. Se manda
+   **un lote** (API de lotes de OpenAI, mitad de precio, **hasta 24 horas**) con un pedido por día y nivel que
+   todavía no tiene su banco completo. La lista dice qué días se saltearon y por qué (sin texto, sin texto
+   bíblico, ya completo, ya en camino).
+3. **Actualizar** guarda lo que ya llegó como preguntas "por revisar". Además un cron diario (`0 7 * * *` UTC, es
+   decir 04:00 en Montevideo; `/api/internal/challenge/questions/collect`) hace lo mismo solo, así que no hace
+   falta quedarse mirando. Un lote que sigue corriendo no se toca; uno que no se puede leer en ese momento se
+   reintenta.
+
+### Revisar y aprobar
+
+CRM → Desafío → Contenido → el día → pestaña **Preguntas**, un nivel por vez:
+
+- **Aprobar**, **Descartar** y **Editar** (panel lateral) por pregunta, o **Aprobar todas** las del nivel.
+  A los participantes solo les llegan las **aprobadas**. Editar no cambia el estado.
+- **Mínimo: 17 aprobadas por nivel** (el contador marca en rojo y avisa por debajo de 17); el objetivo es **20**
+  ("Aprobadas: 12 de 20"). Con 17 dos personas del mismo nivel comparten en promedio 1,5 de 5 preguntas (30 %);
+  con 20, 1,25 (25 %).
+- Qué mirar al revisar: una sola respuesta correcta e inequívoca; que se responda con el pasaje o el devocional
+  y nada de afuera; que la explicación cite un versículo de ese pasaje; que apunte al **sentido** (la RV1909 difiere
+  un poco de la RVR1960, que es la que lee la gente). Las preguntas que el autor ya había escrito pasan al banco
+  como aprobadas del nivel 1.
+
+### Regenerar un día
+
+Si el devocional cambia o un nivel se queda corto, abrir el día → **Generar con IA**: completa hasta 25 por nivel
+(las descartadas liberan lugar; las por revisar y las aprobadas cuentan). Cambiar el texto de un día **no**
+regenera nada solo, y no hay "descartar todas": para reemplazar un nivel completo hay que descartar sus
+preguntas una por una. Las preguntas ya servidas a participantes siguen siendo las del intento (están congeladas).
+
+### Qué significa la repetición
+
+En la pestaña **Preguntas** de cada día, junto al contador de aprobadas, el CRM muestra la **repetición real** por
+nivel: de los cuestionarios que se sirvieron ese día en ese nivel, qué parte de su contenido comparten en
+promedio dos personas (sobre todos los pares). La meta es **menos de 30 %**. Si pasa, el nivel se marca en rojo con
+un aviso: conviene generar más preguntas de ese nivel con **Generar con IA** y aprobarlas. "Sin datos todavía"
+quiere decir que hay menos de dos intentos en ese nivel. El reparto es por menos servidas primero (desempate al
+azar), así que la repetición solo sube cuando el nivel concentra mucha gente con pocas preguntas.
+
+En el **Resumen** del desafío:
+
+- **Preguntas con más errores**: las aprobadas que se sirvieron al menos 10 veces, de más a menos falladas. Sirven para
+  calibrar: un nivel donde casi todo se falla es demasiado difícil; uno que casi nadie falla, demasiado fácil.
+- **Intentos marcados**: cuestionarios que el servidor encontró raros (contestado en menos de 15 segundos, casi todo el
+  tiempo usado sin ninguna salida, o enviado pasado el límite). Es solo para mirar con atención, no una prueba de
+  trampa. Se ve con el permiso de participantes y cada lectura queda auditada.
+- **Ranking**: suma las columnas **Salidas** (veces que salió del cuestionario) y **Penalización** (puntos que le
+  descontaron, 7,5 por salida).
+
+### La Reina-Valera 1909
+
+El texto del pasaje sale de la tabla `bible_verses`, cargada una vez con
+`bun run --filter @ancla/api import:bible` desde la raíz (lee el `.env` de la raíz, así que para producción hay
+que apuntarlo a esa base con un rol que pueda escribir `bible_verses`, con los cuidados de `provisioning.md`; es
+idempotente y `--dry-run` solo cuenta). Fuente:
+`SpaRV.json` de <https://github.com/scrollmapper/bible_databases> (licencia MIT del repositorio; la traducción
+es de dominio público). Detalles y verificaciones del dataset en
+`apps/api/src/scripts/importBibleRv1909/README.md`. Si un día dice "el texto bíblico del pasaje no está cargado",
+falta importar la tabla o el pasaje usa un libro o versículo que el dataset no tiene.
+
+### Prueba real antes de habilitar en producción
+
+Nadie ha llamado todavía a OpenAI con la clave real (los tests y el e2e usan el generador falso). Antes de
+cargar la clave en producción:
+
+1. Con una clave de prueba en el `.env` local (y `QUESTION_GENERATOR=openai`), correr la API y el CRM, crear una
+   edición de prueba con **un** día de Efesios (por ejemplo Efesios 1:3-14, con su devocional).
+2. **Generar con IA** en ese día: ver que llegan 25 por nivel y que las que se descartan por duplicadas, fuera
+   del pasaje o inválidas son pocas (el aviso lo dice).
+3. Leer las 75: ¿una sola correcta?, ¿distractores verosímiles?, ¿nivel 1 literal, 2 comprensión y 3 aplicación?,
+   ¿explicación con versículo? Si la calidad no alcanza, probar `OPENAI_QUESTION_MODEL=gpt-6.2-sol` antes de seguir.
+4. Medir el costo: mirar en el panel de OpenAI → Usage lo que costó esa llamada (la de un día no queda en la
+   auditoría) y multiplicar por 31 días ×1,3; comparar con la tabla de arriba. Después correr **un** lote
+   ("Generar preguntas de la edición") con unos pocos días y calcular su costo con los tokens de la auditoría.
+5. Recién ahí cargar `OPENAI_API_KEY` en Vercel (`crm`), generar la edición real y revisar el mes entero con
+   tiempo antes de que empiece.
+
+### Compatibilidad con la app 0.2.2 y su retiro
+
+La app publicada hasta ahora (0.2.2, `versionCode` 5) corrige el cuestionario en el teléfono, así que pide el
+devocional **sin** `?grading=server` y la API todavía le manda `quiz` con `correctIndex`. El sitio y la app 0.3.0
+(`versionCode` 6) piden `?grading=server` y no reciben respuestas. Para cerrar el agujero del todo:
+
+1. Publicar la 0.3.0 en Play (sección "Publicar una nueva versión en Play") y esperar a que la mayoría actualice.
+2. Retirar la 0.2.2 de Play (o dejarla sin acceso al desafío).
+3. En `apps/api`, hacer que `getPublicDevotional` oculte siempre el cuestionario (hoy lo hace solo con
+   `?grading=server`; `hideQuiz` pasa a ser incondicional) y borrar el parámetro de `publicDevotionalQuery`. Los
+   días respondidos con la 0.2.2 siguen valiendo para los puntos (`quizAnswers`).
+
+### Límites del juego limpio
+
+- **Web**: se cuenta una salida cuando la pestaña queda oculta (`visibilitychange`) o la ventana pierde el foco
+  (`blur`); cambios de menos de 1 segundo no cuentan y una misma ausencia cuenta una vez. En iPhone se usa la
+  web (no hay app nativa, D-65).
+- **Android**: solo cuenta pasar a segundo plano (`AppState` en `background`); la persiana de notificaciones o
+  una llamada (`inactive`) no. Mientras el cuestionario está abierto la pantalla no se puede capturar (`FLAG_SECURE`).
+- **Cada salida cuesta 7,5 puntos** y el cuestionario nunca baja de 0. Hay **un intento por día**, de **10 minutos**;
+  pasado el tiempo se corrige con lo que haya. Volver a un intento abierto más tarde cuenta una salida.
+- **Honestidad del límite**: con un cliente modificado alguien puede no reportar sus salidas. Por eso el servidor
+  marca los intentos raros (ver "Intentos marcados"). Para un desafío de iglesia alcanza; si hace falta más, el
+  paso siguiente sería mirar esos intentos antes de entregar premios.
 
 ## Publicar una nueva versión en Play
 
