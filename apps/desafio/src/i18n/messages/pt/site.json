@@ -186,11 +186,10 @@
     "seeRanking": "Ver ranking",
     "done": "Pronto",
     "close": "Sair do questionário",
-    "warningTitle": "Antes de começar",
-    "warning": "Em edições anteriores vimos alguns irmãos consultando outras fontes em vez da revelação que o Senhor lhes deu pela Sua Palavra 👀. Depois que você começar, não saia desta tela: cada saída custa uma pergunta e meia (−{penalty} pontos). Responda com o que você leu.",
+    "warningTitle": "Antes de começar 🙈",
+    "warning": "A gente adora competir, e sabe disso 🏆. Mas o desafio tem um objetivo mais bonito: que todos juntos nos animemos a aprender um pouco mais.\n\nErrou? Ótimo: agora você sabe onde continuar aprendendo e se aprofundando.\n\nColocamos um par de olhos para cuidar do jogo 👀 e uma ou outra penalidade por abandonar o questionário ou sair para procurar respostas, para nos ajudar a não cair em tentação 😅. Mas lembre que em cada um de nós há Um que vê muito melhor 😉",
     "factTime": "{minutes} minutos para responder",
     "factPoints": "+{answered} por responder e de +{min} a +{max} por acerto, conforme o nível",
-    "factLeave": "Cada saída da tela: −{penalty}",
     "resumeNote": "Seu questionário continua aberto. Voltar conta como uma saída (−{penalty} pontos).",
     "start": "Começar, que o Senhor me guie",
     "resume": "Voltar ao questionário",
@@ -325,5 +324,23 @@
   "passage": {
     "title": "A passagem",
     "hint": "Leia a passagem até o final para marcar"
+  },
+  "install": {
+    "label": "Instalar o Desafio",
+    "androidTitle": "Instale o app do Desafio",
+    "androidText": "Leia, responda e some pontos mais rápido, com lembretes.",
+    "androidCta": "Baixar",
+    "iosTitle": "Tenha o Desafio na sua tela inicial",
+    "iosText": "Adicione à tela de início e abra como um app.",
+    "iosOtherText": "Abra no Safari e adicione à tela de início.",
+    "iosCta": "Como fazer",
+    "dismiss": "Agora não",
+    "stepsTitle": "Adicione à tela de início",
+    "stepSafari": "Abra desafio.elancla.uy no Safari.",
+    "stepShare": "Toque em Compartilhar na barra do Safari. Se não aparecer, está no menu ···.",
+    "stepAdd": "Escolha “Adicionar à Tela de Início”.",
+    "stepConfirm": "Toque em “Adicionar”, no canto superior direito.",
+    "stepsDone": "Pronto! Você vai encontrá-lo na tela inicial, como qualquer app.",
+    "gotIt": "Entendi"
   }
 }
