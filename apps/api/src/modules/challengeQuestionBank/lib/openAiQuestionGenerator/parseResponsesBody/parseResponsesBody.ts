@@ -5,6 +5,11 @@ export interface ResponsesResult {
   status?: string | null;
   incomplete_details?: { reason?: string | null } | null;
   error?: { message?: string | null } | null;
+  /** What the call cost in tokens; the Responses API always returns it. */
+  usage?: {
+    input_tokens?: number | null;
+    output_tokens?: number | null;
+  } | null;
   output?: ReadonlyArray<{
     type: string;
     content?: ReadonlyArray<{

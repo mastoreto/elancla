@@ -3,4 +3,5 @@ export type {
   BatchRequestRef,
   BatchState,
   QuestionGenerator,
+  TokenUsage,
 } from "./questionGenerator";
