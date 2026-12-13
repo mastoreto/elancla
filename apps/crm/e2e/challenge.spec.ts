@@ -139,7 +139,7 @@ test("an admin adds a stand-alone quiz linked to the article and publishes it", 
   await expect(row).toContainText("Publicado");
 });
 
-test("the challenge site shows the published devotional, then 'coming soon' without an edition", async ({
+test("the challenge site shows the published devotional, then the paused edition read-only", async ({
   page,
 }) => {
   test.setTimeout(TEST_TIMEOUT_MS);
@@ -178,8 +178,9 @@ test("the challenge site shows the published devotional, then 'coming soon' with
   await page.getByRole("dialog").getByRole("button", { name: "Pausar", exact: true }).click();
   await expect(page.getByText("El sitio quedó sin edición activa")).toBeVisible();
   await expect(async () => {
+    // Between editions the site shows the last one that ran, archived.
     await page.goto(DESAFIO_URL);
-    await expect(page.getByTestId("challenge-coming-soon")).toBeVisible();
+    await expect(page.getByTestId("today-archived")).toBeVisible();
   }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
   await expect(async () => {
     await page.goto(WEB_URL);
