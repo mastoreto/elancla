@@ -202,8 +202,10 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 2 de 2.");
 
   await page.goto(readings);
-  await expect(quizDay.getByText("Quiz hecho")).toBeVisible();
   await expect(page.getByTestId("readings-progress")).toContainText("2 de 2");
+  // A finished week folds into its "completa" bar: open it to see the days.
+  await page.getByRole("button", { name: /Semana 1 completa/ }).click();
+  await expect(quizDay.getByText("Quiz hecho")).toBeVisible();
 
   // The old "Mi desafío" address lands on the progress page.
   await page.goto(`${DESAFIO_URL}/mi-desafio`);
