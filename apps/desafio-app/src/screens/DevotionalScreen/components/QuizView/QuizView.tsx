@@ -180,7 +180,6 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
           interpolate(text.factMinutes, {
             minutes: QUIZ_TIME_LIMIT_SECONDS / SECONDS_PER_MINUTE,
           }),
-          interpolate(text.factLeave, { penalty: points(QUIZ_LEAVE_PENALTY) }),
         ]}
         labels={{
           close: text.close,

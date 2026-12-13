@@ -29,3 +29,17 @@ const { enabled } = Astro.props;
     </script>
   )
 }
+
+<style is:global>
+  /*
+   * Hotjar stays for analytics, but its on-page feedback tab ("Comentario") must not show. The
+   * widget is turned off in Hotjar's dashboard; this is a belt-and-braces hide in case it is turned
+   * on again. Today Hotjar mounts it as a survey in `div._hj-widget-container#survey_<id>` (legacy
+   * feedback and polls used the ids below). Tailwind cannot target third-party markup.
+   */
+  ._hj-widget-container,
+  #_hj_feedback_container,
+  #_hj_poll_container {
+    display: none !important;
+  }
+</style>

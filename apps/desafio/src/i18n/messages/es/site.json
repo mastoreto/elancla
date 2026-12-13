@@ -186,11 +186,10 @@
     "seeRanking": "Ver ranking",
     "done": "Listo",
     "close": "Salir del cuestionario",
-    "warningTitle": "Antes de empezar",
-    "warning": "En ediciones anteriores vimos a algunos hermanos consultar otras fuentes en lugar de la revelación que el Señor les dio por Su Palabra 👀. Una vez que empieces, no salgas de esta pantalla: cada salida te cuesta pregunta y media (−{penalty} puntos). Respondé con lo que leíste.",
+    "warningTitle": "Antes de empezar 🙈",
+    "warning": "Nos encanta competir, y lo sabemos 🏆. Pero el desafío tiene un objetivo más lindo: que todos juntos nos animemos a aprender un poco más.\n\n¿Te equivocaste? Buenísimo: ya sabés dónde seguir aprendiendo y profundizando.\n\nPusimos un par de ojos para cuidar el juego 👀 y alguna que otra penalización por abandonar el cuestionario o salir a buscar respuestas, para ayudarnos a no caer en la tentación 😅. Pero recordá que en cada uno de nosotros hay Uno que ve mucho mejor 😉",
     "factTime": "{minutes} minutos para responder",
     "factPoints": "+{answered} por responder y de +{min} a +{max} por acierto, según el nivel",
-    "factLeave": "Cada salida de la pantalla: −{penalty}",
     "resumeNote": "Tu cuestionario sigue abierto. Al volver cuenta como una salida (−{penalty} puntos).",
     "start": "Empezar, que el Señor me guíe",
     "resume": "Volver al cuestionario",
@@ -325,5 +324,23 @@
   "passage": {
     "title": "El pasaje",
     "hint": "Leé el pasaje hasta el final para marcarlo"
+  },
+  "install": {
+    "label": "Instalar el Desafío",
+    "androidTitle": "Instalá la app del Desafío",
+    "androidText": "Leé, respondé y sumá puntos más rápido, con recordatorios.",
+    "androidCta": "Descargar",
+    "iosTitle": "Tené el Desafío en tu inicio",
+    "iosText": "Agregalo a tu pantalla de inicio y abrilo como una app.",
+    "iosOtherText": "Abrilo en Safari y agregalo a tu pantalla de inicio.",
+    "iosCta": "Cómo hacerlo",
+    "dismiss": "Ahora no",
+    "stepsTitle": "Agregalo a tu inicio",
+    "stepSafari": "Abrí desafio.elancla.uy en Safari.",
+    "stepShare": "Tocá Compartir en la barra de Safari. Si no lo ves, está en el menú ···.",
+    "stepAdd": "Elegí «Agregar a inicio».",
+    "stepConfirm": "Tocá «Agregar», arriba a la derecha.",
+    "stepsDone": "¡Listo! Lo vas a encontrar en tu inicio, como cualquier app.",
+    "gotIt": "Entendido"
   }
 }

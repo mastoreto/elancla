@@ -22,7 +22,6 @@ const rules = { ...quizRules(locale) };
 const FACTS: readonly { icon: ChallengeIconName; text: string }[] = [
   { icon: 'bell', text: interpolate(text.factTime, rules) },
   { icon: 'coin', text: interpolate(text.factPoints, rules) },
-  { icon: 'shield', text: interpolate(text.factLeave, rules) },
 ];
 
 const quizGate = {
@@ -80,7 +79,9 @@ const quizGate = {
   </header>
   <div class={quizGate.main}>
     <section class={quizGate.card}>
-      <p class={quizGate.warning}>{interpolate(text.warning, rules)}</p>
+      {interpolate(text.warning, rules)
+        .split('\n\n')
+        .map((paragraph) => <p class={quizGate.warning}>{paragraph}</p>)}
       <ul class={quizGate.facts}>
         {FACTS.map((fact) => (
           <li class={quizGate.fact}>
