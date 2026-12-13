@@ -19,11 +19,26 @@ export {
 } from "./announcements";
 export {
   BIBLE_BOOK_NAMES,
+  BIBLE_VERSION_IDS,
+  BIBLE_VERSIONS,
+  type BibleVersion,
   bibleBookName,
+  challengeChapters,
+  DEFAULT_BIBLE_VERSION,
   formatPassage,
   formatPassageIn,
+  isBibleVersion,
   type PassageParts,
+  usfmChapter,
 } from "./bibleBooks";
+export {
+  type BibleBlock,
+  type BibleBlockKind,
+  type BibleChapterDto,
+  type BibleSpan,
+  fetchBibleChapter,
+  parseYouVersionChapter,
+} from "./bibleText";
 export {
   type BlogIndexLoader,
   type BlogLoaderOptions,
