@@ -1,0 +1,65 @@
+---
+// "Hoy" of an edition that is about to start: nothing is out yet (D-61).
+import {
+  DEFAULT_BIBLE_VERSION,
+  formatPassageIn,
+  type PublicChallenge,
+  type PublicChallengeEdition,
+} from '@ancla/content';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import ActionRow from '../ActionRow';
+import Countdown from './components/Countdown';
+import FeatureTiles from './components/FeatureTiles';
+import UpcomingHeader from './components/UpcomingHeader';
+import { countdownTarget } from './utils/countdownTarget';
+
+interface Props {
+  edition: PublicChallengeEdition;
+  devotionals: PublicChallenge['devotionals'];
+  timezone: string;
+  locale: Locale;
+}
+
+const { edition, devotionals, timezone, locale } = Astro.props;
+const text = getMessages(locale).upcoming;
+const readings = edition.readings
+  .map((reading) => formatPassageIn(reading.passage, locale))
+  .join(', ');
+const subtitle = readings ? `${edition.title} · ${readings}` : edition.title;
+const target = countdownTarget({
+  devotionals,
+  startsOn: edition.startsOn,
+  timezone,
+});
+const settingsPath = localizePath('/configuracion', locale);
+const features = [
+  { big: text.featureDaily, text: text.featureDailyText, tint: 'sky' },
+  { big: text.featureQuiz, text: text.featureQuizText, tint: 'sun' },
+  { big: DEFAULT_BIBLE_VERSION, text: text.featureBibleText, tint: 'sun' },
+  { big: text.featureRanking, text: text.featureRankingText, tint: 'sky' },
+] as const;
+
+const upcoming = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  main: cn('flex flex-col gap-6 px-4 pt-7'),
+  section: cn('flex flex-col gap-2.5'),
+  heading: cn('text-xl font-extrabold'),
+} satisfies Record<string, unknown>;
+---
+
+<div class={upcoming.container} data-testid="today-upcoming">
+  <UpcomingHeader locale={locale} subtitle={subtitle} year={edition.year} />
+  <Countdown locale={locale} target={target} timezone={timezone} />
+  <div class={upcoming.main}>
+    <section aria-labelledby="upcoming-prepare" class={upcoming.section}>
+      <h2 class={upcoming.heading} id="upcoming-prepare">{text.prepare}</h2>
+      <ActionRow href={`${settingsPath}#settings-reminder`} icon="bell" text={text.remindText} tint="sun" title={text.remindTitle} />
+      <ActionRow href={`${settingsPath}#settings-account`} icon="user" text={text.accountText} tint="sky" title={text.accountTitle} />
+    </section>
+    <section aria-labelledby="upcoming-features" class={upcoming.section}>
+      <h2 class={upcoming.heading} id="upcoming-features">{text.whatsComing}</h2>
+      <FeatureTiles features={features} />
+    </section>
+  </div>
+</div>

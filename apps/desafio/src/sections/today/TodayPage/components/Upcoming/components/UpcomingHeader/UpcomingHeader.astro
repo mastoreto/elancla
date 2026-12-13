@@ -1,0 +1,42 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import TodayHeader from 'src/sections/today/TodayPage/components/TodayHeader';
+
+interface Props {
+  year: number;
+  /** "Efesios · Efesios 1, Efesios 2". */
+  subtitle: string;
+  locale: Locale;
+}
+
+const { year, subtitle, locale } = Astro.props;
+const text = getMessages(locale).upcoming;
+
+const upcomingHeader = {
+  sun: cn('absolute -top-6 -right-24 -z-10 size-[260px]'),
+  sunDisc: cn('fill-challenge-sun'),
+  sunRays: cn('stroke-challenge-sun'),
+  pill: cn(
+    'self-start rounded-full bg-challenge-ink px-3 py-1.5 text-[13px] font-extrabold',
+    'text-challenge-paper'
+  ),
+  year: cn('font-woodland text-[88px] leading-[0.9] tracking-[-0.02em]'),
+  subtitle: cn('max-w-[230px] text-[17px] font-bold'),
+} satisfies Record<string, unknown>;
+---
+
+<TodayHeader locale={locale}>
+  <svg aria-hidden="true" class={upcomingHeader.sun} slot="art" viewBox="0 0 260 260">
+    <circle class={upcomingHeader.sunDisc} cx="130" cy="130" r="56" />
+    <path
+      class={upcomingHeader.sunRays}
+      d="M130 20v34M130 206v34M20 130h34M206 130h34M52 52l24 24M184 184l24 24M52 208l24-24M184 76l24-24"
+      stroke-linecap="round"
+      stroke-width="10"
+    />
+  </svg>
+  <span class={upcomingHeader.pill}>{text.pill}</span>
+  <h1 class={upcomingHeader.year}>{year}</h1>
+  <p class={upcomingHeader.subtitle}>{subtitle}</p>
+</TodayHeader>

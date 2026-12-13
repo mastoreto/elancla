@@ -10,13 +10,17 @@ import {
   formatWeekdayDay,
   formatWeekdayInitial,
 } from 'src/utils/formatDate';
+import Archived from './components/Archived';
 import ComingSoon from './components/ComingSoon';
+import DayIntro from './components/DayIntro';
 import InstallPrompt from './components/InstallPrompt';
 import PendingRow from './components/PendingRow';
 import StatsCard from './components/StatsCard';
 import TodayCard from './components/TodayCard';
 import TodayHeader from './components/TodayHeader';
+import Upcoming from './components/Upcoming';
 import WeekStrip from './components/WeekStrip';
+import { selectTodayView } from './utils/todayView';
 
 interface Props {
   challenge: PublicChallenge;
@@ -26,6 +30,7 @@ interface Props {
 const { challenge, locale } = Astro.props;
 const messages = getMessages(locale);
 const { edition, devotionals, timezone } = challenge;
+const view = selectTodayView(challenge);
 const days = challengeDays(devotionals);
 const current = devotionals.find(
   (item) => item.day === days.latestAvailableDay
@@ -69,8 +74,15 @@ const todayPage = {
 } satisfies Record<string, unknown>;
 ---
 
+{view === 'none' && <ComingSoon churchUrl={challenge.church.url || CHURCH_URL_FALLBACK} locale={locale} />}
 {
-  edition ? (
+  view === 'upcoming' && edition && (
+    <Upcoming devotionals={devotionals} edition={edition} locale={locale} timezone={timezone} />
+  )
+}
+{view === 'archived' && edition && <Archived edition={edition} locale={locale} totalDays={days.totalDays} />}
+{
+  view === 'active' && (
     <div
       class={todayPage.container}
       data-latest-day={days.latestAvailableDay}
@@ -79,7 +91,9 @@ const todayPage = {
       data-today-page
       data-total-days={days.totalDays}
     >
-      <TodayHeader dateLine={dateLine} locale={locale} title={title} />
+      <TodayHeader locale={locale}>
+        <DayIntro dateLine={dateLine} title={title} />
+      </TodayHeader>
       <StatsCard locale={locale} />
       <InstallPrompt locale={locale} />
       <div class={todayPage.main}>
@@ -108,8 +122,6 @@ const todayPage = {
         )}
       </div>
     </div>
-  ) : (
-    <ComingSoon churchUrl={challenge.church.url || CHURCH_URL_FALLBACK} locale={locale} />
   )
 }
 

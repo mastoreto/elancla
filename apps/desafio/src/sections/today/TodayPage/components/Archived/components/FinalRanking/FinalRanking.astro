@@ -1,0 +1,57 @@
+---
+// The podium the edition ended with. Hidden until the page script fills it; it stays hidden when
+// nobody scored.
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const PODIUM = [1, 2, 3] as const;
+
+const { locale } = Astro.props;
+const text = getMessages(locale).archived;
+
+const finalRanking = {
+  container: cn('flex flex-col gap-2.5'),
+  top: cn('flex items-baseline justify-between'),
+  heading: cn('text-xl font-extrabold'),
+  seeAll: cn(
+    'text-sm font-bold underline underline-offset-3',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  list: cn('flex flex-col gap-2'),
+  row: cn(
+    'flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-2.5',
+    'shadow-[0_4px_12px_rgba(31,42,48,0.06)]'
+  ),
+  medal: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-challenge-ink',
+    'font-woodland text-lg'
+  ),
+  medalFor: {
+    1: cn('bg-challenge-sun'),
+    2: cn('bg-challenge-sky-tint'),
+    3: cn('bg-challenge-ember-tint'),
+  },
+  name: cn('min-w-0 flex-1 truncate text-base font-bold'),
+  points: cn('text-sm font-extrabold tabular-nums'),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-labelledby="archived-ranking" class={finalRanking.container} data-final-ranking hidden>
+  <div class={finalRanking.top}>
+    <h2 class={finalRanking.heading} id="archived-ranking">{text.rankingTitle}</h2>
+    <a class={finalRanking.seeAll} href={localizePath('/ranking', locale)}>{text.seeAll}</a>
+  </div>
+  <ol class={finalRanking.list}>
+    {PODIUM.map((position) => (
+      <li class={finalRanking.row} data-podium-place={position} hidden>
+        <span aria-hidden="true" class={cn(finalRanking.medal, finalRanking.medalFor[position])}>{position}</span>
+        <span class={finalRanking.name} data-podium-name></span>
+        <span class={finalRanking.points} data-podium-points></span>
+      </li>
+    ))}
+  </ol>
+</section>

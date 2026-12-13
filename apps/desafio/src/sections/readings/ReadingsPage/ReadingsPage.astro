@@ -74,6 +74,7 @@ const readingsPage = {
 
 <div
   class={readingsPage.container}
+  data-archived={String(challenge.edition?.archived ?? false)}
   data-latest-day={days.latestAvailableDay}
   data-locale={locale}
   data-messages={JSON.stringify(scriptMessages)}

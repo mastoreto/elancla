@@ -1,0 +1,31 @@
+---
+import { cn } from '@ancla/utils';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import TodayHeader from 'src/sections/today/TodayPage/components/TodayHeader';
+
+interface Props {
+  year: number;
+  title: string;
+  /** "14 días de lectura · terminó el domingo 2 de febrero". */
+  summary: string;
+  locale: Locale;
+}
+
+const { year, title, summary, locale } = Astro.props;
+const text = getMessages(locale).archived;
+
+const archivedHeader = {
+  pill: cn(
+    'self-start rounded-full bg-challenge-sun px-3 py-1.5 text-[13px] font-extrabold',
+    'text-challenge-ink'
+  ),
+  title: cn('font-woodland text-[40px] leading-none'),
+  summary: cn('text-sm font-semibold text-challenge-paper/80'),
+} satisfies Record<string, unknown>;
+---
+
+<TodayHeader locale={locale} tone="ink">
+  <span class={archivedHeader.pill}>{interpolate(text.pill, { year })}</span>
+  <h1 class={archivedHeader.title}>{title}</h1>
+  <p class={archivedHeader.summary}>{summary}</p>
+</TodayHeader>

@@ -5,11 +5,13 @@ import Icon, { ICON_COLOR } from 'src/components/Icon';
 import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
 
 interface Props {
+  /** The edition ended: the bar only says that reading no longer scores. */
+  archived: boolean;
   day: number;
   locale: Locale;
 }
 
-const { day, locale } = Astro.props;
+const { archived, day, locale } = Astro.props;
 const messages = getMessages(locale);
 const markReadLabel = interpolate(messages.reader.markReadPoints, {
   points: READING_POINTS,
@@ -31,32 +33,47 @@ const readBar = {
     'flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sky-tint text-base font-extrabold'
   ),
   statusLink: cn('underline underline-offset-3'),
+  ended: cn(
+    'flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sun-tint px-5',
+    'text-center text-[15px] font-bold'
+  ),
   hint: cn('text-center text-sm font-semibold text-challenge-bark'),
   error: cn('text-center text-sm font-semibold text-challenge-ember'),
 } satisfies Record<string, unknown>;
 ---
 
-<div
-  class={readBar.container}
-  data-day={day}
-  data-locale={locale}
-  data-messages={JSON.stringify(scriptMessages)}
-  data-read-bar
->
-  <div class={readBar.inner}>
-    <button class={readBar.button} data-mark-read data-testid="devotional-mark-read" type="button">
-      <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
-      <span data-mark-read-label>{markReadLabel}</span>
-    </button>
-    <p class={readBar.status} data-read-status data-testid="devotional-read-status" hidden>
-      <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
-      {messages.participant.read} ·
-      <a class={readBar.statusLink} href={localizePath('/progreso', locale)}>{messages.participant.seeProgress}</a>
-    </p>
-    <p class={readBar.hint} data-reading-hint hidden>{messages.passage.hint}</p>
-    <p class={readBar.error} data-save-error hidden role="alert">{messages.participant.saveError}</p>
-  </div>
-</div>
+{
+  archived && (
+    <div class={readBar.container} data-testid="devotional-archived">
+      <p class={cn(readBar.inner, readBar.ended)}>{messages.archived.ended}</p>
+    </div>
+  )
+}
+{
+  !archived && (
+    <div
+      class={readBar.container}
+      data-day={day}
+      data-locale={locale}
+      data-messages={JSON.stringify(scriptMessages)}
+      data-read-bar
+    >
+      <div class={readBar.inner}>
+        <button class={readBar.button} data-mark-read data-testid="devotional-mark-read" type="button">
+          <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+          <span data-mark-read-label>{markReadLabel}</span>
+        </button>
+        <p class={readBar.status} data-read-status data-testid="devotional-read-status" hidden>
+          <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+          {messages.participant.read} ·
+          <a class={readBar.statusLink} href={localizePath('/progreso', locale)}>{messages.participant.seeProgress}</a>
+        </p>
+        <p class={readBar.hint} data-reading-hint hidden>{messages.passage.hint}</p>
+        <p class={readBar.error} data-save-error hidden role="alert">{messages.participant.saveError}</p>
+      </div>
+    </div>
+  )
+}
 
 <script>
   import { initReadBar } from './scripts/readBar';

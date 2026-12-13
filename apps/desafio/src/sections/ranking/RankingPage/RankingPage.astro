@@ -28,7 +28,11 @@ const periods = [
     label: interpolate(text.weekShort, { week: index + 1 }),
   })),
 ];
-const selected = weeks.current === null ? TOTAL : String(weeks.current);
+// An edition that ended opens on how it ended: the total.
+const selected =
+  challenge.edition?.archived || weeks.current === null
+    ? TOTAL
+    : String(weeks.current);
 const scriptMessages = {
   anonymous: messages.participant.rankingAnonymous,
   points: messages.participant.rankingPoints,
