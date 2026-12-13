@@ -14,6 +14,7 @@ export {
   signInWithGoogle,
   startQuiz,
   submitQuiz,
+  updateDisplayName,
   updateShowNameInRanking,
   verifyEmailCode,
 } from './challengeApi';

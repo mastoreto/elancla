@@ -17,7 +17,7 @@ import {
  * The adaptive quiz end to end (plan 1.14): the pastoral generates the bank of a day with the fake
  * generator (QUESTION_GENERATOR=fake in .env.test) and approves it; a participant is served five
  * bank questions, leaves and comes back, sends the answers, and the points with the penalty show
- * up in Mi desafío and in the CRM ranking, next to the repetition of the day.
+ * up in Progreso and in the CRM ranking, next to the repetition of the day.
  */
 
 const CHALLENGES_ROUTE = "/el-ancla/challenges";
@@ -32,21 +32,23 @@ const AUTHOR_NAME = `Autor banco ${RUN_ID}`;
 const PARTICIPANT_EMAIL = `banco-${RUN_ID}@example.test`;
 const PARTICIPANT_NAME = `Persona banco ${RUN_ID}`;
 const START_QUIZ = "Empezar, que el Señor me guíe";
+const FIRST_LEVEL_META = "Nivel 1 · Vale 5 puntos";
 const LEAVE_MIN_AWAY_MS = 1200;
 
 /** The fake generator writes 25 questions per level; the author's two join the first level. */
 const QUESTIONS_PER_LEVEL = 25;
 const QUESTIONS_PER_QUIZ = 5;
-/** 5 for answering, 5 for each of the five hits at level 1, 7.5 off for the one leave. */
-const QUIZ_POINTS_TEXT = "22,5";
-/** Plus the 10 of reading the article, which sending the quiz marks as read. */
+/**
+ * 5 for answering, 5 for each of the five hits at level 1 and 7.5 off for the one leave (22,5),
+ * plus the 10 of reading the article, which sending the quiz marks as read.
+ */
 const TOTAL_POINTS_TEXT = "32,5";
 
 // The fake generator's question number N has its right answer at option N % 3 ("Opción A" for 0,
 // "B" for 1, "C" for 2), so the author's quiz is written the same way and the spec can answer any
 // question it is served by reading the number in its prompt.
 const OPTION_LABELS = ["Opción A", "Opción B", "Opción C"] as const;
-const PROMPT_NUMBER = /^(?:\d+\. )?Pregunta (\d+) de nivel/;
+const PROMPT_NUMBER = /^Pregunta (\d+) de nivel/;
 const AUTHOR_QUIZ = [
   { prompt: "Pregunta 3 de nivel 1 (autor)", options: ["Opción A", "Opción B"], correct: 0 },
   { prompt: "Pregunta 6 de nivel 1 (autor)", options: ["Opción A", "Opción B"], correct: 0 },
@@ -60,31 +62,39 @@ async function adminPage(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** Opens the day on the challenge site and starts its quiz, past the warning. */
+/** Opens the day's quiz on the challenge site, from its reading, and starts it past the warning. */
 async function startQuiz(page: Page): Promise<Locator> {
   const devotional = page.getByTestId("challenge-devotional").filter({ hasText: DAY_TITLE });
   await expect(async () => {
-    await page.goto(DESAFIO_URL);
+    await page.goto(`${DESAFIO_URL}/lecturas`);
     await expect(devotional).toBeVisible();
   }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
   await devotional.getByRole("link").click();
+  await page.getByRole("link", { name: "Responder el cuestionario" }).click();
   const quiz = page.getByTestId("devotional-quiz");
   await quiz.getByRole("button", { name: START_QUIZ }).click();
-  await expect(quiz.getByTestId("devotional-quiz-level")).toHaveText("Nivel 1");
+  await expect(quiz.getByTestId("devotional-quiz-meta").first()).toHaveText(FIRST_LEVEL_META);
   return quiz;
 }
 
-/** Picks the right option of every question served, from the number in its prompt. */
+/**
+ * Picks the right option of every question served, one at a time, from the number in its
+ * prompt, and moves on to the next one (the last one is left for the caller to send).
+ */
 async function answerAll(quiz: Locator): Promise<void> {
-  const questions = quiz.locator("fieldset[data-quiz-question]");
-  await expect(questions).toHaveCount(QUESTIONS_PER_QUIZ);
-  for (const question of await questions.all()) {
-    const prompt = (await question.locator("legend").textContent()) ?? "";
+  await expect(quiz.locator("[data-quiz-question]")).toHaveCount(QUESTIONS_PER_QUIZ);
+  for (let index = 0; index < QUESTIONS_PER_QUIZ; index += 1) {
+    const question = quiz.locator("[data-quiz-question]:visible");
+    // biome-ignore lint/performance/noAwaitInLoops: the questions show one after the other.
+    const prompt = (await question.locator("[data-quiz-prompt]").textContent()) ?? "";
     const number = Number(prompt.match(PROMPT_NUMBER)?.[1]);
     expect(Number.isInteger(number), `Unexpected question: ${prompt}`).toBe(true);
     await question
       .getByRole("button", { name: OPTION_LABELS[number % OPTION_LABELS.length], exact: true })
       .click();
+    if (index < QUESTIONS_PER_QUIZ - 1) {
+      await question.getByRole("button", { name: "Siguiente pregunta" }).click();
+    }
   }
 }
 
@@ -145,8 +155,10 @@ test("a participant plays a bank quiz with a leave and the CRM shows what it cos
   test.setTimeout(TEST_TIMEOUT_MS);
   const quiz = await startQuiz(page);
   // Five questions of the bank (the day's author quiz alone has two), each worth its level's 5.
-  await expect(quiz.locator("fieldset[data-quiz-question]")).toHaveCount(QUESTIONS_PER_QUIZ);
-  await expect(quiz.getByText("Vale 5 puntos")).toHaveCount(QUESTIONS_PER_QUIZ);
+  await expect(quiz.locator("[data-quiz-question]")).toHaveCount(QUESTIONS_PER_QUIZ);
+  await expect(
+    quiz.getByTestId("devotional-quiz-meta").filter({ hasText: FIRST_LEVEL_META }),
+  ).toHaveCount(QUESTIONS_PER_QUIZ);
 
   // Leaving the page for a moment costs 7.5 points: the warning says so when they are back.
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
@@ -161,21 +173,23 @@ test("a participant plays a bank quiz with a leave and the CRM shows what it cos
   await expect(quiz.getByTestId("devotional-quiz-score")).toHaveText(
     `Respondiste bien ${QUESTIONS_PER_QUIZ} de ${QUESTIONS_PER_QUIZ}.`,
   );
-  await expect(quiz.getByTestId("devotional-quiz-points")).toHaveText(
-    `Sumaste ${QUIZ_POINTS_TEXT} puntos en el cuestionario.`,
-  );
-  await expect(quiz.getByTestId("devotional-quiz-penalty")).toContainText("7,5");
+  // The result adds the article's reading to the quiz's points.
+  await expect(quiz.getByTestId("devotional-quiz-points")).toHaveText(`+${TOTAL_POINTS_TEXT}`);
+  await expect(quiz.getByTestId("devotional-quiz-penalty")).toContainText("−7,5");
 
-  await page.goto(`${DESAFIO_URL}/mi-desafio`);
+  const progress = `${DESAFIO_URL}/progreso`;
+  await page.goto(progress);
   await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_POINTS_TEXT);
   // Signing up keeps the points, and puts the person in the CRM ranking.
+  await page.goto(`${DESAFIO_URL}/configuracion`);
   await registerParticipant(page, { email: PARTICIPANT_EMAIL, name: PARTICIPANT_NAME });
+  await page.goto(progress);
   await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_POINTS_TEXT);
 
   // A second person is served the least served questions, so they share none with the first.
   const other = await (await browser.newContext()).newPage();
   const otherQuiz = await startQuiz(other);
-  await expect(otherQuiz.locator("fieldset[data-quiz-question]")).toHaveCount(QUESTIONS_PER_QUIZ);
+  await expect(otherQuiz.locator("[data-quiz-question]")).toHaveCount(QUESTIONS_PER_QUIZ);
   await other.context().close();
 
   const crm = await adminPage(browser);
@@ -211,7 +225,7 @@ test("a participant plays a bank quiz with a leave and the CRM shows what it cos
   await crm.context().close();
 
   // Erasure from the site (Ley 18.331), so the ranking of the next specs starts clean.
-  await page.goto(`${DESAFIO_URL}/mi-desafio`);
+  await page.goto(`${DESAFIO_URL}/configuracion`);
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByTestId("my-challenge-delete").click();
   await expect(page.getByTestId("my-challenge-delete-status")).toHaveText(

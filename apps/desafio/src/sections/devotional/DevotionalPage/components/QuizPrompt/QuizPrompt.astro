@@ -1,0 +1,51 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { quizRules } from 'src/utils/quizRules';
+
+interface Props {
+  /** The quiz: this devotional's own page or the linked quiz day. */
+  href: string;
+  /** "5 preguntas · +5 y hasta +10 por acierto". */
+  subtitle: string;
+  locale: Locale;
+}
+
+const { href, subtitle, locale } = Astro.props;
+const messages = getMessages(locale);
+const intro = interpolate(messages.participant.quizIntro, {
+  ...quizRules(locale),
+});
+
+const quizPrompt = {
+  container: cn(
+    'mx-4 mt-7 flex flex-col gap-3.5 rounded-[28px] bg-challenge-sky p-[22px]'
+  ),
+  top: cn('flex items-center gap-3'),
+  tile: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-challenge-paper'
+  ),
+  title: cn('text-xl font-extrabold'),
+  subtitle: cn('mt-0.5 text-sm font-semibold'),
+  intro: cn('text-[15px] leading-[1.55]'),
+  cta: cn(
+    'flex h-[52px] items-center justify-center rounded-full bg-challenge-ink text-base font-bold',
+    'text-challenge-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-labelledby="quiz-prompt-title" class={quizPrompt.container} data-testid="devotional-quiz-prompt">
+  <div class={quizPrompt.top}>
+    <span class={quizPrompt.tile}>
+      <Icon name="quiz" size={24} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+    </span>
+    <div>
+      <h2 class={quizPrompt.title} id="quiz-prompt-title">{messages.participant.quizTitle}</h2>
+      <p class={quizPrompt.subtitle}>{subtitle}</p>
+    </div>
+  </div>
+  <p class={quizPrompt.intro}>{intro}</p>
+  <a class={quizPrompt.cta} href={href}>{messages.today.quizCta}</a>
+</section>

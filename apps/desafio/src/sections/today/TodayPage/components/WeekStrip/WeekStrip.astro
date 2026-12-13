@@ -1,0 +1,77 @@
+---
+import { cn } from '@ancla/utils';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+  localizePath,
+} from 'src/i18n';
+
+export interface WeekStripDay {
+  day: number;
+  slug: string | null;
+  /** The weekday's initial ("S"). */
+  initial: string;
+}
+
+interface Props {
+  days: readonly WeekStripDay[];
+  locale: Locale;
+}
+
+const { days, locale } = Astro.props;
+const messages = getMessages(locale);
+
+// The four states of a day (`data-day-status`, painted by the page script once it knows them).
+const weekStrip = {
+  container: cn('flex flex-col gap-3'),
+  header: cn('flex items-baseline justify-between'),
+  title: cn('text-xl font-extrabold'),
+  all: cn(
+    'text-sm font-bold underline underline-offset-3',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  list: cn('grid grid-cols-7 gap-1.5'),
+  item: cn('flex flex-col items-center gap-1.5'),
+  initial: cn('text-xs font-bold text-challenge-bark'),
+  day: cn(
+    'flex size-10 items-center justify-center rounded-full text-[15px] font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink',
+    'border-2 border-challenge-ink/18 text-challenge-bark',
+    'data-[day-status=read]:border-0 data-[day-status=read]:bg-challenge-sky data-[day-status=read]:text-challenge-ink',
+    'data-[day-status=missed]:border-dashed data-[day-status=missed]:border-challenge-ember',
+    'data-[day-status=missed]:bg-challenge-ember-tint data-[day-status=missed]:text-challenge-ink',
+    'data-[day-status=today]:border-0 data-[day-status=today]:bg-challenge-sun data-[day-status=today]:text-challenge-ink',
+    'data-[day-status=today]:shadow-[0_0_0_3px_var(--color-challenge-paper),0_0_0_5px_var(--color-challenge-ink)]'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<section aria-labelledby="today-week" class={weekStrip.container}>
+  <div class={weekStrip.header}>
+    <h2 class={weekStrip.title} id="today-week">{messages.today.thisWeekTitle}</h2>
+    <a class={weekStrip.all} href={localizePath('/lecturas', locale)}>{messages.today.seeAll}</a>
+  </div>
+  <ol class={weekStrip.list}>
+    {
+      days.map(({ day, slug, initial }) => {
+        const label = interpolate(messages.day, { day });
+        return (
+          <li class={weekStrip.item}>
+            <span aria-hidden="true" class={weekStrip.initial}>{initial}</span>
+            {slug ? (
+              <a aria-label={label} class={weekStrip.day} data-day={day} data-day-status="future" href={devotionalPath(slug, locale)}>
+                {day}
+              </a>
+            ) : (
+              <span aria-label={label} class={weekStrip.day} data-day={day} data-day-status="future">
+                {day}
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>

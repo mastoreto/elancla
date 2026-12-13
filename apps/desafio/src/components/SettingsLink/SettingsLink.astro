@@ -1,0 +1,34 @@
+---
+// The round settings button of the page headers on phones (wide screens have it in the site header).
+import { cn } from '@ancla/utils';
+import Icon from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  /** `sky`: translucent paper on the sky headers; `surface`: white with a soft shadow. */
+  tone?: 'sky' | 'surface';
+}
+
+const { locale, tone = 'surface' } = Astro.props;
+const messages = getMessages(locale);
+
+const settingsLink = {
+  base: cn(
+    'flex size-11 shrink-0 items-center justify-center rounded-full text-challenge-ink md:hidden',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  tone: {
+    sky: cn('bg-challenge-paper/55'),
+    surface: cn('bg-white shadow-[0_2px_8px_rgba(31,42,48,0.08)]'),
+  },
+} satisfies Record<string, unknown>;
+---
+
+<a
+  aria-label={messages.nav.settings}
+  class={cn(settingsLink.base, settingsLink.tone[tone])}
+  href={localizePath('/configuracion', locale)}
+>
+  <Icon name="settings" size={22} />
+</a>

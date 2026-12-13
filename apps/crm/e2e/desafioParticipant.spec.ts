@@ -32,6 +32,7 @@ const DEVOTIONAL_TITLE = `En el principio e2e ${RUN_ID}`;
 const QUIZ_TITLE = `Preguntas e2e ${RUN_ID}`;
 const AUTHOR_NAME = `Autor participante ${RUN_ID}`;
 const PARTICIPANT_EMAIL = `participante-${RUN_ID}@example.test`;
+const PROGRESS_PAGE = /\/progreso$/;
 
 const QUIZ = [
   { prompt: "¿Qué creó Dios primero?", options: ["La luz", "El mar"], correct: 0 },
@@ -115,14 +116,17 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   browser,
 }) => {
   test.setTimeout(TEST_TIMEOUT_MS);
+  const readings = `${DESAFIO_URL}/lecturas`;
   const devotional = page.getByTestId("challenge-devotional").filter({ hasText: DEVOTIONAL_TITLE });
   await expect(async () => {
-    await page.goto(DESAFIO_URL);
+    await page.goto(readings);
     await expect(devotional).toBeVisible();
   }).toPass({ timeout: SITE_POLL_TIMEOUT_MS });
 
-  // The quiz is graded on the server: a warning first, no answers until it is sent.
+  // The quiz opens full screen from the reading and is graded on the server: a warning first,
+  // then one question at a time, with no answers until it is sent.
   await devotional.getByRole("link").click();
+  await page.getByRole("link", { name: "Responder el cuestionario" }).click();
   const quiz = page.getByTestId("devotional-quiz");
   await expect(quiz.getByTestId("devotional-quiz-gate")).toContainText(
     "no salgas de esta pantalla",
@@ -131,33 +135,34 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await quiz.getByRole("button", { name: START_QUIZ }).click();
   // Everybody starts at the first level, and each question says what a hit is worth. The author's
   // quiz is what the bank holds for this day, so it is the whole quiz (2 questions).
-  await expect(quiz.getByTestId("devotional-quiz-level")).toHaveText("Nivel 1");
-  await expect(quiz.getByText("Vale 5 puntos")).toHaveCount(2);
-  // The first answer is right, the second wrong; sending it marks the day as read.
+  const meta = quiz.getByTestId("devotional-quiz-meta");
+  await expect(meta).toHaveCount(2);
+  await expect(meta.first()).toHaveText("Nivel 1 · Vale 5 puntos");
+  await expect(meta.last()).toHaveText("Nivel 1 · Vale 5 puntos");
+  // The first answer is right, the second wrong; nothing says so until the answers are sent.
   await quiz.getByRole("button", { name: "La luz" }).click();
+  await quiz.getByRole("button", { name: "Siguiente pregunta" }).click();
   await quiz.getByRole("button", { name: "Siete" }).click();
   await quiz.getByTestId("devotional-quiz-submit").click();
-  await expect(quiz.getByText("¡Correcto!")).toBeVisible();
-  await expect(
-    quiz.getByText("La respuesta correcta era: Seis, y el séptimo descansó"),
-  ).toBeVisible();
-  await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
-  await expect(page.getByTestId("devotional-quiz-result-level")).toHaveText("Nivel 1");
-  await expect(page.getByTestId("devotional-quiz-points")).toHaveText(
-    "Sumaste 10 puntos en el cuestionario.",
-  );
-  await expect(page.getByTestId("devotional-read-status")).toBeVisible();
-
-  // Kept by the API: a reload shows the day read and the graded result.
-  await page.reload();
-  await expect(page.getByTestId("devotional-read-status")).toBeVisible();
-  await expect(page.getByTestId("devotional-mark-read")).toBeHidden();
+  // The result: the server's grade, the right answer of the missed question, and the points of
+  // the reading and its quiz; sending it marks the day as read.
   await expect(quiz.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
-  await expect(quiz.getByRole("button", { name: "Siete" })).toBeDisabled();
+  await expect(
+    quiz.getByText("Elegiste «Siete». Era: «Seis, y el séptimo descansó»"),
+  ).toBeVisible();
+  await expect(quiz.getByTestId("devotional-quiz-points")).toHaveText(`+${ARTICLE_POINTS}`);
+  await expect(quiz.getByTestId("devotional-quiz-penalty")).toBeHidden();
+  await expect(quiz.getByTestId("devotional-read-status")).toBeVisible();
 
-  await page.goto(DESAFIO_URL);
-  await expect(devotional.getByText("Leído")).toBeVisible();
-  await expect(page.getByTestId("challenge-progress-teaser")).toContainText("1 de 2");
+  // Kept by the API: a reload opens the graded result with the day read.
+  await page.reload();
+  await expect(quiz.getByTestId("devotional-read-status")).toBeVisible();
+  await expect(quiz.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 1 de 2.");
+  await expect(quiz.getByTestId("devotional-quiz-gate")).toBeHidden();
+
+  await page.goto(readings);
+  await expect(devotional.getByText("Quiz hecho")).toBeVisible();
+  await expect(page.getByTestId("readings-progress")).toContainText("1 de 2");
 
   // The article points at its quiz; the quiz day is in the list with its badge.
   const quizDay = page.getByTestId("challenge-devotional").filter({ hasText: QUIZ_TITLE });
@@ -184,25 +189,30 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
     "Esa salida te costó 7,5 puntos",
   );
   await standalone.getByRole("button", { name: "Dios" }).click();
+  await standalone.getByRole("button", { name: "Siguiente pregunta" }).click();
   await standalone.getByRole("button", { name: "Desordenada y vacía" }).click();
   await standalone.getByTestId("devotional-quiz-submit").click();
   await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 2 de 2.");
-  await expect(page.getByTestId("devotional-quiz-points")).toHaveText(
-    "Sumaste 7,5 puntos en el cuestionario.",
-  );
+  // A quiz day has no reading: 5 + 2 × 5 − 7,5.
+  await expect(page.getByTestId("devotional-quiz-points")).toHaveText("+7,5");
   await expect(page.getByTestId("devotional-quiz-penalty")).toContainText("7,5");
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("devotional-read-status")).toBeVisible();
-  await expect(standalone.getByRole("button", { name: "Dios" })).toBeDisabled();
+  await expect(page.getByTestId("devotional-quiz-score")).toHaveText("Respondiste bien 2 de 2.");
 
-  await page.goto(DESAFIO_URL);
-  await expect(quizDay.getByText("Leído")).toBeVisible();
-  await expect(page.getByTestId("challenge-progress-teaser")).toContainText("2 de 2");
+  await page.goto(readings);
+  await expect(page.getByTestId("readings-progress")).toContainText("2 de 2");
+  // A finished week folds into its "completa" bar: open it to see the days.
+  await page.getByRole("button", { name: /Semana 1 completa/ }).click();
+  await expect(quizDay.getByText("Quiz hecho")).toBeVisible();
 
+  // The old "Mi desafío" address lands on the progress page.
   await page.goto(`${DESAFIO_URL}/mi-desafio`);
+  await expect(page).toHaveURL(PROGRESS_PAGE);
   await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
   await expect(page.getByTestId("my-challenge-streak")).toHaveText("2 días");
+  await page.getByRole("tab", { name: "Logros" }).click();
   const achievements = page.getByTestId("my-challenge-achievement");
   await expect(achievements.filter({ hasText: "Primera lectura" })).toHaveAttribute(
     "data-earned",
@@ -219,18 +229,20 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
 
   // Points: 20 for the article and its quiz plus 7,5 for the stand-alone quiz (15 less one leave).
   await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_TEXT);
+  await page.goto(`${DESAFIO_URL}/ranking`);
   const ranking = page.getByTestId("my-challenge-ranking");
   const anonymousRow = ranking
     .getByTestId("my-challenge-ranking-row")
     .filter({ hasText: "Anónimo" })
     .filter({ hasText: `${TOTAL_TEXT} pts` });
   await expect(anonymousRow.first()).toBeVisible();
-  await expect(ranking.getByTestId("my-challenge-ranking-me")).toHaveText(
-    new RegExp(`^Tu puesto: \\d+ · ${TOTAL_TEXT} pts$`),
-  );
-  await expect(ranking.getByTestId("my-challenge-ranking-week")).toHaveValue("1");
+  await expect(ranking.getByTestId("my-challenge-ranking-me")).toContainText(`${TOTAL_TEXT} pts`);
+  await expect(
+    ranking.getByTestId("my-challenge-ranking-week").getByRole("tab", { selected: true }),
+  ).toHaveText("Sem. 1");
 
-  // The test environment has no VAPID keys: the reminder says so instead of failing.
+  // Settings: the test environment has no VAPID keys, so the reminder says so instead of failing.
+  await page.goto(`${DESAFIO_URL}/configuracion`);
   await page.getByTestId("my-challenge-reminder").click();
   await expect(page.getByTestId("my-challenge-reminder-status")).toHaveText(
     "Los recordatorios todavía no están disponibles.",
@@ -238,8 +250,6 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
 
   // Optional sign-up with the emailed code.
   await registerParticipant(page, { email: PARTICIPANT_EMAIL, name: PARTICIPANT_NAME });
-  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
-  await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_TEXT);
 
   // The name is hidden until the participant opts in; then the ranking shows it.
   const showName = page.getByTestId("my-challenge-show-name");
@@ -249,6 +259,10 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await expect(page.getByTestId("my-challenge-show-name-status")).toHaveText(
     "Listo: guardamos tu preferencia.",
   );
+  await page.goto(`${DESAFIO_URL}/progreso`);
+  await expect(page.getByTestId("my-challenge-days-read")).toHaveText("2 de 2");
+  await expect(page.getByTestId("my-challenge-points")).toHaveText(TOTAL_TEXT);
+  await page.goto(`${DESAFIO_URL}/ranking`);
   const namedRow = ranking
     .getByTestId("my-challenge-ranking-row")
     .filter({ hasText: PARTICIPANT_NAME });
@@ -270,12 +284,14 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await expect(rankingRow.getByTestId("challenge-ranking-points")).toHaveText(TOTAL_TEXT);
 
   // Erasure from the site (Ley 18.331): the CRM no longer lists them.
+  await page.goto(`${DESAFIO_URL}/configuracion`);
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByTestId("my-challenge-delete").click();
   await expect(page.getByTestId("my-challenge-delete-status")).toHaveText(
     "Listo: borramos tus datos.",
   );
   await expect(page.getByTestId("my-challenge-registered")).toBeHidden();
+  await page.goto(`${DESAFIO_URL}/progreso`);
   await expect(page.getByTestId("my-challenge-days-read")).toHaveText("0 de 2");
   await openParticipants(crm);
   await expect(row).toHaveCount(0);

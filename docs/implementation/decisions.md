@@ -992,5 +992,9 @@ site key `CHALLENGE` y reenvían a la API pública (`/public/v1/{churchSlug}/cha
 - Un pasaje que cruza capítulos se pide capítulo por capítulo (`toUsfm`, en `@ancla/contracts`).
 - CSP del sitio: `https://api.youversion.com` en `connect-src` y `style-src`, y `https://cdn.youversion.com`
   (hoja de estilos de la Biblia) en `style-src` y `font-src`.
+- **Addendum (2026-12-13, rediseño del Desafío):** la app y el lector de Biblia del sitio leen el texto por
+  el BFF del sitio (`GET /api/bible/{versión}/{libro}/{capítulo}`, caché de 1 h), que usa la App Key del
+  servidor. La app vuelve a no tener tráfico fuera del BFF y ya no lleva `EXPO_PUBLIC_YOUVERSION_*`. La
+  regla de "Marcar como leído" no cambia. Versiones: NBLA (por defecto), NVI y LBLA.
 
 Desarrollo: [`phases/1-content/1.13-challenge-participants.md`](./phases/1-content/1.13-challenge-participants.md).

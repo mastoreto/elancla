@@ -1,0 +1,113 @@
+---
+import { PARTICIPANT_DISPLAY_NAME_MAX_LENGTH } from '@ancla/contracts/challenges/challengeConstants';
+import { cn } from '@ancla/utils';
+import { getMessages, type Locale } from 'src/i18n';
+import { formStyles } from '../../styles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const allMessages = getMessages(locale);
+const messages = allMessages.participant;
+const settings = allMessages.settings;
+const scriptMessages = {
+  registeredAs: messages.registeredAs,
+  codeSent: messages.codeSent,
+  invalidCode: messages.invalidCode,
+  tooManyAttempts: messages.tooManyAttempts,
+  genericError: messages.genericError,
+  googleError: messages.googleError,
+  nameSaved: settings.nameSaved,
+};
+// Public by design (an OAuth client ID is not a secret); without it the button is simply absent.
+const googleClientId = import.meta.env.PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
+
+const accountCard = {
+  container: cn('flex flex-col gap-3.5'),
+  profile: cn('flex items-center gap-3.5'),
+  avatar: cn(
+    'flex size-[52px] shrink-0 items-center justify-center rounded-full bg-challenge-sky text-xl font-extrabold'
+  ),
+  who: cn('flex min-w-0 flex-1 flex-col gap-0.5'),
+  name: cn('truncate text-base font-extrabold'),
+  email: cn('text-[13px] font-semibold break-words text-challenge-bark'),
+  nameRow: cn('flex items-end gap-2'),
+  nameField: cn('flex flex-1 flex-col gap-1.5'),
+  google: cn('flex flex-col gap-3'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={accountCard.container}
+  data-account-card
+  data-google-client-id={googleClientId}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+>
+  <div class={accountCard.profile} data-registered-view hidden>
+    <span aria-hidden="true" class={accountCard.avatar} data-account-initial></span>
+    <div class={accountCard.who}>
+      <span class={accountCard.name} data-account-name></span>
+      <p class={accountCard.email} data-registered data-testid="my-challenge-registered"></p>
+    </div>
+    <button aria-expanded="false" class={formStyles.secondary} data-name-edit type="button">{settings.nameButton}</button>
+  </div>
+  <form class={accountCard.nameRow} data-name-form hidden>
+    <label class={accountCard.nameField}>
+      <span class={formStyles.label}>{settings.nameEditLabel}</span>
+      <input autocomplete="name" class={formStyles.input} maxlength={PARTICIPANT_DISPLAY_NAME_MAX_LENGTH} name="displayName" type="text" />
+    </label>
+    <button class={formStyles.primary} type="submit">{settings.nameSave}</button>
+  </form>
+  <p class={formStyles.message} data-name-status hidden role="status"></p>
+
+  <div class={formStyles.form} data-signup-view>
+    <div>
+      <p class={formStyles.title}>{messages.accountTitle}</p>
+      <p class={formStyles.note}>{messages.accountText}</p>
+    </div>
+    <form class={formStyles.form} data-email-step>
+      <div class={accountCard.google} data-google-block hidden>
+        <div data-google-slot></div>
+        <p class={formStyles.note}>{messages.orUseEmail}</p>
+      </div>
+      <label class={formStyles.field}>
+        <span class={formStyles.label}>{messages.emailLabel}</span>
+        <input autocomplete="email" class={formStyles.input} name="email" required type="email" />
+      </label>
+      <label class={formStyles.field}>
+        <span class={formStyles.label}>{messages.nameLabel}</span>
+        <input autocomplete="name" class={formStyles.input} maxlength={PARTICIPANT_DISPLAY_NAME_MAX_LENGTH} name="displayName" type="text" />
+      </label>
+      <button class={formStyles.primary} type="submit">{messages.sendCode}</button>
+    </form>
+    <form class={formStyles.form} data-code-step hidden>
+      <p class={formStyles.message} data-code-sent></p>
+      <label class={formStyles.field}>
+        <span class={formStyles.label}>{messages.codeLabel}</span>
+        <input
+          autocomplete="one-time-code"
+          class={formStyles.input}
+          inputmode="numeric"
+          maxlength="6"
+          name="code"
+          pattern="[0-9]{6}"
+          required
+          type="text"
+        />
+      </label>
+      <button class={formStyles.primary} type="submit">{messages.verify}</button>
+    </form>
+  </div>
+  <p class={formStyles.error} data-account-error hidden role="alert"></p>
+</div>
+
+<script>
+  import { initAccountCard } from './scripts/accountCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-account-card]')) {
+    initAccountCard(root);
+  }
+</script>

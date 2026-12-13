@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { fillTemplate } from './fillTemplate';
 
-test('fills the known names and leaves the unknown ones', () => {
-  expect(fillTemplate('{a} de {b} {c}', { a: 1, b: 'dos' })).toBe(
-    '1 de dos {c}'
+test('fills known placeholders and keeps the rest', () => {
+  expect(fillTemplate('{read} de {total} {x}', { read: 2, total: 40 })).toBe(
+    '2 de 40 {x}'
   );
 });

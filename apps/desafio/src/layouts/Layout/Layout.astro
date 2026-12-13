@@ -7,7 +7,9 @@ import { SEO } from 'astro-seo';
 import Hotjar from 'src/components/Hotjar';
 import SiteFooter from 'src/components/SiteFooter';
 import SiteHeader from 'src/components/SiteHeader';
+import TabBar from 'src/components/TabBar';
 import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
+import type { NavSection } from 'src/data/navSections';
 import { getMessages, type Locale, localeMeta } from 'src/i18n';
 import 'src/styles/global.css';
 
@@ -26,6 +28,10 @@ interface Props {
   imageAlt?: string;
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
+  /** The section of the tab bar this page belongs to. */
+  current?: NavSection;
+  /** `false` for the full-screen pages (reading, quiz, settings, book picker): no tab bar. */
+  tabBar?: boolean;
 }
 
 const {
@@ -40,6 +46,8 @@ const {
   imageAlt,
   type = 'website',
   jsonLd,
+  current,
+  tabBar = true,
 } = Astro.props;
 
 const messages = getMessages(locale);
@@ -104,10 +112,17 @@ const layout = {
   <body class={layout.body}>
     <GoogleTagManager enabled={analyticsEnabled} part="body" />
     <a class={layout.skip} href="#contenido">{messages.skip}</a>
-    <SiteHeader languageLinks={languageLinks} locale={locale} />
+    <SiteHeader current={current} languageLinks={languageLinks} locale={locale} />
     <main class={layout.main} id="contenido">
       <slot />
     </main>
-    <SiteFooter churchName={church.name || 'Iglesia Bautista El Ancla'} churchUrl={churchUrl} locale={locale} />
+    {tabBar && <TabBar current={current} locale={locale} variant="bottom" />}
+    <SiteFooter
+      churchName={church.name || 'Iglesia Bautista El Ancla'}
+      churchUrl={churchUrl}
+      languageLinks={languageLinks}
+      locale={locale}
+      withTabBar={tabBar}
+    />
   </body>
 </html>

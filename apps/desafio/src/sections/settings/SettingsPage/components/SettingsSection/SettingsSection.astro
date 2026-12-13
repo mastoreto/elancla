@@ -1,0 +1,36 @@
+---
+// A labeled block of the settings: the small bark title over its card.
+import { cn } from '@ancla/utils';
+
+interface Props {
+  id: string;
+  title: string;
+  /** `danger`: the ember-tinted card of "Tus datos". */
+  tone?: 'plain' | 'danger';
+  /** `list`: rows edge to edge (the links). */
+  layout?: 'stack' | 'list';
+}
+
+const { id, title, tone = 'plain', layout = 'stack' } = Astro.props;
+
+const settingsSection = {
+  container: cn('flex flex-col gap-2.5'),
+  title: cn('mx-1 text-[13px] font-extrabold text-challenge-bark'),
+  card: cn('rounded-3xl'),
+  tone: {
+    plain: cn('bg-white'),
+    danger: cn('bg-challenge-ember-tint'),
+  },
+  layout: {
+    stack: cn('flex flex-col gap-3.5 p-[18px]'),
+    list: cn('py-1.5'),
+  },
+} satisfies Record<string, unknown>;
+---
+
+<section aria-labelledby={id} class={settingsSection.container}>
+  <h2 class={settingsSection.title} id={id}>{title}</h2>
+  <div class={cn(settingsSection.card, settingsSection.tone[tone], settingsSection.layout[layout])}>
+    <slot />
+  </div>
+</section>

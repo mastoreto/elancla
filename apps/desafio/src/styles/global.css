@@ -9,6 +9,11 @@
 /* The challenge identity (palette, PP Woodland, wordmark) comes from challengeBrand.css (D-61). */
 @theme {
   --font-sans: var(--face-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* The light tints of the palette the app design uses for tiles, chips and highlights. */
+  --color-challenge-sky-tint: #e3f8ff;
+  --color-challenge-sun-tint: #fff1c7;
+  --color-challenge-ember-tint: #ffe2d4;
 }
 
 html {

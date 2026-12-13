@@ -1,0 +1,45 @@
+---
+import { DEFAULT_BIBLE_VERSION, getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import BibleBooksPage from 'src/sections/bible/BibleBooksPage';
+import { parseBibleRequest } from 'src/utils/parseBibleRequest';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/biblia/libros';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const query = Astro.url.searchParams;
+// The chapter the reader was on (any version will do: it only checks the book and chapter).
+const current = parseBibleRequest({
+  version: DEFAULT_BIBLE_VERSION,
+  book: query.get('libro') ?? undefined,
+  chapter: query.get('capitulo') ?? undefined,
+});
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale).bible;
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+---
+
+<Layout
+  church={challenge.church}
+  current="bible"
+  description={messages.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(PATH, locale)}
+  tabBar={false}
+  title={messages.goToPassage}
+>
+  <BibleBooksPage
+    challenge={challenge}
+    current={current ? { book: current.book, chapter: current.chapter } : null}
+    focusSearch={query.has('buscar')}
+    locale={locale}
+  />
+</Layout>

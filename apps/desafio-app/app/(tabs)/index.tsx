@@ -1,3 +1,3 @@
-import { HomeScreen } from '../../src/screens';
+import { TodayScreen } from '../../src/screens';
 
-export default HomeScreen;
+export default TodayScreen;

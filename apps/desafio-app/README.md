@@ -46,17 +46,16 @@ EXPO_PUBLIC_DESAFIO_URL=http://<ip-de-la-pc>:4322 bun run android
 Se necesita una edición activa con días publicados en el CRM local; sin ella la app muestra
 "el próximo desafío llega pronto". El build de debug permite tráfico `http`; el release solo `https`.
 
-## Texto del pasaje (YouVersion)
+## Texto bíblico (YouVersion)
 
-El devocional muestra el pasaje del día y habilita "Marcar como leído" cuando se llegó al final del texto
-y pasó un tiempo mínimo (D-66). La app llama por REST a `api.youversion.com` (el SDK para Expo pide
-Expo 57; la app es Expo 58). Variables, ambas públicas y incrustadas al empaquetar el JS:
-`EXPO_PUBLIC_YOUVERSION_APP_KEY` y `EXPO_PUBLIC_YOUVERSION_BIBLE_ID` (por defecto NBLA). Sin ellas no se
-muestra el texto y el botón funciona como antes.
+La app no llama a YouVersion: lee el texto por el BFF del sitio, `GET /api/bible/{versión}/{libro}/{capítulo}`,
+que guarda la App Key del lado del servidor (D-63; addendum de D-66). Con eso:
 
-Expo lee `EXPO_PUBLIC_*` del entorno o de un `.env` dentro de `apps/desafio-app`, no del `.env` de la raíz.
-Para reutilizar el de la raíz sin copiar la clave: `bun --env-file=../../.env run android`
-(o `... run prebuild` / `bundle:android`), con `EXPO_PUBLIC_YOUVERSION_*` definidas allí.
+- el devocional muestra el pasaje completo y habilita "Marcar como leído" cuando se vio su final y pasó
+  un tiempo mínimo (D-66); si el texto no carga, el botón funciona como antes;
+- la pestaña Biblia lee cualquier capítulo en NBLA (por defecto), NVI o LBLA.
+
+La app no necesita variables de YouVersion; el sitio sí (`YOUVERSION_APP_KEY` o `PUBLIC_YOUVERSION_APP_KEY`).
 
 ## Ingreso con Google
 

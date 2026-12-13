@@ -1,57 +1,54 @@
 ---
 import type { PublicDevotional } from '@ancla/content';
 import { cn } from '@ancla/utils';
-import {
-  devotionalPath,
-  getMessages,
-  interpolate,
-  type Locale,
-} from 'src/i18n';
+import { devotionalPath, getMessages, type Locale } from 'src/i18n';
 
 interface Props {
   previous: PublicDevotional['previous'];
   next: PublicDevotional['next'];
+  /** Whether a later day is still to be released (then the empty "next" says so). */
+  hasUpcoming: boolean;
   locale: Locale;
 }
 
-const { previous, next, locale } = Astro.props;
+const { previous, next, hasUpcoming, locale } = Astro.props;
 const messages = getMessages(locale);
 
 const devotionalNavigator = {
-  container: cn('grid gap-4 sm:grid-cols-2'),
-  link: cn(
-    'flex flex-col gap-1 rounded-3xl bg-challenge-amber px-6 py-5 text-challenge-ink',
-    'transition-transform motion-safe:hover:-translate-y-0.5',
-    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  container: cn('mx-4 mt-6 grid grid-cols-2 gap-2.5'),
+  card: cn(
+    'flex flex-col gap-0.5 rounded-[20px] border-[1.5px] border-challenge-ink/16 px-3.5 py-3',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
   ),
-  next: cn('sm:col-start-2 sm:text-right'),
-  label: cn('text-xs font-bold uppercase tracking-wide text-challenge-bark'),
-  title: cn('font-bold'),
-};
+  next: cn('col-start-2 text-right'),
+  soon: cn('border-dashed'),
+  label: cn('text-xs font-bold text-challenge-bark'),
+  title: cn('text-[15px] font-bold'),
+  soonTitle: cn('text-challenge-bark'),
+} satisfies Record<string, unknown>;
 ---
 
 {
-  (previous || next) && (
-    <nav aria-label={messages.devotionals} class={devotionalNavigator.container}>
+  (previous || next || hasUpcoming) && (
+    <nav aria-label={messages.reader.otherDays} class={devotionalNavigator.container}>
       {previous && (
-        <a class={devotionalNavigator.link} href={devotionalPath(previous.slug, locale)} rel="prev">
-          <span class={devotionalNavigator.label}>
-            ← {messages.previous} · {interpolate(messages.day, { day: previous.day })}
-          </span>
+        <a class={devotionalNavigator.card} href={devotionalPath(previous.slug, locale)} rel="prev">
+          <span class={devotionalNavigator.label}>← {messages.previous}</span>
           <span class={devotionalNavigator.title}>{previous.title}</span>
         </a>
       )}
-      {next && (
-        <a
-          class={cn(devotionalNavigator.link, devotionalNavigator.next)}
-          href={devotionalPath(next.slug, locale)}
-          rel="next"
-        >
-          <span class={devotionalNavigator.label}>
-            {messages.next} · {interpolate(messages.day, { day: next.day })} →
-          </span>
+      {next ? (
+        <a class={cn(devotionalNavigator.card, devotionalNavigator.next)} href={devotionalPath(next.slug, locale)} rel="next">
+          <span class={devotionalNavigator.label}>{messages.next} →</span>
           <span class={devotionalNavigator.title}>{next.title}</span>
         </a>
+      ) : (
+        hasUpcoming && (
+          <div class={cn(devotionalNavigator.card, devotionalNavigator.next, devotionalNavigator.soon)}>
+            <span class={devotionalNavigator.label}>{messages.next} →</span>
+            <span class={cn(devotionalNavigator.title, devotionalNavigator.soonTitle)}>{messages.reader.nextSoon}</span>
+          </div>
+        )
       )}
     </nav>
   )

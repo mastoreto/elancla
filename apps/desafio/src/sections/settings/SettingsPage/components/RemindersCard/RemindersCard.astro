@@ -1,0 +1,95 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+import { formStyles } from '../../styles';
+import Switch from '../Switch';
+
+interface Props {
+  defaultHour: number;
+  locale: Locale;
+}
+
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+// The quick choices of the design; any other hour goes through "Otra".
+const PRESET_HOURS = [8, 13, 20] as const;
+const OTHER = 'other';
+
+const { defaultHour, locale } = Astro.props;
+const allMessages = getMessages(locale);
+const messages = allMessages.participant;
+const text = allMessages.settings;
+const hourLabel = (hour: number) => `${hour}:00`;
+const isPreset = (PRESET_HOURS as readonly number[]).includes(defaultHour);
+const scriptMessages = {
+  remindersActive: messages.remindersActive,
+  remindersOffState: text.remindersOffState,
+  remindersUnsupported: messages.remindersUnsupported,
+  remindersIos: messages.remindersIos,
+  remindersDenied: messages.remindersDenied,
+  remindersUnavailable: messages.remindersUnavailable,
+  genericError: messages.genericError,
+};
+
+const remindersCard = {
+  container: cn('flex flex-col gap-3.5'),
+  row: cn('flex cursor-pointer items-center gap-3.5'),
+  tile: cn(
+    'flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-challenge-sun-tint'
+  ),
+  text: cn('flex flex-1 flex-col gap-[3px]'),
+  status: cn('text-[13px] font-semibold text-challenge-bark'),
+  hours: cn('grid grid-cols-4 gap-2'),
+  hour: cn(
+    'h-11 rounded-[14px] border-[1.5px] border-challenge-ink/16 bg-challenge-paper text-sm font-extrabold',
+    'aria-checked:border-2 aria-checked:border-challenge-ink aria-checked:bg-challenge-sky disabled:opacity-60',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  other: cn('flex flex-col gap-1.5'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={remindersCard.container}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-reminders-card
+>
+  <label class={remindersCard.row}>
+    <span class={remindersCard.tile}>
+      <Icon name="bell" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+    </span>
+    <span class={remindersCard.text}>
+      <span class={formStyles.title}>{text.remindersLabel}</span>
+      <span class={remindersCard.status} data-reminder-status data-testid="my-challenge-reminder-status">{text.remindersOffState}</span>
+    </span>
+    <Switch data-reminder-toggle data-testid="my-challenge-reminder" />
+  </label>
+  <div aria-label={messages.reminderHour} class={remindersCard.hours} role="radiogroup">
+    {
+      PRESET_HOURS.map((hour) => (
+        <button aria-checked={hour === defaultHour} class={remindersCard.hour} data-hour-choice={hour} role="radio" type="button">
+          {hourLabel(hour)}
+        </button>
+      ))
+    }
+    <button aria-checked={!isPreset} class={remindersCard.hour} data-hour-choice={OTHER} role="radio" type="button">
+      {text.otherHour}
+    </button>
+  </div>
+  <label class={remindersCard.other} data-other-hour hidden={isPreset}>
+    <span class={formStyles.label}>{messages.reminderHour}</span>
+    <select class={formStyles.input} data-reminder-hour>
+      {HOURS.map((hour) => <option selected={hour === defaultHour} value={hour}>{hourLabel(hour)}</option>)}
+    </select>
+  </label>
+  <p class={formStyles.note}>{text.remindersHelp}</p>
+</div>
+
+<script>
+  import { initRemindersCard } from './scripts/remindersCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reminders-card]')) {
+    initRemindersCard(root);
+  }
+</script>

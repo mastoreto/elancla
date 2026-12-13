@@ -1,1 +1,0 @@
-export { RankingCard } from './RankingCard';

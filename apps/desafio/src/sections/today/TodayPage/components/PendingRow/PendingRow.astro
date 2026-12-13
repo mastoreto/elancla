@@ -1,0 +1,52 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import {
+  devotionalPath,
+  getMessages,
+  interpolate,
+  type Locale,
+} from 'src/i18n';
+
+interface Props {
+  day: number;
+  slug: string;
+  title: string;
+  /** "Jueves 10". */
+  date: string;
+  locale: Locale;
+}
+
+const { day, slug, title, date, locale } = Astro.props;
+const messages = getMessages(locale);
+
+const pendingRow = {
+  item: cn('list-none'),
+  row: cn(
+    'flex items-center gap-3.5 rounded-[20px] bg-white px-3.5 py-3',
+    'shadow-[0_4px_12px_rgba(31,42,48,0.06)]',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  tile: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl bg-challenge-ember-tint',
+    'font-woodland text-xl'
+  ),
+  text: cn('flex min-w-0 flex-1 flex-col gap-0.5'),
+  title: cn('text-base font-bold'),
+  meta: cn('text-[13px] font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
+---
+
+<li class={pendingRow.item} data-challenge-day={day} hidden>
+  <a class={pendingRow.row} href={devotionalPath(slug, locale)}>
+    <span aria-hidden="true" class={pendingRow.tile}>{day}</span>
+    <span class={pendingRow.text}>
+      <span class={pendingRow.title}>
+        <span class="sr-only">{interpolate(messages.day, { day })}: </span>
+        {title}
+      </span>
+      <span class={pendingRow.meta}>{interpolate(messages.today.pendingMeta, { date })}</span>
+    </span>
+    <Icon name="chevronRight" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+  </a>
+</li>

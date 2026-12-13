@@ -1,0 +1,1 @@
+export { maxPoints } from './maxPoints';

@@ -1,0 +1,67 @@
+---
+import { READING_POINTS } from '@ancla/contracts/challenges/challengeScore';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
+
+interface Props {
+  day: number;
+  locale: Locale;
+}
+
+const { day, locale } = Astro.props;
+const messages = getMessages(locale);
+const markReadLabel = interpolate(messages.reader.markReadPoints, {
+  points: READING_POINTS,
+});
+const scriptMessages = { marking: messages.participant.marking };
+
+const readBar = {
+  container: cn(
+    'sticky bottom-0 z-20 mt-8 bg-challenge-paper px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+    'shadow-[0_-1px_0_rgba(31,42,48,0.08)]'
+  ),
+  inner: cn('mx-auto flex max-w-xl flex-col gap-2'),
+  button: cn(
+    'flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-challenge-sun',
+    'text-base font-extrabold disabled:opacity-60',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  status: cn(
+    'flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sky-tint text-base font-extrabold'
+  ),
+  statusLink: cn('underline underline-offset-3'),
+  hint: cn('text-center text-sm font-semibold text-challenge-bark'),
+  error: cn('text-center text-sm font-semibold text-challenge-ember'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={readBar.container}
+  data-day={day}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-read-bar
+>
+  <div class={readBar.inner}>
+    <button class={readBar.button} data-mark-read data-testid="devotional-mark-read" type="button">
+      <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      <span data-mark-read-label>{markReadLabel}</span>
+    </button>
+    <p class={readBar.status} data-read-status data-testid="devotional-read-status" hidden>
+      <Icon name="check" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+      {messages.participant.read} ·
+      <a class={readBar.statusLink} href={localizePath('/progreso', locale)}>{messages.participant.seeProgress}</a>
+    </p>
+    <p class={readBar.hint} data-reading-hint hidden>{messages.passage.hint}</p>
+    <p class={readBar.error} data-save-error hidden role="alert">{messages.participant.saveError}</p>
+  </div>
+</div>
+
+<script>
+  import { initReadBar } from './scripts/readBar';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-read-bar]')) {
+    initReadBar(root);
+  }
+</script>

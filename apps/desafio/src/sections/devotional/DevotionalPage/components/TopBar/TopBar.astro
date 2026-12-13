@@ -1,0 +1,64 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+
+interface Props {
+  day: number;
+  /** Minutes the reading takes; the bar counts down what is left as the page scrolls. */
+  readingMinutes: number | null;
+  backHref: string;
+  locale: Locale;
+}
+
+const { day, readingMinutes, backHref, locale } = Astro.props;
+const messages = getMessages(locale);
+const dayLabel = interpolate(messages.day, { day });
+const scriptMessages = {
+  day: dayLabel,
+  remaining: messages.reader.remaining,
+};
+
+const topBar = {
+  container: cn(
+    'sticky top-0 z-20 bg-challenge-paper shadow-[0_1px_0_rgba(31,42,48,0.08)]'
+  ),
+  row: cn('mx-auto flex h-[60px] max-w-xl items-center justify-between px-2'),
+  iconButton: cn(
+    'flex size-11 items-center justify-center rounded-full text-base font-extrabold',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  label: cn('text-sm font-extrabold'),
+  track: cn('h-1 bg-challenge-ink/8'),
+  // `reading-progress` (styles/ReadingProgress.css) grows it with the page scroll, without JS.
+  fill: cn('reading-progress h-full bg-challenge-sky'),
+} satisfies Record<string, unknown>;
+---
+
+<header
+  class={topBar.container}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-minutes={readingMinutes ?? ''}
+  data-reading-top-bar
+>
+  <div class={topBar.row}>
+    <a aria-label={messages.reader.back} class={topBar.iconButton} href={backHref}>
+      <Icon name="chevronLeft" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <span class={topBar.label} data-reading-label>{dayLabel}</span>
+    <button aria-label={messages.reader.textSize} class={topBar.iconButton} data-text-size type="button">Aa</button>
+  </div>
+  <div aria-hidden="true" class={topBar.track}>
+    <div class={topBar.fill}></div>
+  </div>
+</header>
+
+<script>
+  import { initTextSize } from 'src/scripts/textSize';
+  import { initTopBar } from './scripts/topBar';
+
+  initTextSize();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reading-top-bar]')) {
+    initTopBar(root);
+  }
+</script>

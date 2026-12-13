@@ -1,0 +1,1 @@
+export { versesIn } from './versesIn';

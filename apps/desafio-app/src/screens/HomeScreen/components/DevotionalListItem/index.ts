@@ -1,1 +1,0 @@
-export { DevotionalListItem } from './DevotionalListItem';

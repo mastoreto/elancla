@@ -1,0 +1,1 @@
+export { renderBibleBlocks } from './renderBibleBlocks';

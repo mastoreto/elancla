@@ -7,7 +7,8 @@
     "paths": {
       "@ancla/contracts": ["../../packages/contracts/src"],
       "@ancla/contracts/*": ["../../packages/contracts/src/*"],
-      "@ancla/content/*": ["../../packages/content/src/*"]
+      "@ancla/content/*": ["../../packages/content/src/*"],
+      "@ancla/site-ui/*": ["../../packages/site-ui/src/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]

@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { challengeColors } from '../../../theme';
+import { challengeColors, font } from '../../../theme';
 import { Button } from '../Button';
 
 interface StateMessageProps {
@@ -13,6 +13,7 @@ interface StateMessageProps {
 const stateMessageStyles = StyleSheet.create({
   container: { alignItems: 'center', gap: 16, paddingVertical: 48 },
   text: {
+    ...font.semibold,
     color: challengeColors.ink,
     fontSize: 16,
     lineHeight: 24,
@@ -32,7 +33,7 @@ export function StateMessage({
       {loading ? <ActivityIndicator color={challengeColors.bark} /> : null}
       <Text style={stateMessageStyles.text}>{loading ?? message}</Text>
       {onRetry && retryLabel ? (
-        <Button label={retryLabel} onPress={onRetry} variant="secondary" />
+        <Button label={retryLabel} onPress={onRetry} variant="outline" />
       ) : null}
     </View>
   );

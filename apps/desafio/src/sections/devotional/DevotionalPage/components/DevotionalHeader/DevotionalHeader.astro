@@ -1,11 +1,10 @@
 ---
-import { formatPassageIn, type PublicDevotional } from '@ancla/content';
-import ChallengeWordmark from '@ancla/site-ui/ChallengeWordmark';
+import type { PublicDevotional } from '@ancla/content';
 import { cn } from '@ancla/utils';
 import ResponsiveImage from 'src/components/ResponsiveImage';
-import { getMessages, interpolate, type Locale, localizePath } from 'src/i18n';
-import { formatDay } from 'src/utils/formatDate';
-import AuthorBadge from '../AuthorBadge';
+import { DEFAULT_COVER } from 'src/data/defaultCover';
+import { getMessages, interpolate, type Locale } from 'src/i18n';
+import { formatLongDay } from 'src/utils/formatDate';
 
 interface Props {
   devotional: PublicDevotional;
@@ -15,50 +14,52 @@ interface Props {
 
 const { devotional, locale, timezone } = Astro.props;
 const messages = getMessages(locale);
+const byline = interpolate(messages.reader.byline, {
+  name: devotional.author.name,
+  date: formatLongDay(devotional.publishAt, locale, timezone, false),
+});
 
 const devotionalHeader = {
-  container: cn('flex flex-col gap-6'),
-  back: cn(
-    'w-fit text-sm font-bold text-challenge-bark underline-offset-4 hover:underline',
-    'focus-visible:outline-2 focus-visible:outline-challenge-ember'
+  container: cn('flex flex-col'),
+  coverBox: cn('px-4'),
+  cover: cn('block h-[200px] w-full rounded-[28px] object-cover md:h-[280px]'),
+  intro: cn('flex flex-col gap-3 px-6 pt-6'),
+  pills: cn('flex flex-wrap gap-2'),
+  dayPill: cn(
+    'rounded-full bg-challenge-sun px-3 py-[5px] text-[13px] font-extrabold'
   ),
-  cover: cn('aspect-[16/9] w-full rounded-[2rem] object-cover'),
-  day: cn('text-sm font-bold uppercase tracking-wide text-challenge-ember'),
+  timePill: cn(
+    'rounded-full border-[1.5px] border-challenge-ink/20 px-3 py-1 text-[13px] font-bold'
+  ),
   title: cn(
-    'font-woodland text-4xl leading-tight text-challenge-sky md:text-6xl'
+    'font-woodland text-[38px] leading-[1.02] tracking-[-0.01em] text-balance'
   ),
-  meta: cn('flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold'),
-};
+  byline: cn('text-sm font-semibold text-challenge-bark'),
+} satisfies Record<string, unknown>;
 ---
 
 <header class={devotionalHeader.container}>
-  <a class={devotionalHeader.back} href={localizePath('/', locale)}>← {messages.back}</a>
-  <ChallengeWordmark bottom={messages.wordmarkBottom} size="compact" top={messages.wordmarkTop} />
-  {
-    devotional.cover && (
-      <ResponsiveImage
-        alt={devotional.cover.alt}
-        class={devotionalHeader.cover}
-        image={devotional.cover.image}
-        loading="eager"
-        sizes="(min-width: 768px) 720px, 100vw"
-      />
-    )
-  }
-  <p class={devotionalHeader.day}>
-    {devotional.edition.title} · {interpolate(messages.day, { day: devotional.day })}
-  </p>
-  <h1 class={devotionalHeader.title}>{devotional.title}</h1>
-  <div class={devotionalHeader.meta}>
-    <AuthorBadge author={devotional.author} />
-    <span>{messages.reading}: {formatPassageIn(devotional.passage, locale)}</span>
-    {
-      devotional.readingMinutes !== null && (
-        <span>{interpolate(messages.readingTime, { minutes: devotional.readingMinutes })}</span>
-      )
-    }
-    <time datetime={devotional.publishAt}>
-      {interpolate(messages.publishedOn, { date: formatDay(devotional.publishAt, locale, timezone) })}
-    </time>
+  <div class={devotionalHeader.coverBox}>
+    <ResponsiveImage
+      alt={devotional.cover?.alt ?? ''}
+      class={devotionalHeader.cover}
+      image={devotional.cover?.image ?? DEFAULT_COVER}
+      loading="eager"
+      sizes="(min-width: 640px) 544px, 100vw"
+    />
+  </div>
+  <div class={devotionalHeader.intro}>
+    <div class={devotionalHeader.pills}>
+      <span class={devotionalHeader.dayPill}>{interpolate(messages.day, { day: devotional.day })}</span>
+      {
+        devotional.readingMinutes !== null && (
+          <span class={devotionalHeader.timePill}>
+            {interpolate(messages.readingTime, { minutes: devotional.readingMinutes })}
+          </span>
+        )
+      }
+    </div>
+    <h1 class={devotionalHeader.title}>{devotional.title}</h1>
+    <p class={devotionalHeader.byline}>{byline}</p>
   </div>
 </header>

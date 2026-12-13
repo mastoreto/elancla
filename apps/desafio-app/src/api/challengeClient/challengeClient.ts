@@ -1,3 +1,4 @@
+import type { BibleChapterDto } from '@ancla/content/bibleText';
 import type {
   ParticipantMeDto,
   ParticipantProgressDto,
@@ -144,6 +145,36 @@ export function createChallengeClient(options: ChallengeClientOptions) {
   }
 
   return {
+    /**
+     * A chapter of the Bible in a version (YouVersion through the BFF: the App Key stays on the
+     * server), or `null` when the chapter does not exist.
+     */
+    async loadBibleChapter(
+      version: string,
+      book: string,
+      chapter: number
+    ): Promise<BibleChapterDto | null> {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        const response = await doFetch(
+          `${baseUrl}/api/bible/${version}/${book}/${chapter}`,
+          {
+            headers: {
+              [CLIENT_HEADER]: APP_CLIENT,
+              Accept: 'application/json',
+            },
+            signal: controller.signal,
+          }
+        );
+        if (response.status === 404) return null;
+        if (!response.ok) throw new ChallengeApiError(response.status, null);
+        return (await response.json()) as BibleChapterDto;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+
     /** The active edition and its days; the same DTO the site's pages render. */
     async loadContent(locale: string): Promise<PublicChallengeDto> {
       const data = await call<PublicChallengeDto>('GET', 'content', { locale });

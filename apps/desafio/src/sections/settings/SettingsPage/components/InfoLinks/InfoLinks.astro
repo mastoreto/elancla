@@ -1,0 +1,48 @@
+---
+import type { ChallengeIconName } from '@ancla/site-ui/challengeIcons';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+
+export interface InfoLink {
+  label: string;
+  icon: ChallengeIconName;
+  /** A page to open, or the id of a popover to show in place. */
+  target: { href: string } | { popover: string };
+}
+
+interface Props {
+  links: readonly InfoLink[];
+}
+
+const { links } = Astro.props;
+
+const infoLinks = {
+  row: cn(
+    'flex min-h-14 w-full items-center gap-3.5 px-[18px] text-left',
+    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+  label: cn('flex-1 text-[15px] font-bold'),
+} satisfies Record<string, unknown>;
+---
+
+<ul>
+  {
+    links.map(({ label, icon, target }) => (
+      <li>
+        {'href' in target ? (
+          <a class={infoLinks.row} href={target.href}>
+            <Icon name={icon} size={20} stroke={ICON_COLOR.ink} />
+            <span class={infoLinks.label}>{label}</span>
+            <Icon name="chevronRight" size={18} stroke={ICON_COLOR.bark} strokeWidth={2.4} />
+          </a>
+        ) : (
+          <button class={infoLinks.row} popovertarget={target.popover} type="button">
+            <Icon name={icon} size={20} stroke={ICON_COLOR.ink} />
+            <span class={infoLinks.label}>{label}</span>
+            <Icon name="chevronRight" size={18} stroke={ICON_COLOR.bark} strokeWidth={2.4} />
+          </button>
+        )}
+      </li>
+    ))
+  }
+</ul>

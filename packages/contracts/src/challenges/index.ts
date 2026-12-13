@@ -1,4 +1,8 @@
 export {
+  type AchievementProgress,
+  achievementProgress,
+} from "./achievementProgress";
+export {
   type AchievementId,
   type AchievementInput,
   type AchievementSummary,
@@ -92,7 +96,13 @@ export {
   scoreQuizAttempt,
   toStoredPoints,
 } from "./challengeScore";
+export {
+  filterDevotionals,
+  normalizeSearch,
+  type ReadingsFilter,
+} from "./challengeSearch";
 export { challengeWeekOf, challengeWeeksIn } from "./challengeWeek";
+export { type DayStatus, dayStatus } from "./dayStatus";
 export {
   type DevotionalQuiz,
   type DevotionalQuizQuestion,
@@ -183,3 +193,5 @@ export {
   QUIZ_LEAVE_MIN_AWAY_MS,
   QUIZ_TIME_LIMIT_SECONDS,
 } from "./quizFairPlay";
+export { type QuizStats, quizStats } from "./quizStats";
+export { rankingGap } from "./rankingGap";

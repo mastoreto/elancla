@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { apiBaseUrl } from '../../../../config';
-import { challengeColors, radii } from '../../../../theme';
+import { challengeColors, font } from '../../../../theme';
 import {
   type InlineSpan,
   parseRichBody,
@@ -20,35 +20,43 @@ interface RichBodyProps {
   /** The devotional's `body`: a rich text document. */
   doc: unknown;
   watchVideoLabel: string;
+  /** The reader's text size, 1 = the design's 17px. */
+  scale?: number;
 }
 
-const BODY_GUTTER = 40;
+const BODY_GUTTER = 48;
 const YOUTUBE_WATCH_URL = 'https://www.youtube.com/watch?v=';
 
 const richBodyStyles = StyleSheet.create({
-  container: { gap: 16 },
-  paragraph: { color: challengeColors.ink, fontSize: 17, lineHeight: 28 },
-  heading2: {
+  container: { gap: 20 },
+  paragraph: {
+    ...font.regular,
     color: challengeColors.ink,
-    fontSize: 24,
-    fontWeight: '800',
-    lineHeight: 30,
-    marginTop: 8,
+    fontSize: 17,
+    lineHeight: 29,
+  },
+  heading2: {
+    ...font.extrabold,
+    color: challengeColors.ink,
+    fontSize: 21,
+    lineHeight: 27,
+    marginTop: 12,
   },
   heading3: {
+    ...font.extrabold,
     color: challengeColors.ink,
-    fontSize: 20,
-    fontWeight: '700',
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 24,
   },
-  bold: { fontWeight: '700' },
+  bold: { ...font.bold },
   italic: { fontStyle: 'italic' },
   link: { color: challengeColors.bark, textDecorationLine: 'underline' },
   listItem: { flexDirection: 'row', gap: 8 },
   marker: {
+    ...font.bold,
     color: challengeColors.ink,
     fontSize: 17,
-    lineHeight: 28,
+    lineHeight: 29,
     minWidth: 20,
   },
   listText: { flex: 1 },
@@ -58,51 +66,66 @@ const richBodyStyles = StyleSheet.create({
     borderLeftColor: challengeColors.sky,
     paddingLeft: 16,
   },
-  rule: { height: 1, backgroundColor: challengeColors.bark, opacity: 0.4 },
+  rule: { height: 1, backgroundColor: challengeColors.line },
+  // A verse quoted in the body: the sky card of the design, bleeding to the screen's gutter.
   verse: {
-    gap: 6,
-    borderRadius: radii.card,
-    backgroundColor: challengeColors.sun,
-    padding: 20,
+    gap: 12,
+    marginHorizontal: -8,
+    borderRadius: 28,
+    backgroundColor: challengeColors.skyTint,
+    paddingHorizontal: 22,
+    paddingVertical: 24,
   },
   verseText: {
+    ...font.bold,
     color: challengeColors.ink,
-    fontSize: 18,
-    fontStyle: 'italic',
-    lineHeight: 28,
+    fontSize: 20,
+    lineHeight: 29,
   },
-  cite: { color: challengeColors.ink, fontSize: 14, fontWeight: '700' },
+  cite: { ...font.extrabold, color: challengeColors.ink, fontSize: 14 },
   pullquote: {
+    ...font.display,
     color: challengeColors.ember,
-    fontSize: 24,
-    fontWeight: '800',
+    fontSize: 26,
     lineHeight: 30,
   },
   figure: { gap: 6 },
-  image: { borderRadius: radii.card },
-  caption: { color: challengeColors.bark, fontSize: 14, lineHeight: 20 },
-  note: {
-    gap: 6,
-    borderRadius: radii.card,
-    borderWidth: 2,
-    borderColor: challengeColors.sky,
-    padding: 16,
+  image: { borderRadius: 28 },
+  caption: {
+    ...font.semibold,
+    color: challengeColors.bark,
+    fontSize: 14,
+    lineHeight: 20,
   },
-  noteLabel: {
+  // "Para orar" and other notes: the sun card of the design.
+  note: {
+    gap: 8,
+    marginHorizontal: -8,
+    borderRadius: 28,
+    backgroundColor: challengeColors.sunTint,
+    padding: 22,
+  },
+  noteLabel: { ...font.extrabold, color: challengeColors.ink, fontSize: 16 },
+  noteText: {
+    ...font.regular,
     color: challengeColors.ink,
-    fontSize: 13,
-    fontWeight: '800',
-    textTransform: 'uppercase',
+    fontSize: 16,
+    lineHeight: 26,
   },
   card: {
     gap: 2,
-    borderRadius: radii.card,
+    borderRadius: 20,
     backgroundColor: challengeColors.ink,
     padding: 16,
   },
-  cardTitle: { color: challengeColors.paper, fontSize: 16, fontWeight: '700' },
-  cardText: { color: challengeColors.paper, fontSize: 14, opacity: 0.85 },
-  cardSource: { color: challengeColors.sky, fontSize: 12, fontWeight: '700' },
+  cardTitle: { ...font.bold, color: challengeColors.paper, fontSize: 16 },
+  cardText: {
+    ...font.regular,
+    color: challengeColors.paper,
+    fontSize: 14,
+    opacity: 0.85,
+  },
+  cardSource: { ...font.bold, color: challengeColors.sky, fontSize: 12 },
   pressed: { opacity: 0.8 },
 });
 
@@ -111,7 +134,7 @@ function Spans({
   style,
 }: {
   spans: InlineSpan[];
-  style: object;
+  style: object | object[];
 }): React.JSX.Element {
   return (
     <Text style={style}>
@@ -138,17 +161,26 @@ function Spans({
   );
 }
 
+const BODY_SIZE = 17;
+const BODY_LINE = 29;
+
 function Block({
   block,
   watchVideoLabel,
+  scale,
 }: {
   block: RichBlock;
   watchVideoLabel: string;
+  scale: number;
 }): React.JSX.Element | null {
   const { width } = useWindowDimensions();
+  const paragraph = [
+    richBodyStyles.paragraph,
+    { fontSize: BODY_SIZE * scale, lineHeight: BODY_LINE * scale },
+  ];
   switch (block.type) {
     case 'paragraph':
-      return <Spans spans={block.spans} style={richBodyStyles.paragraph} />;
+      return <Spans spans={block.spans} style={paragraph} />;
     case 'heading':
       return (
         <Spans
@@ -171,7 +203,7 @@ function Block({
               </Text>
               <Spans
                 spans={item}
-                style={[richBodyStyles.paragraph, richBodyStyles.listText]}
+                style={[...paragraph, richBodyStyles.listText]}
               />
             </View>
           ))}
@@ -182,7 +214,7 @@ function Block({
         <View style={richBodyStyles.quote}>
           {block.paragraphs.map((spans, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static list
-            <Spans key={index} spans={spans} style={richBodyStyles.paragraph} />
+            <Spans key={index} spans={spans} style={paragraph} />
           ))}
         </View>
       );
@@ -255,7 +287,7 @@ function Block({
           ) : null}
           {block.paragraphs.map((spans, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static list
-            <Spans key={index} spans={spans} style={richBodyStyles.paragraph} />
+            <Spans key={index} spans={spans} style={richBodyStyles.noteText} />
           ))}
         </View>
       );
@@ -294,14 +326,20 @@ function Block({
 export function RichBody({
   doc,
   watchVideoLabel,
+  scale = 1,
 }: RichBodyProps): React.JSX.Element {
   const blocks = parseRichBody(doc);
   return (
     <View style={richBodyStyles.container}>
       {blocks.map((block, index) => (
-        // The document is static for the screen: the position identifies a block.
-        // biome-ignore lint/suspicious/noArrayIndexKey: see above
-        <Block block={block} key={index} watchVideoLabel={watchVideoLabel} />
+        <Block
+          block={block}
+          // The document is static for the screen: the position identifies a block.
+          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+          key={index}
+          scale={scale}
+          watchVideoLabel={watchVideoLabel}
+        />
       ))}
     </View>
   );

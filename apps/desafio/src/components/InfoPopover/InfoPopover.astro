@@ -1,0 +1,40 @@
+---
+// A short explanation in a popover (no JS): any button opens it with `popovertarget={id}`.
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  id: string;
+  title: string;
+  text: string;
+  locale: Locale;
+}
+
+const { id, title, text, locale } = Astro.props;
+const messages = getMessages(locale);
+
+const infoPopover = {
+  panel: cn(
+    'm-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl bg-challenge-paper p-5 text-challenge-ink',
+    'shadow-[0_10px_26px_rgba(31,42,48,0.2)] backdrop:bg-challenge-ink/55'
+  ),
+  top: cn('mb-2 flex items-center justify-between gap-3'),
+  title: cn('font-woodland text-2xl leading-none'),
+  close: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-full bg-challenge-ink/6',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  text: cn('text-[15px] leading-[1.55]'),
+} satisfies Record<string, unknown>;
+---
+
+<div class={infoPopover.panel} id={id} popover>
+  <div class={infoPopover.top}>
+    <p class={infoPopover.title}>{title}</p>
+    <button aria-label={messages.close} class={infoPopover.close} popovertarget={id} popovertargetaction="hide" type="button">
+      <Icon name="close" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+    </button>
+  </div>
+  <p class={infoPopover.text}>{text}</p>
+</div>

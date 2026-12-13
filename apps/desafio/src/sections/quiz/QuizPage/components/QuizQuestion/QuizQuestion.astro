@@ -1,0 +1,69 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  /** "Día 12 · Descansar en Él", over each question. */
+  context: string;
+  locale: Locale;
+}
+
+const { context, locale } = Astro.props;
+const messages = getMessages(locale).quiz;
+
+// The templates the page script fills with the questions the server serves once the quiz starts
+// (plan 1.14): they carry no answer, so a pick is only marked (`aria-pressed`), never graded here.
+const quizQuestion = {
+  container: cn('flex flex-col gap-3'),
+  card: cn(
+    'mb-2 flex flex-col gap-2.5 rounded-[28px] bg-white px-[22px] py-6',
+    'shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
+  ),
+  context: cn('text-[13px] font-bold text-challenge-bark'),
+  meta: cn(
+    'self-start rounded-full bg-challenge-sun-tint px-3 py-1 text-[13px] font-extrabold'
+  ),
+  prompt: cn('text-[22px] leading-[1.35] font-extrabold'),
+  options: cn('flex flex-col gap-3'),
+  option: cn(
+    'group flex min-h-[60px] w-full items-center gap-3.5 rounded-[22px] border-2 border-challenge-ink/14 bg-white',
+    'py-2.5 pr-4 pl-2.5 text-left shadow-[0_3px_0_rgba(31,42,48,0.08)]',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink',
+    'aria-pressed:border-challenge-ink aria-pressed:bg-challenge-sky aria-pressed:shadow-[0_3px_0_var(--color-challenge-ink)]'
+  ),
+  letter: cn(
+    'flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-challenge-sun-tint text-base font-extrabold',
+    'group-aria-pressed:bg-challenge-paper'
+  ),
+  text: cn('flex-1 text-base leading-[1.35] font-semibold'),
+  hint: cn('mt-4 text-center text-sm font-semibold text-challenge-bark'),
+  next: cn(
+    'mt-1.5 flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sun text-base font-extrabold',
+    'disabled:opacity-50',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<template data-quiz-question-template>
+  <section class={quizQuestion.container} data-quiz-question>
+    <div class={quizQuestion.card}>
+      <span aria-hidden="true" class={quizQuestion.context}>{context}</span>
+      <span class={quizQuestion.meta} data-quiz-meta data-testid="devotional-quiz-meta"></span>
+      <h2 class={quizQuestion.prompt} data-quiz-prompt></h2>
+    </div>
+    <div class={quizQuestion.options} data-quiz-options role="group"></div>
+    <p class={quizQuestion.hint}>{messages.hint}</p>
+    <button class={quizQuestion.next} data-quiz-next disabled type="button">
+      <span data-quiz-next-label></span>
+      <Icon name="arrowRight" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.6} />
+    </button>
+  </section>
+</template>
+<template data-quiz-option-template>
+  <button aria-pressed="false" class={quizQuestion.option} data-quiz-option type="button">
+    <span aria-hidden="true" class={quizQuestion.letter} data-option-letter></span>
+    <span class={quizQuestion.text} data-option-text></span>
+  </button>
+</template>

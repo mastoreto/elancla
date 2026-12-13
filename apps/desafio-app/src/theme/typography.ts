@@ -1,11 +1,24 @@
 import type { TextStyle } from 'react-native';
 
-// ponytail: the single place to change the display font. PP Woodland has no app license yet (the
-// current one covers the web only), so headings use the system font in bold. When the license
-// arrives, load the font with expo-font and set `fontFamily` here: every screen picks it up.
-export const displayFont: TextStyle = {
-  fontWeight: '800',
-};
+/*
+ * The challenge's faces (D-61): PP Woodland for display (titles and big numbers) and Montserrat for
+ * everything else, loaded at startup by the root layout. On Android a custom face needs one family
+ * per weight: pick the weight through these, never with `fontWeight`.
+ */
+export const FONT_FILES = {
+  Woodland: require('../../assets/fonts/PPWoodland-Bold.ttf'),
+} as const;
+
+export const font = {
+  regular: { fontFamily: 'Montserrat_400Regular' },
+  semibold: { fontFamily: 'Montserrat_600SemiBold' },
+  bold: { fontFamily: 'Montserrat_700Bold' },
+  extrabold: { fontFamily: 'Montserrat_800ExtraBold' },
+  display: { fontFamily: 'Woodland' },
+} as const satisfies Record<string, TextStyle>;
+
+/** Kept for the screens that only need "the display face". */
+export const displayFont: TextStyle = font.display;
 
 export const spacing = {
   xs: 4,

@@ -1,1 +1,0 @@
-export { EditionHero } from './EditionHero';

@@ -1,1 +1,0 @@
-export { DevotionalNavigator } from './DevotionalNavigator';
