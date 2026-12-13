@@ -6,6 +6,7 @@ import {
   type ChallengeQuestionBankDto,
   type EditorialStatusDto,
   PERMISSIONS,
+  type QuestionRepetitionLevelDto,
 } from "@ancla/contracts";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -57,6 +58,8 @@ interface DevotionalFormProps {
   articles: readonly LinkableArticle[];
   /** The question bank of the day; `null` when the role cannot read it. */
   questions: ChallengeQuestionBankDto | null;
+  /** The real repetition of the day by level; empty until people are served quizzes. */
+  repetition: readonly QuestionRepetitionLevelDto[];
 }
 
 const DEVOTIONAL_TABS = [
@@ -73,6 +76,7 @@ export function DevotionalForm({
   authors,
   articles,
   questions,
+  repetition,
 }: DevotionalFormProps) {
   const devotionalId = devotional.id;
   const access = useAccess();
@@ -144,7 +148,12 @@ export function DevotionalForm({
         />
       ) : null}
       {tab === "preguntas" && questions ? (
-        <DevotionalQuestions bank={questions} canEdit={canEdit} devotionalId={devotionalId} />
+        <DevotionalQuestions
+          bank={questions}
+          canEdit={canEdit}
+          devotionalId={devotionalId}
+          repetition={repetition}
+        />
       ) : (
         <>
           <BoardFormCard

@@ -4,6 +4,7 @@ import {
   type ChallengeQuestionDto,
   type ChallengeQuestionLevelDto,
   QUESTION_BANK_MIN_APPROVED_PER_LEVEL,
+  type QuestionRepetitionLevelDto,
 } from "@ancla/contracts";
 import { CheckCheck } from "lucide-react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
@@ -11,7 +12,13 @@ import { BoardConfirmDialog } from "@/components/dashboard/board/board-confirm-d
 import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { cn } from "@/lib/utils";
-import { approvedCounterLabel, LEVEL_HINTS, LEVEL_NAMES } from "../../utils/questionLevels";
+import {
+  approvedCounterLabel,
+  LEVEL_HINTS,
+  LEVEL_NAMES,
+  REPETITION_WARNING,
+  repetitionLabel,
+} from "../../utils/questionLevels";
 import { QUESTION_TABLE_COLUMNS, QUESTION_TABLE_HEADERS, QuestionRow } from "../question-row";
 
 const questionLevelSectionChallengesPage = {
@@ -37,6 +44,8 @@ interface QuestionLevelSectionProps {
   onDiscard: (question: ChallengeQuestionDto) => void;
   onEdit: (question: ChallengeQuestionDto) => void;
   onApproveAll: () => void;
+  /** The real repetition of the level; absent while nobody was served it. */
+  repetition: QuestionRepetitionLevelDto | undefined;
 }
 
 /** The questions of one level: approved counter with its warning, "Aprobar todas" and the table. */
@@ -48,6 +57,7 @@ export function QuestionLevelSection({
   onDiscard,
   onEdit,
   onApproveAll,
+  repetition,
 }: QuestionLevelSectionProps) {
   return (
     <section
@@ -68,6 +78,12 @@ export function QuestionLevelSection({
             tone={level.belowMinimum ? "rose" : "green"}
           >
             {approvedCounterLabel(level.approved)}
+          </StatusPill>
+          <StatusPill
+            data-testid="question-repetition"
+            tone={repetition?.aboveTarget ? "rose" : "ink"}
+          >
+            {repetitionLabel(repetition)}
           </StatusPill>
           {canEdit && level.pending > 0 ? (
             <BoardConfirmDialog
@@ -105,6 +121,15 @@ export function QuestionLevelSection({
         <p className={questionLevelSectionChallengesPage.warning} role="status">
           Hay menos de {QUESTION_BANK_MIN_APPROVED_PER_LEVEL} preguntas aprobadas en este nivel: dos
           personas compartirían más del 30 % de su cuestionario.
+        </p>
+      ) : null}
+      {repetition?.aboveTarget ? (
+        <p
+          className={questionLevelSectionChallengesPage.warning}
+          data-testid="question-repetition-warning"
+          role="status"
+        >
+          {REPETITION_WARNING}
         </p>
       ) : null}
       {level.questions.length === 0 ? (

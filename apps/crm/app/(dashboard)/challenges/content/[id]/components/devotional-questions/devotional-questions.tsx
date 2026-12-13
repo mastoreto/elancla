@@ -1,6 +1,10 @@
 "use client";
 
-import type { ChallengeQuestionBankDto, ChallengeQuestionDto } from "@ancla/contracts";
+import type {
+  ChallengeQuestionBankDto,
+  ChallengeQuestionDto,
+  QuestionRepetitionLevelDto,
+} from "@ancla/contracts";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
@@ -22,13 +26,19 @@ interface DevotionalQuestionsProps {
   devotionalId: string;
   bank: ChallengeQuestionBankDto;
   canEdit: boolean;
+  repetition: readonly QuestionRepetitionLevelDto[];
 }
 
 /**
  * The "Preguntas" tab of a day (plan 1.14): generate the bank with the AI, then review it level by
  * level. Only approved questions reach the participants.
  */
-export function DevotionalQuestions({ devotionalId, bank, canEdit }: DevotionalQuestionsProps) {
+export function DevotionalQuestions({
+  devotionalId,
+  bank,
+  canEdit,
+  repetition,
+}: DevotionalQuestionsProps) {
   const questions = useQuestionBank(devotionalId);
   const [levelValue, setLevelValue] = useState("1");
   const [editing, setEditing] = useState<ChallengeQuestionDto | null>(null);
@@ -66,7 +76,9 @@ export function DevotionalQuestions({ devotionalId, bank, canEdit }: DevotionalQ
             value: String(item.level),
             label: LEVEL_NAMES[item.level],
             count: item.pending,
-            invalid: item.belowMinimum,
+            invalid:
+              item.belowMinimum ||
+              repetition.some((rate) => rate.level === item.level && rate.aboveTarget),
           }))}
           label="Nivel de las preguntas"
           onValueChange={setLevelValue}
@@ -81,6 +93,7 @@ export function DevotionalQuestions({ devotionalId, bank, canEdit }: DevotionalQ
             onApproveAll={() => void questions.approveLevel(level.level)}
             onDiscard={(question) => void questions.setStatus(question.id, "DISCARDED")}
             onEdit={setEditing}
+            repetition={repetition.find((rate) => rate.level === level.level)}
           />
         ) : null}
       </BoardFormSections>
