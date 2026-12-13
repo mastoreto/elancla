@@ -46,7 +46,7 @@ const TOTAL_POINTS_TEXT = "32,5";
 // "B" for 1, "C" for 2), so the author's quiz is written the same way and the spec can answer any
 // question it is served by reading the number in its prompt.
 const OPTION_LABELS = ["Opción A", "Opción B", "Opción C"] as const;
-const PROMPT_NUMBER = /^Pregunta (\d+) de nivel/;
+const PROMPT_NUMBER = /^(?:\d+\. )?Pregunta (\d+) de nivel/;
 const AUTHOR_QUIZ = [
   { prompt: "Pregunta 3 de nivel 1 (autor)", options: ["Opción A", "Opción B"], correct: 0 },
   { prompt: "Pregunta 6 de nivel 1 (autor)", options: ["Opción A", "Opción B"], correct: 0 },
