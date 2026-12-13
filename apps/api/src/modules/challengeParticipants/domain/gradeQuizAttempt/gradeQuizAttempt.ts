@@ -1,4 +1,5 @@
 import {
+  correctAnswerPoints,
   fromStoredPoints,
   type QuizResultDto,
   type QuizServedQuestionDto,
@@ -11,6 +12,10 @@ import {
  * A `type`, not an interface: it is stored as JSON, which needs the implicit index signature.
  */
 export type StoredQuizQuestion = {
+  /** The bank question it was taken from; absent for the author's quiz served as a fallback. */
+  id?: string;
+  /** Its own difficulty (1 to 3); absent: the attempt's level. */
+  level?: number;
   prompt: string;
   options: string[];
   correctIndex: number;
@@ -42,11 +47,21 @@ export function parseStoredAnswers(value: unknown): (number | null)[] {
   );
 }
 
-/** What a participant is served: the prompt and the options, never the answer. */
+/** The level a question counts at: its own, else the attempt's. */
+const levelOf = (question: StoredQuizQuestion, attemptLevel: number): number =>
+  question.level ?? attemptLevel;
+
+/** What a participant is served: the prompt, the options and what it is worth, never the answer. */
 export function toServedQuestions(
   questions: readonly StoredQuizQuestion[],
+  attemptLevel: number,
 ): QuizServedQuestionDto[] {
-  return questions.map(({ prompt, options }) => ({ prompt, options }));
+  return questions.map((question) => ({
+    prompt: question.prompt,
+    options: question.options,
+    level: levelOf(question, attemptLevel),
+    points: correctAnswerPoints(levelOf(question, attemptLevel)),
+  }));
 }
 
 /** How many answers match their question's `correctIndex`; a blank or missing answer never does. */
@@ -57,6 +72,18 @@ export function countCorrectAnswers(
   return questions.filter(
     (question, index) => answers[index] === question.correctIndex,
   ).length;
+}
+
+/** The bank questions answered correctly, for their hit counters (the fallback has no ids). */
+export function correctQuestionIds(
+  questions: readonly StoredQuizQuestion[],
+  answers: QuizAnswers,
+): string[] {
+  return questions.flatMap((question, index) =>
+    question.id !== undefined && answers[index] === question.correctIndex
+      ? [question.id]
+      : [],
+  );
 }
 
 /** The answers that cannot belong to this quiz: wrong length or an option that does not exist. */
@@ -76,8 +103,25 @@ export function findInvalidAnswer(
     : `Question ${outOfRange + 1} has no such option`;
 }
 
+/** What the correct answers are worth together: each by the level of its own question. */
+export function sumCorrectPoints(
+  questions: readonly StoredQuizQuestion[],
+  answers: QuizAnswers,
+  attemptLevel: number,
+): number {
+  return questions.reduce(
+    (sum, question, index) =>
+      answers[index] === question.correctIndex
+        ? sum + correctAnswerPoints(levelOf(question, attemptLevel))
+        : sum,
+    0,
+  );
+}
+
 export interface GradedQuiz {
   correctCount: number;
+  /** What the hits are worth together (5, 7 or 10 each by its question's level). */
+  correctPoints: number;
   answeredCount: number;
   /** Doubled, as stored. */
   penaltyStored: number;
@@ -95,15 +139,22 @@ export function gradeQuizAttempt(input: {
   const answeredCount = input.answers.filter(
     (answer) => answer !== null,
   ).length;
+  const correctPoints = sumCorrectPoints(
+    input.questions,
+    input.answers,
+    input.level,
+  );
   const score = scoreQuizAttempt({
     level: input.level,
     correctCount,
+    correctPoints,
     answeredCount,
     leaves: input.leaves,
     submitted: true,
   });
   return {
     correctCount,
+    correctPoints,
     answeredCount,
     penaltyStored: toStoredPoints(score.penalty),
     pointsStored: toStoredPoints(score.points),
@@ -128,6 +179,8 @@ export function toQuizResult(input: {
     questions: input.questions.map((question, index) => ({
       prompt: question.prompt,
       options: question.options,
+      level: levelOf(question, input.level),
+      points: correctAnswerPoints(levelOf(question, input.level)),
       correctIndex: question.correctIndex,
       ...(question.explanation ? { explanation: question.explanation } : {}),
       answer: input.answers[index] ?? null,

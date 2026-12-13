@@ -40,6 +40,8 @@ export {
   createQuizAttempt,
   findQuizAttempt,
   findQuizAttemptById,
+  type GradedAttemptRow,
+  listGradedAttemptsForLevel,
   listScoredAttempts,
   type QuizAttemptGrade,
   type QuizAttemptRow,

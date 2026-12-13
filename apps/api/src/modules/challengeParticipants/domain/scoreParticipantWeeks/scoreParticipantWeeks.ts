@@ -25,6 +25,8 @@ export interface ScoredAttemptRow {
   devotionalId: string;
   level: number;
   correctCount: number;
+  /** What the hits are worth together; null for an attempt graded before per-question levels. */
+  correctPoints: number | null;
   /** Questions answered (not left blank). */
   answeredCount: number;
   leaves: number;

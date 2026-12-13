@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
+  correctQuestionIds,
   findInvalidAnswer,
   gradeQuizAttempt,
   parseStoredQuestions,
   type StoredQuizQuestion,
+  sumCorrectPoints,
   toQuizResult,
   toServedQuestions,
 } from "./gradeQuizAttempt";
@@ -24,12 +26,14 @@ const questions: StoredQuizQuestion[] = [
 
 describe("toServedQuestions", () => {
   test("never carries the answer nor the explanation", () => {
-    const served = toServedQuestions(questions);
+    const served = toServedQuestions(questions, 1);
     expect(JSON.stringify(served)).not.toContain("correctIndex");
     expect(JSON.stringify(served)).not.toContain("Ef 1:8");
     expect(served[0]).toEqual({
       prompt: "¿Qué sobreabunda?",
       options: ["La gracia", "El miedo"],
+      level: 1,
+      points: 5,
     });
   });
 });
@@ -40,6 +44,7 @@ describe("gradeQuizAttempt", () => {
       gradeQuizAttempt({ questions, answers: [0, 0], leaves: 0, level: 1 }),
     ).toEqual({
       correctCount: 2,
+      correctPoints: 10,
       answeredCount: 2,
       penaltyStored: 0,
       pointsStored: 30,
@@ -93,6 +98,8 @@ describe("toQuizResult", () => {
       points: 0,
     });
     expect(result.questions[0]).toEqual({
+      level: 1,
+      points: 5,
       prompt: "¿Qué sobreabunda?",
       options: ["La gracia", "El miedo"],
       correctIndex: 0,
@@ -118,5 +125,41 @@ describe("parseStoredQuestions", () => {
       questions[0] as StoredQuizQuestion,
     ]);
     expect(parseStoredQuestions("x")).toEqual([]);
+  });
+});
+
+describe("mixed-level quizzes", () => {
+  const mixed: StoredQuizQuestion[] = [
+    { id: "q1", level: 1, prompt: "a", options: ["x", "y"], correctIndex: 0 },
+    { id: "q2", level: 2, prompt: "b", options: ["x", "y"], correctIndex: 0 },
+    { id: "q3", level: 3, prompt: "c", options: ["x", "y"], correctIndex: 0 },
+  ];
+
+  test("each hit is worth its own question's level, not the attempt's", () => {
+    const graded = gradeQuizAttempt({
+      questions: mixed,
+      answers: [0, 1, 0],
+      leaves: 0,
+      level: 2,
+    });
+    // Hits on levels 1 and 3: 5 + 10, plus 5 for answering.
+    expect(graded).toMatchObject({ correctCount: 2, correctPoints: 15 });
+    expect(graded.pointsStored).toBe(40);
+  });
+
+  test("serves each question's level and worth, and counts hits by id", () => {
+    expect(toServedQuestions(mixed, 2).map((q) => [q.level, q.points])).toEqual(
+      [
+        [1, 5],
+        [2, 7],
+        [3, 10],
+      ],
+    );
+    expect(correctQuestionIds(mixed, [0, 1, 0])).toEqual(["q1", "q3"]);
+    expect(correctQuestionIds(questions, [0, 0])).toEqual([]);
+  });
+
+  test("a question without a level counts at the attempt's", () => {
+    expect(sumCorrectPoints(questions, [0, 0], 3)).toBe(20);
   });
 });

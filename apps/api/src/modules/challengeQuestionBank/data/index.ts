@@ -13,12 +13,20 @@ export {
 export {
   approvePendingQuestions,
   countQuestions,
+  createAuthorQuestionRows,
   createQuestionRows,
   findQuestionRow,
+  listApprovedQuestionRows,
+  listAuthorLocales,
   listQuestionRows,
+  type NewAuthorQuestion,
   type NewQuestion,
   type QuestionCount,
   type QuestionRow,
   updateQuestionContent,
   updateQuestionStatus,
 } from "./questionsRepository";
+export {
+  listServedQuizzes,
+  type ServedQuizRow,
+} from "./repetitionRepository";

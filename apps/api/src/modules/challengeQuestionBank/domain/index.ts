@@ -24,6 +24,11 @@ export {
 } from "./questionModelOutput";
 export type { QuestionRequest } from "./questionRequest";
 export { parseQuestionRequestId, questionRequestId } from "./questionRequestId";
+export {
+  type RepetitionRate,
+  repetitionByLevel,
+  type ServedQuiz,
+} from "./repetitionRate";
 export { type RichTextNode, richTextToPlainText } from "./richTextToPlainText";
 export {
   type ScreenedQuestions,
