@@ -128,3 +128,58 @@ export async function countQuestions(
     count: group._count._all,
   }));
 }
+
+/** The approved questions of a day in one language: what a participant can be served. */
+export function listApprovedQuestionRows(
+  devotionalId: string,
+  locale: string,
+): Promise<QuestionRow[]> {
+  return db.challengeQuestion.findMany({
+    where: { devotionalId, locale, status: "APPROVED" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+}
+
+/** The languages in which a day already has questions from its author. */
+export async function listAuthorLocales(
+  client: Client,
+  devotionalId: string,
+): Promise<Set<string>> {
+  const groups = await client.challengeQuestion.groupBy({
+    by: ["locale"],
+    where: { devotionalId, source: "AUTHOR" },
+  });
+  return new Set(groups.map((group) => group.locale));
+}
+
+export interface NewAuthorQuestion {
+  locale: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation?: string | null;
+}
+
+/** The author's quiz enters the bank approved, at the first level. */
+export async function createAuthorQuestionRows(
+  client: Client,
+  organizationId: string,
+  devotionalId: string,
+  questions: readonly NewAuthorQuestion[],
+): Promise<void> {
+  if (questions.length === 0) return;
+  await client.challengeQuestion.createMany({
+    data: questions.map((question) => ({
+      organizationId,
+      devotionalId,
+      locale: question.locale,
+      level: 1,
+      prompt: question.prompt,
+      options: question.options,
+      correctIndex: question.correctIndex,
+      explanation: question.explanation ?? null,
+      source: "AUTHOR" as const,
+      status: "APPROVED" as const,
+    })),
+  });
+}

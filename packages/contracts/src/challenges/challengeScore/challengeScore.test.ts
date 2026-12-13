@@ -135,6 +135,16 @@ describe("scoreQuizAttempt", () => {
     expect(scoreQuizAttempt(attempt({ level: 3 })).points).toBe(5 + 2 * 10);
   });
 
+  test("the stored points of mixed-level hits win over the attempt's level", () => {
+    // One hit of level 1 (5) and one of level 3 (10) in a level 2 attempt.
+    expect(
+      scoreQuizAttempt(attempt({ level: 2, correctPoints: 15 })).points,
+    ).toBe(20);
+    expect(
+      scoreQuizAttempt(attempt({ level: 2, correctPoints: null })).points,
+    ).toBe(5 + 2 * 7);
+  });
+
   test("each leave takes 7.5 off", () => {
     expect(scoreQuizAttempt(attempt({ leaves: 1 }))).toEqual({
       points: 15 - QUIZ_LEAVE_PENALTY,

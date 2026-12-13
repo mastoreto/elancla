@@ -31,12 +31,22 @@ export async function createQuizAttempt(input: {
   devotionalId: string;
   locale: string;
   level: number;
+  questionIds: string[];
   questions: Prisma.InputJsonValue;
   startedAt: Date;
   expiresAt: Date;
 }): Promise<QuizAttemptRow> {
   try {
-    return await db.challengeQuizAttempt.create({ data: input });
+    // The serve counters move with the attempt, in one transaction: a lost race (the unique key)
+    // rolls them back, so a question is counted once per attempt that exists.
+    return await db.$transaction(async (tx) => {
+      const attempt = await tx.challengeQuizAttempt.create({ data: input });
+      await tx.challengeQuestion.updateMany({
+        where: { id: { in: input.questionIds } },
+        data: { timesServed: { increment: 1 } },
+      });
+      return attempt;
+    });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -70,24 +80,61 @@ export interface QuizAttemptGrade {
   submittedAt: Date;
   answers: (number | null)[];
   correctCount: number;
+  correctPoints: number;
   penaltyPoints: number;
   points: number;
   flagReason: string | null;
 }
 
 /**
- * Closes an open attempt with its grade. `false` when it was closed in the meantime (a double
- * submit): the first grade stands.
+ * Closes an open attempt with its grade and counts the hits on the bank questions. `false` when it
+ * was closed in the meantime (a double submit): the first grade stands and nothing is counted twice.
  */
-export async function closeQuizAttempt(
+export function closeQuizAttempt(
   attemptId: string,
   grade: QuizAttemptGrade,
+  correctQuestionIds: readonly string[],
 ): Promise<boolean> {
-  const { count } = await db.challengeQuizAttempt.updateMany({
-    where: { id: attemptId, submittedAt: null },
-    data: grade,
+  return db.$transaction(async (tx) => {
+    const { count } = await tx.challengeQuizAttempt.updateMany({
+      where: { id: attemptId, submittedAt: null },
+      data: grade,
+    });
+    if (count !== 1) return false;
+    await tx.challengeQuestion.updateMany({
+      where: { id: { in: [...correctQuestionIds] } },
+      data: { timesCorrect: { increment: 1 } },
+    });
+    return true;
   });
-  return count === 1;
+}
+
+/** What the adaptive level reads of an attempt. */
+export interface GradedAttemptRow {
+  level: number;
+  questions: unknown;
+  answers: unknown;
+}
+
+/**
+ * The participant's latest graded attempts in an edition, newest first: what decides their level.
+ * A handful is enough, since only the last ten answers count.
+ */
+export function listGradedAttemptsForLevel(
+  participantId: string,
+  editionId: string,
+  take: number,
+): Promise<GradedAttemptRow[]> {
+  return db.challengeQuizAttempt.findMany({
+    where: {
+      participantId,
+      submittedAt: { not: null },
+      devotional: { editionId },
+    },
+    orderBy: { submittedAt: "desc" },
+    take,
+    select: { level: true, questions: true, answers: true },
+  });
 }
 
 /** The attempts of a participant among `devotionalIds`, as scoring reads them. */
@@ -105,6 +152,7 @@ export const scoredAttemptSelect = {
   devotionalId: true,
   level: true,
   correctCount: true,
+  correctPoints: true,
   answers: true,
   leaves: true,
   submittedAt: true,
@@ -119,6 +167,7 @@ export function toScoredAttemptRow(
     devotionalId: row.devotionalId,
     level: row.level,
     correctCount: row.correctCount,
+    correctPoints: row.correctPoints,
     answeredCount: parseStoredAnswers(row.answers).filter(
       (answer) => answer !== null,
     ).length,

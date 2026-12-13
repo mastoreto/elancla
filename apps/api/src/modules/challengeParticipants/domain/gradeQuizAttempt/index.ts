@@ -1,4 +1,5 @@
 export {
+  correctQuestionIds,
   countCorrectAnswers,
   findInvalidAnswer,
   type GradedQuiz,
@@ -7,6 +8,7 @@ export {
   parseStoredQuestions,
   type QuizAnswers,
   type StoredQuizQuestion,
+  sumCorrectPoints,
   toQuizResult,
   toServedQuestions,
 } from "./gradeQuizAttempt";

@@ -12,12 +12,11 @@ import {
   toLegacyQuizResult,
   toQuizAttemptDto,
 } from "../../domain";
+import { assignAttemptQuestions } from "../assignAttemptQuestions";
 import { closeIfExpired } from "../finalizeQuizAttempt";
 import { loadQuizDay } from "../loadQuizDay";
 
 const MS_PER_SECOND = 1000;
-/** The first level: every question has it until the adaptive levels arrive (plan 1.14, phase D). */
-const FIRST_LEVEL = 1;
 /**
  * Asking for an open quiz again right after it started or after the last leave (a double tap, a
  * retry) is the same visit; later, the participant had left the screen and came back.
@@ -36,7 +35,7 @@ export async function startQuizAttempt(input: {
   day: number;
   now: Date;
 }): Promise<QuizAttemptDto> {
-  const { day, defaultLocale } = await loadQuizDay(
+  const { day, defaultLocale, editionId } = await loadQuizDay(
     input.organizationId,
     input.day,
     input.now,
@@ -45,21 +44,41 @@ export async function startQuizAttempt(input: {
   if (existing)
     return resume(await closeIfExpired(existing, input.now), input.now);
 
-  const picked = pickAttemptQuestions(
+  // A day answered with the app up to 0.2.2 (graded on the device) cannot be played again.
+  const authored = pickAttemptQuestions(
     day.scored.translations,
     input.locale,
     defaultLocale,
   );
+  if (authored) {
+    const progress = await findProgressRow(
+      input.participantId,
+      day.devotionalId,
+    );
+    const legacy = toLegacyQuizResult(
+      authored.questions,
+      progress?.quizAnswers,
+    );
+    if (legacy) return { status: "submitted", result: legacy };
+  }
+  const picked = await assignAttemptQuestions({
+    organizationId: input.organizationId,
+    participantId: input.participantId,
+    editionId,
+    day,
+    locale: input.locale,
+    defaultLocale,
+  });
   if (!picked) throw new QuizNotAvailableError();
-  const progress = await findProgressRow(input.participantId, day.devotionalId);
-  const legacy = toLegacyQuizResult(picked.questions, progress?.quizAnswers);
-  if (legacy) return { status: "submitted", result: legacy };
 
   const attempt = await createQuizAttempt({
     participantId: input.participantId,
     devotionalId: day.devotionalId,
     locale: picked.locale,
-    level: FIRST_LEVEL,
+    level: picked.level,
+    questionIds: picked.questions.flatMap((question) =>
+      question.id ? [question.id] : [],
+    ),
     questions: picked.questions,
     startedAt: input.now,
     expiresAt: new Date(

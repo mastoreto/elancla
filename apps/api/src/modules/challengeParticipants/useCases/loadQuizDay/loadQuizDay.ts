@@ -6,9 +6,12 @@ export async function loadQuizDay(
   organizationId: string,
   dayNumber: number,
   now: Date,
-): Promise<{ day: EditionDay; defaultLocale: string }> {
-  const { days, defaultLocale } = await loadEditionDays(organizationId, now);
+): Promise<{ day: EditionDay; defaultLocale: string; editionId: string }> {
+  const { days, defaultLocale, edition } = await loadEditionDays(
+    organizationId,
+    now,
+  );
   const day = days.find((item) => item.day === dayNumber && item.visible);
-  if (!day) throw new DayNotAvailableError();
-  return { day, defaultLocale };
+  if (!day || !edition) throw new DayNotAvailableError();
+  return { day, defaultLocale, editionId: edition.id };
 }

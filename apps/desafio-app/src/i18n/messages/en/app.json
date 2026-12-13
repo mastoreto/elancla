@@ -77,6 +77,8 @@
     "quizTimeUp": "Time is up: we sent what you had answered.",
     "quizPoints": "You earned {points} points in the quiz.",
     "quizPenaltyNote": "Leaving the screen took {penalty} points off.",
+    "quizLevel": "Level {level}",
+    "quizQuestionWorth": "Worth {points} points",
     "quizLoadError": "We could not load the quiz. Try again.",
     "quizUnavailable": "This day has no quiz.",
     "title": "My challenge",

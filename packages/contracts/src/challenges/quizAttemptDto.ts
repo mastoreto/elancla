@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   DEVOTIONAL_QUIZ_MAX_OPTIONS,
-  DEVOTIONAL_QUIZ_MAX_QUESTIONS,
+  QUIZ_ATTEMPT_MAX_QUESTIONS,
 } from "./challengeConstants";
 
 /*
@@ -18,6 +18,10 @@ export const quizAttemptParams = z.object({ attemptId: z.uuid() });
 export const quizServedQuestionDto = z.strictObject({
   prompt: z.string(),
   options: z.array(z.string()),
+  /** The question's difficulty (1 to 3). */
+  level: z.number().int().min(1),
+  /** What a correct answer to it is worth: 5, 7 or 10 by level. */
+  points: z.number().min(0),
 });
 export type QuizServedQuestionDto = z.infer<typeof quizServedQuestionDto>;
 
@@ -54,6 +58,8 @@ export const quizAttemptDto = z.discriminatedUnion("status", [
     /** Seconds left according to the server's clock. */
     remainingSeconds: z.number().int().min(0),
     timeLimitSeconds: z.number().int().min(1),
+    /** The difficulty level assigned to the participant for this attempt (1 to 3). */
+    level: z.number().int().min(1),
     leaves: z.number().int().min(0),
     penaltyPoints: points,
     questions: z.array(quizServedQuestionDto),
@@ -85,6 +91,6 @@ export const submitQuizBody = z.strictObject({
         .nullable(),
     )
     .min(1)
-    .max(DEVOTIONAL_QUIZ_MAX_QUESTIONS),
+    .max(QUIZ_ATTEMPT_MAX_QUESTIONS),
 });
 export type SubmitQuizBody = z.infer<typeof submitQuizBody>;

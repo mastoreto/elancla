@@ -1,3 +1,19 @@
+export {
+  ADAPTIVE_LOWER_AT,
+  ADAPTIVE_MIN_ANSWERS,
+  ADAPTIVE_RAISE_AT,
+  ADAPTIVE_WINDOW,
+  FIRST_LEVEL,
+  type GradedAttemptHistory,
+  LAST_LEVEL,
+  levelFromHistory,
+  nextAdaptiveLevel,
+} from "./adaptiveLevel";
+export {
+  type AssignableQuestion,
+  assignQuestions,
+  type RandomSource,
+} from "./assignQuestions";
 export { clampReadAt } from "./clampReadAt";
 export {
   EMAIL_CODE_MAX_ACTIVE,
@@ -25,6 +41,7 @@ export {
   type QuizFlagReason,
 } from "./flagQuizAttempt";
 export {
+  correctQuestionIds,
   countCorrectAnswers,
   findInvalidAnswer,
   type GradedQuiz,
@@ -33,6 +50,7 @@ export {
   parseStoredQuestions,
   type QuizAnswers,
   type StoredQuizQuestion,
+  sumCorrectPoints,
   toQuizResult,
   toServedQuestions,
 } from "./gradeQuizAttempt";

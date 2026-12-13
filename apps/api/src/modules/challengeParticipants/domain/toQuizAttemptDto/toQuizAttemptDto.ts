@@ -49,8 +49,9 @@ export function toQuizAttemptDto(
       (attempt.expiresAt.getTime() - attempt.startedAt.getTime()) /
         MS_PER_SECOND,
     ),
+    level: attempt.level,
     leaves: attempt.leaves.length,
     penaltyPoints: attempt.leaves.length * QUIZ_LEAVE_PENALTY,
-    questions: toServedQuestions(questions),
+    questions: toServedQuestions(questions, attempt.level),
   };
 }

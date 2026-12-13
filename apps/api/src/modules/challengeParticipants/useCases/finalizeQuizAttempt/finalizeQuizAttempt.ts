@@ -4,6 +4,7 @@ import {
   type QuizAttemptRow,
 } from "../../data";
 import {
+  correctQuestionIds,
   flagQuizAttempt,
   gradeQuizAttempt,
   parseStoredQuestions,
@@ -30,27 +31,33 @@ export async function finalizeQuizAttempt(input: {
     leaves: attempt.leaves.length,
     level: attempt.level,
   });
-  const closed = await closeQuizAttempt(attempt.id, {
-    submittedAt: input.submittedAt,
-    answers: [...input.answers],
-    correctCount: graded.correctCount,
-    penaltyPoints: graded.penaltyStored,
-    points: graded.pointsStored,
-    flagReason: input.skipFlag
-      ? null
-      : flagQuizAttempt({
-          startedAt: attempt.startedAt,
-          expiresAt: attempt.expiresAt,
-          submittedAt: input.submittedAt,
-          leaves: attempt.leaves.length,
-        }),
-  });
+  const closed = await closeQuizAttempt(
+    attempt.id,
+    {
+      submittedAt: input.submittedAt,
+      answers: [...input.answers],
+      correctCount: graded.correctCount,
+      correctPoints: graded.correctPoints,
+      penaltyPoints: graded.penaltyStored,
+      points: graded.pointsStored,
+      flagReason: input.skipFlag
+        ? null
+        : flagQuizAttempt({
+            startedAt: attempt.startedAt,
+            expiresAt: attempt.expiresAt,
+            submittedAt: input.submittedAt,
+            leaves: attempt.leaves.length,
+          }),
+    },
+    correctQuestionIds(questions, input.answers),
+  );
   if (closed) {
     return {
       ...attempt,
       submittedAt: input.submittedAt,
       answers: [...input.answers],
       correctCount: graded.correctCount,
+      correctPoints: graded.correctPoints,
     };
   }
   return (

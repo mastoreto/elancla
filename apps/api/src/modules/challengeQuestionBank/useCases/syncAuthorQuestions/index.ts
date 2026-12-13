@@ -1,0 +1,1 @@
+export { syncAuthorQuestions } from "./syncAuthorQuestions";

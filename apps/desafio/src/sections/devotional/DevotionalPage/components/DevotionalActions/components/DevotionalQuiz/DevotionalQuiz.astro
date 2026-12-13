@@ -23,6 +23,8 @@ const scriptMessages = {
   quizLeftWarning: messages.quizLeftWarning,
   quizTimeUp: messages.quizTimeUp,
   quizPoints: messages.quizPoints,
+  quizLevel: messages.quizLevel,
+  quizQuestionWorth: messages.quizQuestionWorth,
   quizPenaltyNote: messages.quizPenaltyNote,
   quizLoadError: messages.quizLoadError,
   quizUnavailable: messages.quizUnavailable,
@@ -61,6 +63,8 @@ const devotionalQuiz = {
   result: cn('flex flex-col gap-4'),
   score: cn('text-lg font-bold'),
   detail: cn('font-semibold text-challenge-bark'),
+  level: cn('font-bold uppercase tracking-wide text-challenge-ember'),
+  worth: cn('text-sm font-semibold text-challenge-bark'),
   error: cn('font-semibold text-challenge-ember'),
 } satisfies Record<string, unknown>;
 ---
@@ -88,6 +92,7 @@ const devotionalQuiz = {
   </div>
 
   <div class={devotionalQuiz.open} data-quiz-open hidden>
+    <p class={devotionalQuiz.level} data-quiz-level data-testid="devotional-quiz-level"></p>
     <p class={devotionalQuiz.timer} data-quiz-timer data-testid="devotional-quiz-timer"></p>
     <p
       class={devotionalQuiz.leftWarning}
@@ -104,6 +109,7 @@ const devotionalQuiz = {
   </div>
 
   <div class={devotionalQuiz.result} data-quiz-result hidden>
+    <p class={devotionalQuiz.level} data-quiz-result-level data-testid="devotional-quiz-result-level"></p>
     <div class="contents" data-quiz-result-questions></div>
     <p class={devotionalQuiz.score} data-quiz-score data-testid="devotional-quiz-score"></p>
     <p class={devotionalQuiz.detail} data-quiz-points data-testid="devotional-quiz-points"></p>
@@ -115,6 +121,7 @@ const devotionalQuiz = {
   <template data-quiz-question-template>
     <fieldset class={devotionalQuiz.question} data-quiz-question>
       <legend class={devotionalQuiz.prompt} data-quiz-prompt></legend>
+      <p class={devotionalQuiz.worth} data-quiz-worth></p>
       <div class={devotionalQuiz.options} data-quiz-options></div>
       <p aria-live="polite" class={devotionalQuiz.feedback} data-quiz-feedback hidden></p>
       <p class={devotionalQuiz.explanation} data-quiz-explanation hidden></p>
