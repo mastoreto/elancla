@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.18](https://github.com/mastoreto/elancla/compare/v0.2.17...v0.2.18) (2026-12-13)
+
+### Features
+
+* **desafio-app:** softer quiz warning (0.4.0, versionCode 8) ([4dabe81](https://github.com/mastoreto/elancla/commit/4dabe810d49ed38122c399a5e988aa798775ea17))
+* **desafio:** suggest installing the app, hide Hotjar's feedback tab, softer quiz warning ([525e79e](https://github.com/mastoreto/elancla/commit/525e79ec654e574ad98a64452d4f521a109ceabe))
+
 ## [0.2.17](https://github.com/mastoreto/elancla/compare/v0.2.16...v0.2.17) (2026-12-13)
 
 ### Features
