@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.17](https://github.com/mastoreto/elancla/compare/v0.2.16...v0.2.17) (2026-12-13)
+
+### Features
+
+* **api:** assign adaptive quizzes from the approved question bank ([b7feb7a](https://github.com/mastoreto/elancla/commit/b7feb7af37bd81aee6c2e7bda0edfd9f403ab3f1))
+* **api:** build passage text from OSIS passages ([3070e42](https://github.com/mastoreto/elancla/commit/3070e426a5621a94633ac638b9392901f2b85895))
+* **api:** expose repetition, hardest questions, flagged attempts and penalties ([3d59e96](https://github.com/mastoreto/elancla/commit/3d59e96b512d2c8050edbb279aec0ad9ccb2d8a5))
+* **api:** generate and review the challenge question bank ([b04607e](https://github.com/mastoreto/elancla/commit/b04607e3c6ff47b95d1dd977ee4db4322be4e7c9))
+* **api:** grade challenge quizzes on the server with penalties for leaving ([9372e6b](https://github.com/mastoreto/elancla/commit/9372e6b21969ddf76380bb32c17af98e579caf60))
+* **api:** let the devotional import skip images ([ddf713b](https://github.com/mastoreto/elancla/commit/ddf713bf6a86712a0484f80a5608ce1a910a7a29))
+* **api:** record the tokens a question batch used in the audit ([692f34a](https://github.com/mastoreto/elancla/commit/692f34a896faf8c21dffb0218e1f227f09391f0e))
+* **api:** tell clients when the quiz of a day was answered ([de1d6db](https://github.com/mastoreto/elancla/commit/de1d6db113f85045a0d1255c9119540a316e048c))
+* **challenge:** add Google sign-in for participants on the API and the site ([28c5e9d](https://github.com/mastoreto/elancla/commit/28c5e9d4df6828a498001040a91ed6eede4b59b6))
+* **content:** read the Bible text from YouVersion and share the challenge logic ([dea32af](https://github.com/mastoreto/elancla/commit/dea32affdafdbeaeef2f54f329d0e3b1dc88f015))
+* **contracts:** add the question bank contracts and audit actions ([2200698](https://github.com/mastoreto/elancla/commit/2200698b83fc05e82df2be8cbebb465a9454f95f))
+* **contracts:** add toUsfm and passage reading-time utils ([c47c3b4](https://github.com/mastoreto/elancla/commit/c47c3b414dbabef2202360dccfff77215df6c972))
+* **contracts:** score quizzes in half points and add the quiz attempt contracts ([56116ee](https://github.com/mastoreto/elancla/commit/56116eec8bc4f6fab88fae2b4ecc7f1145445a1e))
+* **crm:** review and generate the challenge question bank ([57db565](https://github.com/mastoreto/elancla/commit/57db56565ff4463f796ae2a6c9dadda627ee688e))
+* **crm:** show ranking points with halves ([c1b55ac](https://github.com/mastoreto/elancla/commit/c1b55ac927c710fe450db6480d2c785da2288174))
+* **crm:** show repetition, missed questions, flagged attempts and penalties ([07dfe27](https://github.com/mastoreto/elancla/commit/07dfe27afd2df78d4aca9e76290cefc372e98268))
+* **db:** add the bible_verses reference table ([4a01a7c](https://github.com/mastoreto/elancla/commit/4a01a7ce24be2f3bbf17abf13115f3622efc3ce7))
+* **db:** add the challenge question bank and its batch tables ([614a3a2](https://github.com/mastoreto/elancla/commit/614a3a2d70ce49831de3afeda4815ca560522ad9))
+* **db:** add the challenge quiz attempts table ([f5b73b9](https://github.com/mastoreto/elancla/commit/f5b73b982c303c4ab9ed6e07761abcc2c987ef08))
+* **db:** store the level and the assigned questions on a quiz attempt ([7f8006a](https://github.com/mastoreto/elancla/commit/7f8006a4fb6cecd71962d9ad4bc19f30a3378865))
+* **desafio-app:** add Google sign-in, tab icons and ranking, plural and quiz text fixes ([5bd6c64](https://github.com/mastoreto/elancla/commit/5bd6c64ffa791ebc259dffa144a7df94b5b48fd9))
+* **desafio-app:** build the full Android app on Expo Router ([d0e3b32](https://github.com/mastoreto/elancla/commit/d0e3b32e0d2cdf11c5fa438641f951276ad78122))
+* **desafio-app:** grade the quiz on the server, block captures and count leaves ([53495eb](https://github.com/mastoreto/elancla/commit/53495eb6d8f597e29dc8aecf2eeb570187aef6da))
+* **desafio-app:** read the day's passage in the devotional and gate mark-as-read ([78e56ed](https://github.com/mastoreto/elancla/commit/78e56edf7e5e81e0725ecaae1b7847ea73c32b4b))
+* **desafio-app:** redesign the app and read the Bible inside it (0.3.0) ([82fad42](https://github.com/mastoreto/elancla/commit/82fad42251ac1fd060c4bf9fabe99e4872e3d65b))
+* **desafio:** grade the quiz on the server with a warning and leave detection ([6450f47](https://github.com/mastoreto/elancla/commit/6450f47dd263d58dfe83aeffcdc4880a5fbc4ec9))
+* **desafio:** in-page Bible passage reader with reading gate (D-66) ([5607fc8](https://github.com/mastoreto/elancla/commit/5607fc8b6828f144c724233ac5bb565fcc1e0f8a))
+* **desafio:** let the Android app use the BFF with a header token and content routes ([454111a](https://github.com/mastoreto/elancla/commit/454111a9868d7d6169547eefd95aa277bc2895d2))
+* **desafio:** rebuild the site on the new design with an in-site Bible ([12c54a9](https://github.com/mastoreto/elancla/commit/12c54a9b2b281a0c7d4db9367f3e159cc51b4409))
+* **desafio:** show the quiz level and what each question is worth ([c7e30fc](https://github.com/mastoreto/elancla/commit/c7e30fcfdac5e367c914ef7c75477efc1746c7fe))
+* **scripts:** import the RV1909 and load it in the e2e seed ([00bea10](https://github.com/mastoreto/elancla/commit/00bea109970b35abccd1293a1d2008321a4b4d1e))
+
+### Bug Fixes
+
+* **crm:** say 'Llegó 1 pregunta nueva' after refreshing the question batches ([2ec3e2b](https://github.com/mastoreto/elancla/commit/2ec3e2b0aaec98eed90d466005df1f40d1e570bc))
+* **desafio-app:** pluralize without Intl.PluralRules, which Hermes lacks ([4a3f050](https://github.com/mastoreto/elancla/commit/4a3f0505cc47a079f80d05d9c7e651ee9c67dea6))
+* **desafio:** export signInWithGoogle from the challengeApi barrel ([4ec20c0](https://github.com/mastoreto/elancla/commit/4ec20c0c7f29017559eee55adc965ace6c0bc0a4))
+
+### Refactors
+
+* **contracts:** share the quiz countdown format between the site and the app ([e152e30](https://github.com/mastoreto/elancla/commit/e152e300ce81c149318bf841da72a537aea4516e))
+
 ## [0.2.16](https://github.com/mastoreto/elancla/compare/v0.2.15...v0.2.16) (2026-12-11)
 
 ### Features
