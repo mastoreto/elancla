@@ -10,7 +10,7 @@
     "platforms": ["android"],
     "android": {
       "package": "uy.elancla.desafio",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
