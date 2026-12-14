@@ -3,7 +3,11 @@ import {
   createParticipantBody,
   deletePushSubscriptionBody,
   emailCodeAcceptedDto,
-  googleSignInBody,
+  googleExchangeBody,
+  googleExchangeDto,
+  googleFinishBody,
+  googleStartBody,
+  googleStartDto,
   leaveQuizBody,
   markDayReadBody,
   participantMeDto,
@@ -40,6 +44,8 @@ import {
   createParticipant,
   deleteParticipant,
   deletePushSubscription,
+  exchangeGoogleCode,
+  finishGoogleSignIn,
   getParticipantProgress,
   getPublicChallengeRanking,
   getPushPublicKey,
@@ -48,7 +54,7 @@ import {
   recordQuizLeave,
   requestEmailCode,
   savePushSubscription,
-  signInWithGoogle,
+  startGoogleSignIn,
   startQuizAttempt,
   submitQuizAttempt,
   toParticipantMe,
@@ -343,24 +349,54 @@ const verifyCodeRoute = createRoute({
   },
 });
 
-const googleRoute = createRoute({
+const googleResponses = {
+  400: problemResponse("The body is not valid"),
+  401: problemResponse(
+    "The sign-in is not valid, or the site key or participant token is missing (google_token_invalid)",
+  ),
+  429: problemResponse("Too many requests from that address"),
+  503: problemResponse("Google sign-in is not configured (google_unavailable)"),
+};
+
+const googleStartRoute = createRoute({
   method: "post",
-  path: `${BASE}/google`,
+  path: `${BASE}/google/start`,
   tags: TAGS,
   summary:
-    "Signs in with a Google ID token: attaches its verified email to this participant, or signs this device in as the owner of a known one (with a new token).",
+    "Begins the server-side Google sign-in: the Google page to open, for this participant.",
   middleware: participant(GOOGLE_LIMIT),
-  request: { params: churchParams, ...json(googleSignInBody) },
+  request: { params: churchParams, ...json(googleStartBody) },
+  responses: {
+    200: jsonResponse("The page to open", googleStartDto),
+    ...googleResponses,
+  },
+});
+
+const googleExchangeRoute = createRoute({
+  method: "post",
+  path: "/{churchSlug}/challenge/google/exchange",
+  tags: TAGS,
+  summary:
+    "Trades what Google sent to the site's callback for a short-lived proof of the email. Needs no participant token: the browser that returns from Google may not be the one that started.",
+  middleware: [...site, rateLimit(GOOGLE_LIMIT)],
+  request: { params: churchParams, ...json(googleExchangeBody) },
+  responses: {
+    200: jsonResponse("Where to return, and the proof", googleExchangeDto),
+    ...googleResponses,
+  },
+});
+
+const googleFinishRoute = createRoute({
+  method: "post",
+  path: `${BASE}/google/finish`,
+  tags: TAGS,
+  summary:
+    "Ends the Google sign-in: attaches the proven email to this participant, or signs this device in as the owner of a known one (with a new token).",
+  middleware: participant(GOOGLE_LIMIT),
+  request: { params: churchParams, ...json(googleFinishBody) },
   responses: {
     200: jsonResponse("Signed in", participantSessionDto),
-    400: problemResponse("The body is not valid"),
-    401: problemResponse(
-      "The token is not valid, or the site key or participant token is missing (google_token_invalid)",
-    ),
-    429: problemResponse("Too many requests from that address"),
-    503: problemResponse(
-      "Google sign-in is not configured (google_unavailable)",
-    ),
+    ...googleResponses,
   },
 });
 
@@ -521,9 +557,26 @@ export const challengeParticipantsPublicRoutes = createRouter()
     });
     return c.json(session, 200);
   })
-  .openapi(googleRoute, async (c) => {
+  .openapi(googleStartRoute, async (c) => {
+    const start = await startGoogleSignIn({
+      organizationId: orgOf(c),
+      participant: participantOf(c).participant,
+      body: c.req.valid("json"),
+      now: new Date(),
+    });
+    return c.json(start, 200);
+  })
+  .openapi(googleExchangeRoute, async (c) => {
+    const exchange = await exchangeGoogleCode({
+      organizationId: orgOf(c),
+      body: c.req.valid("json"),
+      now: new Date(),
+    });
+    return c.json(exchange, 200);
+  })
+  .openapi(googleFinishRoute, async (c) => {
     const { participant: caller, token } = participantOf(c);
-    const session = await signInWithGoogle({
+    const session = await finishGoogleSignIn({
       organizationId: orgOf(c),
       participant: caller,
       token,

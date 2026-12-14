@@ -1,6 +1,8 @@
 export { createParticipant } from "./createParticipant";
 export { deleteParticipant } from "./deleteParticipant";
 export { deletePushSubscription } from "./deletePushSubscription";
+export { exchangeGoogleCode } from "./exchangeGoogleCode";
+export { finishGoogleSignIn } from "./finishGoogleSignIn";
 export { getChallengeRanking } from "./getChallengeRanking";
 export { getChallengeStats } from "./getChallengeStats";
 export { getParticipantProgress } from "./getParticipantProgress";
@@ -29,7 +31,7 @@ export {
   sendChallengeReminders,
 } from "./sendChallengeReminders";
 export { settleVerifiedEmail } from "./settleVerifiedEmail";
-export { signInWithGoogle } from "./signInWithGoogle";
+export { startGoogleSignIn } from "./startGoogleSignIn";
 export { startQuizAttempt } from "./startQuizAttempt";
 export { submitQuizAttempt } from "./submitQuizAttempt";
 export { toParticipantMe } from "./toParticipantMe";
