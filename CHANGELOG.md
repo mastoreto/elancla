@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.20](https://github.com/mastoreto/elancla/compare/v0.2.19...v0.2.20) (2026-12-14)
+
+### Features
+
+* **api:** Google sign-in of the challenge runs on the server with the platform client ([bf309a0](https://github.com/mastoreto/elancla/commit/bf309a07805bc1c545f537af63d6cab6ce458f6d))
+* **desafio-app:** Google sign-in through the API in a browser tab, no Google SDK (0.6.0) ([9d2347a](https://github.com/mastoreto/elancla/commit/9d2347a346ed0715f9645188cc18a2e3f4b500b9))
+* **desafio:** Google sign-in through the API callback, no Google script on the site ([aaff5a5](https://github.com/mastoreto/elancla/commit/aaff5a555755dfdae04a9a5188de15605b32b7af))
+* **emails:** the challenge code email in the summer challenge look ([0611d47](https://github.com/mastoreto/elancla/commit/0611d47b0e07da0a4e5f53bc9024a36a281e17b1))
+
+### Bug Fixes
+
+* **desafio-app:** block only the photo and video permissions (0.5.2) ([4031808](https://github.com/mastoreto/elancla/commit/4031808d2c62feb0f84c4fbf7c03c826f8acfc27))
+* **desafio-app:** block permissions the app never uses (0.5.1) ([2f2efd1](https://github.com/mastoreto/elancla/commit/2f2efd1a0c1dc5981e0af78304bdef6a7975ac03))
+* **desafio-app:** say why Google sign-in failed and document its setup ([a473d8f](https://github.com/mastoreto/elancla/commit/a473d8f53c294e9456cf3f06889e17c9522a0b15))
+
 ## [0.2.19](https://github.com/mastoreto/elancla/compare/v0.2.18...v0.2.19) (2026-12-13)
 
 ### Features
