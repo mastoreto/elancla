@@ -30,7 +30,6 @@ import type {
 } from "../types";
 import { AccountPanel } from "./account-panel";
 import { BankAccountsCard } from "./bank-accounts-card";
-import { ChallengeSiteCard } from "./challenge-site-card";
 import { ChurchIdentityCard } from "./church-identity-card";
 import { CreateSiteKeyDialog } from "./create-site-key-dialog";
 import { CurrenciesCard } from "./currencies-card";
@@ -194,7 +193,6 @@ export function SettingsPageContent({
       {tab === "website" ? (
         <div className={settingsPageContentSettingsPage.panel}>
           <SiteKeysCard siteKeys={siteKeys} />
-          <ChallengeSiteCard site={sites?.find((site) => site.kind === "challenge") ?? null} />
         </div>
       ) : null}
 
