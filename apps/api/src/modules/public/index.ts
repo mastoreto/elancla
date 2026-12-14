@@ -1,4 +1,8 @@
-export { findChurchIdentity, findOrganizationLocales } from "./data";
+export {
+  findChallengeSiteUrl,
+  findChurchIdentity,
+  findOrganizationLocales,
+} from "./data";
 export { buildDevotionalEntries, type DevotionalEntry } from "./domain";
 export { requireChallengeSiteKey } from "./guards";
 export {

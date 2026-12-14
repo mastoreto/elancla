@@ -8,6 +8,11 @@ import type { ParticipantRoute } from 'src/utils/participantRoute';
  */
 
 export const PARTICIPANT_COOKIE = 'desafio_participant';
+/** The language of the page that started "Continue with Google", read back by its callback. */
+export const GOOGLE_LOCALE_COOKIE = 'desafio_google_locale';
+export const GOOGLE_ROUTES_PATH = '/api/challenge/google';
+// A trip to Google and back takes seconds; the sign-in itself expires in minutes.
+const GOOGLE_LOCALE_MAX_AGE_SECONDS = 10 * 60;
 // Browsers cap cookies at 400 days; the token is refreshed on every write anyway.
 const COOKIE_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 const UPSTREAM_TIMEOUT_MS = 5000;
@@ -19,7 +24,7 @@ const APP_CLIENT = 'android';
 const CLIENT_IP_HEADER = 'x-challenge-client-ip';
 const GOOGLE_TOKEN_INVALID_CODE = 'google_token_invalid';
 
-interface UpstreamConfig {
+export interface UpstreamConfig {
   baseUrl: string;
   apiKey: string;
 }
@@ -30,6 +35,8 @@ export interface ProxyInput {
   cookies: AstroCookies;
   clientAddress: string;
   locale: string;
+  /** Sent upstream instead of the request's own body (a call the site makes for the visitor). */
+  body?: string;
 }
 
 /** `{API_URL}/api/public/v1/{slug}/challenge` and the key, or `null` when the site has no key. */
@@ -96,7 +103,8 @@ interface UpstreamCall {
   body?: string | null;
 }
 
-function callUpstream(
+/** One call to the public API with the site key (and the participant's token, when given). */
+export function callUpstream(
   config: UpstreamConfig,
   call: UpstreamCall
 ): Promise<Response> {
@@ -135,9 +143,25 @@ function keepToken(
   cookies.set(PARTICIPANT_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: new URL(request.url).protocol === 'https:',
+    secure: isSecure(request),
     path: '/',
     maxAge: COOKIE_MAX_AGE_SECONDS,
+  });
+}
+
+function isSecure(request: Request): boolean {
+  return new URL(request.url).protocol === 'https:';
+}
+
+/** Only the web returns to a page; the app comes back through its own link. */
+function keepReturnLocale(input: ProxyInput): void {
+  if (isAppRequest(input.request)) return;
+  input.cookies.set(GOOGLE_LOCALE_COOKIE, input.locale, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecure(input.request),
+    path: GOOGLE_ROUTES_PATH,
+    maxAge: GOOGLE_LOCALE_MAX_AGE_SECONDS,
   });
 }
 
@@ -163,7 +187,7 @@ async function createParticipant(
 }
 
 /**
- * A bad Google ID token is also a 401, but the participant is fine: replacing it with a new
+ * A refused Google sign-in is also a 401, but the participant is fine: replacing it with a new
  * anonymous one would lose the visitor's progress.
  */
 async function isRejectedGoogleToken(response: Response): Promise<boolean> {
@@ -255,6 +279,7 @@ async function forward(
     );
   if (response.ok && route.clearsToken)
     cookies.delete(PARTICIPANT_COOKIE, { path: '/' });
+  if (response.ok && route.keepsReturnLocale) keepReturnLocale(input);
   return withHandout(await passThrough(response), handout);
 }
 
@@ -266,7 +291,7 @@ export async function proxyParticipantRequest(
   const config = readUpstreamConfig(env);
   if (!config) return json(503, { code: 'challenge_unavailable' });
   if (isCrossOrigin(input.request)) return json(403, { code: 'cross_origin' });
-  const body = await readBody(input.request);
+  const body = input.body ?? (await readBody(input.request));
   if (body === 'too-large') return json(413, { code: 'too_large' });
   try {
     return await forward(config, input, body);

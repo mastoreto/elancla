@@ -150,7 +150,8 @@
     "teaserStart": "Mark each reading and follow your progress.",
     "teaserProgress": "You're at {read} of {total} days · streak: {streak}.",
     "seeProgress": "See my progress",
-    "remindersOff": "Turn off reminder"
+    "remindersOff": "Turn off reminder",
+    "googleUnavailable": "Google sign-in is not available right now. Sign in with the emailed code."
   },
   "cancel": "Cancel",
   "nav": {

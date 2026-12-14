@@ -125,42 +125,15 @@ Decisiones de origen: D-07, D-08, D-10, D-11, D-16, D-21, D-24, D-25.
 6. **Contenido para la app**: `GET /api/challenge/content?locale=` (edición activa y días) y
    `GET /api/challenge/devotionals/{slug}?locale=` (un día) están en la tabla cerrada como solo `GET`, sin participante,
    con el mismo DTO público que usa Astro.
-7. **Ingreso con Google**: `POST /api/challenge/google` reenvía el ID token de Google a
-   `POST /participants/google`, que hace lo mismo que verificar un código de email (vincular, reusar o fusionar) con el
-   email que prueba el token. La API lo valida con `jose` contra el JWKS de Google (`iss` de Google, `aud` en
-   `GOOGLE_OAUTH_CLIENT_IDS`, `exp`, `email_verified === true`); sin client IDs configurados responde 503
-   `google_unavailable`, y un token inválido 401 `google_token_invalid`. El BFF no trata ese 401 como "participante
-   borrado" (no crea uno nuevo): el visitante conserva su avance. El client ID de OAuth es público y puede ir al
-   navegador y a la app; no hay secreto de Google en ninguno de los dos. El sitio carga `accounts.google.com/gsi/client`
-   solo en "Mi desafío" y su CSP lo permite (`script-src`, `style-src`, `frame-src`, `connect-src`); el
-   `Cross-Origin-Opener-Policy` del sitio es `same-origin-allow-popups` porque el botón de Google abre una ventana.
-
-**Subida de archivos** (D-06):
-
-1. El CRM pide `POST /api/media/uploads` (autenticado y con el permiso del **propósito**, p. ej.
-   `content:create` o `vouchers:create`) con tipo y tamaño declarados. Fuera de lo que permite el
-   propósito → 400.
-2. La API genera la clave del objeto (`<organizationId>/<fileId>`; el cliente nunca elige la ruta) y
-   una URL prefirmada de PUT que vence en 5 min. **Toda subida va al bucket privado (cuarentena)**: un
-   PUT directo al público serviría HTML o SVG arbitrario desde nuestro dominio antes de `finalize`.
-   La URL firma `content-type` y `content-length`: el storage rechaza otro tipo o tamaño.
-3. El navegador sube directo al storage (CORS limitado al origen del CRM).
-4. `POST /api/media/uploads/:id/finalize` (solo quien subió; si no, 404; doble `finalize`, 409): la API
-   verifica el objeto con `head` (tamaño = declarado ≤ máximo), lo lee, comprueba el **tipo real por
-   magic bytes** (`detectContentType`, tabla de firmas solo de la allowlist: sin dependencia) y calcula
-   SHA-256. Si algo falla borra objeto y fila, audita `media.rejected` y responde 422. Si pasa, las
-   imágenes públicas generan variantes `webp`/`avif` en el bucket público; el original **queda
-   privado** (permite regenerar y no publica el EXIF).
-5. Variantes con `sharp`: `limitInputPixels: 40_000_000` (bombas de descompresión), sin metadatos
-   (EXIF/GPS fuera) y con la orientación ya aplicada. Claves con el `fileId` (UUIDv7, nunca se reutiliza)
-   y contenido inmutable: caché largo en el CDN sin hash en la clave.
-6. Descargas privadas (`GET /api/media/:id/download`): URL firmada de **60 s** con
-   `response-content-disposition=attachment`, emitida solo después de autorizar y de escribir la
-   auditoría de forma **estricta** (si el insert de auditoría falla, no hay URL). Alcance `all` ve
-   todo; `own` y `ministry` solo lo que subió el usuario (hasta que 2.3 enlace archivos a su orden).
-7. Limpieza: un cron diario (`GET /api/internal/media/purge` con `Authorization: Bearer CRON_SECRET`,
-   comparación en tiempo constante, sin sesión) borra las subidas pendientes de más de 1 h
-   (auditadas como `media.purged`, actor `cron`). También se corre a mano con `media:purge`.
+7. **Ingreso con Google (D-68)**: flujo de código de autorización **en el servidor**, con el cliente OAuth de
+   la plataforma. `POST /api/challenge/google/start` devuelve la página de Google con un `state` firmado
+   (HS256, clave derivada de `BETTER_AUTH_SECRET`, 10 min) que dice qué participante empezó y adónde volver.
+   Google vuelve a `/api/challenge/google/callback` del sitio, que canjea el código en la API
+   (`POST challenge/google/exchange`, solo con la site key) por una **prueba** firmada del email (5 min).
+   `POST /api/challenge/google/finish` la asienta como un código de email verificado, solo para el
+   participante que empezó. La app manda además el secreto cuyo hash dio al empezar (PKCE S256), así otra app
+   que capture el enlace `desafio://` no puede usarlo. El secreto de Google no sale de la API, y ni el sitio
+   ni la app cargan código o client IDs de Google. No se guarda nada: `state` y prueba son autocontenidos.
 
 ## 4. Cabeceras
 

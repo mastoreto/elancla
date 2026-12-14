@@ -11,7 +11,7 @@ export {
   markDayRead,
   requestEmailCode,
   savePushSubscription,
-  signInWithGoogle,
+  startGoogleSignIn,
   startQuiz,
   submitQuiz,
   updateDisplayName,

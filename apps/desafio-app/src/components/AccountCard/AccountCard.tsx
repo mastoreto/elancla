@@ -1,10 +1,9 @@
 import { type PropsWithChildren, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ChallengeApiError, challengeApi } from '../../api';
-import { googleWebClientId } from '../../config';
 import { useParticipant } from '../../context';
 import type { AppMessages, Locale } from '../../i18n';
-import { requestGoogleIdToken } from '../../lib';
+import { signInWithGoogle } from '../../lib';
 import { challengeColors, font } from '../../theme';
 import { interpolate } from '../../utils/interpolate';
 import { GoogleMark } from '../GoogleMark';
@@ -19,6 +18,7 @@ interface AccountCardProps extends PropsWithChildren {
 type Step = 'choose' | 'form' | 'code';
 
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
 
 const AVATAR = 52;
 
@@ -67,7 +67,7 @@ export function AccountCard({
 }: AccountCardProps): React.JSX.Element {
   const { participant: text } = messages;
   const { me, refresh } = useParticipant();
-  const [step, setStep] = useState<Step>(googleWebClientId ? 'choose' : 'form');
+  const [step, setStep] = useState<Step>('choose');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -79,6 +79,16 @@ export function AccountCard({
       cause.status === TOO_MANY_REQUESTS
       ? text.tooManyAttempts
       : fallback;
+  }
+
+  /** A server without Google says so; anything else is the generic Google message. */
+  function googleMessageFor(cause: unknown): string {
+    if (
+      cause instanceof ChallengeApiError &&
+      cause.status === SERVICE_UNAVAILABLE
+    )
+      return text.googleUnavailable;
+    return messageFor(cause, text.googleError);
   }
 
   async function sendCode(): Promise<void> {
@@ -98,13 +108,11 @@ export function AccountCard({
     setBusy(true);
     setError(null);
     try {
-      const idToken = await requestGoogleIdToken();
-      if (!idToken) return;
-      await challengeApi.signInWithGoogle(idToken, locale);
+      if (!(await signInWithGoogle(locale))) return;
       // The token may now be another account's: load progress and profile again.
       await refresh();
     } catch (cause) {
-      setError(messageFor(cause, text.googleError));
+      setError(googleMessageFor(cause));
     } finally {
       setBusy(false);
     }

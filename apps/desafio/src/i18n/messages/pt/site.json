@@ -74,6 +74,8 @@
     "genericError": "Algo deu errado. Tente de novo em alguns minutos.",
     "orUseEmail": "ou com seu e-mail",
     "googleError": "Não foi possível entrar com o Google. Tente de novo.",
+    "continueWithGoogle": "Continuar com o Google",
+    "googleUnavailable": "Entrar com o Google não está disponível agora. Use seu e-mail.",
     "remindersTitle": "Lembrete diário",
     "reminderHour": "Horário",
     "remindersActive": "Lembrete ativo às {hour}.",
