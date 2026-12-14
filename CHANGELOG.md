@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.21](https://github.com/mastoreto/elancla/compare/v0.2.20...v0.2.21) (2026-12-14)
+
+### Features
+
+* **crm:** the challenge address in its own settings page, with the Google redirect URI ([c8b019f](https://github.com/mastoreto/elancla/commit/c8b019fe95d065770f06f2f226f4c29b857aa53f))
+
 ## [0.2.20](https://github.com/mastoreto/elancla/compare/v0.2.19...v0.2.20) (2026-12-14)
 
 ### Features
