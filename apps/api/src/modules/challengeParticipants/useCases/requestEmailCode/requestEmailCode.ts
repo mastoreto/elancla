@@ -3,7 +3,7 @@ import { db } from "@ancla/db";
 import { renderChallengeCodeEmail } from "@ancla/emails";
 import { withTransaction } from "../../../../core/db";
 import { getMailer, type Mailer } from "../../../../core/mail";
-import { findChurchIdentity } from "../../../public";
+import { findChallengeSiteUrl, findChurchIdentity } from "../../../public";
 import {
   countActiveEmailCodes,
   createEmailCodeRow,
@@ -68,14 +68,16 @@ async function sendCode(input: {
   mailer?: Mailer;
   code: string;
 }): Promise<void> {
-  const [church, { edition }] = await Promise.all([
+  const [church, { edition }, siteUrl] = await Promise.all([
     findChurchIdentity(input.organizationId),
     loadEditionDays(input.organizationId, input.now),
+    findChallengeSiteUrl(input.organizationId),
   ]);
   const email = await renderChallengeCodeEmail({
     locale: input.participant.locale,
     churchName: church?.name ?? "",
     challengeName: edition?.badgeName ?? edition?.title ?? "",
+    siteUrl: siteUrl ?? "",
     recipientEmail: input.body.email,
     code: input.code,
     expiresInMinutes: EMAIL_CODE_TTL_MINUTES,

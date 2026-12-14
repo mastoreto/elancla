@@ -12,6 +12,8 @@ export interface ChallengeEmailCopy {
     expiry: (minutes: number) => string;
     ignore: string;
     reason: string;
+    /** The alt text of the wordmark image. */
+    wordmark: string;
   };
 }
 
@@ -27,6 +29,7 @@ const COPY: Record<ChallengeEmailLocale, ChallengeEmailCopy> = {
       ignore:
         "Si no lo pediste, ignorá este correo: nadie puede entrar sin el código.",
       reason: "Te escribimos porque alguien pidió un código para",
+      wordmark: "desafío de verano",
     },
   },
   en: {
@@ -41,6 +44,7 @@ const COPY: Record<ChallengeEmailLocale, ChallengeEmailCopy> = {
       ignore:
         "If you did not ask for it, ignore this email: nobody can get in without the code.",
       reason: "We are writing because someone asked for a code for",
+      wordmark: "summer challenge",
     },
   },
   pt: {
@@ -54,6 +58,7 @@ const COPY: Record<ChallengeEmailLocale, ChallengeEmailCopy> = {
       ignore:
         "Se você não pediu, ignore este e-mail: ninguém entra sem o código.",
       reason: "Escrevemos porque alguém pediu um código para",
+      wordmark: "desafio de verão",
     },
   },
 };
