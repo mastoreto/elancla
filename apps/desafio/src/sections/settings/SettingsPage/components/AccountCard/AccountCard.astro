@@ -3,6 +3,7 @@ import { PARTICIPANT_DISPLAY_NAME_MAX_LENGTH } from '@ancla/contracts/challenges
 import { cn } from '@ancla/utils';
 import { getMessages, type Locale } from 'src/i18n';
 import { formStyles } from '../../styles';
+import GoogleButton from './components/GoogleButton';
 
 interface Props {
   locale: Locale;
@@ -19,10 +20,9 @@ const scriptMessages = {
   tooManyAttempts: messages.tooManyAttempts,
   genericError: messages.genericError,
   googleError: messages.googleError,
+  googleUnavailable: messages.googleUnavailable,
   nameSaved: settings.nameSaved,
 };
-// Public by design (an OAuth client ID is not a secret); without it the button is simply absent.
-const googleClientId = import.meta.env.PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 
 const accountCard = {
   container: cn('flex flex-col gap-3.5'),
@@ -42,7 +42,6 @@ const accountCard = {
 <div
   class={accountCard.container}
   data-account-card
-  data-google-client-id={googleClientId}
   data-locale={locale}
   data-messages={JSON.stringify(scriptMessages)}
 >
@@ -69,8 +68,8 @@ const accountCard = {
       <p class={formStyles.note}>{messages.accountText}</p>
     </div>
     <form class={formStyles.form} data-email-step>
-      <div class={accountCard.google} data-google-block hidden>
-        <div data-google-slot></div>
+      <div class={accountCard.google} data-google-block>
+        <GoogleButton label={messages.continueWithGoogle} />
         <p class={formStyles.note}>{messages.orUseEmail}</p>
       </div>
       <label class={formStyles.field}>

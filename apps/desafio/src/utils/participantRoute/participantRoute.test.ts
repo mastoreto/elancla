@@ -17,14 +17,26 @@ describe('matchParticipantRoute', () => {
     expect(matchParticipantRoute('DELETE', 'me')?.clearsToken).toBe(true);
   });
 
-  test('forwards Google sign-in as a session-issuing write', () => {
-    expect(matchParticipantRoute('POST', 'google')).toEqual({
+  test('forwards the two ends of the server-side Google sign-in', () => {
+    expect(matchParticipantRoute('POST', 'google/start')).toEqual({
       method: 'POST',
-      upstreamPath: '/participants/google',
+      upstreamPath: '/participants/google/start',
+      access: 'create',
+      keepsReturnLocale: true,
+    });
+    expect(matchParticipantRoute('POST', 'google/finish')).toEqual({
+      method: 'POST',
+      upstreamPath: '/participants/google/finish',
       access: 'create',
       issuesToken: true,
     });
-    expect(matchParticipantRoute('GET', 'google')).toBeNull();
+  });
+
+  test('keeps the ID token route, the exchange and the callback out of the table', () => {
+    expect(matchParticipantRoute('POST', 'google')).toBeNull();
+    expect(matchParticipantRoute('POST', 'google/exchange')).toBeNull();
+    expect(matchParticipantRoute('GET', 'google/callback')).toBeNull();
+    expect(matchParticipantRoute('GET', 'google/start')).toBeNull();
   });
 
   test('forwards the ranking, with the week in the path', () => {

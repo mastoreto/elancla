@@ -74,6 +74,8 @@
     "genericError": "Algo salió mal. Probá de nuevo en unos minutos.",
     "orUseEmail": "o con tu correo",
     "googleError": "No pudimos ingresar con Google. Probá de nuevo.",
+    "continueWithGoogle": "Continuar con Google",
+    "googleUnavailable": "Ingresar con Google no está disponible por ahora. Usá tu correo.",
     "remindersTitle": "Recordatorio diario",
     "reminderHour": "Hora",
     "remindersActive": "Recordatorio activo a las {hour}.",

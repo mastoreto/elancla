@@ -1,78 +1,75 @@
+import { startGoogleSignIn } from 'src/scripts/challengeApi';
+
 /*
- * "Continue with Google" for the web: Google Identity Services draws its official button and hands
- * back a signed ID token (`credential`). The script is loaded only on the page that shows the
- * button, and only when a client ID is configured.
+ * "Continue with Google" for the web, with no Google code in the page: the button asks the site for
+ * the Google page, the browser goes there, and Google sends it back to the site's callback, which
+ * returns here with `?google=ok` or `?google=error`.
  */
 
-const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
-const BUTTON_WIDTH_PX = 280;
+const RESULT_PARAM = 'google';
+const SERVICE_UNAVAILABLE = 503;
 
-interface GoogleAccountsId {
-  initialize(config: {
-    client_id: string;
-    callback: (response: { credential: string }) => void;
-  }): void;
-  renderButton(
-    parent: HTMLElement,
-    options: Record<string, string | number>
-  ): void;
+interface GoogleSignInMessages {
+  googleError: string;
+  googleUnavailable: string;
 }
 
-declare global {
-  interface Window {
-    google?: { accounts: { id: GoogleAccountsId } };
-  }
-}
-
-let loading: Promise<GoogleAccountsId> | null = null;
-
-function loadIdentityServices(): Promise<GoogleAccountsId> {
-  loading ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = GIS_SCRIPT_URL;
-    script.async = true;
-    script.onload = () => {
-      const id = window.google?.accounts.id;
-      if (id) resolve(id);
-      else reject(new Error('Google Identity Services did not load'));
-    };
-    script.onerror = () => {
-      loading = null;
-      reject(new Error('Google Identity Services is blocked'));
-    };
-    document.head.append(script);
-  });
-  return loading;
-}
-
-interface GoogleButtonOptions {
-  clientId: string;
+interface GoogleSignInOptions {
+  root: HTMLElement;
   locale: string;
-  slot: HTMLElement;
-  onCredential: (idToken: string) => void;
+  messages: GoogleSignInMessages;
+  showError: (text: string | null) => void;
+  /** The text for a failed call (it knows the shared cases, like too many attempts). */
+  describeFailure: (cause: unknown, fallback: string) => string;
+  /** The page came back signed in: the other cards must reload the participant. */
+  onSignedIn: () => void;
 }
 
-/** Draws the button in `slot`; resolves `false` when Google cannot be reached (the slot stays hidden). */
-export async function renderGoogleButton(
-  options: GoogleButtonOptions
-): Promise<boolean> {
-  try {
-    const id = await loadIdentityServices();
-    id.initialize({
-      client_id: options.clientId,
-      callback: ({ credential }) => options.onCredential(credential),
-    });
-    id.renderButton(options.slot, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      text: 'continue_with',
-      shape: 'pill',
-      locale: options.locale,
-      width: BUTTON_WIDTH_PX,
-    });
-    return true;
-  } catch {
-    return false;
-  }
+const statusOf = (cause: unknown): number | null =>
+  typeof cause === 'object' && cause !== null && 'status' in cause
+    ? Number(cause.status)
+    : null;
+
+/** Reads how the trip to Google went and takes it out of the address, so a reload is clean. */
+function takeResult(): string | null {
+  const url = new URL(window.location.href);
+  const result = url.searchParams.get(RESULT_PARAM);
+  if (result === null) return null;
+  url.searchParams.delete(RESULT_PARAM);
+  history.replaceState(history.state, '', url);
+  return result;
+}
+
+/** Wires the button and shows the result of a sign-in that just came back. */
+export function initGoogleSignIn(options: GoogleSignInOptions): void {
+  const { root, locale, messages, showError } = options;
+  const block = root.querySelector<HTMLElement>('[data-google-block]');
+  const button = root.querySelector<HTMLButtonElement>('[data-google-button]');
+
+  button?.addEventListener('click', async () => {
+    showError(null);
+    button.disabled = true;
+    try {
+      window.location.assign(await startGoogleSignIn(locale));
+    } catch (cause) {
+      button.disabled = false;
+      // Google sign-in is off on the server: only the email is left to offer.
+      const isOff = statusOf(cause) === SERVICE_UNAVAILABLE;
+      if (isOff && block) block.hidden = true;
+      showError(
+        isOff
+          ? messages.googleUnavailable
+          : options.describeFailure(cause, messages.googleError)
+      );
+    }
+  });
+
+  // A page restored from the back/forward cache after leaving for Google keeps the button usable.
+  window.addEventListener('pageshow', () => {
+    if (button) button.disabled = false;
+  });
+
+  const result = takeResult();
+  if (result === 'ok') options.onSignedIn();
+  else if (result !== null) showError(messages.googleError);
 }
