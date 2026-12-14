@@ -33,6 +33,7 @@ describe("sidebar navigation", () => {
       "Ediciones",
       "Contenido del día",
       "Participantes",
+      "Ajustes",
     ]);
     expect(group.items.filter((item) => item.exact).map((item) => item.title)).toEqual(["Resumen"]);
   });
