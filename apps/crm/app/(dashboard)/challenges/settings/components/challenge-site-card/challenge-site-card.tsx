@@ -13,10 +13,13 @@ import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
 
-const challengeSiteCardSettingsPage = {
+const challengeSiteCardChallengeSettingsPage = {
   card: cn("flex flex-col gap-3 p-5"),
   title: cn("font-display text-lg font-medium"),
   description: cn("text-[13.5px] leading-normal text-[var(--tinta-suave)]"),
+  callback: cn("flex flex-col gap-1.5 rounded-xl bg-[var(--bruma)] p-3"),
+  callbackLabel: cn("text-[12.5px] font-medium text-[var(--tinta-suave)]"),
+  callbackUrl: cn("break-all font-mono text-[13px] text-[var(--tinta)]"),
   icon: cn("size-[18px] shrink-0 text-[var(--tinta-apagada)]"),
   footer: cn("flex justify-end"),
 };
@@ -26,7 +29,13 @@ interface ChallengeSiteCardProps {
   site: SiteDto | null;
 }
 
-/** The public URL of the summer challenge site: the main web links to it while an edition is active. */
+/** Where Google sends the browser back after "Continue with Google" (D-68). */
+const GOOGLE_CALLBACK_PATH = "/api/challenge/google/callback";
+
+/**
+ * The public URL of the summer challenge site. The main web links to it while an edition is active,
+ * and Google sign-in returns to it: without it "Continue with Google" is off.
+ */
 export function ChallengeSiteCard({ site }: ChallengeSiteCardProps) {
   const router = useRouter();
   const access = useAccess();
@@ -55,16 +64,17 @@ export function ChallengeSiteCard({ site }: ChallengeSiteCardProps) {
   }
 
   return (
-    <BoardCard className={challengeSiteCardSettingsPage.card}>
-      <h2 className={challengeSiteCardSettingsPage.title}>Sitio del Desafío de verano</h2>
-      <p className={challengeSiteCardSettingsPage.description}>
+    <BoardCard className={challengeSiteCardChallengeSettingsPage.card}>
+      <h2 className={challengeSiteCardChallengeSettingsPage.title}>Sitio del Desafío de verano</h2>
+      <p className={challengeSiteCardChallengeSettingsPage.description}>
         La dirección pública del desafío. El sitio principal enlaza a ella mientras haya una edición
-        activa.
+        activa, y el ingreso con Google vuelve a ella: sin dirección, "Continuar con Google" no
+        funciona.
       </p>
       <BoardInput
         disabled={!canEdit}
         error={error}
-        icon={<Globe aria-hidden="true" className={challengeSiteCardSettingsPage.icon} />}
+        icon={<Globe aria-hidden="true" className={challengeSiteCardChallengeSettingsPage.icon} />}
         id="challenge-site-url"
         inputMode="url"
         label="Dirección"
@@ -72,8 +82,21 @@ export function ChallengeSiteCard({ site }: ChallengeSiteCardProps) {
         placeholder="https://desafio.elancla.uy"
         value={url}
       />
+      {site.url ? (
+        <div className={challengeSiteCardChallengeSettingsPage.callback}>
+          <span className={challengeSiteCardChallengeSettingsPage.callbackLabel}>
+            URI de redireccionamiento para el cliente OAuth de Google
+          </span>
+          <code
+            className={challengeSiteCardChallengeSettingsPage.callbackUrl}
+            data-testid="challenge-google-callback"
+          >
+            {`${site.url.replace(/\/+$/, "")}${GOOGLE_CALLBACK_PATH}`}
+          </code>
+        </div>
+      ) : null}
       {canEdit ? (
-        <div className={challengeSiteCardSettingsPage.footer}>
+        <div className={challengeSiteCardChallengeSettingsPage.footer}>
           <BoardButton disabled={isSaving} onClick={() => void save()} variant="primary">
             {isSaving ? "Guardando..." : "Guardar dirección"}
           </BoardButton>

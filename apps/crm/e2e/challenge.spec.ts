@@ -159,10 +159,14 @@ test("the challenge site shows the published devotional, then the paused edition
   await expect(page.getByText(AUTHOR_NAME).first()).toBeVisible();
 
   await login(page, E2E_USERS.admin);
-  await page.goto("/el-ancla/settings?tab=website");
+  await page.goto("/el-ancla/challenges/settings");
   await page.locator("#challenge-site-url").fill(DESAFIO_URL);
   await page.getByRole("button", { name: "Guardar dirección" }).click();
   await expect(page.getByText("Dirección del desafío guardada")).toBeVisible();
+  // The address also tells where Google sign-in returns (D-68).
+  await expect(page.getByTestId("challenge-google-callback")).toHaveText(
+    `${DESAFIO_URL}/api/challenge/google/callback`,
+  );
   // The main site links to the challenge while the edition is active.
   await expect(async () => {
     await page.goto(WEB_URL);
