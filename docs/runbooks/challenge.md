@@ -25,14 +25,25 @@ CI revisa que nada de esto llegue a los assets del sitio ni al bundle de la app
 En Google Cloud Console (pantalla de consentimiento OAuth ya configurada):
 
 1. Cliente OAuth **web**, con los orígenes `https://desafio.elancla.uy` y `http://localhost:4322`.
-2. Cliente OAuth **Android**, con el paquete `uy.elancla.desafio` y las huellas SHA-1 de debug, de la clave
-   de subida y de la clave de firma de Play (la ve Play Console → Integridad de la app).
+2. Un cliente OAuth **Android** por cada huella SHA-1, todos con el paquete `uy.elancla.desafio` y **en el
+   mismo proyecto que el cliente web**: debug, clave de subida y las **tres** de la firma de Play (la
+   clásica y las dos de la firma híbrida; Android 17+ presenta la poscuántica). La lista está en
+   `apps/desafio-app/README.md`. Play Console solo muestra la clásica.
 3. Cargar `GOOGLE_OAUTH_CLIENT_IDS` (el web, y el de Android si se usa su `aud`) en el proyecto `crm`,
    `PUBLIC_GOOGLE_WEB_CLIENT_ID` en `desafio` y `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` al compilar la app;
    redeployar ambos proyectos.
 
 Los client IDs no son secretos. Si un cliente se borra o se rota, el ingreso con Google falla con 401
 `google_token_invalid` hasta actualizar las variables.
+
+Diagnóstico rápido:
+
+| Síntoma | Causa |
+|---|---|
+| La app muestra "Google todavía no reconoce esta versión de la app (Código 10)" | Falta el cliente Android de esa huella, o está en otro proyecto que el cliente web |
+| `POST /api/challenge/google` responde 503 `google_unavailable` | Falta `GOOGLE_OAUTH_CLIENT_IDS` en el proyecto `crm` (o no se redeployó) |
+| Responde 401 `google_token_invalid` con un token real | El cliente web compilado en la app no está en `GOOGLE_OAUTH_CLIENT_IDS` |
+| Falla solo para algunas cuentas | La pantalla de consentimiento está en "Prueba" y la cuenta no es usuario de prueba |
 
 ## Rotar la site key del Desafío
 

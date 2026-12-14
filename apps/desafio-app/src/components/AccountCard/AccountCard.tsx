@@ -4,7 +4,7 @@ import { ChallengeApiError, challengeApi } from '../../api';
 import { googleWebClientId } from '../../config';
 import { useParticipant } from '../../context';
 import type { AppMessages, Locale } from '../../i18n';
-import { requestGoogleIdToken } from '../../lib';
+import { GoogleSignInError, requestGoogleIdToken } from '../../lib';
 import { challengeColors, font } from '../../theme';
 import { interpolate } from '../../utils/interpolate';
 import { GoogleMark } from '../GoogleMark';
@@ -19,6 +19,7 @@ interface AccountCardProps extends PropsWithChildren {
 type Step = 'choose' | 'form' | 'code';
 
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
 
 const AVATAR = 52;
 
@@ -81,6 +82,23 @@ export function AccountCard({
       : fallback;
   }
 
+  /** Says what failed: Google refusing the build, the network, the server, or an unknown code. */
+  function googleMessageFor(cause: unknown): string {
+    if (cause instanceof GoogleSignInError) {
+      const code = cause.code ?? '—';
+      if (cause.failure === 'config')
+        return interpolate(text.googleConfigError, { code });
+      if (cause.failure === 'network') return text.googleNetworkError;
+      return interpolate(text.googleErrorCode, { code });
+    }
+    if (
+      cause instanceof ChallengeApiError &&
+      cause.status === SERVICE_UNAVAILABLE
+    )
+      return text.googleUnavailable;
+    return messageFor(cause, text.googleError);
+  }
+
   async function sendCode(): Promise<void> {
     setBusy(true);
     setError(null);
@@ -104,7 +122,7 @@ export function AccountCard({
       // The token may now be another account's: load progress and profile again.
       await refresh();
     } catch (cause) {
-      setError(messageFor(cause, text.googleError));
+      setError(googleMessageFor(cause));
     } finally {
       setBusy(false);
     }

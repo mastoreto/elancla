@@ -150,7 +150,11 @@
     "teaserStart": "Marcá cada lectura y seguí tu avance.",
     "teaserProgress": "Llevás {read} de {total} días · racha de {streak}.",
     "seeProgress": "Ver mi avance",
-    "remindersOff": "Desactivar recordatorio"
+    "remindersOff": "Desactivar recordatorio",
+    "googleConfigError": "Google todavía no reconoce esta versión de la app. Mientras lo arreglamos, entrá con el código por correo. (Código {code})",
+    "googleNetworkError": "No pudimos conectar con Google. Revisá tu conexión y probá de nuevo.",
+    "googleUnavailable": "El ingreso con Google no está disponible ahora. Entrá con el código por correo.",
+    "googleErrorCode": "No pudimos ingresar con Google. Probá de nuevo o usá el código por correo. (Código {code})"
   },
   "cancel": "Cancelar",
   "nav": {
