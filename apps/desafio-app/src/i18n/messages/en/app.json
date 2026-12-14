@@ -151,10 +151,7 @@
     "teaserProgress": "You're at {read} of {total} days · streak: {streak}.",
     "seeProgress": "See my progress",
     "remindersOff": "Turn off reminder",
-    "googleConfigError": "Google does not recognize this version of the app yet. While we fix it, sign in with the emailed code. (Code {code})",
-    "googleNetworkError": "We could not reach Google. Check your connection and try again.",
-    "googleUnavailable": "Google sign-in is not available right now. Sign in with the emailed code.",
-    "googleErrorCode": "We could not sign you in with Google. Try again or use the emailed code. (Code {code})"
+    "googleUnavailable": "Google sign-in is not available right now. Sign in with the emailed code."
   },
   "cancel": "Cancel",
   "nav": {

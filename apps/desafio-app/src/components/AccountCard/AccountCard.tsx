@@ -1,10 +1,9 @@
 import { type PropsWithChildren, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ChallengeApiError, challengeApi } from '../../api';
-import { googleWebClientId } from '../../config';
 import { useParticipant } from '../../context';
 import type { AppMessages, Locale } from '../../i18n';
-import { GoogleSignInError, requestGoogleIdToken } from '../../lib';
+import { signInWithGoogle } from '../../lib';
 import { challengeColors, font } from '../../theme';
 import { interpolate } from '../../utils/interpolate';
 import { GoogleMark } from '../GoogleMark';
@@ -68,7 +67,7 @@ export function AccountCard({
 }: AccountCardProps): React.JSX.Element {
   const { participant: text } = messages;
   const { me, refresh } = useParticipant();
-  const [step, setStep] = useState<Step>(googleWebClientId ? 'choose' : 'form');
+  const [step, setStep] = useState<Step>('choose');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
@@ -82,15 +81,8 @@ export function AccountCard({
       : fallback;
   }
 
-  /** Says what failed: Google refusing the build, the network, the server, or an unknown code. */
+  /** A server without Google says so; anything else is the generic Google message. */
   function googleMessageFor(cause: unknown): string {
-    if (cause instanceof GoogleSignInError) {
-      const code = cause.code ?? '—';
-      if (cause.failure === 'config')
-        return interpolate(text.googleConfigError, { code });
-      if (cause.failure === 'network') return text.googleNetworkError;
-      return interpolate(text.googleErrorCode, { code });
-    }
     if (
       cause instanceof ChallengeApiError &&
       cause.status === SERVICE_UNAVAILABLE
@@ -116,9 +108,7 @@ export function AccountCard({
     setBusy(true);
     setError(null);
     try {
-      const idToken = await requestGoogleIdToken();
-      if (!idToken) return;
-      await challengeApi.signInWithGoogle(idToken, locale);
+      if (!(await signInWithGoogle(locale))) return;
       // The token may now be another account's: load progress and profile again.
       await refresh();
     } catch (cause) {

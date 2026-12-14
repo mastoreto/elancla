@@ -151,10 +151,7 @@
     "teaserProgress": "Você está em {read} de {total} dias · sequência de {streak}.",
     "seeProgress": "Ver meu progresso",
     "remindersOff": "Desativar lembrete",
-    "googleConfigError": "O Google ainda não reconhece esta versão do app. Enquanto corrigimos, entre com o código por e-mail. (Código {code})",
-    "googleNetworkError": "Não conseguimos conectar com o Google. Verifique sua conexão e tente de novo.",
-    "googleUnavailable": "O acesso com o Google não está disponível agora. Entre com o código por e-mail.",
-    "googleErrorCode": "Não conseguimos entrar com o Google. Tente de novo ou use o código por e-mail. (Código {code})"
+    "googleUnavailable": "O acesso com o Google não está disponível agora. Entre com o código por e-mail."
   },
   "cancel": "Cancelar",
   "nav": {

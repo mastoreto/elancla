@@ -1,30 +1,40 @@
-import { googleWebClientId } from '../../config';
-import { GoogleSignInError } from '../googleSignInError';
+import { challengeApi } from '../../api';
+import { readGoogleReturn } from './readGoogleReturn';
+
+/** Where the challenge site sends the browser back once Google is done. */
+export const GOOGLE_RETURN_URL = 'desafio://cuenta';
+const VERIFIER_BYTES = 32;
+
+const toBase64Url = (base64: string): string =>
+  base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /**
- * The native Google account picker, behind one function. The library is imported on demand so a
- * build without the native module (or without a client ID) never loads it.
- * Resolves the ID token the API verifies, or `null` when the person closed the picker. A failure
- * of Google's own step throws `GoogleSignInError` with its status code.
+ * "Continue with Google" through the platform API: the app holds no Google SDK or client ID. It
+ * asks the API where to send the browser, opens that page in a browser tab, and finishes with the
+ * proof that comes back in the `desafio://` link. The secret behind `challenge` never leaves the
+ * phone until the end, so another app that caught the link could not use it.
+ * Resolves `false` when the person closed the tab or Google did not confirm.
+ * ponytail: the secret lives in memory; if Android kills the app while the tab is open the
+ * person just taps the button again.
  */
-export async function requestGoogleIdToken(): Promise<string | null> {
-  if (!googleWebClientId) return null;
-  const google = await import('@react-native-google-signin/google-signin');
-  const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } =
-    google;
-  try {
-    GoogleSignin.configure({ webClientId: googleWebClientId });
-    await GoogleSignin.hasPlayServices();
-    // Always show the account picker instead of silently reusing the last account.
-    await GoogleSignin.signOut().catch(() => undefined);
-    const response = await GoogleSignin.signIn();
-    if (!isSuccessResponse(response)) return null;
-    if (!response.data.idToken) throw new GoogleSignInError(null);
-    return response.data.idToken;
-  } catch (cause) {
-    if (cause instanceof GoogleSignInError) throw cause;
-    const code = isErrorWithCode(cause) ? String(cause.code) : null;
-    if (code === statusCodes.SIGN_IN_CANCELLED) return null;
-    throw new GoogleSignInError(code);
-  }
+export async function signInWithGoogle(locale: string): Promise<boolean> {
+  const Crypto = await import('expo-crypto');
+  const WebBrowser = await import('expo-web-browser');
+  const verifier = toBase64Url(
+    btoa(String.fromCharCode(...Crypto.getRandomBytes(VERIFIER_BYTES)))
+  );
+  const challenge = toBase64Url(
+    await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      verifier,
+      { encoding: Crypto.CryptoEncoding.BASE64 }
+    )
+  );
+  const url = await challengeApi.startGoogleSignIn(challenge, locale);
+  const result = await WebBrowser.openAuthSessionAsync(url, GOOGLE_RETURN_URL);
+  if (result.type !== 'success') return false;
+  const back = readGoogleReturn(result.url);
+  if (back.status !== 'ok') return false;
+  await challengeApi.finishGoogleSignIn(back.handoff, verifier, locale);
+  return true;
 }

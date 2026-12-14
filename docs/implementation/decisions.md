@@ -997,4 +997,17 @@ site key `CHALLENGE` y reenvían a la API pública (`/public/v1/{churchSlug}/cha
   servidor. La app vuelve a no tener tráfico fuera del BFF y ya no lleva `EXPO_PUBLIC_YOUVERSION_*`. La
   regla de "Marcar como leído" no cambia. Versiones: NBLA (por defecto), NVI y LBLA.
 
+## D-68 — El ingreso con Google del Desafío pasa por la API
+
+**Aceptada (2026-12-14).** Reemplaza la parte de Google de D-62/D-63.
+
+- El sitio y la app **no consumen nada propio de Google**: ni SDK, ni client ID, ni clientes Android. El
+  ingreso es un flujo de código de autorización en la API, con el cliente OAuth de la plataforma (el del CRM).
+- Motivo: el SDK nativo exige un cliente Android por cada firma de la app, en el mismo proyecto que el cliente
+  web. Con la firma híbrida de Play (Android 17+) son tres huellas que Play Console ni siquiera muestra, y un
+  error de configuración deja a todos sin entrar. Por el servidor hay un solo URI de redireccionamiento.
+- La API firma el `state` y la prueba del email (sin tabla nueva). El sitio solo recibe el callback y lo
+  reenvía; la app abre el navegador y termina con PKCE. Detalle en `architecture/security.md`.
+- Se eliminan `GOOGLE_OAUTH_CLIENT_IDS`, `PUBLIC_GOOGLE_WEB_CLIENT_ID` y `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+
 Desarrollo: [`phases/1-content/1.13-challenge-participants.md`](./phases/1-content/1.13-challenge-participants.md).

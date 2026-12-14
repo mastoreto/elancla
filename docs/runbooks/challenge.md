@@ -10,9 +10,6 @@ Qué hay y dónde vive cada secreto:
 |---|---|---|
 | Site key `CHALLENGE` (`CHALLENGE_SITE_API_KEY`) | Vercel, proyecto `desafio` (solo servidor) | Nadie más: ni el navegador ni el APK |
 | Claves VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) | Vercel, proyecto `crm` (la API manda los avisos web) | Solo el servidor; la pública se publica por `push-public-key` |
-| Client IDs de OAuth de Google (`GOOGLE_OAUTH_CLIENT_IDS`, lista separada por coma: web y Android si difiere) | Vercel, proyecto `crm` (la API valida el `aud` del ID token) | Públicos; sin ellos "Continuar con Google" responde 503 |
-| Client ID **web** de Google (`PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Vercel, proyecto `desafio` (público, va al navegador); sin él el botón no aparece | Público |
-| Client ID **web** de Google en la app (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`) | Entorno donde se compila el AAB (ver `apps/desafio-app/README.md`) | Público, queda dentro del APK |
 | Clave de OpenAI (`OPENAI_API_KEY`) y modelo (`OPENAI_QUESTION_MODEL`, por defecto `gpt-6-luna`) | Vercel, proyecto `crm` (solo servidor; la API genera las preguntas) | Solo el servidor: nunca el sitio, la app ni el navegador del CRM |
 | Token del participante | Cookie `HttpOnly` (web) o almacén seguro del teléfono (app) | El propio dispositivo |
 | Clave de subida de Play | `~/.android-keys` y `~/.gradle/gradle.properties` de quien publica | Nunca en el repo |
@@ -22,28 +19,25 @@ CI revisa que nada de esto llegue a los assets del sitio ni al bundle de la app
 
 ## Configurar el ingreso con Google
 
-En Google Cloud Console (pantalla de consentimiento OAuth ya configurada):
+El Desafío ingresa con Google **a través de la API** (D-68), con el mismo cliente OAuth que usa el CRM
+(`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` del proyecto `crm` en Vercel). El sitio y la app no llevan
+ningún client ID ni SDK de Google, y no hay clientes Android ni huellas SHA-1 que mantener.
 
-1. Cliente OAuth **web**, con los orígenes `https://desafio.elancla.uy` y `http://localhost:4322`.
-2. Un cliente OAuth **Android** por cada huella SHA-1, todos con el paquete `uy.elancla.desafio` y **en el
-   mismo proyecto que el cliente web**: debug, clave de subida y las **tres** de la firma de Play (la
-   clásica y las dos de la firma híbrida; Android 17+ presenta la poscuántica). La lista está en
-   `apps/desafio-app/README.md`. Play Console solo muestra la clásica.
-3. Cargar `GOOGLE_OAUTH_CLIENT_IDS` (el web, y el de Android si se usa su `aud`) en el proyecto `crm`,
-   `PUBLIC_GOOGLE_WEB_CLIENT_ID` en `desafio` y `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` al compilar la app;
-   redeployar ambos proyectos.
-
-Los client IDs no son secretos. Si un cliente se borra o se rota, el ingreso con Google falla con 401
-`google_token_invalid` hasta actualizar las variables.
+1. En Google Cloud Console → Credenciales → el cliente OAuth **web** del CRM → *URIs de redireccionamiento
+   autorizados*: agregar `https://desafio.elancla.uy/api/challenge/google/callback` (y
+   `http://localhost:4322/api/challenge/google/callback` para desarrollo).
+2. Pantalla de consentimiento: estado **En producción** (en "Prueba" solo entran los usuarios de prueba).
+3. En el CRM → Ajustes → Sitio web: la dirección del sitio del Desafío tiene que ser la real. La API arma
+   con ella el URI de redireccionamiento.
 
 Diagnóstico rápido:
 
 | Síntoma | Causa |
 |---|---|
-| La app muestra "Google todavía no reconoce esta versión de la app (Código 10)" | Falta el cliente Android de esa huella, o está en otro proyecto que el cliente web |
-| `POST /api/challenge/google` responde 503 `google_unavailable` | Falta `GOOGLE_OAUTH_CLIENT_IDS` en el proyecto `crm` (o no se redeployó) |
-| Responde 401 `google_token_invalid` con un token real | El cliente web compilado en la app no está en `GOOGLE_OAUTH_CLIENT_IDS` |
-| Falla solo para algunas cuentas | La pantalla de consentimiento está en "Prueba" y la cuenta no es usuario de prueba |
+| Google muestra "Error 400: redirect_uri_mismatch" | Falta el URI del paso 1, o la dirección del sitio en el CRM no coincide |
+| `POST /api/challenge/google/start` responde 503 `google_unavailable` | Faltan `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` en `crm`, o el sitio del Desafío no tiene dirección |
+| Vuelve con "No pudimos ingresar con Google" | Canceló, venció el tiempo (10 min para elegir cuenta, 5 para volver) o Google rechazó el código |
+| Falla solo para algunas cuentas | La pantalla de consentimiento está en "Prueba" |
 
 ## Rotar la site key del Desafío
 

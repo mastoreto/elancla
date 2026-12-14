@@ -59,39 +59,26 @@ La app no necesita variables de YouVersion; el sitio sí (`YOUVERSION_APP_KEY` o
 
 ## Ingreso con Google
 
-El botón "Continuar con Google" usa `@react-native-google-signin/google-signin` (sin Firebase). Toma el
-ID token del teléfono y lo manda al BFF (`POST /api/challenge/google`); la API lo valida (D-63: ningún
-secreto va en la app, el client ID es público). Sin `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` el botón no aparece.
+"Continuar con Google" pasa entero por la API de la plataforma (D-68): la app no lleva SDK ni client ID
+de Google, y no hay huellas SHA-1 que registrar.
 
-1. En Google Cloud Console, crear un cliente OAuth **web** (su ID es el `webClientId`) y uno **Android**
-   con el paquete `uy.elancla.desafio` y las huellas SHA-1 de abajo.
-2. Compilar con el ID web: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=<id>.apps.googleusercontent.com bun run prebuild`
-   (y `bundleRelease`/`assembleDebug`); la variable se incrusta al empaquetar el JS.
-3. Cargar el mismo ID web en `GOOGLE_OAUTH_CLIENT_IDS` de la API (ver `docs/runbooks/challenge.md`).
+1. La app pide `POST /api/challenge/google/start` (con el hash de un secreto que guarda) y recibe la
+   página de Google.
+2. La abre en una pestaña del navegador (`expo-web-browser`). Google vuelve al sitio
+   (`/api/challenge/google/callback`), que canjea el código en la API y redirige a
+   `desafio://cuenta?google=<prueba>`.
+3. La app termina con `POST /api/challenge/google/finish`, mostrando el secreto del paso 1.
 
-Huellas SHA-1 (no son secretas):
+No hay variables para compilar. La configuración está en `docs/runbooks/challenge.md`.
+
+Huellas SHA-1 de firma (no son secretas; ya no las usa el ingreso con Google):
 
 | Clave | SHA-1 |
 |---|---|
 | Debug (la del template de `expo prebuild`) | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
 | Subida (`desafio-upload.jks`) | `1E:A4:D3:90:CF:8E:1E:C6:5A:52:8A:28:2E:A0:2C:E7:2D:F3:6D:50` |
 | Firma de Play, clásica (Android 16 o anterior) | `93:B2:E3:F7:3A:8B:D9:8A:D3:8D:4C:60:EA:70:89:D3:43:B0:8D:7C` |
-| Firma de Play, híbrida (parte clásica) | `19:F9:24:72:49:C7:BD:1B:D6:4D:6B:55:CD:CF:61:34:E6:4B:C9:45` |
-| Firma de Play, híbrida poscuántica (**la que presenta Android 17+**) | `E0:6D:9B:E5:53:D5:D8:AE:F6:3E:B8:93:93:A2:9D:9D:08:30:CB:51` |
-
-Cada huella necesita su propio cliente OAuth **Android** (paquete `uy.elancla.desafio`), y todos tienen
-que estar **en el mismo proyecto de Google Cloud que el cliente web** que se compila en la app. Si no,
-Google rechaza el ingreso después de elegir la cuenta (código 10) con "Android clients and Web clients
-must be in the same project". Play Console solo muestra la huella clásica: las de la firma híbrida se
-leen de la app instalada desde Play.
-
-- Recalcular las de un keystore: `keytool -list -v -keystore <archivo> -alias <alias>`.
-- Leer las de la app instalada: `adb shell pm path uy.elancla.desafio`, `adb pull <base.apk>` y
-  `apksigner verify --print-certs -v base.apk` (build-tools 37 o superior).
-- Ver el motivo real de un fallo: `adb logcat Auth:V SignIn:V *:S` mientras se intenta ingresar.
-
-El `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` es el cliente web **del Desafío**. No es el `GOOGLE_CLIENT_ID` del
-`.env` de la raíz, que es el del ingreso al CRM y puede vivir en otro proyecto de Google.
+| Firma de Play, híbrida poscuántica (Android 17+) | `E0:6D:9B:E5:53:D5:D8:AE:F6:3E:B8:93:93:A2:9D:9D:08:30:CB:51` |
 
 ## Compilar el release (local)
 
