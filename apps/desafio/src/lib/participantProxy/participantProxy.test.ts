@@ -165,34 +165,81 @@ describe('proxyParticipantRequest, app mode', () => {
     expect(web.jar.get('desafio_participant')).toBe('device-token');
   });
 
-  test('Google sign-in hands the session over like the code does', async () => {
-    const calls = mockUpstream(session);
-    const app = await run('POST', 'google', {
-      headers: { 'x-desafio-client': 'android', 'x-participant-token': 't' },
-      body: { idToken: 'jwt' },
+  test('starting Google sign-in answers the page to open and remembers the web language', async () => {
+    const calls = mockUpstream(
+      () => new Response(JSON.stringify({ url: 'https://google.test/o' }))
+    );
+    const web = await run('POST', 'google/start', {
+      cookies: { desafio_participant: 't' },
+      body: { target: 'web' },
     });
-    expect(calls[0]?.url).toEndWith('/participants/google');
+    expect(calls[0]?.url).toEndWith('/participants/google/start');
+    expect(calls[0]?.headers['x-participant-token']).toBe('t');
+    expect(await web.response.json()).toEqual({ url: 'https://google.test/o' });
+    expect(web.jar.get('desafio_google_locale')).toBe('es');
+    const app = await run('POST', 'google/start', {
+      headers: { 'x-desafio-client': 'android', 'x-participant-token': 't' },
+      body: { target: 'app', challenge: 'c' },
+    });
+    expect(app.jar.has('desafio_google_locale')).toBe(false);
+  });
+
+  test('starting Google sign-in creates the participant on a first visit', async () => {
+    const calls = mockUpstream((call) =>
+      call.url.endsWith('/participants')
+        ? created()
+        : new Response(JSON.stringify({ url: 'https://google.test/o' }))
+    );
+    const { jar } = await run('POST', 'google/start', {
+      body: { target: 'web' },
+    });
+    expect(calls[1]?.headers['x-participant-token']).toBe('new-token');
+    expect(jar.get('desafio_participant')).toBe('new-token');
+  });
+
+  test('a Google sign-in that is off passes its 503 and remembers nothing', async () => {
+    mockUpstream(
+      () =>
+        new Response(JSON.stringify({ code: 'google_unavailable' }), {
+          status: 503,
+        })
+    );
+    const { response, jar } = await run('POST', 'google/start', {
+      cookies: { desafio_participant: 't' },
+      body: { target: 'web' },
+    });
+    expect(response.status).toBe(503);
+    expect(jar.has('desafio_google_locale')).toBe(false);
+  });
+
+  test('finishing Google sign-in hands the session over like the code does', async () => {
+    const calls = mockUpstream(session);
+    const app = await run('POST', 'google/finish', {
+      headers: { 'x-desafio-client': 'android', 'x-participant-token': 't' },
+      body: { handoff: 'proof', verifier: 'v' },
+    });
+    expect(calls[0]?.url).toEndWith('/participants/google/finish');
     expect(await app.response.json()).toEqual({
       id: 'p1',
       token: 'device-token',
     });
-    const web = await run('POST', 'google', {
+    const web = await run('POST', 'google/finish', {
       cookies: { desafio_participant: 't' },
-      body: { idToken: 'jwt' },
+      body: { handoff: 'proof' },
     });
     expect(web.jar.get('desafio_participant')).toBe('device-token');
   });
 
-  test('a rejected Google token keeps the participant instead of replacing it', async () => {
+  test('a refused Google sign-in keeps the participant instead of replacing it', async () => {
     const calls = mockUpstream(
       () =>
         new Response(JSON.stringify({ code: 'google_token_invalid' }), {
           status: 401,
         })
     );
-    const { response, jar } = await run('POST', 'google', {
+    const { response, jar } = await run('POST', 'google/finish', {
       cookies: { desafio_participant: 'mine' },
-      body: { idToken: 'forged' },
+      body: { handoff: 'forged' },
     });
     expect(response.status).toBe(401);
     expect(calls).toHaveLength(1);

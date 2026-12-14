@@ -150,7 +150,8 @@
     "teaserStart": "Marcá cada lectura y seguí tu avance.",
     "teaserProgress": "Llevás {read} de {total} días · racha de {streak}.",
     "seeProgress": "Ver mi avance",
-    "remindersOff": "Desactivar recordatorio"
+    "remindersOff": "Desactivar recordatorio",
+    "googleUnavailable": "El ingreso con Google no está disponible ahora. Entrá con el código por correo."
   },
   "cancel": "Cancelar",
   "nav": {

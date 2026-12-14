@@ -22,6 +22,8 @@ export interface ParticipantRoute {
   issuesToken?: boolean;
   /** Success erases the participant: the cookie goes too. */
   clearsToken?: boolean;
+  /** Success remembers the language of the page, to return to it after the trip to Google. */
+  keepsReturnLocale?: boolean;
 }
 
 interface RouteSpec extends Omit<ParticipantRoute, 'upstreamPath'> {
@@ -142,10 +144,20 @@ const ROUTES: readonly RouteSpec[] = [
     issuesToken: true,
   },
   {
-    // "Continue with Google": the ID token in the body, the same session answer as the code.
+    // "Continue with Google" runs on the API (no Google SDK here): the Google page to open. The
+    // site's own button and the Android app both start here.
     method: 'POST',
-    pattern: /^google$/,
-    upstream: () => '/participants/google',
+    pattern: /^google\/start$/,
+    upstream: () => '/participants/google/start',
+    access: 'create',
+    keepsReturnLocale: true,
+  },
+  {
+    // The proof that came back from Google, settled on this participant: the same session answer
+    // as the code. The app calls it; for the web the callback endpoint does.
+    method: 'POST',
+    pattern: /^google\/finish$/,
+    upstream: () => '/participants/google/finish',
     access: 'create',
     issuesToken: true,
   },

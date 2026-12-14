@@ -147,12 +147,17 @@ export function verifyEmailCode(
   return call('POST', 'email-code/verify', { locale, body: { email, code } });
 }
 
-/** The ID token Google issued to this browser; the API checks it and links or merges the email. */
-export function signInWithGoogle(
-  idToken: string,
-  locale: string
-): Promise<unknown> {
-  return call('POST', 'google', { locale, body: { idToken } });
+/**
+ * Begins "Continue with Google" on the server and answers the Google page to open; the browser
+ * comes back to the settings page with `?google=ok` or `?google=error`.
+ */
+export async function startGoogleSignIn(locale: string): Promise<string> {
+  const start = await call<{ url: string }>('POST', 'google/start', {
+    locale,
+    body: { target: 'web' },
+  });
+  if (!start?.url) throw new ChallengeApiError(502, null);
+  return start.url;
 }
 
 export function deleteMe(): Promise<null> {

@@ -2,7 +2,6 @@ import {
   ChallengeApiError,
   loadMe,
   requestEmailCode,
-  signInWithGoogle,
   updateDisplayName,
   verifyEmailCode,
 } from 'src/scripts/challengeApi';
@@ -10,7 +9,7 @@ import {
   announceParticipantChanged,
   PARTICIPANT_CHANGED_EVENT,
 } from 'src/scripts/participantEvents';
-import { renderGoogleButton } from './googleSignIn';
+import { initGoogleSignIn } from './googleSignIn';
 
 interface AccountMessages {
   registeredAs: string;
@@ -19,6 +18,7 @@ interface AccountMessages {
   tooManyAttempts: string;
   genericError: string;
   googleError: string;
+  googleUnavailable: string;
   nameSaved: string;
 }
 
@@ -42,9 +42,6 @@ export function initAccountCard(root: HTMLElement): void {
   const nameForm = root.querySelector<HTMLFormElement>('[data-name-form]');
   const nameStatus = root.querySelector<HTMLElement>('[data-name-status]');
   const error = root.querySelector<HTMLElement>('[data-account-error]');
-  const googleBlock = root.querySelector<HTMLElement>('[data-google-block]');
-  const googleSlot = root.querySelector<HTMLElement>('[data-google-slot]');
-  const googleClientId = root.dataset.googleClientId ?? '';
   let email = '';
 
   const showError = (text: string | null) => {
@@ -142,26 +139,14 @@ export function initAccountCard(root: HTMLElement): void {
     }
   });
 
-  async function showGoogleButton(): Promise<void> {
-    if (!googleBlock || !googleSlot || !googleClientId) return;
-    const drawn = await renderGoogleButton({
-      clientId: googleClientId,
-      locale,
-      slot: googleSlot,
-      onCredential: async (idToken) => {
-        showError(null);
-        try {
-          await signInWithGoogle(idToken, locale);
-          announceParticipantChanged();
-        } catch (cause) {
-          showError(failure(cause, messages.googleError));
-        }
-      },
-    });
-    googleBlock.hidden = !drawn;
-  }
-
   void refresh();
-  void showGoogleButton();
   window.addEventListener(PARTICIPANT_CHANGED_EVENT, () => void refresh());
+  initGoogleSignIn({
+    root,
+    locale,
+    messages,
+    showError,
+    describeFailure: failure,
+    onSignedIn: announceParticipantChanged,
+  });
 }

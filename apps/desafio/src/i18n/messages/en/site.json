@@ -74,6 +74,8 @@
     "genericError": "Something went wrong. Please try again in a few minutes.",
     "orUseEmail": "or with your email",
     "googleError": "We could not sign you in with Google. Try again.",
+    "continueWithGoogle": "Continue with Google",
+    "googleUnavailable": "Google sign-in is not available right now. Use your email.",
     "remindersTitle": "Daily reminder",
     "reminderHour": "Time",
     "remindersActive": "Reminder on at {hour}.",

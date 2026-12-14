@@ -257,9 +257,22 @@ export function createChallengeClient(options: ChallengeClientOptions) {
     verifyEmailCode: (email: string, code: string, locale: string) =>
       session('email-code/verify', locale, { email, code }),
 
-    /** Signs in with the ID token Google issued to this phone; same answer as the code. */
-    signInWithGoogle: (idToken: string, locale: string) =>
-      session('google', locale, { idToken }),
+    /** Begins "Continue with Google" on the server: the Google page to open in the browser. */
+    async startGoogleSignIn(
+      challenge: string,
+      locale: string
+    ): Promise<string> {
+      const data = await call<{ url: string }>('POST', 'google/start', {
+        locale,
+        body: { target: 'app', challenge },
+      });
+      if (!data) throw new ChallengeApiError(NO_CONTENT, null);
+      return data.url;
+    },
+
+    /** Ends it with the proof the browser brought back; same answer as the email code. */
+    finishGoogleSignIn: (handoff: string, verifier: string, locale: string) =>
+      session('google/finish', locale, { handoff, verifier }),
 
     /** Erases the participant on the server and forgets the token. */
     async deleteMe(): Promise<void> {

@@ -127,7 +127,7 @@ describe('createChallengeClient', () => {
     expect(participant).toEqual(me);
   });
 
-  test('signs in with a Google token and keeps the token that comes back', async () => {
+  test('finishes a Google sign-in and keeps the token that comes back', async () => {
     const me = {
       registered: true,
       email: 'a@b.co',
@@ -139,21 +139,47 @@ describe('createChallengeClient', () => {
       json({ ...me, token: 'google-device' }),
       'old'
     );
-    const participant = await client.signInWithGoogle('jwt', 'es');
-    expect(seen[0]?.url).toBe(
-      'https://desafio.test/api/challenge/google?locale=es'
+    const participant = await client.finishGoogleSignIn(
+      'proof',
+      'secret',
+      'es'
     );
-    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({ idToken: 'jwt' });
+    expect(seen[0]?.url).toBe(
+      'https://desafio.test/api/challenge/google/finish?locale=es'
+    );
+    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
+      handoff: 'proof',
+      verifier: 'secret',
+    });
     expect(store.value()).toBe('google-device');
     expect(participant).toEqual(me);
   });
 
-  test('a rejected Google token does not forget the device token', async () => {
+  test('starts a Google sign-in as the app and returns the page to open', async () => {
+    const { client, seen } = setup(
+      json({ url: 'https://google.test/auth' }),
+      'mine'
+    );
+    expect(await client.startGoogleSignIn('hash', 'es')).toBe(
+      'https://google.test/auth'
+    );
+    expect(seen[0]?.url).toBe(
+      'https://desafio.test/api/challenge/google/start?locale=es'
+    );
+    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
+      target: 'app',
+      challenge: 'hash',
+    });
+  });
+
+  test('a rejected Google proof does not forget the device token', async () => {
     const { client, store } = setup(
       json({ code: 'google_token_invalid' }, { status: 401 }),
       'mine'
     );
-    const error = await client.signInWithGoogle('bad', 'es').catch((e) => e);
+    const error = await client
+      .finishGoogleSignIn('bad', 'secret', 'es')
+      .catch((e) => e);
     expect((error as ChallengeApiError).code).toBe('google_token_invalid');
     expect(store.value()).toBe('mine');
   });

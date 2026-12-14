@@ -136,3 +136,17 @@ export const emailStyles = {
     margin: "0 0 8px",
   },
 } satisfies Record<string, CSSProperties>;
+
+// The summer challenge's own palette (D-61): only its emails use it, like its site and app.
+export const challengeEmailColors = {
+  sky: "#37d0ff",
+  sun: "#ffc72e",
+  sunTint: "#fff1c7",
+  paper: "#fffaf0",
+  ink: "#1f2a30",
+  bark: "#80675c",
+  line: "rgba(31,42,48,0.12)",
+  white: "#ffffff",
+} as const;
+
+export const challengeEmailFont = "Montserrat, Arial, Helvetica, sans-serif";

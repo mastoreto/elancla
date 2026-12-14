@@ -7,6 +7,8 @@ export interface ChallengeCodeInput {
   locale: string;
   churchName: string;
   challengeName: string;
+  /** Origin of the challenge site (serves the wordmark image); empty draws a text wordmark. */
+  siteUrl: string;
   recipientEmail: string;
   code: string;
   expiresInMinutes: number;
@@ -26,6 +28,7 @@ export function renderChallengeCodeEmail(
       expiresInMinutes={input.expiresInMinutes}
       lang={copy.htmlLang}
       recipientEmail={input.recipientEmail}
+      siteUrl={input.siteUrl}
     />,
   );
 }

@@ -20,7 +20,7 @@ export const PARTICIPANT_CLIENTS = ["web", "android"] as const;
 export type ParticipantClient = (typeof PARTICIPANT_CLIENTS)[number];
 
 // A Google ID token is a JWT of about 1 KB; this leaves room without accepting arbitrary blobs.
-const GOOGLE_ID_TOKEN_MAX_LENGTH = 4096;
+const GOOGLE_FLOW_TOKEN_MAX_LENGTH = 4096;
 
 const locale = z.string().regex(PUBLIC_LOCALE_PATTERN);
 const displayName = z
@@ -99,12 +99,57 @@ export const verifyEmailCodeBody = z.strictObject({
 });
 export type VerifyEmailCodeBody = z.infer<typeof verifyEmailCodeBody>;
 
+/** Where "Continue with Google" returns to: the Android app (a deep link) or the site. */
+export const GOOGLE_SIGN_IN_TARGETS = ["app", "web"] as const;
+export type GoogleSignInTarget = (typeof GOOGLE_SIGN_IN_TARGETS)[number];
+
+/** SHA-256 of the verifier, base64url without padding (the PKCE S256 shape). */
+const googleChallenge = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+const googleFlowToken = z.string().min(1).max(GOOGLE_FLOW_TOKEN_MAX_LENGTH);
+
 /**
- * `POST participants/google`: the ID token Google issued to this device. It does what a verified
- * email code does, with the email the token proves. `name` is a fallback for tokens without one.
+ * `POST participants/google/start`: begins the sign-in on the server (the platform's own Google
+ * client; no Google SDK or client ID in the site or the app). The app sends the hash of a secret
+ * it keeps, so only it can finish what comes back through the `desafio://` link.
  */
-export const googleSignInBody = z.strictObject({
-  idToken: z.string().min(1).max(GOOGLE_ID_TOKEN_MAX_LENGTH),
-  name: displayName.optional(),
+export const googleStartBody = z
+  .strictObject({
+    target: z.enum(GOOGLE_SIGN_IN_TARGETS),
+    challenge: googleChallenge.optional(),
+  })
+  .refine((body) => body.target !== "app" || body.challenge !== undefined, {
+    path: ["challenge"],
+    message: "The app must send a challenge",
+  });
+export type GoogleStartBody = z.infer<typeof googleStartBody>;
+
+/** The Google page to open in the browser. */
+export const googleStartDto = z.strictObject({ url: z.url() });
+export type GoogleStartDto = z.infer<typeof googleStartDto>;
+
+/**
+ * `POST challenge/google/exchange`: what Google sent back to the site's callback. Without `code`
+ * the person cancelled (or Google refused): the answer still says where to return.
+ */
+export const googleExchangeBody = z.strictObject({
+  state: googleFlowToken,
+  code: z.string().min(1).max(GOOGLE_FLOW_TOKEN_MAX_LENGTH).optional(),
 });
-export type GoogleSignInBody = z.infer<typeof googleSignInBody>;
+export type GoogleExchangeBody = z.infer<typeof googleExchangeBody>;
+
+/** `handoff` proves the email for a few minutes; `null` when the sign-in did not complete. */
+export const googleExchangeDto = z.strictObject({
+  target: z.enum(GOOGLE_SIGN_IN_TARGETS),
+  handoff: z.string().nullable(),
+});
+export type GoogleExchangeDto = z.infer<typeof googleExchangeDto>;
+
+/**
+ * `POST participants/google/finish`: settles the proven email on this participant, like a verified
+ * email code. The app sends the secret whose hash it gave at the start.
+ */
+export const googleFinishBody = z.strictObject({
+  handoff: googleFlowToken,
+  verifier: z.string().min(32).max(128).optional(),
+});
+export type GoogleFinishBody = z.infer<typeof googleFinishBody>;
