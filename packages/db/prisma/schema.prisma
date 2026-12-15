@@ -68,6 +68,7 @@ model Organization {
   podcastEpisodes          PodcastEpisode[]
   announcements            Announcement[]
   challengeEditions        ChallengeEdition[]
+  challengeSettings        ChallengeSettings?
   challengeDevotionals     ChallengeDevotional[]
   challengeParticipants    ChallengeParticipant[]
   challengeEmailCodes      ChallengeEmailCode[]
@@ -1452,6 +1453,18 @@ model ChallengeEdition {
 
   @@unique([organizationId, year])
   @@map("challenge_editions")
+}
+
+/// Settings of the summer challenge that outlive an edition, one row per church.
+model ChallengeSettings {
+  organizationId String       @id @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// The church's own guide for the AI-written questions (tone, kinds of questions, examples). It is
+  /// added to the fixed rules of every generation; empty means the fixed rules alone.
+  questionGuide  String       @default("")
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@map("challenge_settings")
 }
 
 model ChallengeEditionTranslation {

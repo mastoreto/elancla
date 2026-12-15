@@ -18,4 +18,6 @@ export interface QuestionRequest {
   devotionalText: string;
   /** Prompts the bank already has for the day: the model must not repeat them. */
   existingPrompts: readonly string[];
+  /** The church's own guide for its questions; empty for the fixed rules alone. */
+  guide: string;
 }

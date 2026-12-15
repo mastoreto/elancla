@@ -33,6 +33,20 @@ const SMALL_NUMBERS = {
 };
 
 /**
+ * The church's guide, after the fixed rules: it shapes tone and kinds of questions, but cannot undo
+ * a rule (the texts stay the only source, one correct option).
+ */
+function guideSection(guide: string): string[] {
+  const trimmed = guide.trim();
+  if (trimmed === "") return [];
+  return [
+    "",
+    "Guía de la iglesia para sus preguntas. Síguela en todo lo que no contradiga las reglas de arriba:",
+    trimmed,
+  ];
+}
+
+/**
  * The messages that ask a model for the questions of one level of one day. The rules fix what plan
  * 1.14 demands: the two texts of the day are the only source, one correct option, believable
  * distractors, the verse cited in the explanation.
@@ -57,6 +71,7 @@ export function buildQuestionPrompt(request: QuestionRequest): QuestionPrompt {
     "- Las preguntas de una misma respuesta no se repiten ni preguntan lo mismo con otras palabras.",
     `- ${LEVEL_RULES[request.level]}`,
     `- ${language}`,
+    ...guideSection(request.guide),
   ].join("\n");
 
   const avoid =

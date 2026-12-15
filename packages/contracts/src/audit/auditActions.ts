@@ -152,6 +152,7 @@ export const AUDIT_ACTIONS = {
     levelApproved: "challengeQuestion.levelApproved",
     batchSubmitted: "challengeQuestion.batchSubmitted",
     batchCollected: "challengeQuestion.batchCollected",
+    guideUpdated: "challengeQuestion.guideUpdated",
   },
   challengeParticipant: {
     emailVerified: "challengeParticipant.emailVerified",

@@ -13,3 +13,4 @@ export { listQuestionBank } from "./listQuestionBank";
 export { setQuestionStatus } from "./setQuestionStatus";
 export { syncAuthorQuestions } from "./syncAuthorQuestions";
 export { updateQuestion } from "./updateQuestion";
+export { updateQuestionGuide } from "./updateQuestionGuide";

@@ -19,11 +19,11 @@ const copy = (dryRun: boolean) =>
   runEditionCopy(db, {
     organizationSlug: world.slug,
     fromYear: 2025,
-    toYear: 2026,
-    startsOn: new Date("2026-12-15T00:00:00Z"),
+    toYear: 2099,
+    startsOn: new Date("2099-12-15T00:00:00Z"),
     activate: true,
     dryRun,
-    now: new Date("2026-12-14T12:00:00Z"),
+    now: new Date("2099-12-14T12:00:00Z"),
   });
 
 beforeAll(async () => {
@@ -72,7 +72,7 @@ describe("runEditionCopy", () => {
     expect(report.devotionals).toHaveLength(2);
     expect(
       await db.challengeEdition.count({
-        where: { organizationId: world.organizationId, year: 2026 },
+        where: { organizationId: world.organizationId, year: 2099 },
       }),
     ).toBe(0);
   });
@@ -80,13 +80,13 @@ describe("runEditionCopy", () => {
   test("the copy starts on the new date with its own slugs, links and questions", async () => {
     const report = await copy(false);
     expect(report).toMatchObject({
-      startsOn: "2026-12-15",
-      endsOn: "2026-12-16",
+      startsOn: "2099-12-15",
+      endsOn: "2099-12-16",
       questions: 2,
       activated: true,
       devotionals: [
-        { day: 1, slug: "gracia-2026" },
-        { day: 2, slug: "repaso-2026" },
+        { day: 1, slug: "gracia-2099" },
+        { day: 2, slug: "repaso-2099" },
       ],
     });
 
@@ -97,9 +97,9 @@ describe("runEditionCopy", () => {
     });
     expect(editions.map((row) => [row.year, row.isActive])).toEqual([
       [2025, false],
-      [2026, true],
+      [2099, true],
     ]);
-    expect(editions[1]?.translations[0]?.title).toBe("Efesios 2026");
+    expect(editions[1]?.translations[0]?.title).toBe("Efesios 2099");
 
     const copied = await db.contentRevision.findMany({
       where: {
@@ -135,7 +135,7 @@ describe("runEditionCopy", () => {
       headers: { Authorization: `Bearer ${world.challengeKey}` },
     });
     const body = publicChallengeDto.parse(await response.json());
-    expect(body.edition).toMatchObject({ year: 2026, archived: false });
+    expect(body.edition).toMatchObject({ year: 2099, archived: false });
     // Days still to come do not show their slug yet.
     expect(body.devotionals.map((item) => [item.day, item.state])).toEqual([
       [1, "next"],
@@ -147,6 +147,6 @@ describe("runEditionCopy", () => {
   });
 
   test("it refuses to copy onto a year that already has an edition", async () => {
-    await expect(copy(false)).rejects.toThrow("already a 2026 edition");
+    await expect(copy(false)).rejects.toThrow("already a 2099 edition");
   });
 });

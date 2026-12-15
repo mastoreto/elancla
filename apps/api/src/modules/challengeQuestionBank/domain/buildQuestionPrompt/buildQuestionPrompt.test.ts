@@ -13,6 +13,7 @@ const request: QuestionRequest = {
   devotionalTitle: "Bendecidos",
   devotionalText: "Dios nos bendijo en Cristo.",
   existingPrompts: [],
+  guide: "",
 };
 
 describe("buildQuestionPrompt", () => {
@@ -22,6 +23,19 @@ describe("buildQuestionPrompt", () => {
     expect(input).toContain("1:3 Bendito el Dios y Padre");
     expect(input).toContain("Dios nos bendijo en Cristo.");
     expect(input).toContain("Escribe 25 preguntas de nivel 2.");
+  });
+
+  test("adds the church's guide after the fixed rules, and nothing when it is blank", () => {
+    const guide =
+      "Preguntá por personajes y lugares; evitá preguntas de fechas.";
+    const withGuide = buildQuestionPrompt({ ...request, guide }).instructions;
+    expect(withGuide).toContain("Guía de la iglesia");
+    expect(withGuide.indexOf(guide)).toBeGreaterThan(
+      withGuide.indexOf("Reglas:"),
+    );
+    expect(
+      buildQuestionPrompt({ ...request, guide: "  " }).instructions,
+    ).not.toContain("Guía de la iglesia");
   });
 
   test("states the rules of plan 1.14 in the instructions", () => {

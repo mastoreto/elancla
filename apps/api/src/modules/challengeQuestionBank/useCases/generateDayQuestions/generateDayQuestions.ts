@@ -8,7 +8,11 @@ import { auditSourceFrom, writeAudit } from "../../../../core/audit";
 import type { AuthenticatedContext } from "../../../../core/context";
 import { withTransaction } from "../../../../core/db";
 import { passageRange, passageText } from "../../../bible";
-import { createQuestionRows, listQuestionRows } from "../../data";
+import {
+  createQuestionRows,
+  findQuestionGuide,
+  listQuestionRows,
+} from "../../data";
 import {
   PassageTextMissingError,
   planLevelJobs,
@@ -44,7 +48,10 @@ export async function generateDayQuestions(
   const bibleText = await passageText(context.passage);
   if (bibleText === "") throw new PassageTextMissingError();
 
-  const rows = await listQuestionRows(organizationId, devotionalId, day.locale);
+  const [rows, guide] = await Promise.all([
+    listQuestionRows(organizationId, devotionalId, day.locale),
+    findQuestionGuide(organizationId),
+  ]);
   const existingPrompts = rows.map((row) => row.prompt);
   const jobs = planLevelJobs(rows, body.levels);
   const answers = await Promise.allSettled(
@@ -57,6 +64,7 @@ export async function generateDayQuestions(
           level: job.level,
           count: job.count,
           existingPrompts,
+          guide,
         }),
       ),
     ),
