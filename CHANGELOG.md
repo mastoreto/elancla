@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.25](https://github.com/mastoreto/elancla/compare/v0.2.24...v0.2.25) (2026-12-15)
+
+### Bug Fixes
+
+* **web:** caption the shared Christmas file with the invitation link on Android ([56239c6](https://github.com/mastoreto/elancla/commit/56239c625210f582f739f1ec9d3f9389540e4871))
+
 ## [0.2.24](https://github.com/mastoreto/elancla/compare/v0.2.23...v0.2.24) (2026-12-15)
 
 ### Bug Fixes
