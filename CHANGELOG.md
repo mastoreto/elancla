@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.24](https://github.com/mastoreto/elancla/compare/v0.2.23...v0.2.24) (2026-12-15)
+
+### Bug Fixes
+
+* **web:** separate Christmas image and video share buttons, each sharing its file alone ([eb3385d](https://github.com/mastoreto/elancla/commit/eb3385dcbe23c80ad7bd1fb45f4d0fb52b573073))
+
 ## [0.2.23](https://github.com/mastoreto/elancla/compare/v0.2.22...v0.2.23) (2026-12-15)
 
 ### Features

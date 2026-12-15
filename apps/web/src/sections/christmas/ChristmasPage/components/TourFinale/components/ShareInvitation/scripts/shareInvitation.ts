@@ -15,21 +15,29 @@ function saveFile(file: File): void {
     download: file.name,
   });
   link.click();
-  // Give the download a moment to start before releasing the image.
+  // Give the download a moment to start before releasing the file.
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
 /**
- * Shares the files through the phone's share sheet with the link as their text; where files
- * cannot be shared, saves them.
+ * Shares the file alone through the phone's share sheet, so WhatsApp takes it as media (a status
+ * or a chat). With text beside it, WhatsApp keeps the text and drops the file, so the link goes
+ * to the clipboard instead, to paste it as the caption. Where files cannot be shared, saves it.
  */
-async function shareFiles(
-  files: File[],
+async function shareFile(
+  file: Promise<File>,
   settings: ShareSettings
 ): Promise<void> {
-  const data = { files, text: `${settings.text} ${settings.url}` };
+  // Started inside the tap, while the page may still write to the clipboard.
+  navigator.clipboard
+    ?.writeText(`${settings.text} ${settings.url}`)
+    .catch(() => undefined);
+  // Offline or a failed download: nothing to share; the next tap tries again.
+  const shared = await file.catch(() => null);
+  if (!shared) return;
+  const data = { files: [shared] };
   if (!navigator.canShare?.(data)) {
-    files.forEach(saveFile);
+    saveFile(shared);
     return;
   }
   try {
@@ -37,7 +45,7 @@ async function shareFiles(
   } catch (error) {
     // Closing the share sheet is not an error worth reporting.
     if (error instanceof DOMException && error.name === 'AbortError') return;
-    files.forEach(saveFile);
+    saveFile(shared);
   }
 }
 
@@ -50,51 +58,47 @@ async function fetchVideo(video: ShareSettings['video']): Promise<File> {
   });
 }
 
+/** Keeps one pending result, and forgets it if it fails so the next tap tries again. */
+function once(load: () => Promise<File>): () => Promise<File> {
+  let result: Promise<File> | null = null;
+  return () => {
+    result ??= load();
+    result.catch(() => {
+      result = null;
+    });
+    return result;
+  };
+}
+
 /**
- * "Share video and image", "Share image" and "Download image". The image is drawn on demand; the
- * video (~9 MB) is fetched once the buttons come into view, because the share sheet only opens
- * shortly after the tap and a download started on tap would outlast that window.
+ * "Share image", "Share video" and "Download image". Both files are prepared once the buttons
+ * come into view: the share sheet only opens shortly after the tap, and drawing the image or
+ * downloading the video (~9 MB) on tap would outlast that window.
  */
 export function mountShareInvitation(): void {
   const root = document.querySelector<HTMLElement>('[data-share-invitation]');
   const raw = root?.dataset.settings;
   if (!root || !raw) return;
   const settings = JSON.parse(raw) as ShareSettings;
-  let image: Promise<File> | null = null;
-  const getImage = (): Promise<File> => {
-    image ??= buildShareImage(settings.content).then(
+  const getImage = once(() =>
+    buildShareImage(settings.content).then(
       (blob) => new File([blob], settings.fileName, { type: 'image/png' })
-    );
-    return image;
-  };
-  let video: Promise<File> | null = null;
-  const getVideo = (): Promise<File> => {
-    video ??= fetchVideo(settings.video);
-    video.catch(() => {
-      video = null;
-    });
-    return video;
-  };
+    )
+  );
+  const getVideo = once(() => fetchVideo(settings.video));
   new IntersectionObserver((entries, observer) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
+    getImage().catch(() => undefined);
     getVideo().catch(() => undefined);
-    getImage();
   }).observe(root);
 
   root
     .querySelector('[data-share-image]')
-    ?.addEventListener('click', async () => {
-      shareFiles([await getImage()], settings);
-    });
+    ?.addEventListener('click', () => shareFile(getImage(), settings));
   root
-    .querySelector('[data-share-all]')
-    ?.addEventListener('click', async () => {
-      // Without the video (offline, failed download) the image still goes out with the link.
-      const videoFile = await getVideo().catch(() => null);
-      const imageFile = await getImage();
-      shareFiles(videoFile ? [videoFile, imageFile] : [imageFile], settings);
-    });
+    .querySelector('[data-share-video]')
+    ?.addEventListener('click', () => shareFile(getVideo(), settings));
   root
     .querySelector('[data-share-download]')
     ?.addEventListener('click', async () => {
