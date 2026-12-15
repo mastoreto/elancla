@@ -71,6 +71,7 @@
     "share": {
       "title": "Share the invitation",
       "shareImage": "Share image",
+      "shareAll": "Share video and image",
       "download": "Download image",
       "downloadVideo": "Download video",
       "videoFileName": "christmas-story-el-ancla.mp4",

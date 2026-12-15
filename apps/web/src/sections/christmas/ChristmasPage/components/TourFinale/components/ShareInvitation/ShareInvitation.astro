@@ -10,6 +10,8 @@ import type { ShareImageContent } from './scripts/shareImage';
 export interface Props {
   title: string;
   shareImageLabel: string;
+  /** Shares the story video and the image together, with the link as their text. */
+  shareAllLabel: string;
   downloadLabel: string;
   fileName: string;
   text: string;
@@ -23,6 +25,7 @@ export interface Props {
 const {
   title,
   shareImageLabel,
+  shareAllLabel,
   downloadLabel,
   fileName,
   text,
@@ -31,7 +34,7 @@ const {
   video,
   linksCopy,
 } = Astro.props;
-const settings = JSON.stringify({ content: image, fileName, text, url });
+const settings = JSON.stringify({ content: image, fileName, text, url, video });
 
 const shareInvitationTourFinale = {
   container: cn('grid gap-5'),
@@ -46,7 +49,8 @@ const shareInvitationTourFinale = {
 <div class={shareInvitationTourFinale.container} data-share-invitation data-settings={settings}>
   <p class={shareInvitationTourFinale.title}>{title}</p>
   <div class={shareInvitationTourFinale.buttons}>
-    <Button arrow arrowGlyph="↗" data-share-image>{shareImageLabel}</Button>
+    <Button arrow arrowGlyph="↗" data-share-all>{shareAllLabel}</Button>
+    <Button variant="light" arrow arrowGlyph="↗" data-share-image>{shareImageLabel}</Button>
     <Button variant="light" arrow arrowGlyph="↓" data-share-download>{downloadLabel}</Button>
     <Button href={video.href} download={video.fileName} variant="light" arrow arrowGlyph="↓">
       {video.label}
