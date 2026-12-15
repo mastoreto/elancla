@@ -20,9 +20,15 @@ function saveFile(file: File): void {
 }
 
 /**
- * Shares the file alone through the phone's share sheet, so WhatsApp takes it as media (a status
- * or a chat). With text beside it, WhatsApp keeps the text and drops the file, so the link goes
- * to the clipboard instead, to paste it as the caption. Where files cannot be shared, saves it.
+ * Android's WhatsApp takes text beside a file as its caption; on iOS it keeps the text and drops
+ * the file. So only Android gets the invitation as the caption.
+ */
+const CAPTION_KEPT_WITH_FILE = /android/i.test(navigator.userAgent);
+
+/**
+ * Shares the file through the phone's share sheet, so WhatsApp takes it as media (a status or a
+ * chat), with the invitation and link as its caption where WhatsApp keeps it. The link also goes
+ * to the clipboard, to paste it where it does not. Where files cannot be shared, saves the file.
  */
 async function shareFile(
   file: Promise<File>,
@@ -35,7 +41,10 @@ async function shareFile(
   // Offline or a failed download: nothing to share; the next tap tries again.
   const shared = await file.catch(() => null);
   if (!shared) return;
-  const data = { files: [shared] };
+  const caption = `${settings.text} ${settings.url}`;
+  const data = CAPTION_KEPT_WITH_FILE
+    ? { files: [shared], text: caption }
+    : { files: [shared] };
   if (!navigator.canShare?.(data)) {
     saveFile(shared);
     return;
