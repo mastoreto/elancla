@@ -15,6 +15,7 @@ const request: QuestionRequest = {
   devotionalTitle: "T",
   devotionalText: "Texto",
   existingPrompts: [],
+  guide: "",
 };
 
 describe("createFakeQuestionGenerator", () => {

@@ -13,6 +13,7 @@ const request = (customId: string, level: 1 | 2 | 3): QuestionRequest => ({
   devotionalTitle: "T",
   devotionalText: "Texto",
   existingPrompts: [],
+  guide: "",
 });
 
 describe("buildBatchFile", () => {
