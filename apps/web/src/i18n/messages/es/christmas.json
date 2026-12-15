@@ -71,7 +71,8 @@
     "share": {
       "title": "Comparte la invitación",
       "shareImage": "Compartir imagen",
-      "shareAll": "Compartir video e imagen",
+      "shareVideo": "Compartir video",
+      "linkHint": "Al compartir, el enlace queda copiado para pegarlo como descripción.",
       "download": "Descargar imagen",
       "downloadVideo": "Descargar video",
       "videoFileName": "historia-navidad-el-ancla.mp4",
