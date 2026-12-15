@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.23](https://github.com/mastoreto/elancla/compare/v0.2.22...v0.2.23) (2026-12-15)
+
+### Features
+
+* **web:** share the Christmas story video and invitation image together, with the link as text ([4997183](https://github.com/mastoreto/elancla/commit/499718397a32eed3ffcc75915a764d31fad69870))
+
 ## [0.2.22](https://github.com/mastoreto/elancla/compare/v0.2.21...v0.2.22) (2026-12-15)
 
 ### Features
