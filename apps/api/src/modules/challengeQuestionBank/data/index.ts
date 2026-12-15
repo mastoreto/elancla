@@ -11,6 +11,10 @@ export {
   settleRequest,
 } from "./batchesRepository";
 export {
+  findQuestionGuide,
+  saveQuestionGuide,
+} from "./questionGuideRepository";
+export {
   approvePendingQuestions,
   countQuestions,
   createAuthorQuestionRows,

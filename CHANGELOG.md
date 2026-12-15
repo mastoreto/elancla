@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.22](https://github.com/mastoreto/elancla/compare/v0.2.21...v0.2.22) (2026-12-15)
+
+### Features
+
+* **api:** a church guide for the AI-written challenge questions ([bb440be](https://github.com/mastoreto/elancla/commit/bb440beadb37b565301702f8082a5178805e2d05))
+* **api:** a script to copy a challenge edition to another year ([0e8e9c7](https://github.com/mastoreto/elancla/commit/0e8e9c7e76d8e3bf7b9b5c31effb0fc733eb09fb))
+* **desafio-app:** an icon in the summer challenge look, sun and anchor on sky (0.6.1) ([d0c6a81](https://github.com/mastoreto/elancla/commit/d0c6a814e0e43f24773dfa5a35bf06b50db9593c))
+
 ## [0.2.21](https://github.com/mastoreto/elancla/compare/v0.2.20...v0.2.21) (2026-12-14)
 
 ### Features

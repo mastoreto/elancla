@@ -108,6 +108,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.challengeQuestion.levelApproved]: "Preguntas de un nivel aprobadas",
   [AUDIT_ACTIONS.challengeQuestion.batchSubmitted]: "Preguntas de la edición enviadas a generar",
   [AUDIT_ACTIONS.challengeQuestion.batchCollected]: "Preguntas de la edición recibidas",
+  [AUDIT_ACTIONS.challengeQuestion.guideUpdated]: "Guía para las preguntas editada",
   [AUDIT_ACTIONS.challengeParticipant.emailVerified]: "Participante del desafío registrado",
   [AUDIT_ACTIONS.challengeParticipant.signedIn]: "Participante del desafío inició sesión",
   [AUDIT_ACTIONS.challengeParticipant.deleted]: "Participante del desafío dado de baja",

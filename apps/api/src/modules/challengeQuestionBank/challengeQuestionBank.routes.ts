@@ -12,6 +12,8 @@ import {
   hardQuestionsDto,
   PERMISSIONS,
   type Permission,
+  questionGuideBody,
+  questionGuideDto,
   setQuestionStatusBody,
   updateChallengeQuestionBody,
 } from "@ancla/contracts";
@@ -26,6 +28,7 @@ import {
   jsonResponse,
   problemResponse,
 } from "../../core/openapi";
+import { findQuestionGuide } from "./data";
 import {
   approveLevelQuestions,
   collectQuestionBatches,
@@ -37,6 +40,7 @@ import {
   listQuestionBank,
   setQuestionStatus,
   updateQuestion,
+  updateQuestionGuide,
 } from "./useCases";
 
 const TAGS = ["challenges"];
@@ -216,7 +220,55 @@ const collectEditionRoute = createRoute({
   },
 });
 
+const getGuideRoute = createRoute({
+  method: "get",
+  path: "/challenges/questions/guide",
+  tags: TAGS,
+  summary:
+    "The church's guide for the AI-written questions (empty when it has none).",
+  middleware: can(PERMISSIONS.challenges.view),
+  responses: {
+    200: jsonResponse("The guide", questionGuideDto),
+    ...guardedResponses,
+  },
+});
+
+const putGuideRoute = createRoute({
+  method: "put",
+  path: "/challenges/questions/guide",
+  tags: TAGS,
+  summary:
+    "Replace the church's guide for the AI-written questions; the next generation uses it.",
+  middleware: can(PERMISSIONS.challenges.edit),
+  request: jsonBody(questionGuideBody),
+  responses: {
+    200: jsonResponse("The saved guide", questionGuideDto),
+    ...guardedResponses,
+  },
+});
+
 export const challengeQuestionBankRoutes = createRouter()
+  .openapi(getGuideRoute, async (c) =>
+    c.json(
+      {
+        guide: await findQuestionGuide(
+          asAuthenticated(c.get("ctx")).organizationId,
+        ),
+      },
+      200,
+    ),
+  )
+  .openapi(putGuideRoute, async (c) => {
+    const ctx = asAuthenticated(c.get("ctx"));
+    return c.json(
+      await updateQuestionGuide(
+        auditSourceFrom(ctx, ctx.organizationId),
+        ctx.organizationId,
+        c.req.valid("json"),
+      ),
+      200,
+    );
+  })
   .openapi(listBankRoute, async (c) =>
     c.json(
       await listQuestionBank(

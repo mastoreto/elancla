@@ -13,6 +13,7 @@ const request: QuestionRequest = {
   devotionalTitle: "Bendecidos",
   devotionalText: "Texto",
   existingPrompts: [],
+  guide: "",
 };
 
 describe("buildResponsesBody", () => {

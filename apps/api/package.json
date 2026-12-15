@@ -23,6 +23,7 @@
     "blog:purge-views": "bun run src/scripts/purgeViewVisitors/purgeViewVisitors.ts",
     "newsletter:purge": "bun run src/scripts/purgePendingSubscribers/purgePendingSubscribers.ts",
     "challenge:purge": "bun run src/scripts/purgeChallengeParticipants/purgeChallengeParticipants.ts",
+    "challenge:copy-edition": "bun run src/scripts/copyChallengeEdition/copyChallengeEdition.ts",
     "import:devotionals": "bun run src/scripts/importSanityDevotionals/importSanityDevotionals.ts",
     "import:bible": "bun run src/scripts/importBibleRv1909/importBibleRv1909.ts"
   },

@@ -17,6 +17,7 @@ const request: QuestionRequest = {
   devotionalTitle: "T",
   devotionalText: "Texto",
   existingPrompts: [],
+  guide: "",
 };
 const QUESTION = {
   prompt: "¿Quién escribe?",
