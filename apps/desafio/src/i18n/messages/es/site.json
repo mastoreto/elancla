@@ -85,7 +85,6 @@
     "remindersUnavailable": "Los recordatorios todavía no están disponibles.",
     "deleteText": "Borra tu avance, tu correo y tus recordatorios. No se puede deshacer.",
     "deleteButton": "Borrar mis datos",
-    "deleteConfirm": "¿Seguro que querés borrar todo tu avance del Desafío?",
     "deleted": "Listo: borramos tus datos.",
     "points": "Puntos",
     "rankingText": "Leer suma 10 puntos y responder un cuestionario 5; cada acierto suma de 5 a 10 según el nivel de la pregunta. Salir de la pantalla durante un cuestionario resta 7,5. Cada contenido cuenta en la semana de su día.",
@@ -193,7 +192,7 @@
     "factTime": "{minutes} minutos para responder",
     "factPoints": "+{answered} por responder y de +{min} a +{max} por acierto, según el nivel",
     "resumeNote": "Tu cuestionario sigue abierto. Al volver cuenta como una salida (−{penalty} puntos).",
-    "start": "Empezar, que el Señor me guíe",
+    "start": "Aceptar",
     "resume": "Volver al cuestionario",
     "starting": "Preparando…",
     "timeLeft": "Tiempo restante",
@@ -258,7 +257,8 @@
     "remindersOffState": "Apagado.",
     "otherHour": "Otra",
     "remindersHelp": "Te avisamos en este dispositivo a la hora que elijas si todavía no hiciste la lectura del día.",
-    "seoTitle": "Configuración"
+    "seoTitle": "Configuración",
+    "accountPrivacy": "Cuenta y privacidad"
   },
   "bible": {
     "seoTitle": "Biblia",
@@ -387,5 +387,16 @@
     "rereadLink": "Las {count} lecturas de {title}",
     "rereadLinkText": "Devocionales y cuestionarios de repaso",
     "ended": "Esta edición terminó: ya no suma puntos."
+  },
+  "accountPrivacy": {
+    "seoTitle": "Cuenta y privacidad",
+    "title": "Cuenta y privacidad",
+    "intro": "Acá podés borrar tus datos del Desafío. Está en una pantalla aparte para que no lo toques sin querer.",
+    "warningTitle": "Esto no se puede deshacer",
+    "warningText": "Vas a perder tu avance, tus puntos, tu racha y tu lugar en el ranking.",
+    "continueButton": "Continuar",
+    "cancel": "Cancelar",
+    "confirmLabel": "Para confirmar, escribí {word}",
+    "confirmWord": "BORRAR"
   }
 }

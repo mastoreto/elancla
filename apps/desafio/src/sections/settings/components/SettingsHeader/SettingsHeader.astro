@@ -1,0 +1,29 @@
+---
+// The back arrow and the title that open every settings screen.
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+
+interface Props {
+  title: string;
+  backHref: string;
+  backLabel: string;
+}
+
+const { title, backHref, backLabel } = Astro.props;
+
+const settingsHeader = {
+  container: cn('flex h-[60px] items-center gap-1 px-2'),
+  back: cn(
+    'flex size-11 items-center justify-center rounded-full',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  title: cn('font-woodland text-[26px] leading-none'),
+} satisfies Record<string, unknown>;
+---
+
+<header class={settingsHeader.container}>
+  <a aria-label={backLabel} class={settingsHeader.back} href={backHref}>
+    <Icon name="chevronLeft" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+  </a>
+  <h1 class={settingsHeader.title}>{title}</h1>
+</header>

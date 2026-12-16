@@ -3,14 +3,14 @@ import {
   loadPushPublicKey,
   savePushSubscription,
 } from 'src/scripts/challengeApi';
-import { base64UrlToBytes } from 'src/utils/base64UrlToBytes';
-import { fillTemplate } from 'src/utils/fillTemplate';
 import {
   currentPushSubscription,
   needsHomeScreenInstall,
   subscribeToPush,
   supportsPush,
-} from '../../../scripts/pushRegistration';
+} from 'src/sections/settings/scripts/pushRegistration';
+import { base64UrlToBytes } from 'src/utils/base64UrlToBytes';
+import { fillTemplate } from 'src/utils/fillTemplate';
 
 interface ReminderMessages {
   remindersActive: string;

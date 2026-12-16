@@ -87,7 +87,6 @@
     "deleteTitle": "Delete my data",
     "deleteText": "Deletes your progress, your email and your reminders. This can't be undone.",
     "deleteButton": "Delete my data",
-    "deleteConfirm": "Are you sure you want to delete all your Challenge progress?",
     "deleted": "Done: your data was deleted.",
     "points": "Points",
     "rankingTitle": "Ranking",
@@ -128,7 +127,7 @@
     "quizWarningTitle": "Before you start 🙈",
     "quizWarning": "We love to compete, and we know it 🏆. But the challenge has a nicer goal: that all of us together dare to learn a little more.\n\nGot one wrong? Great: now you know where to keep learning and digging deeper.\n\nWe put a couple of eyes on the game 👀 and a penalty or two for leaving the quiz or going off to look up answers, to help us not give in to temptation 😅. But remember that in each of us there is One who sees much better 😉",
     "quizResumeNote": "Your quiz is still open. Coming back counts as an exit (−7.5 points).",
-    "quizStart": "Start, may the Lord guide me",
+    "quizStart": "Accept",
     "quizStarting": "Getting ready…",
     "quizTimeLeft": "Time: {time}",
     "quizSubmit": "Send answers",
@@ -308,7 +307,8 @@
     "about": "About the Summer Challenge",
     "churchVisit": "Visit El Ancla",
     "accountSignIn": "Sign up to keep your progress",
-    "yourData": "Your data"
+    "yourData": "Your data",
+    "accountPrivacy": "Account and privacy"
   },
   "bible": {
     "search": "Search for a book",
@@ -411,5 +411,14 @@
     "rereadTitle": "The {count} readings of {title}",
     "rereadText": "Devotionals and review quizzes",
     "ended": "This edition has ended: it no longer adds points."
+  },
+  "accountPrivacy": {
+    "title": "Account and privacy",
+    "intro": "Here you can erase your Challenge data. It is on its own screen so you do not tap it by accident.",
+    "warningTitle": "This cannot be undone",
+    "warningText": "You will lose your progress, your points, your streak and your place in the ranking.",
+    "continueButton": "Continue",
+    "confirmLabel": "To confirm, type {word}",
+    "confirmWord": "DELETE"
   }
 }

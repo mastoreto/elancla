@@ -1,14 +1,14 @@
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { AccountCard } from '../../components/AccountCard';
+import { InfoLinks } from '../../components/InfoLinks';
 import { RemindersCard } from '../../components/RemindersCard';
 import { ShowNameSwitch } from '../../components/ShowNameSwitch';
 import { BackHeader, Screen, SectionLabel } from '../../components/ui';
 import { useChallengeContent } from '../../context';
 import { useMessages } from '../../hooks';
 import { interpolate } from '../../utils/interpolate';
-import { DeleteDataCard } from './components/DeleteDataCard';
-import { InfoLinks } from './components/InfoLinks';
 
 const REMINDER_FALLBACK_HOUR = 7;
 const CHURCH_URL_FALLBACK = 'https://elancla.uy';
@@ -18,9 +18,10 @@ const settingsScreenStyles = StyleSheet.create({
   section: { gap: 10 },
 });
 
-/** Settings, opened from the sliders of every tab: account, reminder, information and data. */
+/** Settings, opened from the sliders of every tab: account, reminder, information and the way in to account and privacy. */
 export function SettingsScreen(): React.JSX.Element {
   const { locale, messages } = useMessages();
+  const router = useRouter();
   const { state } = useChallengeContent();
   const { participant, settings } = messages;
   const challenge = state.status === 'ready' ? state.challenge : null;
@@ -84,7 +85,15 @@ export function SettingsScreen(): React.JSX.Element {
       </View>
       <View style={settingsScreenStyles.section}>
         <SectionLabel>{settings.yourData}</SectionLabel>
-        <DeleteDataCard messages={messages} />
+        <InfoLinks
+          links={[
+            {
+              label: settings.accountPrivacy,
+              icon: 'shield',
+              onPress: () => router.push('/cuenta-y-privacidad'),
+            },
+          ]}
+        />
       </View>
     </Screen>
   );

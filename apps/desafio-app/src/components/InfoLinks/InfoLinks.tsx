@@ -1,7 +1,7 @@
 import type { ChallengeIconName } from '@ancla/site-ui/challengeIcons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon } from '../../../../components/Icon';
-import { challengeColors, font } from '../../../../theme';
+import { challengeColors, font } from '../../theme';
+import { Icon } from '../Icon';
 
 interface InfoLink {
   label: string;
@@ -11,8 +11,8 @@ interface InfoLink {
 
 interface InfoLinksProps {
   links: InfoLink[];
-  /** "Versión 0.3.0", under the links. */
-  footer: string;
+  /** "Versión 0.3.0", under the links (optional). */
+  footer?: string;
 }
 
 const infoLinksStyles = StyleSheet.create({
@@ -67,7 +67,7 @@ export function InfoLinks({
           </Pressable>
         ))}
       </View>
-      <Text style={infoLinksStyles.footer}>{footer}</Text>
+      {footer ? <Text style={infoLinksStyles.footer}>{footer}</Text> : null}
     </>
   );
 }

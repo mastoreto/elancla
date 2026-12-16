@@ -1,3 +1,4 @@
+export { AccountPrivacyScreen } from './AccountPrivacyScreen';
 export { AccountScreen } from './AccountScreen';
 export { BibleBooksScreen } from './BibleBooksScreen';
 export { BibleScreen } from './BibleScreen';
