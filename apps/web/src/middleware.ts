@@ -9,6 +9,7 @@ import {
   needsPreview,
   PREVIEW_COOKIE,
 } from 'src/utils/maintenancePreview';
+import { markCacheable } from 'src/utils/markCacheable';
 import { markSiteOffline } from 'src/utils/markSiteOffline';
 import { sectionForPath } from 'src/utils/sectionForPath';
 
@@ -77,7 +78,7 @@ async function routeSite(
     context.locals.sectionMaintenance = true;
     return markSiteOffline(await next());
   }
-  return next();
+  return markCacheable(context.request, await next());
 }
 
 // Staging, previews and local runs are never indexed, whatever each page says (see robots.txt).
