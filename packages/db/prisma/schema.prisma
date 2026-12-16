@@ -91,6 +91,8 @@ model Organization {
   treasuryAccounts         TreasuryAccount[]
   funds                    Fund[]
   treasuryCategories       TreasuryCategory[]
+  movements                Movement[]
+  idempotencyKeys          IdempotencyKey[]
 
   @@map("organizations")
 }
@@ -186,6 +188,8 @@ model TreasuryAccount {
   createdAt      DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
 
+  movements Movement[]
+
   @@index([organizationId, archivedAt])
   @@map("treasury_accounts")
 }
@@ -209,6 +213,8 @@ model Fund {
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
 
+  movements Movement[]
+
   @@index([organizationId, kind])
   @@map("funds")
 }
@@ -231,9 +237,207 @@ model TreasuryCategory {
   createdAt      DateTime             @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime             @updatedAt @db.Timestamptz(3)
 
+  movements Movement[]
+
   @@unique([organizationId, type, name])
   @@index([organizationId, type, sortOrder])
   @@map("treasury_categories")
+}
+
+/// What a movement does to the balance of its account and fund.
+enum MovementKind {
+  INCOME
+  EXPENSE
+  ACCOUNT_TRANSFER
+  FUND_TRANSFER
+  /// The balance of an account on the treasury start date, generated from `TreasuryAccount.openingBalance`.
+  OPENING_BALANCE
+}
+
+/// Sign of the entry on the account and fund balance. `amount` is always positive; a void is the
+/// same entry in the opposite direction.
+enum MovementDirection {
+  IN
+  OUT
+}
+
+enum MovementStatus {
+  POSTED
+  /// An expense waiting for the board's votes (D-69): it does not count in balances.
+  PENDING_APPROVAL
+  REJECTED
+  /// Cancelled before it ever counted (a pending expense). A posted entry is voided with a counter-entry.
+  VOIDED
+}
+
+enum MovementPaymentMethod {
+  CASH
+  TRANSFER
+  CHEQUE
+  DEBIT_CARD
+  CREDIT_CARD
+  OTHER
+}
+
+enum MovementDocumentType {
+  INVOICE
+  TICKET
+  RECEIPT
+  CASH_VOUCHER
+  OTHER
+}
+
+enum MovementDocumentStatus {
+  PRESENTED
+  PENDING
+}
+
+enum ApprovalDecision {
+  APPROVE
+  REJECT
+}
+
+/// One entry of the treasury ledger (D-03, D-04, D-69). Never deleted nor edited destructively:
+/// edits keep the previous state in `MovementRevision`, a void is a counter-entry.
+model Movement {
+  id                   String                  @id @default(uuid(7)) @db.Uuid
+  organizationId       String                  @db.Uuid
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// MOV-2026-000123, gap-free per organization and year (`DocumentSequence`).
+  code                 String
+  kind                 MovementKind
+  direction            MovementDirection
+  status               MovementStatus
+  /// Day the money moved (past, today or future). A future one is scheduled: it counts from its date.
+  operationDate        DateTime                @db.Date
+  accountId            String                  @db.Uuid
+  account              TreasuryAccount         @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  fundId               String                  @db.Uuid
+  fund                 Fund                    @relation(fields: [fundId], references: [id], onDelete: Restrict)
+  categoryId           String?                 @db.Uuid
+  category             TreasuryCategory?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  /// Copied from the account: a movement is always in the currency of its account.
+  currency             String                  @db.Char(3)
+  /// Always greater than zero (CHECK in the migration); the direction carries the sign.
+  amount               Decimal                 @db.Decimal(19, 4)
+  concept              String
+  description          String?
+  counterpartyName     String?
+  counterpartyTaxId    String?
+  paymentMethod        MovementPaymentMethod?
+  paymentReference     String?
+  documentType         MovementDocumentType?
+  documentNumber       String?
+  documentStatus       MovementDocumentStatus?
+  /// Why the document is still pending.
+  documentNote         String?
+  /// The invoice carries the church's RUT (otherwise it is a final-consumer one).
+  billedToOrganization Boolean                 @default(false)
+  /// Who signed the cash voucher.
+  signedByName         String?
+  /// Manual until budgets arrive (2.4): an approved ministry budget skips the board's vote.
+  budgetApproved       Boolean                 @default(false)
+  /// Comment of a designated offering (D-44).
+  designationNote      String?
+  /// Only who holds `movements.confidentialNotes:view` reads the note; each read is audited.
+  isConfidential       Boolean                 @default(false)
+  /// The two entries of a transfer share it.
+  transferGroupId      String?                 @db.Uuid
+  /// Set on the counter-entry: the entry it cancels.
+  voidsMovementId      String?                 @unique @db.Uuid
+  voidsMovement        Movement?               @relation("MovementVoid", fields: [voidsMovementId], references: [id], onDelete: NoAction)
+  voidedBy             Movement?               @relation("MovementVoid")
+  voidedAt             DateTime?               @db.Timestamptz(3)
+  voidedById           String?                 @db.Uuid
+  voidedByUser         User?                   @relation("MovementVoider", fields: [voidedById], references: [id], onDelete: SetNull)
+  voidReason           String?
+  createdById          String?                 @db.Uuid
+  createdBy            User?                   @relation("MovementCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt            DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                @updatedAt @db.Timestamptz(3)
+  /// Optimistic lock (409 stale_version); every edit and every vote moves it.
+  version              Int                     @default(1)
+  revisions            MovementRevision[]
+  approvals            MovementApproval[]
+  attachments          MovementAttachment[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, operationDate(sort: Desc), id(sort: Desc)])
+  @@index([organizationId, accountId, operationDate])
+  @@index([organizationId, fundId, operationDate])
+  @@index([organizationId, status])
+  @@index([transferGroupId])
+  @@map("movements")
+}
+
+/// The state a movement had before an edit (RF-05).
+model MovementRevision {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  movementId String   @db.Uuid
+  movement   Movement @relation(fields: [movementId], references: [id], onDelete: Cascade)
+  /// The `version` of the movement this snapshot is the state of.
+  version    Int
+  snapshot   Json
+  reason     String
+  editedById String?  @db.Uuid
+  editedBy   User?    @relation(fields: [editedById], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([movementId, version])
+  @@map("movement_revisions")
+}
+
+/// A private file backing a movement; the bytes live in the media module (purpose `voucherDocument`).
+model MovementAttachment {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  movementId  String    @db.Uuid
+  movement    Movement  @relation(fields: [movementId], references: [id], onDelete: Cascade)
+  mediaFileId String    @unique @db.Uuid
+  mediaFile   MediaFile @relation(fields: [mediaFileId], references: [id], onDelete: Restrict)
+  createdById String?   @db.Uuid
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([movementId])
+  @@map("movement_attachments")
+}
+
+/// One vote of a board member on a pending expense (D-69); one vote per member.
+model MovementApproval {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  movementId String           @db.Uuid
+  movement   Movement         @relation(fields: [movementId], references: [id], onDelete: Cascade)
+  userId     String?          @db.Uuid
+  user       User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  decision   ApprovalDecision
+  comment    String?
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+
+  /// A user deleted later leaves a null `userId`; Postgres does not compare nulls, so the votes stay.
+  @@unique([movementId, userId])
+  @@map("movement_approvals")
+}
+
+/// A request already answered for an `Idempotency-Key`: a retry gets the stored response instead of
+/// a second movement. Scoped by organization and user.
+model IdempotencyKey {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key            String
+  /// SHA-256 of method, path and body: the same key with other content is refused.
+  requestHash    String
+  /// Null while the first request is still running.
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  expiresAt      DateTime     @db.Timestamptz(3)
+
+  @@unique([organizationId, userId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
 }
 
 // ─── Public site configuration ───────────────────────────────────────────────
@@ -567,6 +771,12 @@ model User {
   publishedCalendarYears    CalendarYear[]
   confirmedYearReviews      ActivityYearReview[]
   createdTreasuryCategories TreasuryCategory[]   @relation("TreasuryCategoryCreator")
+  createdMovements          Movement[]           @relation("MovementCreator")
+  voidedMovements           Movement[]           @relation("MovementVoider")
+  movementRevisions         MovementRevision[]
+  movementApprovals         MovementApproval[]
+  movementAttachments       MovementAttachment[]
+  idempotencyKeys           IdempotencyKey[]
 
   @@map("users")
 }
@@ -867,30 +1077,31 @@ enum MediaFileStatus {
 /// The bucket is not stored: it is derived from the purpose. Every upload lands first in the
 /// private bucket under `key`; `variants` hold the public keys generated by `finalize`.
 model MediaFile {
-  id                 String          @id @default(uuid(7)) @db.Uuid
-  organizationId     String          @db.Uuid
-  organization       Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  purpose            MediaPurpose
-  status             MediaFileStatus @default(pending)
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  organizationId      String               @db.Uuid
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  purpose             MediaPurpose
+  status              MediaFileStatus      @default(pending)
   /// Key of the original in the private bucket: `<organizationId>/<id>`.
-  key                String          @unique
-  contentType        String
+  key                 String               @unique
+  contentType         String
   /// Declared at request time; the real size once `ready`.
-  size               Int
+  size                Int
   /// SHA-256 hex of the original, set by `finalize`.
-  checksum           String?
+  checksum            String?
   /// Sanitized, at most 200 characters.
-  originalName       String
+  originalName        String
   /// `[{ width, height, format, key, size }]`, set by `finalize` for public images.
-  variants           Json?
-  uploadedById       String?         @db.Uuid
-  uploadedBy         User?           @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt          DateTime        @default(now()) @db.Timestamptz(3)
-  finalizedAt        DateTime?       @db.Timestamptz(3)
-  personProfiles     PersonProfile[]
-  ministryLandings   Ministry[]      @relation("MinistryLandingPhoto")
-  sermonSeriesCovers SermonSeries[]  @relation("SermonSeriesCover")
-  podcastShowCovers  PodcastShow[]   @relation("PodcastShowCover")
+  variants            Json?
+  uploadedById        String?              @db.Uuid
+  uploadedBy          User?                @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  finalizedAt         DateTime?            @db.Timestamptz(3)
+  personProfiles      PersonProfile[]
+  ministryLandings    Ministry[]           @relation("MinistryLandingPhoto")
+  sermonSeriesCovers  SermonSeries[]       @relation("SermonSeriesCover")
+  podcastShowCovers   PodcastShow[]        @relation("PodcastShowCover")
+  movementAttachments MovementAttachment[]
 
   @@index([organizationId, status, createdAt])
   @@map("media_files")
@@ -1956,7 +2167,7 @@ model ChallengeQuizAttempt {
   /// The written answers of the attempt (plan 1.16); empty for a quiz without open questions.
   openAnswers   ChallengeOpenAnswer[]
   /// When an administrator forgave the leaves: from then on they cost nothing.
-  forgivenAt    DateTime?            @db.Timestamptz(3)
+  forgivenAt    DateTime?             @db.Timestamptz(3)
   /// Who forgave them (the admin's participant id, or the CRM user's email); informative only.
   forgivenBy    String?
 

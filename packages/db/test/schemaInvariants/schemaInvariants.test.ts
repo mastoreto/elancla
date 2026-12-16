@@ -51,6 +51,10 @@ const TABLES_WITHOUT_TENANT = new Set([
   "role_permissions",
   "user_roles",
   "user_ministries",
+  // The history, the files and the votes of a movement, reached through the movement.
+  "movement_revisions",
+  "movement_attachments",
+  "movement_approvals",
 ]);
 /** Float columns that are not money. */
 const ALLOWED_FLOAT_COLUMNS = new Set([
