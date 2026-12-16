@@ -146,6 +146,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.media.purged]: "Subida abandonada eliminada",
   [AUDIT_ACTIONS.treasurySettings.updated]: "Parámetros de tesorería editados",
   [AUDIT_ACTIONS.treasuryLegal.updated]: "Datos legales de tesorería editados",
+  [AUDIT_ACTIONS.treasuryCurrencies.updated]: "Monedas de tesorería editadas",
   [AUDIT_ACTIONS.bank.created]: "Banco creado",
   [AUDIT_ACTIONS.treasuryAccount.created]: "Cuenta creada",
   [AUDIT_ACTIONS.treasuryAccount.updated]: "Cuenta editada",

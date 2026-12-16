@@ -10,5 +10,6 @@ export {
   type NewsletterAppType,
   type PodcastsAppType,
   type SermonsAppType,
+  type TreasuryAppType,
 } from "./app";
 export { getAuth } from "./core/auth";

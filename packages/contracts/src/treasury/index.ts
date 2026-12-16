@@ -4,5 +4,6 @@ export * from "./moneyAmount";
 export * from "./treasuryAccountDto";
 export * from "./treasuryCategoryDto";
 export * from "./treasuryConstants";
+export * from "./treasuryCurrenciesDto";
 export * from "./treasuryLegalDto";
 export * from "./treasurySettingsDto";

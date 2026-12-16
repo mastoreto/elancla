@@ -40,7 +40,9 @@ export {
 } from "./fundsRepository";
 export {
   findOrganizationTreasuryRow,
+  listCurrenciesInUse,
   type OrganizationTreasuryRow,
+  updateCurrencies,
   updateLegalFields,
 } from "./organizationRepository";
 export {

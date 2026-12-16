@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   grant,
   PERMISSIONS,
+  type TreasuryCurrenciesDto,
   type TreasuryLegalDto,
   type TreasurySettingsDto,
 } from "@ancla/contracts";
@@ -19,6 +20,8 @@ let originalSettings: Awaited<
   ReturnType<typeof db.treasurySettings.findUnique>
 >;
 let originalLegal: TreasuryLegalDto;
+let originalCurrencies: string[] = [];
+let settingsReaderCookie = "";
 
 beforeAll(async () => {
   organizationId = await kit.organizationId();
@@ -30,12 +33,16 @@ beforeAll(async () => {
     grant(PERMISSIONS.accounts.view),
     grant(PERMISSIONS.accounts.edit),
   ]);
+  settingsReaderCookie = await kit.cookieFor("settings-viewer", [
+    grant(PERMISSIONS.settings.view),
+  ]);
   originalSettings = await db.treasurySettings.findUnique({
     where: { organizationId },
   });
   const organization = await db.organization.findUniqueOrThrow({
     where: { id: organizationId },
   });
+  originalCurrencies = organization.currencies;
   originalLegal = {
     legalName: organization.legalName,
     taxId: organization.taxId,
@@ -51,7 +58,7 @@ afterAll(async () => {
   }
   await db.organization.update({
     where: { id: organizationId },
-    data: originalLegal,
+    data: { ...originalLegal, currencies: originalCurrencies },
   });
   await kit.cleanup();
 });
@@ -225,5 +232,69 @@ describe("treasury legal data", () => {
       body: { ...legal, taxId: "21/70*" },
     });
     expect(res.status).toBe(400);
+  });
+});
+
+describe("treasury currencies", () => {
+  const putCurrencies = (enabled: string[], cookie = adminCookie) =>
+    kit.call("PUT", "/treasury/currencies", { cookie, body: { enabled } });
+
+  test("the settings screen reads them with settings:view alone", async () => {
+    const res = await kit.call("GET", "/treasury/currencies", {
+      cookie: settingsReaderCookie,
+    });
+    expect(res.status).toBe(200);
+    const dto = (await res.json()) as TreasuryCurrenciesDto;
+    expect(dto.available).toContain("UYU");
+    expect(dto.enabled.length).toBeGreaterThan(0);
+  });
+
+  test("only settings:edit changes them", async () => {
+    const res = await putCurrencies(["UYU"], accountsEditorCookie);
+    expect(res.status).toBe(403);
+  });
+
+  test("enabling one more is stored in catalog order and audited", async () => {
+    const res = await putCurrencies(["EUR", "UYU", "USD"]);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as TreasuryCurrenciesDto).enabled).toEqual([
+      "UYU",
+      "USD",
+      "EUR",
+    ]);
+    const [audit] = await auditRowsOf({ requestId: requestIdOf(res) });
+    expect(audit?.action).toBe("treasuryCurrencies.updated");
+    expect(audit?.after).toMatchObject({ enabled: ["UYU", "USD", "EUR"] });
+  });
+
+  test("none, a repeated one or an unknown one is refused", async () => {
+    for (const enabled of [[], ["UYU", "UYU"], ["XXX"]]) {
+      expect((await putCurrencies(enabled)).status).toBe(400);
+    }
+  });
+
+  test("a currency with an active account cannot be turned off", async () => {
+    await putCurrencies(["UYU", "USD", "EUR"]);
+    const account = await db.treasuryAccount.create({
+      data: {
+        organizationId,
+        kind: "CASH",
+        currency: "EUR",
+        name: `Currency guard ${kit.run}`,
+      },
+    });
+    kit.trackAccount(account.id);
+
+    const refused = await putCurrencies(["UYU", "USD"]);
+    expect(refused.status).toBe(409);
+    expect(((await refused.json()) as { code: string }).code).toBe(
+      "currency_in_use",
+    );
+
+    await db.treasuryAccount.update({
+      where: { id: account.id },
+      data: { archivedAt: new Date() },
+    });
+    expect((await putCurrencies(["UYU", "USD"])).status).toBe(200);
   });
 });

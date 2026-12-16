@@ -1,5 +1,6 @@
 export {
   BankFieldsMismatchError,
+  CurrencyInUseError,
   CurrencyNotEnabledError,
   FundAlreadyExistsError,
   GeneralFundRequiredError,

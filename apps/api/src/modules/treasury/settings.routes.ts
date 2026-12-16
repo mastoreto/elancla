@@ -1,7 +1,9 @@
 import {
   PERMISSIONS,
+  treasuryCurrenciesDto,
   treasuryLegalDto,
   treasurySettingsDto,
+  updateTreasuryCurrenciesBody,
   updateTreasuryLegalBody,
   updateTreasurySettingsBody,
 } from "@ancla/contracts";
@@ -16,8 +18,10 @@ import {
   problemResponse,
 } from "../../core/openapi";
 import {
+  getTreasuryCurrencies,
   getTreasuryLegal,
   getTreasurySettings,
+  updateTreasuryCurrencies,
   updateTreasuryLegal,
   updateTreasurySettings,
 } from "./useCases";
@@ -27,10 +31,14 @@ const TAGS = ["treasury"];
 const asAuthenticated = (ctx: unknown): AuthenticatedContext =>
   ctx as AuthenticatedContext;
 
-/** Whoever works with accounts or movements needs the parameters and the legal header. */
+/**
+ * Whoever works with accounts or movements needs the parameters and the legal header; whoever sees
+ * the settings screen reads them too.
+ */
 const canRead = requireAnyPermission(
   PERMISSIONS.accounts.view,
   PERMISSIONS.movements.view,
+  PERMISSIONS.settings.view,
 );
 
 const getSettingsRoute = createRoute({
@@ -99,6 +107,40 @@ const patchLegalRoute = createRoute({
   },
 });
 
+const getCurrenciesRoute = createRoute({
+  method: "get",
+  path: "/treasury/currencies",
+  tags: TAGS,
+  summary:
+    "The currencies the church can enable and the ones it has enabled (D-18).",
+  middleware: [requireSession, canRead],
+  responses: {
+    200: jsonResponse("The currencies", treasuryCurrenciesDto),
+    ...guardedResponses,
+  },
+});
+
+const putCurrenciesRoute = createRoute({
+  method: "put",
+  path: "/treasury/currencies",
+  tags: TAGS,
+  summary:
+    "Replace the enabled currencies (needs settings:edit); one with active accounts cannot be turned off (409 currency_in_use).",
+  middleware: [requireSession, requirePermission(PERMISSIONS.settings.edit)],
+  request: {
+    body: {
+      content: { "application/json": { schema: updateTreasuryCurrenciesBody } },
+      required: true,
+    },
+  },
+  responses: {
+    200: jsonResponse("After the change", treasuryCurrenciesDto),
+    400: problemResponse("The body is not valid"),
+    409: problemResponse("currency_in_use"),
+    ...guardedResponses,
+  },
+});
+
 export const treasurySettingsRoutes = createRouter()
   .openapi(getSettingsRoute, async (c) =>
     c.json(
@@ -124,6 +166,21 @@ export const treasurySettingsRoutes = createRouter()
   .openapi(patchLegalRoute, async (c) =>
     c.json(
       await updateTreasuryLegal(
+        asAuthenticated(c.get("ctx")),
+        c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
+  .openapi(getCurrenciesRoute, async (c) =>
+    c.json(
+      await getTreasuryCurrencies(asAuthenticated(c.get("ctx")).organizationId),
+      200,
+    ),
+  )
+  .openapi(putCurrenciesRoute, async (c) =>
+    c.json(
+      await updateTreasuryCurrencies(
         asAuthenticated(c.get("ctx")),
         c.req.valid("json"),
       ),

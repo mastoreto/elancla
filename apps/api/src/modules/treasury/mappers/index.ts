@@ -9,5 +9,6 @@ export {
   toCategoryTypeValue,
   toTreasuryCategoryDto,
 } from "./toTreasuryCategoryDto";
+export { toTreasuryCurrenciesDto } from "./toTreasuryCurrenciesDto";
 export { toTreasuryLegalDto } from "./toTreasuryLegalDto";
 export { toTreasurySettingsDto } from "./toTreasurySettingsDto";

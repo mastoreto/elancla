@@ -91,3 +91,13 @@ export class InvalidCategoryOrderError extends DomainError {
     super("The order must list every active category of the type, once");
   }
 }
+
+/** A currency with active accounts cannot be turned off: their balances would have no currency. */
+export class CurrencyInUseError extends DomainError {
+  readonly status = 409;
+  readonly code = "currency_in_use";
+
+  constructor(currencies: readonly string[]) {
+    super(`Active accounts still use ${currencies.join(", ")}`);
+  }
+}

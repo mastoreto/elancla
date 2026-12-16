@@ -40,3 +40,28 @@ export function updateLegalFields(
     select: treasurySelect,
   });
 }
+
+export function updateCurrencies(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  currencies: string[],
+): Promise<OrganizationTreasuryRow> {
+  return tx.organization.update({
+    where: { id: organizationId },
+    data: { currencies },
+    select: treasurySelect,
+  });
+}
+
+/** Currencies of the accounts still in use (not archived). */
+export async function listCurrenciesInUse(
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+): Promise<string[]> {
+  const rows = await tx.treasuryAccount.findMany({
+    where: { organizationId, archivedAt: null },
+    distinct: ["currency"],
+    select: { currency: true },
+  });
+  return rows.map((row) => row.currency);
+}

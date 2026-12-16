@@ -202,6 +202,7 @@ export const AUDIT_ACTIONS = {
   },
   treasurySettings: { updated: "treasurySettings.updated" },
   treasuryLegal: { updated: "treasuryLegal.updated" },
+  treasuryCurrencies: { updated: "treasuryCurrencies.updated" },
   bank: { created: "bank.created" },
   treasuryAccount: {
     created: "treasuryAccount.created",

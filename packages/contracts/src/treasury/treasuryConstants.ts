@@ -22,3 +22,13 @@ export type TreasuryFundKindValue = (typeof TREASURY_FUND_KINDS)[number];
 export const TREASURY_CATEGORY_TYPES = ["income", "expense"] as const;
 export type TreasuryCategoryTypeValue =
   (typeof TREASURY_CATEGORY_TYPES)[number];
+
+/** The currencies a church can enable (D-18); the screen shows no rate or rounding (D-69). */
+export const TREASURY_CURRENCY_CODES = [
+  "UYU",
+  "USD",
+  "ARS",
+  "BRL",
+  "EUR",
+] as const;
+export type TreasuryCurrencyCode = (typeof TREASURY_CURRENCY_CODES)[number];
