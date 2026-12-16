@@ -130,6 +130,22 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.media.rejected]: "Archivo rechazado",
   [AUDIT_ACTIONS.media.downloadIssued]: "Descarga de archivo emitida",
   [AUDIT_ACTIONS.media.purged]: "Subida abandonada eliminada",
+  [AUDIT_ACTIONS.treasurySettings.updated]: "Parámetros de tesorería editados",
+  [AUDIT_ACTIONS.treasuryLegal.updated]: "Datos legales de tesorería editados",
+  [AUDIT_ACTIONS.bank.created]: "Banco creado",
+  [AUDIT_ACTIONS.treasuryAccount.created]: "Cuenta creada",
+  [AUDIT_ACTIONS.treasuryAccount.updated]: "Cuenta editada",
+  [AUDIT_ACTIONS.treasuryAccount.archived]: "Cuenta archivada",
+  [AUDIT_ACTIONS.treasuryAccount.unarchived]: "Cuenta restaurada",
+  [AUDIT_ACTIONS.fund.created]: "Fondo creado",
+  [AUDIT_ACTIONS.fund.updated]: "Fondo editado",
+  [AUDIT_ACTIONS.fund.archived]: "Fondo archivado",
+  [AUDIT_ACTIONS.fund.unarchived]: "Fondo restaurado",
+  [AUDIT_ACTIONS.treasuryCategory.created]: "Rubro creado",
+  [AUDIT_ACTIONS.treasuryCategory.updated]: "Rubro editado",
+  [AUDIT_ACTIONS.treasuryCategory.archived]: "Rubro archivado",
+  [AUDIT_ACTIONS.treasuryCategory.unarchived]: "Rubro restaurado",
+  [AUDIT_ACTIONS.treasuryCategory.reordered]: "Rubros reordenados",
 };
 
 export const AUDIT_OUTCOME_LABELS: Record<AuditOutcome, string> = {

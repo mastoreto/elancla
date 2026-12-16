@@ -116,7 +116,10 @@ export function toggleResource(grid: PermissionGrid, resource: PermissionResourc
 }
 
 const OPERATIONAL_RESOURCES: Partial<Record<PermissionResource, PermissionAction[]>> = {
-  movements: ["view", "create", "edit"],
+  movements: ["view", "create", "edit", "void"],
+  accounts: ["view"],
+  funds: ["view"],
+  categories: ["view"],
   requests: ["view", "create", "edit", "approve"],
   vouchers: ["view", "create", "edit"],
   projects: ["view"],
@@ -132,6 +135,8 @@ const SYSTEM_RESOURCES: readonly PermissionResource[] = [
   "invitations",
   "site.keys",
   "settings",
+  // Confidential comments are read on purpose (and audited), never by a blanket read-only profile.
+  "movements.confidentialNotes",
 ];
 
 function buildPreset(id: PermissionPresetId): PermissionGrid {
@@ -141,7 +146,7 @@ function buildPreset(id: PermissionPresetId): PermissionGrid {
       id === "operational"
         ? (OPERATIONAL_RESOURCES[resource] ?? [])
         : id === "readonly"
-          ? SYSTEM_RESOURCES.includes(resource)
+          ? SYSTEM_RESOURCES.includes(resource) || !actionsOf(resource).includes("view")
             ? []
             : (["view"] as PermissionAction[])
           : actionsOf(resource);
