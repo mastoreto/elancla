@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CalendarRange,
   ChevronRight,
+  Church,
   FileBarChart2,
   FileText,
   FolderKanban,
@@ -294,6 +295,12 @@ export const navigationSections: NavigationSection[] = [
             url: getChurchRoutePath("challenges", "participants"),
             icon: Users,
             requires: CHALLENGE_PARTICIPANTS_ROUTE_PERMISSIONS,
+          },
+          {
+            title: "Iglesias",
+            url: getChurchRoutePath("challenges", "churches"),
+            icon: Church,
+            requires: ROUTE_PERMISSIONS.challenges,
           },
           {
             title: "Ajustes",

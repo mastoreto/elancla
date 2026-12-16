@@ -34,6 +34,7 @@ describe("sidebar navigation", () => {
       "Contenido del día",
       "Respuestas abiertas",
       "Participantes",
+      "Iglesias",
       "Ajustes",
     ]);
     expect(group.items.filter((item) => item.exact).map((item) => item.title)).toEqual(["Resumen"]);
