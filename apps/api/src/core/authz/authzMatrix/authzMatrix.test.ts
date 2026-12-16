@@ -86,6 +86,13 @@ const TREASURY_ENDPOINTS: readonly TreasuryEndpoint[] = [
     body: {},
     allowed: [PERMISSIONS.settings.edit],
   },
+  { method: "GET", path: "/treasury/currencies", allowed: TREASURY_READ },
+  {
+    method: "PUT",
+    path: "/treasury/currencies",
+    body: {},
+    allowed: [PERMISSIONS.settings.edit],
+  },
   { method: "GET", path: "/treasury/legal", allowed: TREASURY_READ },
   {
     method: "PATCH",
