@@ -45,7 +45,7 @@ const pendingRow = {
         <span class="sr-only">{interpolate(messages.day, { day })}: </span>
         {title}
       </span>
-      <span class={pendingRow.meta}>{interpolate(messages.today.pendingMeta, { date })}</span>
+      <span class={pendingRow.meta} data-date={date} data-pending-meta>{interpolate(messages.today.pendingMeta, { date })}</span>
     </span>
     <Icon name="chevronRight" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
   </a>

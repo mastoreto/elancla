@@ -16,12 +16,17 @@ interface Props {
   /** The edition ended: the gate says so and the quiz cannot start. */
   archived: boolean;
   devotional: PublicDevotional;
+  /** The last day already published: an earlier one is late. */
+  latestDay: number;
+  /** Days come out one by one, so a day can be late (and the grace save applies). */
+  dailyRelease: boolean;
   /** Where the close button leads: the reading, or the readings index for a quiz day. */
   closeHref: string;
   locale: Locale;
 }
 
-const { archived, devotional, closeHref, locale } = Astro.props;
+const { archived, devotional, closeHref, latestDay, dailyRelease, locale } =
+  Astro.props;
 const messages = getMessages(locale);
 const text = messages.quiz;
 const isQuizDay = devotional.kind === 'quiz';
@@ -83,7 +88,9 @@ const quizPage = {
 
 <div
   class={quizPage.container}
+  data-daily-release={String(dailyRelease)}
   data-day={devotional.day}
+  data-latest-day={latestDay}
   data-locale={locale}
   data-messages={JSON.stringify(scriptMessages)}
   {...activeQuiz}
@@ -119,9 +126,11 @@ const quizPage = {
 </div>
 
 <script>
+  import { initGraceGate } from './scripts/graceGate';
   import { initQuizPage } from './scripts/quizPage';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-quiz-page]')) {
     initQuizPage(root);
+    void initGraceGate(root);
   }
 </script>

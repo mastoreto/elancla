@@ -2,6 +2,7 @@
 import type { PublicDevotional } from '@ancla/content';
 import type { ChallengeIconName } from '@ancla/site-ui/challengeIcons';
 import { cn } from '@ancla/utils';
+import GraceNotice from 'src/components/GraceNotice';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
 import LinkedDevotional from 'src/components/LinkedDevotional';
 import { getMessages, interpolate, type Locale } from 'src/i18n';
@@ -88,6 +89,7 @@ const quizGate = {
     {archived && <p class={quizGate.ended} data-testid="devotional-quiz-archived">{messages.archived.ended}</p>}
     {!archived && (
     <>
+    <GraceNotice kinds={['available', 'covered', 'half']} locale={locale} />
     <section class={quizGate.card}>
       {interpolate(text.warning, rules)
         .split('\n\n')

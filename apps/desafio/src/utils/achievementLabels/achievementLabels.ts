@@ -6,7 +6,11 @@ import { interpolate, type Messages } from 'src/i18n';
 type ParticipantMessages = Messages['participant'];
 
 /** Every achievement an edition of `totalDays` can give, in the order the page lists them. */
-export function editionAchievements(totalDays: number): AchievementId[] {
+export function editionAchievements(
+  totalDays: number,
+  /** Constancy only exists where days can be late: it is the edition that releases day by day. */
+  options: { constancy?: boolean } = {}
+): AchievementId[] {
   const weeks = Math.floor(totalDays / CHALLENGE_DAYS_PER_WEEK);
   return [
     'first-reading',
@@ -19,6 +23,7 @@ export function editionAchievements(totalDays: number): AchievementId[] {
       (_, index) => `week-${index + 1}` as const
     ),
     'challenge-complete',
+    ...(options.constancy ? (['constancy'] as const) : []),
   ];
 }
 
@@ -30,6 +35,7 @@ export function achievementLabel(
   if (id === 'first-reading') return messages.achievementFirstReading;
   if (id === 'first-quiz') return messages.achievementFirstQuiz;
   if (id === 'challenge-complete') return messages.achievementComplete;
+  if (id === 'constancy') return messages.achievementConstancy;
   const [kind, count] = id.split('-');
   return kind === 'streak'
     ? interpolate(messages.achievementStreak, { count: count ?? '' })

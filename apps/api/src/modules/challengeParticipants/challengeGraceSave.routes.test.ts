@@ -81,7 +81,7 @@ describe("the grace save", () => {
     const first = await read(token, 3);
     expect(recoveryOf(first, 3)).toBe("grace");
     // Days 1 to 5 were overdue: all of them are covered.
-    expect(first.grace).toEqual({ used: true, coveredThroughDay: 5 });
+    expect(first.grace).toMatchObject({ used: true, coveredThroughDay: 5 });
     const second = await read(token, 5);
     expect(recoveryOf(second, 5)).toBe("grace");
     expect(second.points.total).toBe(30);

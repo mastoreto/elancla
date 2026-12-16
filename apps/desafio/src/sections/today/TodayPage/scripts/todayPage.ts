@@ -1,5 +1,7 @@
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
+import { lateDayValue } from '@ancla/contracts/challenges/streakGrace';
 import { loadRanking } from 'src/scripts/challengeApi';
+import { showGraceNotice } from 'src/scripts/graceNotice';
 import { loadStanding, paintDayStatuses } from 'src/scripts/loadStanding';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
 import { fillTemplate } from 'src/utils/fillTemplate';
@@ -12,6 +14,8 @@ interface TodayMessages {
   streakDays: string;
   streakDaysOne: string;
   positionValue: string;
+  pendingMeta: string;
+  pendingMetaHalf: string;
 }
 
 /** Fills "Today" with the visitor's streak, points, place, week and missed days. */
@@ -54,6 +58,27 @@ export function initTodayPage(root: HTMLElement): void {
       .reverse()
       .slice(0, PENDING_LIMIT);
     for (const row of rows) row.hidden = !missed.includes(row);
+    // Only an edition that releases day by day has late days (and a grace save to spend).
+    const dailyRelease = root.dataset.dailyRelease === 'true';
+    if (dailyRelease) {
+      for (const row of missed) {
+        const meta = row.querySelector<HTMLElement>('[data-pending-meta]');
+        if (!meta) continue;
+        const half =
+          lateDayValue(standing.grace, Number(row.dataset.challengeDay)) ===
+          'half';
+        meta.textContent = fillTemplate(
+          half ? messages.pendingMetaHalf : messages.pendingMeta,
+          { date: meta.dataset.date ?? '' }
+        );
+      }
+    }
+    showGraceNotice(
+      root,
+      dailyRelease && !standing.grace.used && missed.length > 0
+        ? 'available'
+        : null
+    );
     root
       .querySelector<HTMLElement>('[data-pending-section]')
       ?.toggleAttribute('hidden', missed.length === 0);

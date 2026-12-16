@@ -1,5 +1,8 @@
 import type { QuizResultDto, QuizResultQuestionDto } from '@ancla/contracts';
-import { QUIZ_POINTS } from '@ancla/contracts/challenges/challengeScore';
+import {
+  halvePoints,
+  QUIZ_POINTS,
+} from '@ancla/contracts/challenges/challengeScore';
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { fillTemplate } from 'src/utils/fillTemplate';
 import { pluralize } from 'src/utils/pluralize';
@@ -97,7 +100,16 @@ export function renderQuizResult(
   root
     .querySelector('[data-quiz-penalty]')
     ?.toggleAttribute('hidden', penalty === 0);
-  set('[data-points-total]', `+${points(readingPoints + result.points)}`);
+  // A halved day (late, after the grace save was spent): the reading counts half too, and the
+  // difference shows as its own line so the lines still add up.
+  const counted = result.halved ? halvePoints(readingPoints) : readingPoints;
+  const halvedAway =
+    readingPoints + gross - penalty - (counted + result.points);
+  set('[data-halved-value]', `−${points(halvedAway)}`);
+  root
+    .querySelector('[data-quiz-halved]')
+    ?.toggleAttribute('hidden', !result.halved);
+  set('[data-points-total]', `+${points(counted + result.points)}`);
   root.querySelector('[data-quiz-time-up]')?.toggleAttribute('hidden', !timeUp);
   // Grading a quiz also marks its day read.
   root.querySelector('[data-read-status]')?.removeAttribute('hidden');

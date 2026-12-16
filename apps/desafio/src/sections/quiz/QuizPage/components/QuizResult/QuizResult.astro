@@ -117,6 +117,10 @@ const quizResult = {
         <span data-penalty-label></span>
         <span class={quizResult.lineValue} data-penalty-value></span>
       </p>
+      <p class={cn(quizResult.line, quizResult.penalty)} data-quiz-halved data-testid="devotional-quiz-halved" hidden>
+        <span>{messages.grace.quizHalved}</span>
+        <span class={quizResult.lineValue} data-halved-value></span>
+      </p>
       <div aria-hidden="true" class={quizResult.divider}></div>
       <p class={quizResult.total}>
         <span class={quizResult.totalLabel}>{text.pointsTotal}</span>

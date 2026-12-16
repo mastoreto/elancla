@@ -40,3 +40,31 @@ export function lateDayRecovery(
 ): ChallengeRecoveryKind {
   return grace.used && lateDayValue(grace, day) === "half" ? "halved" : "grace";
 }
+
+/**
+ * What to tell a participant about an overdue day: that the grace save is still theirs
+ * (`available`: using it is what completing the day does), that it covers this day (`covered`),
+ * or that it was spent and the day now counts half (`half`).
+ */
+export type GraceNoticeKind = "available" | "covered" | "half";
+
+export function graceNoticeKind(
+  grace: StreakGrace,
+  day: number,
+): GraceNoticeKind {
+  if (!grace.used) return "available";
+  return lateDayValue(grace, day) === "full" ? "covered" : "half";
+}
+
+/**
+ * Whether the edition releases day by day (its days do not all come out at the same instant):
+ * only then can a day be late. An edition that opens everything at the start has no late days,
+ * so the grace save does not apply and clients say nothing about it.
+ */
+export function releasesDayByDay(
+  releases: readonly (string | Date)[],
+): boolean {
+  return (
+    new Set(releases.map((release) => new Date(release).getTime())).size > 1
+  );
+}

@@ -7,6 +7,10 @@ import {
   type DayStatus,
   dayStatus,
 } from '@ancla/contracts/challenges/dayStatus';
+import {
+  NO_GRACE_USED,
+  type StreakGrace,
+} from '@ancla/contracts/challenges/streakGrace';
 import { loadProgress } from 'src/scripts/challengeApi';
 
 export interface Standing {
@@ -14,6 +18,10 @@ export interface Standing {
   readDays: ReadonlySet<number>;
   summary: AchievementSummary;
   statusOf: (day: number) => DayStatus;
+  /** The visitor's one grace save; unspent for someone with no progress yet. */
+  grace: StreakGrace;
+  /** Days completed late at half points. */
+  halvedDays: number;
 }
 
 /**
@@ -35,11 +43,15 @@ export async function loadStanding(root: HTMLElement): Promise<Standing> {
     quizDays: entries
       .filter((entry) => entry.quizAnswered)
       .map((entry) => entry.day),
+    // Unknown offline: constancy is only earned when the grace is known to be unspent.
+    graceUsed: progress ? progress.grace.used : undefined,
   });
   return {
     progress,
     readDays,
     summary,
+    grace: progress?.grace ?? NO_GRACE_USED,
+    halvedDays: entries.filter((entry) => entry.recovery === 'halved').length,
     statusOf: (day) => {
       const status = dayStatus(day, { readDays, latestAvailableDay });
       // An edition that ended has no "today": its last day unread is just unread.

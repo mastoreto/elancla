@@ -25,10 +25,22 @@ describe('editionAchievements', () => {
   });
 });
 
+describe('editionAchievements with constancy', () => {
+  test('adds the constancy medal last, only where days can be late', () => {
+    expect(editionAchievements(5, { constancy: true }).at(-1)).toBe(
+      'constancy'
+    );
+    expect(editionAchievements(5)).not.toContain('constancy');
+  });
+});
+
 describe('achievementLabel', () => {
   test('names every kind of achievement', () => {
     expect(achievementLabel('first-reading', messages)).toBe('Primera lectura');
     expect(achievementLabel('streak-7', messages)).toBe('Racha de 7 días');
     expect(achievementLabel('week-2', messages)).toBe('Semana 2 completa');
+    expect(achievementLabel('constancy', messages)).toBe(
+      'Constancia: sin cortar la racha'
+    );
   });
 });

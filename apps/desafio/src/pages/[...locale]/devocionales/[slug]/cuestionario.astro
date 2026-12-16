@@ -1,8 +1,10 @@
 ---
 import { getChallenge, getDevotional } from '@ancla/content';
+import { releasesDayByDay } from '@ancla/contracts/challenges/streakGrace';
 import { devotionalPath, getMessages, localizePath } from 'src/i18n';
 import Layout from 'src/layouts/Layout';
 import QuizPage from 'src/sections/quiz/QuizPage';
+import { challengeDays } from 'src/utils/challengeDays';
 import { resolvePageLocale } from 'src/utils/resolvePageLocale';
 
 // The quiz at the end of an article, full screen. A quiz day is its own devotional page.
@@ -26,6 +28,13 @@ if (devotional.slug !== slug)
 const messages = getMessages(locale);
 // Between editions the quiz only says that it no longer scores.
 const archived = challenge.edition?.archived ?? false;
+// What the quiz needs to tell a late day from today's (and whether late days exist at all).
+const lateDays = {
+  latestDay: challengeDays(challenge.devotionals).latestAvailableDay,
+  dailyRelease: releasesDayByDay(
+    challenge.devotionals.map((item) => item.publishAt)
+  ),
+};
 ---
 
 <Layout
@@ -39,5 +48,5 @@ const archived = challenge.edition?.archived ?? false;
   tabBar={false}
   title={`${messages.quizBadge} · ${devotional.title}`}
 >
-  <QuizPage archived={archived} closeHref={articlePath} devotional={devotional} locale={locale} />
+  <QuizPage archived={archived} closeHref={articlePath} devotional={devotional} locale={locale} {...lateDays} />
 </Layout>

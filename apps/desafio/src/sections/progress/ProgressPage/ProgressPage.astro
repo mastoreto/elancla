@@ -4,6 +4,7 @@ import {
   challengeWeekOf,
   challengeWeeksIn,
 } from '@ancla/contracts/challenges/challengeWeek';
+import { releasesDayByDay } from '@ancla/contracts/challenges/streakGrace';
 import { cn } from '@ancla/utils';
 import SettingsLink from 'src/components/SettingsLink';
 import { getMessages, type Locale } from 'src/i18n';
@@ -32,6 +33,10 @@ const weeks = Array.from(
       .map((item) => item.day),
   })
 );
+// Late days (and so the grace save and constancy) only exist when days come out one by one.
+const dailyRelease = releasesDayByDay(
+  devotionals.map((item) => item.publishAt)
+);
 const articleDays = devotionals
   .filter((item) => item.kind === 'article')
   .map((item) => item.day);
@@ -46,6 +51,8 @@ const scriptMessages = {
   badgeLocked: participant.badgeLocked,
   badgeToGo: text.badgeToGo,
   badgeEarned: participant.badgeEarned,
+  halvedDays: messages.grace.halvedDays,
+  halvedDaysOne: messages.grace.halvedDaysOne,
 };
 
 const progressPage = {
@@ -68,6 +75,7 @@ const progressPage = {
   class={progressPage.container}
   data-archived={String(challenge.edition?.archived ?? false)}
   data-article-days={JSON.stringify(articleDays)}
+  data-daily-release={String(dailyRelease)}
   data-latest-day={days.latestAvailableDay}
   data-locale={locale}
   data-messages={JSON.stringify(scriptMessages)}
@@ -102,8 +110,8 @@ const progressPage = {
     }
   </div>
   <div class={progressPage.main}>
-    <StatsPanel archived={challenge.edition?.archived ?? false} locale={locale} totalDays={days.totalDays} weeks={weeks} />
-    <AchievementsPanel badge={edition?.badge ?? null} locale={locale} totalDays={days.totalDays} />
+    <StatsPanel archived={challenge.edition?.archived ?? false} dailyRelease={dailyRelease} locale={locale} totalDays={days.totalDays} weeks={weeks} />
+    <AchievementsPanel badge={edition?.badge ?? null} constancy={dailyRelease} locale={locale} totalDays={days.totalDays} />
   </div>
 </div>
 

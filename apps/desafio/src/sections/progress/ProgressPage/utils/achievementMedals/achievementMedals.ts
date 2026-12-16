@@ -14,6 +14,7 @@ export function achievementMedal(id: AchievementId): AchievementMedal {
   if (id === 'first-reading') return { icon: 'book', tone: 'sky' };
   if (id === 'first-quiz') return { icon: 'quiz', tone: 'sun' };
   if (id === 'challenge-complete') return { icon: 'star', tone: 'sun' };
+  if (id === 'constancy') return { icon: 'shield', tone: 'ember' };
   return id.startsWith('streak-')
     ? { icon: 'flame', tone: 'ember' }
     : { icon: 'calendarCheck', tone: 'sky' };
@@ -54,7 +55,7 @@ export function achievementDay(
 ): number | null {
   if (id === 'first-reading') return earliest(readDays);
   if (id === 'first-quiz') return earliest(quizDays);
-  if (id === 'challenge-complete') return totalDays;
+  if (id === 'challenge-complete' || id === 'constancy') return totalDays;
   const [kind, count] = id.split('-');
   return kind === 'streak'
     ? streakDay(readDays, Number(count))
