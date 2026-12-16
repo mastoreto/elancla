@@ -14,6 +14,8 @@ export function achievementLook(id: AchievementId): {
   if (id === 'first-quiz') return { icon: 'quiz', color: challengeColors.sun };
   if (id === 'challenge-complete')
     return { icon: 'star', color: challengeColors.sun };
+  if (id === 'constancy')
+    return { icon: 'shield', color: challengeColors.ember };
   return id.startsWith('streak')
     ? { icon: 'flame', color: challengeColors.ember }
     : { icon: 'calendarCheck', color: challengeColors.sky };

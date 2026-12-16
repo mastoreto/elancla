@@ -9,12 +9,17 @@ interface AchievementMessages {
   achievementFirstReading: string;
   achievementFirstQuiz: string;
   achievementComplete: string;
+  achievementConstancy: string;
   achievementStreak: string;
   achievementWeek: string;
 }
 
 /** Every achievement an edition of `totalDays` can give, in the order the screen lists them. */
-export function editionAchievements(totalDays: number): AchievementId[] {
+export function editionAchievements(
+  totalDays: number,
+  /** Constancy only exists where days can be late (days come out one by one). */
+  options: { constancy?: boolean } = {}
+): AchievementId[] {
   const weeks = Math.floor(totalDays / CHALLENGE_DAYS_PER_WEEK);
   return [
     'first-reading',
@@ -27,6 +32,7 @@ export function editionAchievements(totalDays: number): AchievementId[] {
       (_, index) => `week-${index + 1}` as const
     ),
     'challenge-complete',
+    ...(options.constancy ? (['constancy'] as const) : []),
   ];
 }
 
@@ -38,6 +44,7 @@ export function achievementLabel(
   if (id === 'first-reading') return messages.achievementFirstReading;
   if (id === 'first-quiz') return messages.achievementFirstQuiz;
   if (id === 'challenge-complete') return messages.achievementComplete;
+  if (id === 'constancy') return messages.achievementConstancy;
   const [kind, count] = id.split('-');
   return kind === 'streak'
     ? interpolate(messages.achievementStreak, { count: count ?? '' })
