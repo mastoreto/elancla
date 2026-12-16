@@ -10,6 +10,7 @@ import InfoLinks, {
 import SettingsHeader from 'src/sections/settings/components/SettingsHeader';
 import SettingsSection from 'src/sections/settings/components/SettingsSection';
 import { formStyles } from 'src/sections/settings/styles';
+import ChurchCard from 'src/sections/church/ChurchCard';
 import AccountCard from './components/AccountCard';
 import RankingNameSwitch from './components/RankingNameSwitch';
 import RemindersCard from './components/RemindersCard';
@@ -73,6 +74,9 @@ const settingsPage = {
       <AccountCard locale={locale} />
       {edition && <div aria-hidden="true" class={formStyles.divider} />}
       {edition && <RankingNameSwitch locale={locale} />}
+    </SettingsSection>
+    <SettingsSection id="settings-church" title={getMessages(locale).churches.title}>
+      <ChurchCard locale={locale} />
     </SettingsSection>
     {
       edition && (

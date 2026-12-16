@@ -1,0 +1,112 @@
+---
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import { churchStyles } from '../styles/churchStyles';
+import { adminStyles } from './styles/adminStyles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const text = messages.churchAdmin;
+const TABS = [
+  { id: 'ranking', label: text.tabRanking },
+  { id: 'penalties', label: text.tabPenalties },
+  { id: 'fairPlay', label: text.tabFairPlay },
+  { id: 'team', label: text.tabTeam },
+] as const;
+const scriptMessages = {
+  loadError: text.loadError,
+  genericError: messages.churches.genericError,
+  allChurches: text.allChurches,
+  rankingEmpty: text.rankingEmpty,
+  rankingLine: text.rankingLine,
+  rankingDays: text.rankingDays,
+  rankingNoDays: text.rankingNoDays,
+  dayShort: text.dayShort,
+  pointsShort: text.pointsShort,
+  penaltiesEmpty: text.penaltiesEmpty,
+  penaltyLine: text.penaltyLine,
+  penaltyFlag: text.penaltyFlag,
+  forgive: text.forgive,
+  forgiven: text.forgiven,
+  forgiveDone: text.forgiveDone,
+  fairPlayEnabled: text.fairPlayEnabled,
+  fairPlayHelp: text.fairPlayHelp,
+  fairPlayMessage: text.fairPlayMessage,
+  fairPlayPlaceholder: text.fairPlayPlaceholder,
+  save: text.save,
+  saved: text.saved,
+  teamEmpty: text.teamEmpty,
+  teamRoleChallenge: text.teamRole.challenge,
+  teamRoleChurch: text.teamRole.church,
+  addAdminLabel: text.addAdminLabel,
+  addAdminHelp: text.addAdminHelp,
+  addAdminChurch: text.addAdminChurch,
+  addAdminAll: text.addAdminAll,
+  add: text.add,
+  added: text.added,
+  addNotFound: text.addNotFound,
+  addNotMember: text.addNotMember,
+  remove: text.remove,
+  removed: text.removed,
+  flagReasons: text.flagReasons,
+  languageNames: text.languageNames,
+};
+
+const adminPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col pb-8'),
+  header: cn('flex h-[60px] items-center gap-1 px-2'),
+  back: cn(
+    'flex size-11 items-center justify-center rounded-full',
+    'focus-visible:outline-2 focus-visible:outline-challenge-ink'
+  ),
+  title: cn('font-woodland text-[26px] leading-none'),
+  main: cn('flex flex-col gap-4 px-4 pt-3'),
+  notice: cn(
+    'text-[13px] font-semibold data-[error=true]:text-challenge-ember'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={adminPage.container}
+  data-admin-page
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-testid="challenge-admin"
+>
+  <header class={adminPage.header}>
+    <a aria-label={text.back} class={adminPage.back} href={localizePath('/configuracion', locale)}>
+      <Icon name="chevronLeft" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <h1 class={adminPage.title}>{text.title}</h1>
+  </header>
+  <div class={adminPage.main}>
+    <p class={adminStyles.empty} data-admin-forbidden hidden>{text.notAdmin}</p>
+    <div class={adminPage.main} data-admin-content hidden>
+      <label class={churchStyles.field} data-admin-church-field hidden>
+        <span class={churchStyles.label}>{text.church}</span>
+        <select class={churchStyles.input} data-admin-church></select>
+      </label>
+      <div class={adminStyles.tabs} role="tablist">
+        {TABS.map((tab) => (
+          <button aria-selected="false" class={adminStyles.tab} data-admin-tab={tab.id} role="tab" type="button">{tab.label}</button>
+        ))}
+      </div>
+      <p class={adminPage.notice} data-admin-notice hidden role="status"></p>
+      <div class={adminStyles.panel} data-admin-panel></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initAdminPage } from './scripts/adminPage';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-admin-page]')) {
+    initAdminPage(root);
+  }
+</script>

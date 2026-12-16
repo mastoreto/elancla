@@ -32,6 +32,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import type { AppEnv } from "../../core/context";
 import { createRouter } from "../../core/createApp";
+import { getApiEnv } from "../../core/env";
 import { rateLimit } from "../../core/http";
 import { jsonResponse, problemResponse } from "../../core/openapi";
 import { anonymousAuditSource } from "../newsletter";
@@ -498,7 +499,9 @@ export const challengeParticipantsPublicRoutes = createRouter()
       organizationId: orgOf(c),
       participantId: caller?.id,
       week: c.req.valid("query").week,
-      scope: c.req.valid("query").scope,
+      scope: getApiEnv().CHALLENGE_CHURCHES_ENABLED
+        ? c.req.valid("query").scope
+        : undefined,
       churchId: caller?.churchId,
       now: new Date(),
     });

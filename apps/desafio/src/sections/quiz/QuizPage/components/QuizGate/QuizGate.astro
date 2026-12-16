@@ -48,6 +48,7 @@ const quizGate = {
   card: cn(
     'flex flex-col gap-4 rounded-[28px] bg-white px-[22px] py-6 shadow-[0_14px_30px_rgba(31,42,48,0.14)]'
   ),
+  text: cn('flex flex-col gap-4'),
   warning: cn('text-base leading-[1.55] font-semibold'),
   facts: cn('flex flex-col gap-2.5'),
   fact: cn('flex items-center gap-3 text-[15px] font-bold'),
@@ -91,9 +92,11 @@ const quizGate = {
     <>
     <GraceNotice kinds={['available', 'covered', 'half']} locale={locale} />
     <section class={quizGate.card}>
+      <div class={quizGate.text} data-quiz-gate-text>
       {interpolate(text.warning, rules)
         .split('\n\n')
         .map((paragraph) => <p class={quizGate.warning}>{paragraph}</p>)}
+      </div>
       <ul class={quizGate.facts}>
         {FACTS.map((fact) => (
           <li class={quizGate.fact}>
