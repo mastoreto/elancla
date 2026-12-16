@@ -78,6 +78,14 @@ export {
   publicChallengeRankingQuery,
 } from "./challengeRankingDto";
 export {
+  type ChallengeReminder,
+  type ChallengeReminderSettings,
+  challengeReminderSchema,
+  challengeReminderSettings,
+  challengeRemindersSchema,
+  parseChallengeReminders,
+} from "./challengeRemindersDto";
+export {
   CORRECT_ANSWER_POINTS,
   CORRECT_ANSWER_POINTS_BY_LEVEL,
   correctAnswerPoints,

@@ -1,4 +1,5 @@
 import type {
+  ChallengeReminderSettings,
   ParticipantMeDto,
   ParticipantProgressDto,
   PublicChallengeRankingDto,
@@ -177,7 +178,6 @@ export async function loadPushPublicKey(): Promise<string | null> {
 
 export function savePushSubscription(
   subscription: PushSubscriptionJSON,
-  reminderHour: number,
   locale: string
 ): Promise<null> {
   return call('PUT', 'push-subscription', {
@@ -185,7 +185,6 @@ export function savePushSubscription(
     body: {
       endpoint: subscription.endpoint,
       keys: subscription.keys,
-      reminderHour,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
   });
@@ -193,4 +192,22 @@ export function savePushSubscription(
 
 export function deletePushSubscription(endpoint: string): Promise<null> {
   return call('DELETE', 'push-subscription', { body: { endpoint } });
+}
+
+/** The reminders and the release notice, or `null` before the first one is saved. */
+export async function loadReminderSettings(): Promise<ChallengeReminderSettings | null> {
+  try {
+    return await call<ChallengeReminderSettings>('GET', 'reminders');
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function saveReminderSettings(
+  settings: ChallengeReminderSettings
+): Promise<ChallengeReminderSettings | null> {
+  return call<ChallengeReminderSettings>('PUT', 'reminders', {
+    body: settings,
+  });
 }

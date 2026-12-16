@@ -16,6 +16,14 @@ export {
 } from "./assignQuestions";
 export { clampReadAt } from "./clampReadAt";
 export {
+  dueReminders,
+  isReleaseNoticeDue,
+  localClock,
+  parseSentLog,
+  RELEASE_SENT_KEY,
+  type SentLog,
+} from "./dueNotices";
+export {
   EMAIL_CODE_MAX_ACTIVE,
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_TTL_MINUTES,
@@ -54,7 +62,6 @@ export {
   toQuizResult,
   toServedQuestions,
 } from "./gradeQuizAttempt";
-export { hourIn, isReminderDue } from "./isReminderDue";
 export {
   hashParticipantToken,
   issueParticipantToken,

@@ -1,1 +1,6 @@
-export { planReminders, type ReminderPlanInput } from './planReminders';
+export {
+  type PlannedReminder,
+  planReminders,
+  type ReminderPlanInput,
+  type ReminderSlot,
+} from './planReminders';

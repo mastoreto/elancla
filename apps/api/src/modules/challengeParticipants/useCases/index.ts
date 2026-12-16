@@ -9,6 +9,7 @@ export { getParticipantProgress } from "./getParticipantProgress";
 export { getPublicChallengeRanking } from "./getPublicChallengeRanking";
 export { getPushPublicKey } from "./getPushPublicKey";
 export { getQuizAttempt } from "./getQuizAttempt";
+export { getReminderSettings } from "./getReminderSettings";
 export { listChallengeRanking } from "./listChallengeRanking";
 export { listFlaggedAttempts } from "./listFlaggedAttempts";
 export { listRegisteredParticipants } from "./listRegisteredParticipants";
@@ -25,6 +26,7 @@ export {
 export { recordQuizLeave } from "./recordQuizLeave";
 export { requestEmailCode } from "./requestEmailCode";
 export { savePushSubscription } from "./savePushSubscription";
+export { saveReminderSettings } from "./saveReminderSettings";
 export {
   type PushSender,
   type ReminderRun,

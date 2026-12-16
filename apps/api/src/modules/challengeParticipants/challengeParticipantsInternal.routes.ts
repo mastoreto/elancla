@@ -8,7 +8,8 @@ const remindersRoute = createRoute({
   method: "get",
   path: "/internal/challenge/reminders",
   tags: ["internal"],
-  summary: "Hourly cron (D-64): Web Push reminders of the challenge.",
+  summary:
+    "Cron every five minutes (D-64): Web Push reminders of the challenge.",
   middleware: [requireCronSecret],
   responses: {
     200: jsonResponse(

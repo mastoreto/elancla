@@ -1624,6 +1624,11 @@ model ChallengeParticipant {
   displayName       String?
   /// Opt-in: the public ranking shows the name only when this is true (otherwise "Anónimo").
   showNameInRanking Boolean                     @default(false)
+  /// Up to three daily reminders (`{ id, hour, minute, enabled }`, read in the time zone of each
+  /// push subscription). Validated by `challengeRemindersSchema`.
+  reminders         Json                        @default("[]")
+  /// Opt-in "today's devotional is out" notice, separate from the reminders.
+  releaseNotice     Boolean                     @default(false)
   createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
   tokens            ChallengeParticipantToken[]
@@ -1713,9 +1718,10 @@ model ChallengePushSubscription {
   endpoint      String               @unique
   p256dh        String
   auth          String
-  reminderHour  Int
   timezone      String
-  lastSentAt    DateTime?            @db.Timestamptz(3)
+  /// What was already sent, so a cron run never repeats it: reminder id to the local date it rang,
+  /// and `release` to the devotional the release notice announced.
+  sent          Json                 @default("{}")
   createdAt     DateTime             @default(now()) @db.Timestamptz(3)
 
   @@index([participantId])

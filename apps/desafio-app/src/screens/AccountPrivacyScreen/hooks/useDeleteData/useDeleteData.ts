@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { challengeApi } from '../../../../api';
 import { useParticipant, useReminders } from '../../../../context';
+import { hasActiveNotice, switchAllOff } from '../../../../utils/reminderList';
 
 type DeleteOutcome = 'idle' | 'deleted' | 'failed';
 
@@ -22,8 +23,8 @@ export function useDeleteData(): DeleteData {
     try {
       await challengeApi.deleteMe();
       reset();
-      // No more progress to remind about: turn the local reminders off too.
-      if (prefs?.enabled) await update({ ...prefs, enabled: false });
+      // No more progress to remind about: turn every local reminder and notice off too.
+      if (hasActiveNotice(prefs)) await update(switchAllOff(prefs));
       setOutcome('deleted');
     } catch {
       setOutcome('failed');
