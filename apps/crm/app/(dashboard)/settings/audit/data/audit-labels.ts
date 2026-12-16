@@ -173,6 +173,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.period.reopened]: "Mes reabierto",
   [AUDIT_ACTIONS.fiscalYear.closed]: "Ejercicio cerrado",
   [AUDIT_ACTIONS.treasuryRetention.purged]: "Registros vencidos borrados",
+  [AUDIT_ACTIONS.report.exported]: "Informe impreso o descargado",
 };
 
 export const AUDIT_OUTCOME_LABELS: Record<AuditOutcome, string> = {

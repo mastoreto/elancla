@@ -13,6 +13,8 @@ export const PERMISSION_ACTIONS = [
   "reopen",
   "closeYear",
   "purge",
+  // D-17: printing or downloading a report needs its own permission, apart from reading the data.
+  "export",
 ] as const;
 
 export const PERMISSION_SCOPES = ["own", "ministry", "all"] as const;
@@ -101,7 +103,11 @@ export const PERMISSION_CATALOG = {
     scopes: MINISTRY_OR_ALL,
   },
   voting: { resource: "voting", actions: CRUD, scopes: ALL_ONLY },
-  reports: { resource: "reports", actions: CRUD, scopes: ALL_ONLY },
+  reports: {
+    resource: "reports",
+    actions: [...CRUD, "export"],
+    scopes: ALL_ONLY,
+  },
   content: { resource: "content", actions: CRUD, scopes: ALL_ONLY },
   // Posts are published through the editorial workflow (see the editorial module).
   blogPosts: {

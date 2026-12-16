@@ -97,6 +97,8 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
       ...TREASURY_READS.map((resource) => grant(resource.view, "all")),
       grant(PERMISSIONS.movementConfidentialNotes.view, "all"),
       grant(PERMISSIONS.audit.view, "all"),
+      // The Fiscal Commission prints the book and the list of pending documents (D-17, D-69).
+      grant(PERMISSIONS.reports.export, "all"),
     ],
   },
   {

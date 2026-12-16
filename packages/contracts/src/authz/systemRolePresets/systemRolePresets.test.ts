@@ -146,6 +146,16 @@ describe("treasury presets (D-69)", () => {
     }
   });
 
+  test("the treasurer prints and downloads reports (D-17)", () => {
+    expect(permissionsOf("treasurer")).toContain(PERMISSIONS.reports.export);
+  });
+
+  test("the board and the office cannot print reports by default", () => {
+    for (const key of ["board", "office", "leader"]) {
+      expect(permissionsOf(key)).not.toContain(PERMISSIONS.reports.export);
+    }
+  });
+
   test("the treasurer does not vote, reopen months or close the year", () => {
     const treasurer = permissionsOf("treasurer");
     expect(treasurer).not.toContain(PERMISSIONS.movements.approve);
@@ -162,12 +172,19 @@ describe("treasury presets (D-69)", () => {
     expect(board).not.toContain(PERMISSIONS.periods.close);
   });
 
-  test("the auditor only reads, confidential notes included", () => {
+  test("the auditor only reads and prints reports, confidential notes included", () => {
     const auditor = SYSTEM_ROLE_PRESETS.find(
       (preset) => preset.key === "auditor",
     );
-    expect(auditor?.grants.every((g) => g.action === "view")).toBe(true);
+    expect(
+      auditor?.grants.every(
+        (g) =>
+          g.action === "view" ||
+          (g.resource === "reports" && g.action === "export"),
+      ),
+    ).toBe(true);
     const permissions = permissionsOf("auditor");
+    expect(permissions).toContain(PERMISSIONS.reports.export);
     expect(permissions).toContain(PERMISSIONS.movementConfidentialNotes.view);
     expect(permissions).toContain(PERMISSIONS.accounts.view);
     expect(permissions).toContain(PERMISSIONS.movements.view);

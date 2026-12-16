@@ -248,6 +248,8 @@ export const AUDIT_ACTIONS = {
   fiscalYear: { closed: "fiscalYear.closed" },
   /** Entries older than the retention period were erased (D-69). */
   treasuryRetention: { purged: "treasuryRetention.purged" },
+  /** A report was extracted to print or download: what, with which parameters, how many rows (D-17). */
+  report: { exported: "report.exported" },
   media: {
     uploadRequested: "media.upload.requested",
     finalized: "media.finalized",

@@ -12,6 +12,7 @@ export const PERMISSION_ACTION_LABELS: Record<PermissionAction, string> = {
   reopen: "Reabrir",
   closeYear: "Cerrar ejercicio",
   purge: "Depurar",
+  export: "Exportar",
 };
 
 export const PERMISSION_SCOPE_LABELS: Record<PermissionScope, string> = {

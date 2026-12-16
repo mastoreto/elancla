@@ -146,6 +146,7 @@ describe("treasury permissions (D-69)", () => {
     expect(PERMISSIONS.treasuryRetention.purge).toBe(
       "treasury.retention:purge",
     );
+    expect(PERMISSIONS.reports.export).toBe("reports:export");
   });
 
   test("they only take the all scope", () => {
