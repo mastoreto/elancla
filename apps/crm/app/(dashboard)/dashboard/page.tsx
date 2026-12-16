@@ -71,7 +71,7 @@ export default async function DashboardPage() {
     layout,
     preview,
     pendingCalendar,
-    balanceCards,
+    balanceSummary,
     recentMovements,
     pendingApprovals,
   ] = await Promise.all([
@@ -90,7 +90,9 @@ export default async function DashboardPage() {
       id: "treasury.balances",
       label: "Saldos",
       size: "full",
-      node: <BalanceCards cards={balanceCards ?? []} />,
+      node: (
+        <BalanceCards cards={balanceSummary?.cards ?? []} funds={balanceSummary?.funds ?? []} />
+      ),
     },
     shows("treasury.recentMovements") && {
       id: "treasury.recentMovements",

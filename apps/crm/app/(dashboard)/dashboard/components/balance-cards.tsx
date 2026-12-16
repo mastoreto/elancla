@@ -2,9 +2,11 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { type ChurchRouteSegment, getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import type { BalanceCard } from "../types";
+import type { BalanceCard, FundBalance } from "../types";
+import { FundBalancesCard } from "./FundBalancesCard";
 
 const balanceCardsDashboardPage = {
+  stack: cn("flex flex-col gap-3.5"),
   grid: cn("grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"),
   card: cn(
     "relative flex flex-col gap-[22px] overflow-hidden rounded-[26px] bg-card p-5 shadow-(--sombra)",
@@ -35,65 +37,69 @@ const balanceCardsDashboardPage = {
 
 interface BalanceCardsProps {
   cards: BalanceCard[];
+  funds: FundBalance[];
 }
 
-export function BalanceCards({ cards }: BalanceCardsProps) {
+export function BalanceCards({ cards, funds }: BalanceCardsProps) {
   if (cards.length === 0) {
     return <p className={balanceCardsDashboardPage.empty}>No se pudieron leer los saldos ahora.</p>;
   }
   return (
-    <div className={balanceCardsDashboardPage.grid}>
-      {cards.map((card) => {
-        const highlighted = card.highlighted === true;
-        return (
-          <article
-            className={cn(
-              balanceCardsDashboardPage.card,
-              highlighted && balanceCardsDashboardPage.cardHighlighted,
-            )}
-            key={card.id}
-          >
-            {highlighted ? <span className={balanceCardsDashboardPage.glow} /> : null}
-            <div className={balanceCardsDashboardPage.top}>
-              <span
-                className={cn(
-                  balanceCardsDashboardPage.label,
-                  highlighted && balanceCardsDashboardPage.labelHighlighted,
-                )}
-              >
-                {card.label}
-              </span>
-              <Link
-                aria-label={`Ver ${card.label}`}
-                className={cn(
-                  balanceCardsDashboardPage.link,
-                  highlighted && balanceCardsDashboardPage.linkHighlighted,
-                )}
-                href={getChurchRoutePath(card.href as ChurchRouteSegment)}
-              >
-                <ArrowUpRight aria-hidden="true" className="size-4" />
-              </Link>
-            </div>
-            <b className={balanceCardsDashboardPage.value}>{card.value}</b>
-            <span
+    <div className={balanceCardsDashboardPage.stack}>
+      <div className={balanceCardsDashboardPage.grid}>
+        {cards.map((card) => {
+          const highlighted = card.highlighted === true;
+          return (
+            <article
               className={cn(
-                balanceCardsDashboardPage.detail,
-                highlighted && balanceCardsDashboardPage.detailHighlighted,
+                balanceCardsDashboardPage.card,
+                highlighted && balanceCardsDashboardPage.cardHighlighted,
               )}
+              key={card.id}
             >
+              {highlighted ? <span className={balanceCardsDashboardPage.glow} /> : null}
+              <div className={balanceCardsDashboardPage.top}>
+                <span
+                  className={cn(
+                    balanceCardsDashboardPage.label,
+                    highlighted && balanceCardsDashboardPage.labelHighlighted,
+                  )}
+                >
+                  {card.label}
+                </span>
+                <Link
+                  aria-label={`Ver ${card.label}`}
+                  className={cn(
+                    balanceCardsDashboardPage.link,
+                    highlighted && balanceCardsDashboardPage.linkHighlighted,
+                  )}
+                  href={getChurchRoutePath(card.href as ChurchRouteSegment)}
+                >
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+              <b className={balanceCardsDashboardPage.value}>{card.value}</b>
               <span
                 className={cn(
-                  balanceCardsDashboardPage.detailChip,
-                  highlighted && balanceCardsDashboardPage.detailChipHighlighted,
+                  balanceCardsDashboardPage.detail,
+                  highlighted && balanceCardsDashboardPage.detailHighlighted,
                 )}
               >
-                <ArrowUpRight aria-hidden="true" className="size-3" />
+                <span
+                  className={cn(
+                    balanceCardsDashboardPage.detailChip,
+                    highlighted && balanceCardsDashboardPage.detailChipHighlighted,
+                  )}
+                >
+                  <ArrowUpRight aria-hidden="true" className="size-3" />
+                </span>
+                {card.detail}
               </span>
-              {card.detail}
-            </span>
-          </article>
-        );
-      })}
+            </article>
+          );
+        })}
+      </div>
+      <FundBalancesCard funds={funds} />
     </div>
   );
 }

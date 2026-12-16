@@ -3,8 +3,13 @@ import {
   createServerTreasuryApiClient,
   type ServerTreasuryApiClient,
 } from "@/lib/api/createServerTreasuryApiClient";
-import type { BalanceCard, PendingApproval, RecentMovement } from "../../types";
-import { buildBalanceCards, toPendingApprovals, toRecentMovements } from "../../utils";
+import type { BalanceCard, FundBalance, PendingApproval, RecentMovement } from "../../types";
+import {
+  buildBalanceCards,
+  buildFundBalances,
+  toPendingApprovals,
+  toRecentMovements,
+} from "../../utils";
 
 const ISO_DAY = "yyyy-MM-dd";
 /** Counters-entries and transfers are skipped, so ask for more than the card shows. */
@@ -20,14 +25,24 @@ async function safely<Result>(load: () => Promise<Result | null>): Promise<Resul
   }
 }
 
-/** Cash, bank and the month's flow, from the accounts' balances and the month's totals. */
-export function loadBalanceCards(): Promise<BalanceCard[] | null> {
+export interface BalanceSummary {
+  cards: BalanceCard[];
+  /** One line per fund and currency; empty when the fund balances could not be read. */
+  funds: FundBalance[];
+}
+
+/**
+ * Cash, bank and the month's flow, from the accounts' balances and the month's totals, plus what
+ * each fund holds (the general fund and each ministry's money, D-49).
+ */
+export function loadBalanceCards(): Promise<BalanceSummary | null> {
   return safely(async () => {
     const api = await createServerTreasuryApiClient();
     const now = new Date();
-    const [accounts, balances, month] = await Promise.all([
+    const [accounts, balances, fundBalances, month] = await Promise.all([
       api.treasury.accounts.$get({ query: { includeArchived: "false" } }),
       api.treasury.balances.$get({ query: { groupBy: "account" } }),
+      api.treasury.balances.$get({ query: { groupBy: "fund" } }),
       api.treasury.movements.$get({
         query: {
           from: format(startOfMonth(now), ISO_DAY),
@@ -37,11 +52,13 @@ export function loadBalanceCards(): Promise<BalanceCard[] | null> {
       }),
     ]);
     if (!accounts.ok || !balances.ok || !month.ok) return null;
-    return buildBalanceCards({
+    const cards = buildBalanceCards({
       accounts: (await accounts.json()).items,
       balances: (await balances.json()).items,
       monthTotals: (await month.json()).totals,
     });
+    const funds = fundBalances.ok ? buildFundBalances((await fundBalances.json()).items) : [];
+    return { cards, funds };
   });
 }
 

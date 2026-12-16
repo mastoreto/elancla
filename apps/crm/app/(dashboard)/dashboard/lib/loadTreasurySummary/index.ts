@@ -1,4 +1,5 @@
 export {
+  type BalanceSummary,
   loadBalanceCards,
   loadPendingApprovals,
   loadRecentMovements,

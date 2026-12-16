@@ -21,6 +21,16 @@ export interface BalanceCard {
   highlighted?: boolean;
 }
 
+/** The money of one fund in one currency (general fund or a ministry's). */
+export interface FundBalance {
+  id: string;
+  name: string;
+  currency: string;
+  /** Written with the currency, two decimals. */
+  value: string;
+  overdrawn: boolean;
+}
+
 export interface RecentMovement {
   id: string;
   concept: string;
