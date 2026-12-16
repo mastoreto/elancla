@@ -483,7 +483,9 @@ function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname
         className={appSidebarSharedPage.menuButton}
         isActive={isNavigationItemActive(pathname, item.url, item.exact)}
       >
-        <Link href={item.url}>
+        {/* No prefetch: each section is its own function, and prefetching the whole sidebar
+            cold-started all of them on every dashboard load (Vercel Active CPU). */}
+        <Link href={item.url} prefetch={false}>
           <item.icon />
           <span>{item.title}</span>
           {item.badge ? <span className={appSidebarSharedPage.badge}>{item.badge}</span> : null}
@@ -519,7 +521,7 @@ function NavigationGroup({ item, pathname }: { item: NavigationGroupItem; pathna
                     className={appSidebarSharedPage.subButton}
                     isActive={isNavigationItemActive(pathname, subItem.url, subItem.exact)}
                   >
-                    <Link href={subItem.url}>
+                    <Link href={subItem.url} prefetch={false}>
                       <subItem.icon className="size-4" />
                       <span>{subItem.title}</span>
                     </Link>
@@ -552,7 +554,11 @@ export function AppSidebar({ user }: AppSidebarProps) {
   return (
     <Sidebar className={appSidebarSharedPage.sidebar} collapsible="offcanvas" variant="inset">
       <SidebarHeader className={appSidebarSharedPage.header}>
-        <Link className={appSidebarSharedPage.brandLink} href={getChurchRoutePath("resume")}>
+        <Link
+          className={appSidebarSharedPage.brandLink}
+          href={getChurchRoutePath("resume")}
+          prefetch={false}
+        >
           <BrandMark className={appSidebarSharedPage.brandMark} />
           <b className={appSidebarSharedPage.brandName}>iEkklesia</b>
         </Link>
