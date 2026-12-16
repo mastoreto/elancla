@@ -1043,10 +1043,12 @@ Decidido:
 - **Ejercicio**: año calendario. Los meses se cierran durante el año (D-46) y el cierre mensual avisa si
   la caja no quedó en cero. El ejercicio se cierra en firme cuando la asamblea aprueba el balance: la
   directiva lo asienta con fecha y acta, y ya no se reabre.
-- **Datos legales**: la iglesia tiene RUT. Nombre legal, RUT, número de personería, domicilio y
-  firmantes se cargan en configuración.
+- **Datos legales**: la iglesia tiene RUT. Nombre legal, RUT, número de personería y domicilio se
+  cargan en configuración.
+- **Firmas**: tesorero y presidente, a mano sobre el impreso. No se cargan en el sistema; el impreso
+  trae las dos líneas de firma.
 - **Impresos**: registros internos según la práctica uruguaya (no son CFE): encabezado con los datos
-  legales, numeración, fecha de emisión y firmas. El libro de tesorería del período (caja y banco) se
+  legales, numeración, fecha de emisión y líneas de firma. El libro de tesorería del período (caja y banco) se
   adelanta de la 2.7 a la 2.1.
 - **Conservación**: todo se guarda al menos 5 años; después solo se borra mediante un procedimiento con
   permiso propio y auditoría.
@@ -1062,6 +1064,6 @@ Decidido:
   arqueo formal, rubros en dos niveles): se incorporan, cada uno mediante un proceso formal por carta
   que se evalúa antes de implementarlo.
 
-Pendiente: quién firma los impresos (lo que pidan los estatutos) y cómo es el proceso por carta.
+Pendiente: cómo es el proceso por carta.
 
 Desarrollo: [`phases/2-treasury/2.1-accounts-funds-movements.md`](./phases/2-treasury/2.1-accounts-funds-movements.md).
