@@ -71,6 +71,8 @@ model Organization {
   challengeSettings        ChallengeSettings?
   challengeDevotionals     ChallengeDevotional[]
   challengeParticipants    ChallengeParticipant[]
+  challengeChurches        ChallengeChurch[]
+  challengeAdmins          ChallengeAdmin[]
   challengeEmailCodes      ChallengeEmailCode[]
   challengeQuestions       ChallengeQuestion[]
   challengeOpenQuestions   ChallengeOpenQuestion[]
@@ -1701,6 +1703,11 @@ model ChallengeParticipant {
   releaseNotice     Boolean                     @default(false)
   createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
+  /// The church (team) the participant counts for in the church ranking (plan 1.15).
+  churchId          String?                     @db.Uuid
+  church            ChallengeChurch?            @relation(fields: [churchId], references: [id], onDelete: SetNull)
+  churchJoinedAt    DateTime?                   @db.Timestamptz(3)
+  admin             ChallengeAdmin?
   tokens            ChallengeParticipantToken[]
   progress          ChallengeProgress[]
   quizAttempts      ChallengeQuizAttempt[]
@@ -1708,6 +1715,7 @@ model ChallengeParticipant {
   streakGraces      ChallengeStreakGrace[]
 
   @@index([organizationId, lastSeenAt])
+  @@index([churchId])
   @@map("challenge_participants")
 }
 
@@ -1807,6 +1815,10 @@ model ChallengeQuizAttempt {
   flagReason    String?
   /// The written answers of the attempt (plan 1.16); empty for a quiz without open questions.
   openAnswers   ChallengeOpenAnswer[]
+  /// When an administrator forgave the leaves: from then on they cost nothing.
+  forgivenAt    DateTime?            @db.Timestamptz(3)
+  /// Who forgave them (the admin's participant id, or the CRM user's email); informative only.
+  forgivenBy    String?
 
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
@@ -1863,4 +1875,66 @@ model BibleVerse {
 
   @@unique([version, book, chapter, verse])
   @@map("bible_verses")
+}
+
+enum ChallengeChurchStatus {
+  ACTIVE
+  HIDDEN
+}
+
+/// A church (team) of the challenge (plan 1.15). The host church (El Ancla) is created by the
+/// migration; the others are created from the app or the site, without approval but without
+/// duplicates (`dedupeKey`). Everyone reads the same challenge: the church only groups the ranking.
+model ChallengeChurch {
+  id                     String                 @id @default(uuid(7)) @db.Uuid
+  organizationId         String                 @db.Uuid
+  organization           Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                   String
+  /// ISO-3166 alpha-2.
+  country                String
+  city                   String
+  address                String
+  /// Country + city + address, normalized (no accents, lower case, no punctuation).
+  dedupeKey              String
+  /// Six characters without look-alikes; how people join.
+  code                   String                 @unique
+  isHost                 Boolean                @default(false)
+  status                 ChallengeChurchStatus  @default(ACTIVE)
+  createdByParticipantId String?                @db.Uuid
+  /// Whether the notice of the fair-play rules is shown before each quiz (the rules still apply).
+  fairPlayEnabled        Boolean                @default(true)
+  /// `{ [locale]: text }` with the church's own notice; null = the default text of the apps.
+  fairPlayMessages       Json?
+  createdAt              DateTime               @default(now()) @db.Timestamptz(3)
+  participants           ChallengeParticipant[]
+  admins                 ChallengeAdmin[]
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, status])
+  @@map("challenge_churches")
+}
+
+enum ChallengeAdminRole {
+  /// Sees and configures everything of the church (organization) of the challenge.
+  CHALLENGE
+  /// Sees and configures only their own church.
+  CHURCH
+}
+
+/// Someone who administers the challenge from the app (plan 1.15). At most one role per participant.
+model ChallengeAdmin {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  organizationId String               @db.Uuid
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  participantId  String               @unique @db.Uuid
+  participant    ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  role           ChallengeAdminRole
+  /// Required for CHURCH, null for CHALLENGE.
+  churchId       String?              @db.Uuid
+  church         ChallengeChurch?     @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+  @@index([churchId])
+  @@map("challenge_admins")
 }
