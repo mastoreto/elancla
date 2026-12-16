@@ -1,6 +1,6 @@
 import type { SkippedQuestionDayDto } from "@ancla/contracts";
 import { db } from "@ancla/db";
-import { passageText } from "../../../bible";
+import { questionPassageText } from "../../../bible";
 import { listDevotionalRows } from "../../../challenges";
 import { listCurrentRevisionRows } from "../../../editorial";
 import { findQuestionGuide, listInFlightRequests } from "../../data";
@@ -55,14 +55,15 @@ async function planDay({
   existingPrompts,
   guide,
 }: DayInput) {
-  const bibleText = await passageText(context.passage);
-  if (bibleText === "")
+  const bible = await questionPassageText(context.passage);
+  if (bible.text === "")
     return { requests: [], reason: "no_passage_text" as const };
   const requests = jobs.map((job) =>
     buildQuestionRequest({
       devotionalId,
       context,
-      passageText: bibleText,
+      passageText: bible.text,
+      passageVersion: bible.versionName,
       level: job.level,
       count: job.count,
       existingPrompts,

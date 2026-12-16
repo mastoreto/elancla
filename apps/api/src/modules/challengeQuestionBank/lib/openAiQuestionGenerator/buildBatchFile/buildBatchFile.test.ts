@@ -10,6 +10,7 @@ const request = (customId: string, level: 1 | 2 | 3): QuestionRequest => ({
   count: 25,
   passageReference: "Efesios 1",
   passageText: "1:1 Pablo",
+  passageVersion: "Reina-Valera 1909",
   devotionalTitle: "T",
   devotionalText: "Texto",
   existingPrompts: [],

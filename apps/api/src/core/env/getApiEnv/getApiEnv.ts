@@ -30,6 +30,9 @@ const apiEnvSchema = z.object({
   // Question bank generation (plan 1.14). Server-only: the key never reaches the sites or the app.
   // Without it, generating questions fails with a clear error (503) and nothing else is affected.
   OPENAI_API_KEY: z.string().default(""),
+  // YouVersion Platform App Key (D-66): the questions are written from the NVI read live from it.
+  // Empty falls back to the RV1909 stored in the database (local, tests, e2e).
+  YOUVERSION_APP_KEY: z.string().default(""),
   OPENAI_QUESTION_MODEL: z.string().min(1).default("gpt-6-luna"),
   // `fake` writes deterministic questions with no network: tests, CI and e2e (.env.test).
   QUESTION_GENERATOR: z.enum(["openai", "fake"]).default("openai"),
