@@ -42,7 +42,7 @@ export function OpenQuestionsPageContent({
       <OpenAnswersCard
         answers={answers}
         canEdit={canEdit}
-        filterHref={filterHref}
+        filterHrefs={{ all: filterHref(false), pending: filterHref(true) }}
         pendingOnly={pendingOnly}
       />
     </div>
