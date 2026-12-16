@@ -1,4 +1,8 @@
 ---
+import {
+  CHALLENGE_REMINDER_MINUTE_STEP,
+  CHALLENGE_REMINDERS_MAX,
+} from '@ancla/contracts';
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
 import { getMessages, type Locale } from 'src/i18n';
@@ -10,17 +14,18 @@ interface Props {
   locale: Locale;
 }
 
+const MINUTES_PER_HOUR = 60;
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-// The quick choices of the design; any other hour goes through "Otra".
-const PRESET_HOURS = [8, 13, 20] as const;
-const OTHER = 'other';
+const MINUTES = Array.from(
+  { length: MINUTES_PER_HOUR / CHALLENGE_REMINDER_MINUTE_STEP },
+  (_, step) => step * CHALLENGE_REMINDER_MINUTE_STEP
+);
+const pad = (value: number) => String(value).padStart(2, '0');
 
 const { defaultHour, locale } = Astro.props;
 const allMessages = getMessages(locale);
 const messages = allMessages.participant;
 const text = allMessages.settings;
-const hourLabel = (hour: number) => `${hour}:00`;
-const isPreset = (PRESET_HOURS as readonly number[]).includes(defaultHour);
 const scriptMessages = {
   remindersActive: messages.remindersActive,
   remindersOffState: text.remindersOffState,
@@ -29,61 +34,85 @@ const scriptMessages = {
   remindersDenied: messages.remindersDenied,
   remindersUnavailable: messages.remindersUnavailable,
   genericError: messages.genericError,
+  reminderItem: text.reminderItem,
+  remindersMax: text.remindersMax,
 };
 
 const remindersCard = {
   container: cn('flex flex-col gap-3.5'),
-  row: cn('flex cursor-pointer items-center gap-3.5'),
+  list: cn('flex flex-col gap-3'),
+  row: cn(
+    'flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-challenge-ink/10 p-3'
+  ),
+  rowHead: cn('flex cursor-pointer items-center gap-3'),
   tile: cn(
     'flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-challenge-sun-tint'
   ),
   text: cn('flex flex-1 flex-col gap-[3px]'),
   status: cn('text-[13px] font-semibold text-challenge-bark'),
-  hours: cn('grid grid-cols-4 gap-2'),
-  hour: cn(
-    'h-11 rounded-[14px] border-[1.5px] border-challenge-ink/16 bg-challenge-paper text-sm font-extrabold',
-    'aria-checked:border-2 aria-checked:border-challenge-ink aria-checked:bg-challenge-sky disabled:opacity-60',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  times: cn('flex items-end gap-2'),
+  field: cn('flex flex-1 flex-col gap-1.5'),
+  select: cn('disabled:opacity-60'),
+  remove: cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-challenge-ink/16 text-lg font-bold',
+    'disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
   ),
-  other: cn('flex flex-col gap-1.5'),
+  notice: cn('flex cursor-pointer items-center gap-3.5'),
 } satisfies Record<string, unknown>;
 ---
 
 <div
   class={remindersCard.container}
+  data-default-hour={defaultHour}
   data-locale={locale}
+  data-max={CHALLENGE_REMINDERS_MAX}
   data-messages={JSON.stringify(scriptMessages)}
   data-reminders-card
 >
-  <label class={remindersCard.row}>
+  <div class={remindersCard.list} data-reminder-list></div>
+  <button class={formStyles.secondary} data-reminder-add type="button">{text.reminderAdd}</button>
+  <div aria-hidden="true" class={formStyles.divider}></div>
+  <label class={remindersCard.notice}>
     <span class={remindersCard.tile}>
       <Icon name="bell" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
     </span>
     <span class={remindersCard.text}>
-      <span class={formStyles.title}>{text.remindersLabel}</span>
-      <span class={remindersCard.status} data-reminder-status data-testid="my-challenge-reminder-status">{text.remindersOffState}</span>
+      <span class={formStyles.title}>{text.releaseNoticeLabel}</span>
+      <span class={remindersCard.status}>{text.releaseNoticeHelp}</span>
     </span>
-    <Switch data-reminder-toggle data-testid="my-challenge-reminder" />
+    <Switch data-release-toggle data-testid="my-challenge-release-notice" />
   </label>
-  <div aria-label={messages.reminderHour} class={remindersCard.hours} role="radiogroup">
-    {
-      PRESET_HOURS.map((hour) => (
-        <button aria-checked={hour === defaultHour} class={remindersCard.hour} data-hour-choice={hour} role="radio" type="button">
-          {hourLabel(hour)}
-        </button>
-      ))
-    }
-    <button aria-checked={!isPreset} class={remindersCard.hour} data-hour-choice={OTHER} role="radio" type="button">
-      {text.otherHour}
-    </button>
-  </div>
-  <label class={remindersCard.other} data-other-hour hidden={isPreset}>
-    <span class={formStyles.label}>{messages.reminderHour}</span>
-    <select class={formStyles.input} data-reminder-hour>
-      {HOURS.map((hour) => <option selected={hour === defaultHour} value={hour}>{hourLabel(hour)}</option>)}
-    </select>
-  </label>
-  <p class={formStyles.note}>{text.remindersHelp}</p>
+  <p aria-live="polite" class={remindersCard.status} data-reminder-status data-testid="my-challenge-reminder-status">{text.remindersOffState}</p>
+  <p class={formStyles.note}>{text.remindersHelp.replace('{max}', String(CHALLENGE_REMINDERS_MAX))}</p>
+
+  <template data-reminder-template>
+    <div class={remindersCard.row} data-reminder-row>
+      <label class={remindersCard.rowHead}>
+        <span class={remindersCard.tile}>
+          <Icon name="bell" size={22} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+        </span>
+        <span class={remindersCard.text}>
+          <span class={formStyles.title} data-reminder-title></span>
+        </span>
+        <Switch data-reminder-toggle />
+      </label>
+      <div class={remindersCard.times}>
+        <label class={remindersCard.field}>
+          <span class={formStyles.label}>{messages.reminderHour}</span>
+          <select class={cn(formStyles.input, remindersCard.select)} data-reminder-hour>
+            {HOURS.map((hour) => <option value={hour}>{pad(hour)}</option>)}
+          </select>
+        </label>
+        <label class={remindersCard.field}>
+          <span class={formStyles.label}>{text.reminderMinute}</span>
+          <select class={cn(formStyles.input, remindersCard.select)} data-reminder-minute>
+            {MINUTES.map((minute) => <option value={minute}>{pad(minute)}</option>)}
+          </select>
+        </label>
+        <button aria-label={text.reminderRemove} class={remindersCard.remove} data-reminder-remove type="button">×</button>
+      </div>
+    </div>
+  </template>
 </div>
 
 <script>
