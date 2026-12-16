@@ -1,20 +1,24 @@
 import { PERMISSIONS } from "@ancla/contracts";
 import { notFound } from "next/navigation";
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
-import { can, canAny } from "@/lib/authz/can";
+import { createServerTreasuryApiClient } from "@/lib/api/createServerTreasuryApiClient";
+import { type AccessSnapshot, can, canAny } from "@/lib/authz/can";
 import { getAccess } from "@/lib/authz/getAccess";
 import { SettingsPageContent } from "./components/settings-page-content";
-import { settingsBankAccounts, settingsCurrencies, settingsNotifications } from "./data/finance";
+import { settingsNotifications } from "./data/notifications";
 import { SETTINGS_TAB_PERMISSIONS } from "./data/settings-tabs";
-import type { SettingsTabValue } from "./types";
+import type { SettingsTabValue, TreasuryConfigData } from "./types";
 
 const CHURCH_NAME = "Iglesia El Ancla";
 const CHURCH_SUBTITLE = "Administración eclesiástica";
 const SETTINGS_TABS: readonly SettingsTabValue[] = [
   "users",
   "church",
-  "bankAccounts",
+  "accounts",
   "currencies",
+  "categories",
+  "funds",
+  "treasury",
   "roles",
   "website",
   "editorial",
@@ -30,6 +34,44 @@ interface SettingsPageProps {
 
 function toSettingsTab(value: string | string[] | undefined): SettingsTabValue | undefined {
   return SETTINGS_TABS.find((tab) => tab === value);
+}
+
+/** What each treasury tab shows, asked only when the role allows it; `null` when it may not or failed. */
+async function loadTreasuryConfig(access: AccessSnapshot): Promise<TreasuryConfigData> {
+  const api = await createServerTreasuryApiClient();
+  const includeArchived = { query: { includeArchived: "true" as const } };
+  const canReadSettings = canAny(access, [
+    PERMISSIONS.settings.view,
+    PERMISSIONS.accounts.view,
+    PERMISSIONS.movements.view,
+  ]);
+  const canReadAccounts = can(access, PERMISSIONS.accounts.view);
+  const [
+    legalResponse,
+    currenciesResponse,
+    settingsResponse,
+    accountsResponse,
+    banksResponse,
+    fundsResponse,
+    categoriesResponse,
+  ] = await Promise.all([
+    canReadSettings ? api.treasury.legal.$get() : null,
+    canReadSettings ? api.treasury.currencies.$get() : null,
+    canReadSettings ? api.treasury.settings.$get() : null,
+    canReadAccounts ? api.treasury.accounts.$get(includeArchived) : null,
+    canReadAccounts ? api.treasury.banks.$get() : null,
+    can(access, PERMISSIONS.funds.view) ? api.treasury.funds.$get(includeArchived) : null,
+    can(access, PERMISSIONS.categories.view) ? api.treasury.categories.$get(includeArchived) : null,
+  ]);
+  return {
+    legal: legalResponse?.ok ? await legalResponse.json() : null,
+    currencies: currenciesResponse?.ok ? await currenciesResponse.json() : null,
+    settings: settingsResponse?.ok ? await settingsResponse.json() : null,
+    accounts: accountsResponse?.ok ? (await accountsResponse.json()).items : null,
+    banks: banksResponse?.ok ? (await banksResponse.json()).items : null,
+    funds: fundsResponse?.ok ? (await fundsResponse.json()).items : null,
+    categories: categoriesResponse?.ok ? (await categoriesResponse.json()).items : null,
+  };
 }
 
 /** biome-ignore lint/style/noDefaultExport: Next.js App Router page files require default exports. */
@@ -76,6 +118,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const editorialSettings = editorialSettingsResponse?.ok
     ? await editorialSettingsResponse.json()
     : null;
+  const treasury = await loadTreasuryConfig(access);
   const tab = initialTab ?? defaultTab;
 
   return (
@@ -85,10 +128,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       initialTab={tab}
       invitations={invitations}
       me={me}
-      bankAccounts={settingsBankAccounts}
       churchName={CHURCH_NAME}
       churchSubtitle={CHURCH_SUBTITLE}
-      currencies={settingsCurrencies}
+      treasury={treasury}
       editorialSettings={editorialSettings}
       ministries={ministries}
       notifications={settingsNotifications}

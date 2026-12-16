@@ -4,7 +4,7 @@ import { CircleDollarSign } from "lucide-react";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { BoardInput, BoardSelect } from "@/components/dashboard/board/board-form";
 import { cn } from "@/lib/utils";
-import { SUMMARY_HOURS } from "../data/finance";
+import { SUMMARY_HOURS } from "../data/notifications";
 import type { NotificationRule, NotificationSettings, SettingsSelectOption } from "../types";
 import { SettingsCheck } from "./settings-check";
 import { SettingsToggle } from "./settings-toggle";

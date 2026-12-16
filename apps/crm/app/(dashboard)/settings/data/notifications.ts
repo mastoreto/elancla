@@ -1,42 +1,4 @@
-import type { BankAccountSetting, CurrencySetting, NotificationSettings } from "../types";
-
-export const settingsBankAccounts: BankAccountSetting[] = [
-  {
-    id: "account-brou",
-    bank: "BROU",
-    branch: "Sucursal Centro",
-    accountNumber: "001234567-00001",
-    currency: "UYU",
-    owner: "María García",
-  },
-  {
-    id: "account-santander",
-    bank: "Santander",
-    branch: "Sucursal Cordón",
-    accountNumber: "009876543-00002",
-    currency: "USD",
-    owner: "María García",
-  },
-];
-
-export const settingsCurrencies: CurrencySetting[] = [
-  {
-    code: "UYU",
-    name: "Peso uruguayo",
-    symbol: "$U",
-    exchangeRate: "1,00",
-    rounding: "integer",
-    active: true,
-  },
-  {
-    code: "USD",
-    name: "Dólar estadounidense",
-    symbol: "$",
-    exchangeRate: "39,40",
-    rounding: "decimals",
-    active: true,
-  },
-];
+import type { NotificationSettings } from "../types";
 
 export const settingsNotifications: NotificationSettings = {
   rules: [
