@@ -69,7 +69,7 @@ el resumen con el enlace.
 | D-59 | Clave de vista previa en mantenimiento | aceptada |
 | D-60 | Sitios: la site key pertenece a un sitio (principal o desafío) | aceptada |
 | D-61 | Desafío de verano: ediciones anuales, una activa, sitio propio | aceptada |
-| D-69 | Movimientos de tesorería: arranque 1/1/2024, fondo opcional, respaldo y libro de tesorería | aceptada en parte |
+| D-69 | Movimientos de tesorería: arranque 1/1/2024, fondo opcional, aprobación por quórum, respaldo y cierre por asamblea | aceptada |
 
 ---
 
@@ -1013,38 +1013,55 @@ site key `CHALLENGE` y reenvían a la API pública (`/public/v1/{churchSlug}/cha
 
 Desarrollo: [`phases/1-content/1.13-challenge-participants.md`](./phases/1-content/1.13-challenge-participants.md).
 
-## D-69 — Movimientos de tesorería: ajustes tras hablar con la tesorera
+## D-69 — Movimientos de tesorería: acuerdos con la tesorera
 
-**Aceptada en parte (2026-12-15).** Amplía D-43, D-44, D-46 y D-49 para la fase 2.1. Relevamiento
-completo y decisiones abiertas en el documento «Tesorería · Relevamiento de movimientos»
+**Aceptada (2026-12-16).** Amplía D-04, D-43, D-44, D-46 y D-49 para la fase 2.1. Relevamiento completo
+en el documento «Tesorería · Relevamiento de movimientos»
 (https://claude.ai/artifact/SScs9ocX11KSxywKRRRmDp).
 
-Cómo se trabaja hoy: dos planillas Excel separadas. La **caja** (efectivo de las ofrendas) siempre
-cierra en cero, porque lo que entra se paga o se deposita entero; la única excepción es una ofrenda sin
-depositar al 31/12. El **banco** (BROU) tiene que coincidir con el extracto. El libro de tesorería
-oficial debería unir ambas y no se actualiza desde alrededor del 2000. La Comisión Fiscal revisa que
-cada salida tenga comprobante; cuando no hay factura legal se hace una salida de caja firmada por alguien
-distinto de la tesorera.
+Cómo se trabaja hoy: dos planillas separadas. La **caja** (efectivo de las ofrendas) siempre cierra en
+cero, porque lo que entra se paga o se deposita entero; la única excepción es una ofrenda sin depositar
+al 31/12. El **banco** (BROU) tiene que coincidir con el extracto. El libro de tesorería oficial no se
+actualiza desde alrededor del 2000. La Comisión Fiscal revisa que cada salida tenga comprobante; cuando
+no hay factura legal se hace una salida de caja firmada por alguien distinto de la tesorera.
 
 Decidido:
 
-- **Arranque el 1/1/2024**: saldo inicial de cada cuenta a esa fecha y carga del histórico 2024–2026
-  desde las planillas (script de una vez); los saldos de fin de año tienen que coincidir con ellas.
-- **Fondo opcional en cada movimiento**: todo sale de una misma bolsa; si no se elige ministerio o
-  proyecto, el movimiento va al fondo general. Identificar el destino es una mejora, no una obligación.
-- Cada movimiento suma contraparte (obligatoria en egresos), medio de pago con referencia, y respaldo
-  con tipo, número y estado (presentado o pendiente, con motivo). Los egresos con respaldo pendiente se
-  listan para la Comisión Fiscal.
-- Comprobante de caja imprimible con línea de firma; se registra quién firmó.
-- El cierre mensual avisa si la caja no quedó en cero y registra la ofrenda por depositar.
-- El **libro de tesorería** del período (caja y banco) se adelanta de la 2.7 a la 2.1.
-- `movements:delete` se reemplaza por `movements:void`.
-- Quedan fuera por ahora (hoy no se hacen y ningún revisor los pide): aprobación de egresos por umbral,
-  recuento de colectas por dos personas, recibos de donación numerados, arqueo formal y rubros en dos
-  niveles.
+- **Arranque**: el sistema arranca vacío el 1/1/2024, con el saldo inicial de caja y banco a esa fecha.
+  No se importan planillas.
+- **Fondo opcional**: todo sale de una misma bolsa; si no se elige ministerio o proyecto, el movimiento
+  va al fondo general.
+- **Aprobación de egresos**: los que van contra un presupuesto ministerial anual aprobado no necesitan
+  más. El resto queda pendiente (no suma al saldo) hasta que lo aprueba la directiva con un quórum
+  configurable, hoy 3 miembros (la mitad + 1). Quien registra no vota. Hasta la 2.4 la marca «contra
+  presupuesto aprobado» se pone a mano.
+- **Rubros**: lista plana precargada; se crean también desde el formulario del movimiento.
+- **Respaldo**: cada movimiento lleva contraparte (obligatoria en egresos), medio de pago con
+  referencia, y respaldo con tipo, número, estado (presentado o pendiente con motivo) y si la factura
+  lleva el RUT de la iglesia o es de consumidor final. Los egresos con respaldo pendiente se listan para
+  la Comisión Fiscal. El comprobante de caja se imprime con línea de firma y registra quién firmó.
+- **Ejercicio**: año calendario. Los meses se cierran durante el año (D-46) y el cierre mensual avisa si
+  la caja no quedó en cero. El ejercicio se cierra en firme cuando la asamblea aprueba el balance: la
+  directiva lo asienta con fecha y acta, y ya no se reabre.
+- **Datos legales**: la iglesia tiene RUT. Nombre legal, RUT, número de personería, domicilio y
+  firmantes se cargan en configuración.
+- **Impresos**: registros internos según la práctica uruguaya (no son CFE): encabezado con los datos
+  legales, numeración, fecha de emisión y firmas. El libro de tesorería del período (caja y banco) se
+  adelanta de la 2.7 a la 2.1.
+- **Conservación**: todo se guarda al menos 5 años; después solo se borra mediante un procedimiento con
+  permiso propio y auditoría.
+- **Transferencias**: dos asientos vinculados.
+- **Edición**: concepto, descripción, contraparte, rubro, fondo y respaldo se editan con motivo; monto,
+  cuenta, moneda y fecha obligan a anular y volver a registrar. `movements:delete` pasa a `void`.
+- **A futuro**: los movimientos con fecha futura quedan programados y no suman al saldo hasta su fecha.
+- **Montos**: `Decimal(19,4)` guardado y 2 decimales en pantalla; reemplaza el `Decimal(14,2)` de D-04.
+- **Monedas**: la pantalla deja de tener tipo de cambio y redondeo (D-18).
+- **Parámetros configurables**: fecha de arranque, quórum y años de conservación viven en la
+  configuración de tesorería, no en el código.
+- **Controles adicionales** (recuento de colectas por dos personas, recibos de donación numerados,
+  arqueo formal, rubros en dos niveles): se incorporan, cada uno mediante un proceso formal por carta
+  que se evalúa antes de implementarlo.
 
-Pendiente: quién firma las salidas de caja (quien recibe o quien autoriza), rubros y formato de impresos
-(se toman de las planillas Excel), ejercicio económico, datos legales (RUT, personería) y firmantes,
-precisión de montos (`Decimal(19,4)` frente a D-04) y quitar el tipo de cambio de la pantalla de Monedas.
+Pendiente: quién firma los impresos (lo que pidan los estatutos) y cómo es el proceso por carta.
 
 Desarrollo: [`phases/2-treasury/2.1-accounts-funds-movements.md`](./phases/2-treasury/2.1-accounts-funds-movements.md).
