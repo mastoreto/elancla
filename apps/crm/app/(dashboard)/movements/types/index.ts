@@ -7,6 +7,7 @@ import type {
   TreasuryAccountDto,
   TreasuryCategoryDto,
 } from "@ancla/contracts";
+import type { ClosedPeriods } from "../utils/closedPeriods";
 
 /** What the list filters by; it travels in the URL so a filtered view can be shared. */
 export type MovementFilters = Omit<MovementListQuery, "cursor" | "limit">;
@@ -44,6 +45,8 @@ export interface MovementsPageData {
   /** Set when the list is of one account with nothing but a period, so a running balance holds. */
   runningBalance: RunningBalanceAnchor | null;
   currentUserId: string | null;
+  /** The months and years closed among the dates the screen shows: their entries are locked. */
+  closedPeriods: ClosedPeriods;
   /** The treasury's current day (`YYYY-MM-DD`). */
   today: string;
 }

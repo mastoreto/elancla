@@ -1,7 +1,7 @@
 import type { MovementDto } from "@ancla/contracts";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
-import { ArrowLeftRight, CircleDollarSign, Heart } from "lucide-react";
+import { ArrowLeftRight, CircleDollarSign, Heart, Lock } from "lucide-react";
 import Link from "next/link";
 import { BoardTableRow, boardTableRowLinkClass } from "@/components/dashboard/board/board-table";
 import { IconBubble } from "@/components/dashboard/board/icon-bubble";
@@ -15,6 +15,8 @@ const DATE_FORMAT = "d MMM yyyy";
 
 const movementRowMovementsPage = {
   date: cn("flex flex-col gap-0.5 text-[13px] whitespace-nowrap text-[var(--tinta-suave)]"),
+  dateLine: cn("flex items-center gap-1.5"),
+  lock: cn("size-3 shrink-0 text-[var(--tinta-apagada)]"),
   code: cn("text-[11.5px] text-[var(--tinta-apagada)] tabular-nums"),
   concept: cn("flex min-w-0 basis-full items-center gap-3 sm:basis-auto"),
   bubble: cn("size-[38px] shrink-0"),
@@ -40,6 +42,8 @@ interface MovementRowProps {
   /** Where the row opens the detail panel. */
   href: string;
   generalFundId: string | null;
+  /** The entry's month is closed: nothing in it changes until the board reopens it. */
+  locked?: boolean;
   /** The balance after this row; `undefined` when the list has no balance column. */
   balance?: string | null;
 }
@@ -72,7 +76,14 @@ function RowIcon({ kind, direction }: Pick<MovementDto, "kind" | "direction">) {
 }
 
 /** One entry of the cash book: the amount goes under "Ingreso" or "Egreso" by its direction. */
-export function MovementRow({ movement, columns, href, generalFundId, balance }: MovementRowProps) {
+export function MovementRow({
+  movement,
+  columns,
+  href,
+  generalFundId,
+  locked = false,
+  balance,
+}: MovementRowProps) {
   const status = describeMovementStatus(movement);
   const counts = movementCounts(movement);
   const cancelled =
@@ -94,7 +105,17 @@ export function MovementRow({ movement, columns, href, generalFundId, balance }:
       data-testid={`movement-row-${movement.id}`}
     >
       <span className={movementRowMovementsPage.date}>
-        <span>{format(parseISO(movement.operationDate), DATE_FORMAT, { locale: es })}</span>
+        <span className={movementRowMovementsPage.dateLine}>
+          {format(parseISO(movement.operationDate), DATE_FORMAT, { locale: es })}
+          {locked ? (
+            <Lock
+              aria-label="Mes cerrado"
+              className={movementRowMovementsPage.lock}
+              data-testid={`movement-locked-${movement.id}`}
+              role="img"
+            />
+          ) : null}
+        </span>
         <span className={movementRowMovementsPage.code}>{movement.code}</span>
       </span>
       <span className={movementRowMovementsPage.concept}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { type MovementDetailDto, type MovementDto, PERMISSIONS } from "@ancla/contracts";
-import { PencilLine } from "lucide-react";
+import { Lock, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
@@ -13,9 +13,11 @@ import type { MovementsLookups, MovementsView } from "../../types";
 import {
   acceptsAttachments,
   buildMovementsHref,
+  type ClosedPeriods,
   canVoteOnMovement,
   describeMovementStatus,
   describeRevisions,
+  isInClosedPeriod,
   isMovementEditable,
   isMovementVoidable,
 } from "../../utils";
@@ -33,6 +35,10 @@ const movementDetailSheetMovementsPage = {
   linked: cn("flex flex-col gap-1.5 text-[13.5px]"),
   linkedItem: cn("font-bold text-primary underline-offset-4 hover:underline"),
   icon: cn("size-4"),
+  lockedNotice: cn(
+    "flex items-start gap-2.5 rounded-[18px] bg-secondary px-4 py-3.5 text-[13px] leading-normal text-[var(--tinta-suave)]",
+  ),
+  lockedIcon: cn("mt-0.5 size-4 shrink-0"),
 };
 
 interface MovementDetailSheetProps {
@@ -42,6 +48,8 @@ interface MovementDetailSheetProps {
   lookups: MovementsLookups;
   generalFundId: string | null;
   currentUserId: string | null;
+  /** The closed months: an entry dated in one only shows, it does not change. */
+  closedPeriods: ClosedPeriods;
   onClose: () => void;
   onEdit: (detail: MovementDetailDto) => void;
 }
@@ -65,6 +73,7 @@ export function MovementDetailSheet({
   lookups,
   generalFundId,
   currentUserId,
+  closedPeriods,
   onClose,
   onEdit,
 }: MovementDetailSheetProps) {
@@ -76,7 +85,8 @@ export function MovementDetailSheet({
     category: (id: string) => lookups.categories.find((item) => item.id === id)?.name ?? "—",
     fund: (id: string) => lookups.funds.find((item) => item.id === id)?.name ?? "—",
   };
-  const canEdit = can(access, PERMISSIONS.movements.edit);
+  const locked = isInClosedPeriod(closedPeriods, detail.operationDate);
+  const canEdit = can(access, PERMISSIONS.movements.edit) && !locked;
 
   return (
     <BoardFormSheet
@@ -95,10 +105,23 @@ export function MovementDetailSheet({
               Editar
             </BoardButton>
           ) : null}
-          {can(access, PERMISSIONS.movements.void) && isMovementVoidable(detail) ? (
+          {!locked && can(access, PERMISSIONS.movements.void) && isMovementVoidable(detail) ? (
             <MovementVoidDialog detail={detail} />
           ) : null}
         </div>
+
+        {locked ? (
+          <p
+            className={movementDetailSheetMovementsPage.lockedNotice}
+            data-testid="movement-locked"
+          >
+            <Lock aria-hidden="true" className={movementDetailSheetMovementsPage.lockedIcon} />
+            <span>
+              El mes de este movimiento está cerrado: no se edita, anula ni vota. La directiva puede
+              reabrirlo en Configuración › Tesorería.
+            </span>
+          </p>
+        ) : null}
 
         <MovementFacts detail={detail} generalFundId={generalFundId} />
 
@@ -127,11 +150,14 @@ export function MovementDetailSheet({
           <section className={movementDetailSheetMovementsPage.section}>
             <h3 className={movementDetailSheetMovementsPage.heading}>Votos de la directiva</h3>
             <MovementVotes
-              canVote={canVoteOnMovement({
-                movement: detail,
-                userId: currentUserId,
-                mayApprove: can(access, PERMISSIONS.movements.approve),
-              })}
+              canVote={
+                !locked &&
+                canVoteOnMovement({
+                  movement: detail,
+                  userId: currentUserId,
+                  mayApprove: can(access, PERMISSIONS.movements.approve),
+                })
+              }
               detail={detail}
             />
           </section>

@@ -6,13 +6,22 @@ import {
   createServerTreasuryApiClient,
   type ServerTreasuryApiClient,
 } from "@/lib/api/createServerTreasuryApiClient";
+import { createServerTreasuryPeriodsApiClient } from "@/lib/api/createServerTreasuryPeriodsApiClient";
 import type {
   MovementFilters,
   MovementsLookups,
   MovementsPageData,
   RunningBalanceAnchor,
 } from "../../types";
-import { parseMovementsView, type SearchParams, supportsRunningBalance } from "../../utils";
+import {
+  type ClosedPeriods,
+  NO_CLOSED_PERIODS,
+  parseMovementsView,
+  type SearchParams,
+  supportsRunningBalance,
+  toClosedPeriods,
+  yearsOfDates,
+} from "../../utils";
 
 const HTTP_FORBIDDEN = 403;
 const MAX_API_PAGE = 100;
@@ -87,6 +96,27 @@ async function loadRunningBalance(
   return row ? { balance: row.balance, currency: row.currency, date: balances.at } : null;
 }
 
+/**
+ * The closed months of the years the list and the open entry fall in. Best effort: when the lists
+ * cannot be read nothing shows as locked and the API still refuses the writes.
+ */
+async function loadClosedPeriods(
+  list: LoadedList,
+  detail: MovementDetailDto | null,
+): Promise<ClosedPeriods> {
+  const dates = [...list.items, ...(detail ? [detail] : [])].map((item) => item.operationDate);
+  const years = yearsOfDates(dates);
+  if (years.length === 0) return NO_CLOSED_PERIODS;
+  const api = await createServerTreasuryPeriodsApiClient();
+  const responses = await Promise.all(
+    years.map((year) => api.treasury.periods.$get({ query: { year: String(year) } })),
+  );
+  const lists = await Promise.all(
+    responses.filter((response) => response.ok).map((response) => response.json()),
+  );
+  return toClosedPeriods(lists);
+}
+
 async function loadCurrentUserId(): Promise<string | null> {
   const response = await (await createServerApiClient()).me.$get();
   return response.ok ? (await response.json()).id : null;
@@ -103,6 +133,7 @@ export async function loadMovementsPage(params: SearchParams): Promise<Movements
     loadRunningBalance(api, view.filters),
     loadCurrentUserId(),
   ]);
+  const closedPeriods = await loadClosedPeriods(list, detail);
   return {
     view,
     ...list,
@@ -110,6 +141,7 @@ export async function loadMovementsPage(params: SearchParams): Promise<Movements
     detail,
     runningBalance,
     currentUserId,
+    closedPeriods,
     today: format(new Date(), "yyyy-MM-dd"),
   };
 }

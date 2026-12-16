@@ -1,4 +1,11 @@
 export { buildMovementsHref } from "./buildMovementsHref";
+export {
+  type ClosedPeriods,
+  isInClosedPeriod,
+  NO_CLOSED_PERIODS,
+  toClosedPeriods,
+  yearsOfDates,
+} from "./closedPeriods";
 export { computeRunningBalances, supportsRunningBalance } from "./computeRunningBalances";
 export {
   type CreatableKind,

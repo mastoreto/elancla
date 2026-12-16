@@ -40,8 +40,18 @@ interface MovementsPageContentProps {
 
 /** The cash book: list with filters and totals, the detail of one entry and the forms. */
 export function MovementsPageContent({ data }: MovementsPageContentProps) {
-  const { view, items, totals, hasMore, lookups, detail, runningBalance, currentUserId, today } =
-    data;
+  const {
+    view,
+    items,
+    totals,
+    hasMore,
+    lookups,
+    detail,
+    runningBalance,
+    currentUserId,
+    closedPeriods,
+    today,
+  } = data;
   const access = useAccess();
   const navigation = useMovementsNavigation(view);
   const [form, setForm] = useState<MovementFormMode | null>(null);
@@ -123,6 +133,7 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
       >
         <MovementsTable
           balances={balances}
+          closedPeriods={closedPeriods}
           filtered={filtered}
           generalFundId={generalFundId}
           items={items}
@@ -142,6 +153,7 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
       </BoardCard>
 
       <MovementDetailSheet
+        closedPeriods={closedPeriods}
         currentUserId={currentUserId}
         detail={form === null ? detail : null}
         generalFundId={generalFundId}
