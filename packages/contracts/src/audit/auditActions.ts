@@ -223,6 +223,21 @@ export const AUDIT_ACTIONS = {
     unarchived: "treasuryCategory.unarchived",
     reordered: "treasuryCategory.reordered",
   },
+  movement: {
+    created: "movement.created",
+    updated: "movement.updated",
+    /** An entry was cancelled: with a counter-entry when it had counted, without one while pending. */
+    voided: "movement.voided",
+    /** A board member voted on a pending expense. */
+    voteCast: "movement.vote.cast",
+    /** The vote that reached the quorum: the expense now counts. */
+    approved: "movement.approved",
+    /** The votes against reached the quorum: the expense never counts. */
+    rejected: "movement.rejected",
+    attachmentAdded: "movement.attachment.added",
+    /** Someone read the comment of a confidential designated offering (D-44). */
+    confidentialNoteRead: "movement.confidentialNote.read",
+  },
   media: {
     uploadRequested: "media.upload.requested",
     finalized: "media.finalized",

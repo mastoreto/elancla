@@ -161,6 +161,14 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.treasuryCategory.archived]: "Rubro archivado",
   [AUDIT_ACTIONS.treasuryCategory.unarchived]: "Rubro restaurado",
   [AUDIT_ACTIONS.treasuryCategory.reordered]: "Rubros reordenados",
+  [AUDIT_ACTIONS.movement.created]: "Movimiento registrado",
+  [AUDIT_ACTIONS.movement.updated]: "Movimiento editado",
+  [AUDIT_ACTIONS.movement.voided]: "Movimiento anulado",
+  [AUDIT_ACTIONS.movement.voteCast]: "Voto sobre un egreso",
+  [AUDIT_ACTIONS.movement.approved]: "Egreso aprobado",
+  [AUDIT_ACTIONS.movement.rejected]: "Egreso rechazado",
+  [AUDIT_ACTIONS.movement.attachmentAdded]: "Respaldo adjuntado",
+  [AUDIT_ACTIONS.movement.confidentialNoteRead]: "Comentario confidencial leído",
 };
 
 export const AUDIT_OUTCOME_LABELS: Record<AuditOutcome, string> = {
