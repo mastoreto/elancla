@@ -1,1 +1,1 @@
-export { formatMoney } from "./formatMoney";
+export { formatAmount, formatMoney } from "./formatMoney";

@@ -1,0 +1,1 @@
+export { VoucherDocument } from "./VoucherDocument";

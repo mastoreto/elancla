@@ -10,6 +10,13 @@ describe("matchRouteRule", () => {
     expect(matchRouteRule("/movements/abc/edit")?.path).toBe("/movements");
   });
 
+  test("the printable treasury documents need the export permission, not the list one", () => {
+    expect(matchRouteRule("/movements/print/ledger")?.requires).toEqual([
+      PERMISSIONS.reports.export,
+    ]);
+    expect(matchRouteRule("/movements/print/voucher/abc")?.path).toBe("/movements/print");
+  });
+
   test("the most specific rule wins", () => {
     expect(matchRouteRule("/settings")?.requires).toEqual([]);
     expect(matchRouteRule("/settings/emails/invitation")?.requires).toEqual([

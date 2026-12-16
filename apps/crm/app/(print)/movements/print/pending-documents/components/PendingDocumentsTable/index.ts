@@ -1,0 +1,1 @@
+export { PendingDocumentsTable } from "./PendingDocumentsTable";

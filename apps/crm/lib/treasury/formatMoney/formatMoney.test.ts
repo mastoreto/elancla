@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { formatMoney } from "./formatMoney";
+import { formatAmount, formatMoney } from "./formatMoney";
 
 describe("formatMoney", () => {
   test("shows two decimals with the local separators", () => {
@@ -21,5 +21,13 @@ describe("formatMoney", () => {
 
   test("does not lose precision on large amounts", () => {
     expect(formatMoney("999999999999999.9999", "UYU")).toBe("UYU 1.000.000.000.000.000,00");
+  });
+});
+
+describe("formatAmount", () => {
+  test("writes the amount without the currency", () => {
+    expect(formatAmount("1500.5000")).toBe("1.500,50");
+    expect(formatAmount("-35.5")).toBe("-35,50");
+    expect(formatAmount("0")).toBe("0,00");
   });
 });

@@ -40,6 +40,9 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   months_not_closed: "Faltan meses por cerrar antes de cerrar el ejercicio.",
   fiscal_year_already_closed: "Ese ejercicio ya está cerrado.",
   assembly_date_in_future: "La fecha de la asamblea no puede ser futura.",
+  report_too_large: "El informe tiene demasiadas filas. Acorta el período.",
+  voucher_not_available:
+    "Solo los ingresos y egresos registrados, sin anular, tienen comprobante de caja.",
   invalid_order: "El orden no coincide con los rubros activos. Recarga la página.",
 };
 
