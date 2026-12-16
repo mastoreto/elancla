@@ -168,6 +168,15 @@ export const AUDIT_ACTIONS = {
     deleted: "challengeParticipant.deleted",
     listed: "challengeParticipant.listed",
   },
+  challengeChurch: {
+    created: "challengeChurch.created",
+    updated: "challengeChurch.updated",
+    codeRegenerated: "challengeChurch.codeRegenerated",
+    adminAdded: "challengeChurch.adminAdded",
+    adminRemoved: "challengeChurch.adminRemoved",
+    penaltyForgiven: "challengeChurch.penaltyForgiven",
+    fairPlayUpdated: "challengeChurch.fairPlayUpdated",
+  },
   announcement: {
     created: "announcement.created",
     deleted: "announcement.deleted",

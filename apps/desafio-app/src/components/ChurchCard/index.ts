@@ -1,0 +1,1 @@
+export { ChurchCard } from './ChurchCard';

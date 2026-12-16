@@ -241,3 +241,42 @@ test('loads a Bible chapter from the BFF, null when it does not exist', async ()
   expect(await client.loadBibleChapter('NBLA', 'Matt', 99)).toBeNull();
   expect(urls[0]).toBe('https://desafio.test/api/bible/NBLA/Matt/11');
 });
+
+describe('church routes', () => {
+  test('talks to the church routes of the BFF', async () => {
+    const { client, seen } = setup(
+      json({ church: null, adminRole: null }),
+      'abc'
+    );
+    await client.loadMyChurch();
+    await client.joinChurch('ANCLA7');
+    await client.loadChurchRanking(2);
+    expect(seen.map((call) => `${call.method} ${call.url}`)).toEqual([
+      'GET https://desafio.test/api/challenge/me/church',
+      'PUT https://desafio.test/api/challenge/me/church',
+      'GET https://desafio.test/api/challenge/ranking/church/2',
+    ]);
+    expect(JSON.parse(seen[1]?.body ?? '{}')).toEqual({ code: 'ANCLA7' });
+  });
+
+  test('an administrator context answers null for who is not one', async () => {
+    const { client } = setup(
+      json({ code: 'not_admin' }, { status: 403 }),
+      'abc'
+    );
+    expect(await client.loadAdminContext()).toBeNull();
+  });
+
+  test('the admin ranking narrows to one church in the path', async () => {
+    const church = '0197c0de-1234-7abc-8def-0123456789ab';
+    const { client, seen } = setup(json({ days: [], items: [] }), 'abc');
+    await client.loadAdminRanking(church);
+    await client.loadAdminPenalties();
+    expect(seen[0]?.url).toBe(
+      `https://desafio.test/api/challenge/admin/ranking/${church}`
+    );
+    expect(seen[1]?.url).toBe(
+      'https://desafio.test/api/challenge/admin/penalties'
+    );
+  });
+});

@@ -2034,6 +2034,10 @@ const rows: MatrixRow[] = [
         `/challenges/devotionals/${UNKNOWN_ID}/questions/approve-level`,
         {},
       ],
+      ["GET", "/challenges/churches", undefined],
+      ["PATCH", `/challenges/churches/${UNKNOWN_ID}`, {}],
+      ["POST", `/challenges/churches/${UNKNOWN_ID}/regenerate-code`, undefined],
+      ["POST", "/challenges/churches/admins", {}],
       ["GET", "/challenges/questions/guide", undefined],
       ["PUT", "/challenges/questions/guide", {}],
       ["PUT", `/challenges/questions/${UNKNOWN_ID}`, {}],
@@ -2098,6 +2102,34 @@ const rows: MatrixRow[] = [
   ]),
   ...(
     [
+      [
+        "GET",
+        "/challenges/churches",
+        undefined,
+        PERMISSIONS.challenges.view,
+        200,
+      ],
+      [
+        "PATCH",
+        `/challenges/churches/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.challenges.edit,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/churches/${UNKNOWN_ID}/regenerate-code`,
+        undefined,
+        PERMISSIONS.challenges.edit,
+        404,
+      ],
+      [
+        "POST",
+        "/challenges/churches/admins",
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
       [
         "GET",
         "/challenges/editions",

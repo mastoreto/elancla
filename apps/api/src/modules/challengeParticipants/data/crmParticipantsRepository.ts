@@ -70,10 +70,13 @@ export function listEditionReaders(
 export function listRankingParticipantRows(
   organizationId: string,
   devotionalIds: string[],
+  /** Only the members of these churches (plan 1.15); omitted = everyone. */
+  churchIds?: readonly string[],
 ) {
   return db.challengeParticipant.findMany({
     where: {
       organizationId,
+      ...(churchIds ? { churchId: { in: [...churchIds] } } : {}),
       OR: [
         { email: { not: null } },
         { displayName: { not: null } },
@@ -86,6 +89,8 @@ export function listRankingParticipantRows(
       displayName: true,
       locale: true,
       showNameInRanking: true,
+      churchId: true,
+      lastSeenAt: true,
       progress: {
         where: { devotionalId: { in: devotionalIds } },
         select: {

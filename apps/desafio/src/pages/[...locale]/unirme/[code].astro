@@ -1,0 +1,31 @@
+---
+import { getChallenge } from '@ancla/content';
+import { churchCode } from '@ancla/contracts';
+import { getMessages, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import JoinChurchPage from 'src/sections/church/JoinChurchPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const parsed = churchCode.safeParse(Astro.params.code ?? '');
+const code = parsed.success ? parsed.data : null;
+const path = localizePath(`/unirme/${Astro.params.code ?? ''}`, locale);
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale);
+// A personal invitation: never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  description={messages.churches.joinPageText}
+  languageLinks={{ [locale]: path }}
+  locale={locale}
+  noindex={true}
+  path={path}
+  tabBar={false}
+  title={messages.churches.seoTitle}
+>
+  <JoinChurchPage code={code} locale={locale} />
+</Layout>

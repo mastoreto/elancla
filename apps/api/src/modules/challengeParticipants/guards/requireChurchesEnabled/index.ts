@@ -1,0 +1,1 @@
+export { requireChurchesEnabled } from "./requireChurchesEnabled";

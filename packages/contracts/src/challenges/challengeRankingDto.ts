@@ -50,7 +50,11 @@ export const challengeRankingDto = z.strictObject({
 export type ChallengeRankingDto = z.infer<typeof challengeRankingDto>;
 
 /** `GET {church}/challenge/ranking?week=` (challenge site key; `x-participant-token` optional). */
-export const publicChallengeRankingQuery = z.object({ week: week.optional() });
+export const publicChallengeRankingQuery = z.object({
+  week: week.optional(),
+  /** `church` = only the caller's church (plan 1.15); the default is everyone. */
+  scope: z.enum(["all", "church"]).optional(),
+});
 export type PublicChallengeRankingQuery = z.infer<
   typeof publicChallengeRankingQuery
 >;
@@ -72,6 +76,10 @@ export const publicChallengeRankingDto = z.strictObject({
   currentWeek: z.number().int().nullable(),
   /** How many weeks the edition spans; 0 without an active edition. */
   weeks: z.number().int().min(0),
+  /** `church` when the ranking is the caller's church only. */
+  scope: z.enum(["all", "church"]).optional(),
+  /** Name of the church of a `church` ranking. */
+  churchName: z.string().optional(),
   /** The ten best, only people with points. */
   top: z.array(publicChallengeRankingEntryDto),
   /** The calling participant (valid token, with points in this period); absent otherwise. */

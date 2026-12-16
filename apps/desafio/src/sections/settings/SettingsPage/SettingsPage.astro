@@ -4,6 +4,7 @@ import { cn } from '@ancla/utils';
 import InfoPopover from 'src/components/InfoPopover';
 import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
 import { getMessages, type Locale, localizePath } from 'src/i18n';
+import ChurchCard from 'src/sections/church/ChurchCard';
 import InfoLinks, {
   type InfoLink,
 } from 'src/sections/settings/components/InfoLinks';
@@ -73,6 +74,9 @@ const settingsPage = {
       <AccountCard locale={locale} />
       {edition && <div aria-hidden="true" class={formStyles.divider} />}
       {edition && <RankingNameSwitch locale={locale} />}
+    </SettingsSection>
+    <SettingsSection id="settings-church" title={getMessages(locale).churches.title}>
+      <ChurchCard locale={locale} />
     </SettingsSection>
     {
       edition && (

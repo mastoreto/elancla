@@ -41,6 +41,7 @@ const scriptMessages = {
   error: messages.participant.rankingError,
   gap: text.gap,
   leader: text.leader,
+  noChurch: messages.churches.rankingNoChurch,
 };
 
 const rankingPage = {
@@ -136,6 +137,10 @@ const rankingPage = {
             <Icon name="info" size={16} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
             {text.pointsButton}
           </button>
+        </div>
+        <div aria-label={messages.churches.rankingScopeLabel} class={rankingPage.periods} data-ranking-scope-tabs hidden role="tablist">
+          <button aria-selected="true" class={rankingPage.period} data-scope="all" role="tab" type="button">{messages.churches.rankingGeneral}</button>
+          <button aria-selected="false" class={rankingPage.period} data-scope="church" role="tab" tabindex="-1" type="button">{messages.churches.rankingChurch}</button>
         </div>
         <div aria-label={messages.participant.rankingWeekLabel} class={rankingPage.periods} data-testid="my-challenge-ranking-week" role="tablist">
           {periods.map((period) => (

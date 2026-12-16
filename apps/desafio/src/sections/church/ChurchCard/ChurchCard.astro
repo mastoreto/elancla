@@ -1,0 +1,146 @@
+---
+import {
+  CHURCH_ADDRESS_MAX_LENGTH,
+  CHURCH_CITY_MAX_LENGTH,
+  CHURCH_CODE_LENGTH,
+  CHURCH_NAME_MAX_LENGTH,
+} from '@ancla/contracts/challenges/challengeConstants';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import { CHURCH_COUNTRIES, DEFAULT_CHURCH_COUNTRY } from '../data/countries';
+import { churchStyles } from '../styles/churchStyles';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale).churches;
+const regionNames = new Intl.DisplayNames([locale], { type: 'region' });
+const scriptMessages = {
+  yourChurch: messages.yourChurch,
+  shareText: messages.shareText,
+  copied: messages.copied,
+  join: messages.join,
+  joined: messages.joined,
+  registered: messages.registered,
+  left: messages.left,
+  notFound: messages.notFound,
+  exists: messages.exists,
+  changeClosed: messages.changeClosed,
+  tooMany: messages.tooMany,
+  registerNeedsAccount: messages.registerNeedsAccount,
+  genericError: messages.genericError,
+};
+
+const churchCard = {
+  container: cn('flex flex-col gap-3.5'),
+  who: cn('flex flex-col gap-0.5'),
+  name: cn('text-base font-extrabold'),
+  codeBlock: cn('flex flex-col gap-2'),
+  details: cn('flex flex-col gap-3.5 rounded-2xl bg-challenge-paper px-4 py-3'),
+  summary: cn('cursor-pointer text-[15px] font-bold'),
+  linkIcon: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-xl bg-challenge-paper'
+  ),
+  linkText: cn('flex min-w-0 flex-1 flex-col gap-0.5'),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={churchCard.container}
+  data-church-card
+  data-join-base={localizePath('/unirme', locale)}
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+  data-testid="my-challenge-church"
+>
+  <div class={churchStyles.stack} data-church-view hidden>
+    <div class={churchCard.who}>
+      <span class={churchCard.name} data-church-name></span>
+    </div>
+    <div class={churchCard.codeBlock}>
+      <span class={churchStyles.label}>{messages.yourCode}</span>
+      <div class={churchStyles.row}>
+        <span class={churchStyles.code} data-church-code data-testid="my-challenge-church-code"></span>
+        <button class={churchStyles.secondary} data-church-share type="button">{messages.share}</button>
+      </div>
+    </div>
+    <a class={churchStyles.linkRow} data-church-admin-link hidden href={localizePath('/administrar', locale)}>
+      <span aria-hidden="true" class={churchCard.linkIcon}><Icon name="shield" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.4} /></span>
+      <span class={churchCard.linkText}>
+        <span>{messages.admin}</span>
+        <span class={churchStyles.note}>{messages.adminText}</span>
+      </span>
+      <Icon name="chevronRight" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+    </a>
+    <button class={churchStyles.secondary} data-church-leave type="button">{messages.leave}</button>
+  </div>
+
+  <div class={churchStyles.stack} data-church-none hidden>
+    <div>
+      <p class={churchStyles.title}>{messages.noChurchTitle}</p>
+      <p class={churchStyles.note}>{messages.noChurchText}</p>
+    </div>
+    <form class={churchStyles.stack} data-church-code-form>
+      <label class={churchStyles.field}>
+        <span class={churchStyles.label}>{messages.codeLabel}</span>
+        <input
+          autocapitalize="characters"
+          autocomplete="off"
+          class={churchStyles.input}
+          maxlength={CHURCH_CODE_LENGTH}
+          name="code"
+          required
+          spellcheck="false"
+          type="text"
+        />
+      </label>
+      <button class={churchStyles.primary} data-church-lookup type="submit">{messages.preview}</button>
+    </form>
+    <div class={churchStyles.stack} data-church-preview hidden>
+      <p class={churchStyles.title} data-church-preview-name></p>
+      <button class={churchStyles.primary} data-church-join type="button"></button>
+    </div>
+
+    <details class={churchCard.details} data-church-register>
+      <summary class={churchCard.summary}>{messages.registerTitle}</summary>
+      <p class={churchStyles.note}>{messages.registerText}</p>
+      <p class={churchStyles.error} data-church-needs-account hidden>{messages.registerNeedsAccount}</p>
+      <form class={churchStyles.stack} data-church-register-form>
+        <label class={churchStyles.field}>
+          <span class={churchStyles.label}>{messages.nameLabel}</span>
+          <input class={churchStyles.input} maxlength={CHURCH_NAME_MAX_LENGTH} name="name" required type="text" />
+        </label>
+        <label class={churchStyles.field}>
+          <span class={churchStyles.label}>{messages.countryLabel}</span>
+          <select class={churchStyles.input} name="country">
+            {CHURCH_COUNTRIES.map((code) => (
+              <option selected={code === DEFAULT_CHURCH_COUNTRY} value={code}>{regionNames.of(code) ?? code}</option>
+            ))}
+          </select>
+        </label>
+        <label class={churchStyles.field}>
+          <span class={churchStyles.label}>{messages.cityLabel}</span>
+          <input autocomplete="address-level2" class={churchStyles.input} maxlength={CHURCH_CITY_MAX_LENGTH} name="city" required type="text" />
+        </label>
+        <label class={churchStyles.field}>
+          <span class={churchStyles.label}>{messages.addressLabel}</span>
+          <input autocomplete="street-address" class={churchStyles.input} maxlength={CHURCH_ADDRESS_MAX_LENGTH} name="address" required type="text" />
+        </label>
+        <button class={churchStyles.primary} type="submit">{messages.register}</button>
+      </form>
+    </details>
+  </div>
+  <p class={churchStyles.message} data-church-status hidden role="status"></p>
+  <p class={churchStyles.error} data-church-error hidden role="alert"></p>
+</div>
+
+<script>
+  import { initChurchCard } from './scripts/churchCard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-church-card]')) {
+    initChurchCard(root);
+  }
+</script>

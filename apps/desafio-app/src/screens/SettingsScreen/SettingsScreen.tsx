@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { AccountCard } from '../../components/AccountCard';
+import { ChurchCard } from '../../components/ChurchCard';
 import { InfoLinks } from '../../components/InfoLinks';
 import { RemindersCard } from '../../components/RemindersCard';
 import { ShowNameSwitch } from '../../components/ShowNameSwitch';
@@ -63,6 +64,7 @@ export function SettingsScreen(): React.JSX.Element {
           <ShowNameSwitch messages={participant} />
         </AccountCard>
       </View>
+      <ChurchCard messages={messages} />
       {challenge?.edition ? (
         <View style={settingsScreenStyles.section}>
           <SectionLabel>{participant.remindersTitle}</SectionLabel>

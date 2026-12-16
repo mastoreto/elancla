@@ -1,0 +1,1 @@
+export { toCrmChurchDto } from "./toCrmChurchDto";

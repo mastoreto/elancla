@@ -1,0 +1,76 @@
+---
+// `/unirme/{code}`: the invitation link a church shares. Joining needs no account.
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale, localizePath } from 'src/i18n';
+import { churchStyles } from '../styles/churchStyles';
+
+interface Props {
+  /** The code of the link, uppercased; `null` when it is not a valid one. */
+  code: string | null;
+  locale: Locale;
+}
+
+const { code, locale } = Astro.props;
+const messages = getMessages(locale).churches;
+const scriptMessages = {
+  join: messages.join,
+  joined: messages.joined,
+  notFound: messages.notFound,
+  exists: messages.exists,
+  changeClosed: messages.changeClosed,
+  tooMany: messages.tooMany,
+  registerNeedsAccount: messages.registerNeedsAccount,
+  genericError: messages.genericError,
+};
+
+const joinChurchPage = {
+  container: cn('mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-6 pb-10'),
+  header: cn(
+    'flex flex-col items-center gap-3 rounded-[36px] bg-challenge-sky px-4 py-8 text-center'
+  ),
+  tile: cn(
+    'flex size-16 items-center justify-center rounded-3xl bg-challenge-paper'
+  ),
+  title: cn('font-woodland text-[34px] leading-none'),
+  text: cn('text-base font-semibold'),
+  card: cn(
+    'flex flex-col gap-4 rounded-[28px] bg-white px-[22px] py-6 text-center'
+  ),
+  church: cn('text-xl font-extrabold'),
+  home: cn(
+    'self-center text-[15px] font-extrabold underline underline-offset-4'
+  ),
+} satisfies Record<string, unknown>;
+---
+
+<div
+  class={joinChurchPage.container}
+  data-code={code ?? ''}
+  data-join-church
+  data-locale={locale}
+  data-messages={JSON.stringify(scriptMessages)}
+>
+  <header class={joinChurchPage.header}>
+    <span aria-hidden="true" class={joinChurchPage.tile}>
+      <Icon name="shield" size={32} stroke={ICON_COLOR.ink} strokeWidth={2.2} />
+    </span>
+    <h1 class={joinChurchPage.title}>{messages.seoTitle}</h1>
+    <p class={joinChurchPage.text}>{messages.joinPageText}</p>
+  </header>
+  <div class={joinChurchPage.card}>
+    <p class={joinChurchPage.church} data-church-name hidden></p>
+    <button class={churchStyles.primary} data-church-join hidden type="button"></button>
+    <p class={churchStyles.message} data-church-status hidden role="status"></p>
+    <p class={churchStyles.error} data-church-error hidden role="alert">{code === null ? messages.invalidLink : ''}</p>
+  </div>
+  <a class={joinChurchPage.home} href={localizePath('/', locale)}>{messages.joinPageHome}</a>
+</div>
+
+<script>
+  import { initJoinChurch } from './scripts/joinChurch';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-join-church]')) {
+    initJoinChurch(root);
+  }
+</script>

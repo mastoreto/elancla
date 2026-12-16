@@ -20,6 +20,8 @@ export interface QuizAttemptSource {
   expiresAt: Date;
   submittedAt: Date | null;
   leaves: readonly Date[];
+  /** Set when an administrator forgave the leaves: they no longer cost points. */
+  forgivenAt?: Date | null;
 }
 
 const MS_PER_SECOND = 1000;
@@ -43,7 +45,7 @@ export function toQuizAttemptDto(
     const result = toQuizResult({
       questions,
       answers: parseStoredAnswers(attempt.answers),
-      leaves: attempt.leaves.length,
+      leaves: attempt.forgivenAt ? 0 : attempt.leaves.length,
       level: attempt.level,
       open: extras.openOutcomes,
     });

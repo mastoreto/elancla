@@ -14,6 +14,8 @@ export {
   assignQuestions,
   type RandomSource,
 } from "./assignQuestions";
+export { generateChurchCode } from "./churchCode";
+export { buildChurchDedupeKey, normalizeChurchText } from "./churchDedupeKey";
 export { clampReadAt } from "./clampReadAt";
 export {
   dueReminders,
@@ -32,15 +34,22 @@ export {
   issueEmailCode,
 } from "./emailCode";
 export {
+  AccountRequiredError,
+  ChurchChangeClosedError,
+  ChurchExistsError,
+  ChurchesDisabledError,
+  ChurchNotFoundError,
   DayNotAvailableError,
   GoogleTokenInvalidError,
   GoogleUnavailableError,
   InvalidEmailCodeError,
+  NotAdminError,
   PushUnavailableError,
   QuizAttemptClosedError,
   QuizAttemptNotFoundError,
   QuizNotAvailableError,
 } from "./errors";
+export { readFairPlayMessages, resolveFairPlayNotice } from "./fairPlayNotice";
 export {
   flagQuizAttempt,
   QUIZ_FLAG_MIN_SECONDS,
@@ -64,6 +73,7 @@ export {
   toQuizResult,
   toServedQuestions,
 } from "./gradeQuizAttempt";
+export { maskEmail, memberLabel } from "./maskEmail";
 export {
   hashParticipantToken,
   issueParticipantToken,
@@ -87,11 +97,14 @@ export {
   resolveRecovery,
 } from "./resolveRecovery";
 export {
+  type DayScore,
   type ScoredAttemptRow,
   type ScoredContent,
   type ScoredParticipant,
   type ScoredProgressRow,
+  scoreParticipantDays,
   scoreParticipantWeeks,
+  sumDaysByWeek,
   type WeekScore,
 } from "./scoreParticipantWeeks";
 export { toLegacyQuizResult } from "./toLegacyQuizResult";
