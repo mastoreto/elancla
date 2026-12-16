@@ -28,7 +28,8 @@ interface OpenAnswersCardProps {
   /** Only the answers waiting for the pastoral (the AI could not grade them). */
   pendingOnly: boolean;
   /** The path of this page, to toggle the filter without losing the edition. */
-  filterHref: (pendingOnly: boolean) => string;
+  /** Where each filter leads; plain strings, since a server page cannot pass functions here. */
+  filterHrefs: { all: string; pending: string };
 }
 
 /**
@@ -39,7 +40,7 @@ export function OpenAnswersCard({
   answers,
   canEdit,
   pendingOnly,
-  filterHref,
+  filterHrefs,
 }: OpenAnswersCardProps) {
   const router = useRouter();
   const control = useReviewOpenAnswer();
@@ -49,7 +50,9 @@ export function OpenAnswersCard({
         <h2 className={openAnswersCardOpenQuestionsPage.title}>Respuestas escritas</h2>
         <SegmentedToggle
           label="Qué respuestas ver"
-          onValueChange={(value) => router.push(filterHref(value === "pending"))}
+          onValueChange={(value) =>
+            router.push(value === "pending" ? filterHrefs.pending : filterHrefs.all)
+          }
           options={[
             { value: "all", label: "Todas", icon: List },
             { value: "pending", label: "Sin corregir", icon: Hourglass },
