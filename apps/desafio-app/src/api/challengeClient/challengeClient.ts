@@ -236,15 +236,26 @@ export function createChallengeClient(options: ChallengeClientOptions) {
 
     /** Starts the quiz of a day, or picks up the open one (coming back counts as a leave). */
     startQuiz: (day: number, locale: string) =>
-      call<QuizAttemptDto>('POST', `quiz/${day}/start`, { locale, body: {} }),
+      // The app can show an open question (plan 1.16): it says so, or the server never serves one.
+      call<QuizAttemptDto>('POST', `quiz/${day}/start`, {
+        locale,
+        body: { openQuestions: true },
+      }),
 
     leaveQuiz: (attemptId: string) =>
       call<QuizLeaveDto>('POST', `quiz/${attemptId}/leave`, { body: {} }),
 
-    /** `null` = the question was left blank. */
-    submitQuiz: (attemptId: string, answers: (number | null)[]) =>
+    /**
+     * `null` = the question was left blank. `openAnswers` carries the written answers aligned with
+     * the questions; it is left out for a quiz without any.
+     */
+    submitQuiz: (
+      attemptId: string,
+      answers: (number | null)[],
+      openAnswers?: (string | null)[]
+    ) =>
       call<QuizAttemptDto>('POST', `quiz/${attemptId}/submit`, {
-        body: { answers },
+        body: openAnswers ? { answers, openAnswers } : { answers },
       }),
 
     requestEmailCode: (email: string, displayName: string, locale: string) =>

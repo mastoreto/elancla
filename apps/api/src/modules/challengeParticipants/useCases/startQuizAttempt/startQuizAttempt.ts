@@ -16,6 +16,7 @@ import {
 import { assignAttemptQuestions } from "../assignAttemptQuestions";
 import { closeIfExpired } from "../finalizeQuizAttempt";
 import { loadQuizDay } from "../loadQuizDay";
+import { presentQuizAttempt } from "../presentQuizAttempt";
 
 const MS_PER_SECOND = 1000;
 /**
@@ -35,6 +36,8 @@ export async function startQuizAttempt(input: {
   locale: string;
   day: number;
   now: Date;
+  /** The client can show an open question (plan 1.16); an older one is never given one. */
+  supportsOpenQuestions?: boolean;
 }): Promise<QuizAttemptDto> {
   const { day, defaultLocale, editionId } = await loadQuizDay(
     input.organizationId,
@@ -76,6 +79,7 @@ export async function startQuizAttempt(input: {
     day,
     locale: input.locale,
     defaultLocale,
+    supportsOpenQuestions: input.supportsOpenQuestions ?? false,
   });
   if (!picked) throw new QuizNotAvailableError();
 
@@ -85,7 +89,10 @@ export async function startQuizAttempt(input: {
     locale: picked.locale,
     level: picked.level,
     questionIds: picked.questions.flatMap((question) =>
-      question.id ? [question.id] : [],
+      question.id && question.kind !== "open" ? [question.id] : [],
+    ),
+    openQuestionIds: picked.questions.flatMap((question) =>
+      question.id && question.kind === "open" ? [question.id] : [],
     ),
     questions: picked.questions,
     startedAt: input.now,
@@ -101,7 +108,7 @@ async function resume(
   now: Date,
   extras: QuizAttemptExtras,
 ): Promise<QuizAttemptDto> {
-  if (attempt.submittedAt) return toQuizAttemptDto(attempt, now, extras);
+  if (attempt.submittedAt) return presentQuizAttempt(attempt, now, extras);
   const lastVisit = attempt.leaves.at(-1) ?? attempt.startedAt;
   if (now.getTime() - lastVisit.getTime() < RESUME_SAME_VISIT_MS) {
     return toQuizAttemptDto(attempt, now, extras);

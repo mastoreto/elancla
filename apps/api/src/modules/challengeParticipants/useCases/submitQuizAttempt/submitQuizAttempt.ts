@@ -8,12 +8,14 @@ import { findProgressRow, findQuizAttemptById } from "../../data";
 import {
   clampReadAt,
   findInvalidAnswer,
+  findInvalidOpenAnswer,
   parseStoredQuestions,
   QuizAttemptNotFoundError,
-  toQuizAttemptDto,
 } from "../../domain";
 import { finalizeQuizAttempt } from "../finalizeQuizAttempt";
+import { gradeOpenAnswers } from "../gradeOpenAnswers";
 import { loadEditionDays } from "../loadEditionDays";
+import { presentQuizAttempt } from "../presentQuizAttempt";
 import { recordDayCompletion } from "../recordDayCompletion";
 
 /**
@@ -38,24 +40,35 @@ export async function submitQuizAttempt(input: {
       input.participantId,
       attempt.devotionalId,
     );
-    return toQuizAttemptDto(attempt, input.now, {
+    return presentQuizAttempt(attempt, input.now, {
       halved: row?.recovery === "halved",
     });
   }
   const questions = parseStoredQuestions(attempt.questions);
-  const invalid = findInvalidAnswer(questions, input.body.answers);
+  const invalid =
+    findInvalidAnswer(questions, input.body.answers) ??
+    findInvalidOpenAnswer(questions, input.body.openAnswers);
   if (invalid) {
     throw new ValidationError("The answers do not fit this quiz", [
       { path: "answers", message: invalid },
     ]);
   }
+  // The submission time is the moment the request arrived: the model's answer can take seconds
+  // and must not push a participant past the time limit.
+  const submittedAt = input.now;
+  const open = await gradeOpenAnswers({
+    questions,
+    openAnswers: input.body.openAnswers,
+    locale: attempt.locale,
+  });
   const graded = await finalizeQuizAttempt({
     attempt,
     answers: input.body.answers,
-    submittedAt: input.now,
+    submittedAt,
+    open: { organizationId: input.organizationId, answers: open },
   });
   const recovery = await markDayAsRead(input, graded.devotionalId);
-  return toQuizAttemptDto(graded, input.now, {
+  return presentQuizAttempt(graded, input.now, {
     halved: recovery === "halved",
   });
 }

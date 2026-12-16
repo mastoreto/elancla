@@ -10,6 +10,7 @@ export { getPublicChallengeRanking } from "./getPublicChallengeRanking";
 export { getPushPublicKey } from "./getPushPublicKey";
 export { getQuizAttempt } from "./getQuizAttempt";
 export { getReminderSettings } from "./getReminderSettings";
+export { gradeOpenAnswers } from "./gradeOpenAnswers";
 export { listChallengeRanking } from "./listChallengeRanking";
 export { listFlaggedAttempts } from "./listFlaggedAttempts";
 export { listRegisteredParticipants } from "./listRegisteredParticipants";
@@ -25,6 +26,7 @@ export {
 } from "./purgeAnonymousParticipants";
 export { recordQuizLeave } from "./recordQuizLeave";
 export { requestEmailCode } from "./requestEmailCode";
+export { reviewOpenAnswer } from "./reviewOpenAnswer";
 export { savePushSubscription } from "./savePushSubscription";
 export { saveReminderSettings } from "./saveReminderSettings";
 export {

@@ -32,17 +32,24 @@ export async function createQuizAttempt(input: {
   locale: string;
   level: number;
   questionIds: string[];
+  /** The open questions dealt (plan 1.16): their own serve counter, apart from the bank's. */
+  openQuestionIds?: string[];
   questions: Prisma.InputJsonValue;
   startedAt: Date;
   expiresAt: Date;
 }): Promise<QuizAttemptRow> {
+  const { openQuestionIds = [], ...data } = input;
   try {
     // The serve counters move with the attempt, in one transaction: a lost race (the unique key)
     // rolls them back, so a question is counted once per attempt that exists.
     return await db.$transaction(async (tx) => {
-      const attempt = await tx.challengeQuizAttempt.create({ data: input });
+      const attempt = await tx.challengeQuizAttempt.create({ data });
       await tx.challengeQuestion.updateMany({
         where: { id: { in: input.questionIds } },
+        data: { timesServed: { increment: 1 } },
+      });
+      await tx.challengeOpenQuestion.updateMany({
+        where: { id: { in: openQuestionIds } },
         data: { timesServed: { increment: 1 } },
       });
       return attempt;
@@ -86,14 +93,28 @@ export interface QuizAttemptGrade {
   flagReason: string | null;
 }
 
+/** A written answer stored with the attempt that closes (plan 1.16). */
+export interface NewOpenAnswerRow {
+  organizationId: string;
+  questionId: string;
+  position: number;
+  text: string;
+  verdict: "ALIGNED" | "PARTIAL" | "OFF" | null;
+  points: number;
+  feedback: string | null;
+  model: string | null;
+}
+
 /**
  * Closes an open attempt with its grade and counts the hits on the bank questions. `false` when it
- * was closed in the meantime (a double submit): the first grade stands and nothing is counted twice.
+ * was closed in the meantime (a double submit): the first grade stands and nothing is counted twice,
+ * and the written answers of the losing call are not stored.
  */
 export function closeQuizAttempt(
   attemptId: string,
   grade: QuizAttemptGrade,
   correctQuestionIds: readonly string[],
+  openAnswers: readonly NewOpenAnswerRow[] = [],
 ): Promise<boolean> {
   return db.$transaction(async (tx) => {
     const { count } = await tx.challengeQuizAttempt.updateMany({
@@ -105,6 +126,11 @@ export function closeQuizAttempt(
       where: { id: { in: [...correctQuestionIds] } },
       data: { timesCorrect: { increment: 1 } },
     });
+    if (openAnswers.length > 0) {
+      await tx.challengeOpenAnswer.createMany({
+        data: openAnswers.map((answer) => ({ ...answer, attemptId })),
+      });
+    }
     return true;
   });
 }
@@ -214,4 +240,31 @@ export function listFlaggedAttemptRows(
       participant: { select: { displayName: true, email: true } },
     },
   });
+}
+
+/** What a pastoral review rewrites of a graded attempt. */
+export interface QuizAttemptRegrade {
+  correctCount: number;
+  correctPoints: number;
+  penaltyPoints: number;
+  points: number;
+}
+
+export function saveQuizAttemptRegrade(
+  client: Prisma.TransactionClient,
+  attemptId: string,
+  regrade: QuizAttemptRegrade,
+): Promise<QuizAttemptRow> {
+  return client.challengeQuizAttempt.update({
+    where: { id: attemptId },
+    data: regrade,
+  });
+}
+
+/** The attempt a written answer belongs to, as a pastoral review regrades it. */
+export function findQuizAttemptForRegrade(
+  client: Prisma.TransactionClient,
+  attemptId: string,
+): Promise<QuizAttemptRow | null> {
+  return client.challengeQuizAttempt.findUnique({ where: { id: attemptId } });
 }

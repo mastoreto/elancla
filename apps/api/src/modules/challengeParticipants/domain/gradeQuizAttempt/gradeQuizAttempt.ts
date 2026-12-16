@@ -1,6 +1,10 @@
 import {
   correctAnswerPoints,
   fromStoredPoints,
+  OPEN_ANSWER_MAX_POINTS,
+  OPEN_QUESTION_LEVEL,
+  type OpenVerdict,
+  type QuizOpenResultDto,
   type QuizResultDto,
   type QuizServedQuestionDto,
   scoreQuizAttempt,
@@ -20,7 +24,24 @@ export type StoredQuizQuestion = {
   options: string[];
   correctIndex: number;
   explanation?: string;
+  /**
+   * `open`: answered with written text (plan 1.16). It has no options and no correct index (-1);
+   * `id` is the open question's and `reference` the pastoral answer, which never leaves the server.
+   */
+  kind?: "open";
+  reference?: string;
 };
+
+/** How one written answer of an attempt was graded; `index` is the question's position. */
+export interface OpenOutcome {
+  index: number;
+  text: string;
+  /** `null`: the grader could not answer; the pastoral reviews it and it scores nothing meanwhile. */
+  verdict: OpenVerdict | null;
+  /** Real points: 20, 10 or 0. */
+  points: number;
+  feedback: string | null;
+}
 
 export type QuizAnswers = readonly (number | null)[];
 
@@ -49,7 +70,15 @@ export function parseStoredAnswers(value: unknown): (number | null)[] {
 
 /** The level a question counts at: its own, else the attempt's. */
 const levelOf = (question: StoredQuizQuestion, attemptLevel: number): number =>
-  question.level ?? attemptLevel;
+  question.kind === "open"
+    ? OPEN_QUESTION_LEVEL
+    : (question.level ?? attemptLevel);
+
+/** What a question is worth when answered right: the open ones by their own scale. */
+const worthOf = (question: StoredQuizQuestion, attemptLevel: number): number =>
+  question.kind === "open"
+    ? OPEN_ANSWER_MAX_POINTS
+    : correctAnswerPoints(levelOf(question, attemptLevel));
 
 /** What a participant is served: the prompt, the options and what it is worth, never the answer. */
 export function toServedQuestions(
@@ -57,10 +86,11 @@ export function toServedQuestions(
   attemptLevel: number,
 ): QuizServedQuestionDto[] {
   return questions.map((question) => ({
+    kind: question.kind === "open" ? "open" : "choice",
     prompt: question.prompt,
     options: question.options,
     level: levelOf(question, attemptLevel),
-    points: correctAnswerPoints(levelOf(question, attemptLevel)),
+    points: worthOf(question, attemptLevel),
   }));
 }
 
@@ -103,6 +133,27 @@ export function findInvalidAnswer(
     : `Question ${outOfRange + 1} has no such option`;
 }
 
+/**
+ * The written answers that cannot belong to this quiz: text for a multiple-choice question, or more
+ * entries than questions. Blank entries are fine anywhere.
+ */
+export function findInvalidOpenAnswer(
+  questions: readonly StoredQuizQuestion[],
+  openAnswers: readonly (string | null)[] | undefined,
+): string | null {
+  if (!openAnswers) return null;
+  if (openAnswers.length > questions.length) {
+    return `This quiz has ${questions.length} questions`;
+  }
+  const misplaced = openAnswers.findIndex(
+    (text, index) =>
+      (text ?? "").trim() !== "" && questions[index]?.kind !== "open",
+  );
+  return misplaced === -1
+    ? null
+    : `Question ${misplaced + 1} is not an open question`;
+}
+
 /** What the correct answers are worth together: each by the level of its own question. */
 export function sumCorrectPoints(
   questions: readonly StoredQuizQuestion[],
@@ -116,6 +167,19 @@ export function sumCorrectPoints(
         : sum,
     0,
   );
+}
+
+/** What the written answers add to a grade: points, the hits among them and the answers sent. */
+function summarizeOpen(open: readonly OpenOutcome[]): {
+  points: number;
+  hits: number;
+  answered: number;
+} {
+  return {
+    points: open.reduce((sum, outcome) => sum + outcome.points, 0),
+    hits: open.filter((outcome) => outcome.verdict === "ALIGNED").length,
+    answered: open.filter((outcome) => outcome.text !== "").length,
+  };
 }
 
 export interface GradedQuiz {
@@ -134,16 +198,16 @@ export function gradeQuizAttempt(input: {
   answers: QuizAnswers;
   leaves: number;
   level: number;
+  /** The written answers, graded; absent for a quiz without open questions. */
+  open?: readonly OpenOutcome[];
 }): GradedQuiz {
-  const correctCount = countCorrectAnswers(input.questions, input.answers);
-  const answeredCount = input.answers.filter(
-    (answer) => answer !== null,
-  ).length;
-  const correctPoints = sumCorrectPoints(
-    input.questions,
-    input.answers,
-    input.level,
-  );
+  const open = summarizeOpen(input.open ?? []);
+  const correctCount =
+    countCorrectAnswers(input.questions, input.answers) + open.hits;
+  const answeredCount =
+    input.answers.filter((answer) => answer !== null).length + open.answered;
+  const correctPoints =
+    sumCorrectPoints(input.questions, input.answers, input.level) + open.points;
   const score = scoreQuizAttempt({
     level: input.level,
     correctCount,
@@ -167,8 +231,11 @@ export function toQuizResult(input: {
   answers: QuizAnswers;
   leaves: number;
   level: number;
+  open?: readonly OpenOutcome[];
 }): QuizResultDto {
   const graded = gradeQuizAttempt(input);
+  const outcomeAt = (index: number): OpenOutcome | undefined =>
+    input.open?.find((outcome) => outcome.index === index);
   return {
     correctCount: graded.correctCount,
     total: input.questions.length,
@@ -177,13 +244,28 @@ export function toQuizResult(input: {
     penaltyPoints: fromStoredPoints(graded.penaltyStored),
     points: fromStoredPoints(graded.pointsStored),
     questions: input.questions.map((question, index) => ({
+      kind: question.kind === "open" ? "open" : "choice",
       prompt: question.prompt,
       options: question.options,
       level: levelOf(question, input.level),
-      points: correctAnswerPoints(levelOf(question, input.level)),
+      points: worthOf(question, input.level),
       correctIndex: question.correctIndex,
       ...(question.explanation ? { explanation: question.explanation } : {}),
       answer: input.answers[index] ?? null,
+      ...(question.kind === "open"
+        ? { open: toOpenResult(outcomeAt(index)) }
+        : {}),
     })),
+  };
+}
+
+/** The written answer as the participant sees it; a question left blank has nothing to show. */
+function toOpenResult(outcome: OpenOutcome | undefined): QuizOpenResultDto {
+  if (!outcome) return { text: "", verdict: "OFF", pointsEarned: 0 };
+  return {
+    text: outcome.text,
+    verdict: outcome.verdict,
+    pointsEarned: outcome.points,
+    ...(outcome.feedback ? { feedback: outcome.feedback } : {}),
   };
 }

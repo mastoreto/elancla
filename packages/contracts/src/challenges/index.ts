@@ -50,6 +50,7 @@ export {
   type UpdateChallengeEditionBody,
   updateChallengeEditionBody,
 } from "./challengeEditionDto";
+export * from "./challengeOpenQuestions";
 export {
   type ChallengeParticipantListDto,
   type ChallengeParticipantListItemDto,
@@ -195,16 +196,20 @@ export {
   leaveQuizBody,
   type QuizAttemptDto,
   type QuizLeaveDto,
+  type QuizOpenResultDto,
   type QuizResultDto,
   type QuizResultQuestionDto,
   type QuizServedQuestionDto,
   quizAttemptDto,
   quizAttemptParams,
   quizLeaveDto,
+  quizOpenResultDto,
   quizResultDto,
   quizResultQuestionDto,
   quizServedQuestionDto,
+  type StartQuizBody,
   type SubmitQuizBody,
+  startQuizBody,
   submitQuizBody,
 } from "./quizAttemptDto";
 export {

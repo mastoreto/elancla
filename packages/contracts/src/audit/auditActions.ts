@@ -154,6 +154,14 @@ export const AUDIT_ACTIONS = {
     batchCollected: "challengeQuestion.batchCollected",
     guideUpdated: "challengeQuestion.guideUpdated",
   },
+  challengeOpenQuestion: {
+    created: "challengeOpenQuestion.created",
+    proposed: "challengeOpenQuestion.proposed",
+    updated: "challengeOpenQuestion.updated",
+    statusChanged: "challengeOpenQuestion.statusChanged",
+    settingsUpdated: "challengeOpenQuestion.settingsUpdated",
+    answerReviewed: "challengeOpenAnswer.reviewed",
+  },
   challengeParticipant: {
     emailVerified: "challengeParticipant.emailVerified",
     signedIn: "challengeParticipant.signedIn",

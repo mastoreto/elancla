@@ -165,7 +165,7 @@ export function initQuizPage(root: HTMLElement): void {
     showText('[data-quiz-send-error]', null);
     try {
       await pending;
-      const graded = await submitQuiz(id, steps.answers());
+      const graded = await submitQuiz(id, steps.answers(), steps.openAnswers());
       if (graded?.status !== 'submitted') throw new Error('Quiz not graded');
       finish(graded.result, timeUp);
     } catch {

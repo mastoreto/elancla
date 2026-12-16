@@ -1,12 +1,9 @@
 import type { QuizAttemptDto } from "@ancla/contracts";
 import { findProgressRow, findQuizAttempt } from "../../data";
-import {
-  pickAttemptQuestions,
-  toLegacyQuizResult,
-  toQuizAttemptDto,
-} from "../../domain";
+import { pickAttemptQuestions, toLegacyQuizResult } from "../../domain";
 import { closeIfExpired } from "../finalizeQuizAttempt";
 import { loadQuizDay } from "../loadQuizDay";
+import { presentQuizAttempt } from "../presentQuizAttempt";
 
 /**
  * The quiz of a day as this participant stands in it, without starting anything: not started,
@@ -29,7 +26,7 @@ export async function getQuizAttempt(input: {
     findProgressRow(input.participantId, day.devotionalId),
   ]);
   if (attempt) {
-    return toQuizAttemptDto(
+    return presentQuizAttempt(
       await closeIfExpired(attempt, input.now),
       input.now,
       { halved: progress?.recovery === "halved" },

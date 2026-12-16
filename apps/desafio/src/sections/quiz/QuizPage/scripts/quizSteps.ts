@@ -15,6 +15,11 @@ interface StepsOptions {
 export interface QuizSteps {
   /** The option picked for each question, in order; `null` = left blank. */
   answers: () => (number | null)[];
+  /**
+   * What was written for each open question, aligned with the questions, or `undefined` when the
+   * quiz has none (an older server never sends them, so nothing extra travels).
+   */
+  openAnswers: () => (string | null)[] | undefined;
   /** While the answers travel, the send button says so and waits. */
   setSending: (sending: boolean) => void;
 }
@@ -42,6 +47,7 @@ export function renderQuizSteps(
   { messages, locale, onSubmit }: StepsOptions
 ): QuizSteps {
   const answers: (number | null)[] = quiz.questions.map(() => null);
+  const written: (string | null)[] = quiz.questions.map(() => null);
   const total = quiz.questions.length;
   let current = 0;
 
@@ -90,6 +96,26 @@ export function renderQuizSteps(
       window.scrollTo({ top: 0 });
     });
 
+    if (question.kind === 'open') {
+      // An open question is answered by writing: no options, the button waits for some text.
+      node.querySelector<HTMLElement>('[data-quiz-options]')?.remove();
+      node
+        .querySelector<HTMLElement>('[data-quiz-hint]')
+        ?.replaceChildren(messages.openHint);
+      const field = node.querySelector<HTMLElement>('[data-quiz-open]');
+      const input = node.querySelector<HTMLTextAreaElement>(
+        '[data-quiz-open-input]'
+      );
+      field?.removeAttribute('hidden');
+      input?.setAttribute('aria-labelledby', promptId);
+      input?.addEventListener('input', () => {
+        const text = input.value.trim();
+        written[questionIndex] = text === '' ? null : text;
+        if (next) next.disabled = text === '';
+      });
+      return node;
+    }
+    node.querySelector<HTMLElement>('[data-quiz-open]')?.remove();
     const group = node.querySelector<HTMLElement>('[data-quiz-options]');
     group?.setAttribute('aria-labelledby', promptId);
     const options = question.options.map((text, optionIndex) => {
@@ -130,6 +156,10 @@ export function renderQuizSteps(
 
   return {
     answers: () => [...answers],
+    openAnswers: () =>
+      quiz.questions.some((question) => question.kind === 'open')
+        ? [...written]
+        : undefined,
     setSending(sending) {
       const button = sendButton as HTMLButtonElement | null;
       if (!button) return;

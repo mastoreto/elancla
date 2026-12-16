@@ -3,6 +3,11 @@ import {
   DEVOTIONAL_QUIZ_MAX_OPTIONS,
   QUIZ_ATTEMPT_MAX_QUESTIONS,
 } from "./challengeConstants";
+import {
+  OPEN_ANSWER_MAX_LENGTH,
+  OPEN_FEEDBACK_MAX_LENGTH,
+  OPEN_VERDICTS,
+} from "./challengeOpenQuestions";
 
 /*
  * The quiz of a day graded by the server (plan 1.14). The questions a participant is served carry
@@ -16,6 +21,8 @@ export const quizAttemptParams = z.object({ attemptId: z.uuid() });
 
 /** A question as served while the quiz is open. */
 export const quizServedQuestionDto = z.strictObject({
+  /** `open` is answered with written text (plan 1.16) and has no options. */
+  kind: z.enum(["choice", "open"]),
   prompt: z.string(),
   options: z.array(z.string()),
   /** The question's difficulty (1 to 3). */
@@ -25,11 +32,26 @@ export const quizServedQuestionDto = z.strictObject({
 });
 export type QuizServedQuestionDto = z.infer<typeof quizServedQuestionDto>;
 
+/** How a written answer was graded: the verdict, the points and the short pastoral feedback. */
+export const quizOpenResultDto = z.strictObject({
+  /** What the participant wrote; empty when left blank. */
+  text: z.string().max(OPEN_ANSWER_MAX_LENGTH),
+  /** `null`: not graded yet, the pastoral reviews it and the points arrive later. */
+  verdict: z.enum(OPEN_VERDICTS).nullable(),
+  /** What the answer earned (0, 10 or 20). */
+  pointsEarned: z.number().int().min(0),
+  feedback: z.string().max(OPEN_FEEDBACK_MAX_LENGTH).optional(),
+});
+export type QuizOpenResultDto = z.infer<typeof quizOpenResultDto>;
+
 export const quizResultQuestionDto = quizServedQuestionDto.extend({
-  correctIndex: z.number().int().min(0),
+  /** -1 for an open question: it has no option to point at. */
+  correctIndex: z.number().int().min(-1),
   explanation: z.string().optional(),
-  /** The option picked; `null` when left blank. */
+  /** The option picked; `null` when left blank (always `null` for an open question). */
   answer: z.number().int().min(0).nullable(),
+  /** Only for an open question. */
+  open: quizOpenResultDto.optional(),
 });
 export type QuizResultQuestionDto = z.infer<typeof quizResultQuestionDto>;
 
@@ -75,6 +97,15 @@ export type QuizAttemptDto = z.infer<typeof quizAttemptDto>;
 
 /** `POST quiz/{attemptId}/leave`: nothing to send, the server timestamps the leave. */
 export const leaveQuizBody = z.strictObject({});
+
+/**
+ * `POST quiz/{day}/start`: a client that can show an open question says so. Without it the server
+ * never serves one, so an older app is never given a question it cannot answer.
+ */
+export const startQuizBody = z.strictObject({
+  openQuestions: z.boolean().optional(),
+});
+export type StartQuizBody = z.infer<typeof startQuizBody>;
 export const quizLeaveDto = z.strictObject({
   leaves: z.number().int().min(0),
   penaltyPoints: points,
@@ -94,5 +125,13 @@ export const submitQuizBody = z.strictObject({
     )
     .min(1)
     .max(QUIZ_ATTEMPT_MAX_QUESTIONS),
+  /**
+   * What was written for the open questions, aligned with the questions (null where the question
+   * is multiple choice or was left blank). Absent when the quiz has none.
+   */
+  openAnswers: z
+    .array(z.string().max(OPEN_ANSWER_MAX_LENGTH).nullable())
+    .max(QUIZ_ATTEMPT_MAX_QUESTIONS)
+    .optional(),
 });
 export type SubmitQuizBody = z.infer<typeof submitQuizBody>;

@@ -55,6 +55,8 @@ export function levelFromHistory(
   const results: boolean[] = [];
   for (const attempt of answered) {
     attempt.questions.forEach((question, index) => {
+      // A written answer is graded by points, not as a hit: it does not move the level.
+      if (question.kind === "open") return;
       results.push(attempt.answers[index] === question.correctIndex);
     });
     if (results.length >= ADAPTIVE_WINDOW) break;
