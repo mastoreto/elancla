@@ -174,6 +174,19 @@ const ROUTES: readonly RouteSpec[] = [
     access: 'create',
   },
   {
+    // The reminders and the release notice (up to three, each with its own hour and switch).
+    method: 'GET',
+    pattern: /^reminders$/,
+    upstream: () => '/participants/reminders',
+    access: 'existing',
+  },
+  {
+    method: 'PUT',
+    pattern: /^reminders$/,
+    upstream: () => '/participants/reminders',
+    access: 'create',
+  },
+  {
     method: 'DELETE',
     pattern: /^push-subscription$/,
     upstream: () => '/participants/push-subscription',

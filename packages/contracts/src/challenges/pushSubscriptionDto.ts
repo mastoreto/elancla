@@ -4,7 +4,6 @@ import {
   PUSH_KEY_MAX_LENGTH,
   TIMEZONE_MAX_LENGTH,
 } from "./challengeConstants";
-import { reminderHour } from "./challengeEditionDto";
 
 const endpoint = z.url({ protocol: /^https$/ }).max(PUSH_ENDPOINT_MAX_LENGTH);
 
@@ -29,7 +28,6 @@ export const savePushSubscriptionBody = z.strictObject({
     p256dh: z.string().min(1).max(PUSH_KEY_MAX_LENGTH),
     auth: z.string().min(1).max(PUSH_KEY_MAX_LENGTH),
   }),
-  reminderHour,
   timezone,
 });
 export type SavePushSubscriptionBody = z.infer<typeof savePushSubscriptionBody>;

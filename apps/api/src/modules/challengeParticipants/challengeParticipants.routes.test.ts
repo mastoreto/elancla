@@ -251,16 +251,22 @@ describe("challenge participants", () => {
 });
 
 describe("reminders and totals", () => {
-  const subscription = (endpoint: string, hour: number) => ({
+  const subscription = (endpoint: string) => ({
     endpoint,
     keys: { p256dh: "p256dh-key", auth: "auth-key" },
-    reminderHour: hour,
     timezone: "UTC",
+  });
+  /** A reminder due right now in UTC: the current time rounded down to five minutes. */
+  const reminderNow = (now: Date, id = "morning", enabled = true) => ({
+    id,
+    hour: now.getUTCHours(),
+    minute: now.getUTCMinutes() - (now.getUTCMinutes() % 5),
+    enabled,
   });
 
   test("reminds who has not read today, and drops a gone browser", async () => {
     const now = new Date();
-    const hour = now.getUTCHours();
+    const settings = { reminders: [reminderNow(now)], releaseNotice: false };
     const reader = await newParticipant();
     const pending = await newParticipant();
     const gone = await newParticipant();
@@ -268,25 +274,17 @@ describe("reminders and totals", () => {
     const pendingEndpoint = `https://push.example/${crypto.randomUUID()}`;
     const goneEndpoint = `https://push.example/${crypto.randomUUID()}`;
     await as(reader)("PUT", "/progress/1", {});
-    expect(
-      (
-        await as(reader)(
-          "PUT",
-          "/push-subscription",
-          subscription(readerEndpoint, hour),
-        )
-      ).status,
-    ).toBe(204);
-    await as(pending)(
-      "PUT",
-      "/push-subscription",
-      subscription(pendingEndpoint, hour),
-    );
-    await as(gone)(
-      "PUT",
-      "/push-subscription",
-      subscription(goneEndpoint, hour),
-    );
+    for (const [token, endpoint] of [
+      [reader, readerEndpoint],
+      [pending, pendingEndpoint],
+      [gone, goneEndpoint],
+    ] as const) {
+      expect((await as(token)("PUT", "/reminders", settings)).status).toBe(200);
+      expect(
+        (await as(token)("PUT", "/push-subscription", subscription(endpoint)))
+          .status,
+      ).toBe(204);
+    }
 
     const delivered: string[] = [];
     const sender: PushSender = async ({ endpoint }) => {
@@ -305,6 +303,36 @@ describe("reminders and totals", () => {
     delivered.length = 0;
     await sendChallengeReminders({ now, sender });
     expect(delivered).not.toContain(pendingEndpoint);
+  });
+
+  test("a switched-off reminder stays quiet and the list is capped at three", async () => {
+    const now = new Date();
+    const token = await newParticipant();
+    const endpoint = `https://push.example/${crypto.randomUUID()}`;
+    await as(token)("PUT", "/push-subscription", subscription(endpoint));
+    await as(token)("PUT", "/reminders", {
+      reminders: [reminderNow(now, "off", false)],
+      releaseNotice: false,
+    });
+    const delivered: string[] = [];
+    const sender: PushSender = async (target) => {
+      delivered.push(target.endpoint);
+      return "sent";
+    };
+    await sendChallengeReminders({ now, sender });
+    expect(delivered).not.toContain(endpoint);
+
+    const four = ["a", "b", "c", "d"].map((id) => reminderNow(now, id));
+    expect(
+      (
+        await as(token)("PUT", "/reminders", {
+          reminders: four,
+          releaseNotice: false,
+        })
+      ).status,
+    ).toBe(400);
+    const saved = await (await as(token)("GET", "/reminders")).json();
+    expect(saved.reminders).toHaveLength(1);
   });
 
   test("the totals count anonymous and registered people alike", async () => {

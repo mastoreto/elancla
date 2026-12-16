@@ -1,4 +1,8 @@
-import type { ParticipantClient } from "@ancla/contracts";
+import {
+  type ChallengeReminderSettings,
+  type ParticipantClient,
+  parseChallengeReminders,
+} from "@ancla/contracts";
 import { db, type Prisma } from "@ancla/db";
 
 type Client = Prisma.TransactionClient | typeof db;
@@ -86,6 +90,32 @@ export function updateParticipantRow(
   });
 }
 
+export async function findReminderSettings(
+  id: string,
+): Promise<ChallengeReminderSettings> {
+  const row = await db.challengeParticipant.findUniqueOrThrow({
+    where: { id },
+    select: { reminders: true, releaseNotice: true },
+  });
+  return {
+    reminders: parseChallengeReminders(row.reminders),
+    releaseNotice: row.releaseNotice,
+  };
+}
+
+export async function saveReminderSettings(
+  id: string,
+  settings: ChallengeReminderSettings,
+): Promise<void> {
+  await db.challengeParticipant.update({
+    where: { id },
+    data: {
+      reminders: settings.reminders,
+      releaseNotice: settings.releaseNotice,
+    },
+  });
+}
+
 export async function deleteParticipantRow(
   client: Client,
   organizationId: string,
@@ -148,5 +178,35 @@ export async function mergeParticipantInto(
     where: { participantId: fromId },
     data: { participantId: intoId },
   });
+  await mergeReminderSettings(tx, fromId, intoId);
   await tx.challengeParticipant.delete({ where: { id: fromId } });
+}
+
+/** The target's own reminders stand; the anonymous device's move over only when it has none. */
+async function mergeReminderSettings(
+  tx: Prisma.TransactionClient,
+  fromId: string,
+  intoId: string,
+): Promise<void> {
+  const [from, into] = await Promise.all([
+    tx.challengeParticipant.findUniqueOrThrow({
+      where: { id: fromId },
+      select: { reminders: true, releaseNotice: true },
+    }),
+    tx.challengeParticipant.findUniqueOrThrow({
+      where: { id: intoId },
+      select: { reminders: true, releaseNotice: true },
+    }),
+  ]);
+  const reminders = parseChallengeReminders(into.reminders);
+  await tx.challengeParticipant.update({
+    where: { id: intoId },
+    data: {
+      reminders:
+        reminders.length > 0
+          ? reminders
+          : parseChallengeReminders(from.reminders),
+      releaseNotice: into.releaseNotice || from.releaseNotice,
+    },
+  });
 }

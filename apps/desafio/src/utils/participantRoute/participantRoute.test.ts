@@ -151,6 +151,7 @@ describe('matchParticipantRoute', () => {
       'email-code/verify',
       'push-public-key',
       'push-subscription',
+      'reminders',
       'content',
       'devotionals/volver-a-casa',
       // Nothing outside the table: other API areas must stay unreachable with the site key.
@@ -188,6 +189,8 @@ describe('matchParticipantRoute', () => {
         'GET push-public-key',
         'PUT push-subscription',
         'DELETE push-subscription',
+        'GET reminders',
+        'PUT reminders',
         'GET content',
         'GET devotionals/volver-a-casa',
       ].sort()

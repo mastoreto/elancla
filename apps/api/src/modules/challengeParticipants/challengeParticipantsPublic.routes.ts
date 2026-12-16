@@ -1,5 +1,6 @@
 import {
   challengeDayParams,
+  challengeReminderSettings,
   createParticipantBody,
   deletePushSubscriptionBody,
   emailCodeAcceptedDto,
@@ -50,10 +51,12 @@ import {
   getPublicChallengeRanking,
   getPushPublicKey,
   getQuizAttempt,
+  getReminderSettings,
   markDayRead,
   recordQuizLeave,
   requestEmailCode,
   savePushSubscription,
+  saveReminderSettings,
   startGoogleSignIn,
   startQuizAttempt,
   submitQuizAttempt,
@@ -418,11 +421,39 @@ const savePushRoute = createRoute({
   method: "put",
   path: `${BASE}/push-subscription`,
   tags: TAGS,
-  summary: "Saves this browser's Web Push subscription and the reminder hour.",
+  summary: "Saves this browser's Web Push subscription.",
   middleware: participant(WRITE_LIMIT),
   request: { params: churchParams, ...json(savePushSubscriptionBody) },
   responses: {
     204: { description: "Saved" },
+    400: problemResponse("The body is not valid"),
+    ...unauthorized,
+  },
+});
+
+const getRemindersRoute = createRoute({
+  method: "get",
+  path: `${BASE}/reminders`,
+  tags: TAGS,
+  summary: "The reminders and the release notice of this participant.",
+  middleware: participant(),
+  request: { params: churchParams },
+  responses: {
+    200: jsonResponse("The reminders", challengeReminderSettings),
+    ...unauthorized,
+  },
+});
+
+const saveRemindersRoute = createRoute({
+  method: "put",
+  path: `${BASE}/reminders`,
+  tags: TAGS,
+  summary:
+    "Replaces up to three daily reminders (hour, minutes, own switch) and the release notice.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: churchParams, ...json(challengeReminderSettings) },
+  responses: {
+    200: jsonResponse("Saved", challengeReminderSettings),
     400: problemResponse("The body is not valid"),
     ...unauthorized,
   },
@@ -594,6 +625,18 @@ export const challengeParticipantsPublicRoutes = createRouter()
     );
     return c.body(null, 204);
   })
+  .openapi(getRemindersRoute, async (c) =>
+    c.json(await getReminderSettings(participantOf(c).participant.id), 200),
+  )
+  .openapi(saveRemindersRoute, async (c) =>
+    c.json(
+      await saveReminderSettings(
+        participantOf(c).participant.id,
+        c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
   .openapi(deletePushRoute, async (c) => {
     await deletePushSubscription(
       participantOf(c).participant.id,

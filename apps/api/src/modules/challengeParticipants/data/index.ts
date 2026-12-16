@@ -16,8 +16,10 @@ export {
   deleteParticipantRow,
   findParticipantByEmail,
   findParticipantByTokenHash,
+  findReminderSettings,
   mergeParticipantInto,
   type ParticipantRow,
+  saveReminderSettings,
   touchParticipant,
   updateParticipantRow,
 } from "./participantsRepository";

@@ -19,6 +19,11 @@ export const CHALLENGE_BADGE_NAME_MAX_LENGTH = 80;
 /** The hour (0–23, church time zone) a reminder goes out when the person did not pick one. */
 export const CHALLENGE_REMINDER_DEFAULT_HOUR = 7;
 export const CHALLENGE_REMINDER_HOUR_MAX = 23;
+/** Reminders per person, each with its own hour, minutes and switch. */
+export const CHALLENGE_REMINDERS_MAX = 3;
+/** Minutes are picked in steps of five. */
+export const CHALLENGE_REMINDER_MINUTE_STEP = 5;
+export const CHALLENGE_REMINDER_ID_MAX_LENGTH = 40;
 
 /** DAILY releases day N on `startsOn + N - 1`; ALL_AT_START releases every day on `startsOn`. */
 export const CHALLENGE_RELEASE_MODES = ["DAILY", "ALL_AT_START"] as const;
