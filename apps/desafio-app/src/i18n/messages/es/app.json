@@ -87,7 +87,6 @@
     "deleteTitle": "Borrar mis datos",
     "deleteText": "Borra tu avance, tu correo y tus recordatorios. No se puede deshacer.",
     "deleteButton": "Borrar mis datos",
-    "deleteConfirm": "¿Seguro que querés borrar todo tu avance del Desafío?",
     "deleted": "Listo: borramos tus datos.",
     "points": "Puntos",
     "rankingTitle": "Ranking",
@@ -128,7 +127,7 @@
     "quizWarningTitle": "Antes de empezar 🙈",
     "quizWarning": "Nos encanta competir, y lo sabemos 🏆. Pero el desafío tiene un objetivo más lindo: que todos juntos nos animemos a aprender un poco más.\n\n¿Te equivocaste? Buenísimo: ya sabés dónde seguir aprendiendo y profundizando.\n\nPusimos un par de ojos para cuidar el juego 👀 y alguna que otra penalización por abandonar el cuestionario o salir a buscar respuestas, para ayudarnos a no caer en la tentación 😅. Pero recordá que en cada uno de nosotros hay Uno que ve mucho mejor 😉",
     "quizResumeNote": "Tu cuestionario sigue abierto. Al volver cuenta como una salida (−7,5 puntos).",
-    "quizStart": "Empezar, que el Señor me guíe",
+    "quizStart": "Aceptar",
     "quizStarting": "Preparando…",
     "quizTimeLeft": "Tiempo: {time}",
     "quizSubmit": "Enviar respuestas",
@@ -308,7 +307,8 @@
     "about": "Sobre el Desafío de verano",
     "churchVisit": "Visitar El Ancla",
     "accountSignIn": "Registrate para guardar tu avance",
-    "yourData": "Tus datos"
+    "yourData": "Tus datos",
+    "accountPrivacy": "Cuenta y privacidad"
   },
   "bible": {
     "search": "Buscar un libro",
@@ -411,5 +411,14 @@
     "rereadTitle": "Las {count} lecturas de {title}",
     "rereadText": "Devocionales y cuestionarios de repaso",
     "ended": "Esta edición terminó: ya no suma puntos."
+  },
+  "accountPrivacy": {
+    "title": "Cuenta y privacidad",
+    "intro": "Acá podés borrar tus datos del Desafío. Está en una pantalla aparte para que no lo toques sin querer.",
+    "warningTitle": "Esto no se puede deshacer",
+    "warningText": "Vas a perder tu avance, tus puntos, tu racha y tu lugar en el ranking.",
+    "continueButton": "Continuar",
+    "confirmLabel": "Para confirmar, escribí {word}",
+    "confirmWord": "BORRAR"
   }
 }

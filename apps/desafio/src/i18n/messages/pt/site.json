@@ -85,7 +85,6 @@
     "remindersUnavailable": "Os lembretes ainda não estão disponíveis.",
     "deleteText": "Apaga seu progresso, seu e-mail e seus lembretes. Não dá para desfazer.",
     "deleteButton": "Apagar meus dados",
-    "deleteConfirm": "Tem certeza de que quer apagar todo o seu progresso do Desafio?",
     "deleted": "Pronto: apagamos seus dados.",
     "points": "Pontos",
     "rankingText": "Ler vale 10 pontos e responder um questionário 5; cada acerto vale de 5 a 10 conforme o nível da pergunta. Sair da tela durante um questionário tira 7,5. Cada conteúdo conta na semana do seu dia.",
@@ -193,7 +192,7 @@
     "factTime": "{minutes} minutos para responder",
     "factPoints": "+{answered} por responder e de +{min} a +{max} por acerto, conforme o nível",
     "resumeNote": "Seu questionário continua aberto. Voltar conta como uma saída (−{penalty} pontos).",
-    "start": "Começar, que o Senhor me guie",
+    "start": "Aceitar",
     "resume": "Voltar ao questionário",
     "starting": "Preparando…",
     "timeLeft": "Tempo restante",
@@ -258,7 +257,8 @@
     "remindersOffState": "Desligado.",
     "otherHour": "Outra",
     "remindersHelp": "Avisamos neste dispositivo na hora que você escolher se ainda não fez a leitura do dia.",
-    "seoTitle": "Configurações"
+    "seoTitle": "Configurações",
+    "accountPrivacy": "Conta e privacidade"
   },
   "bible": {
     "seoTitle": "Bíblia",
@@ -387,5 +387,16 @@
     "rereadLink": "As {count} leituras de {title}",
     "rereadLinkText": "Devocionais e questionários de revisão",
     "ended": "Esta edição terminou: já não soma pontos."
+  },
+  "accountPrivacy": {
+    "seoTitle": "Conta e privacidade",
+    "title": "Conta e privacidade",
+    "intro": "Aqui você pode apagar os seus dados do Desafio. Fica em uma tela separada para você não tocar sem querer.",
+    "warningTitle": "Isto não pode ser desfeito",
+    "warningText": "Você vai perder o seu progresso, os seus pontos, a sua sequência e o seu lugar no ranking.",
+    "continueButton": "Continuar",
+    "cancel": "Cancelar",
+    "confirmLabel": "Para confirmar, digite {word}",
+    "confirmWord": "APAGAR"
   }
 }

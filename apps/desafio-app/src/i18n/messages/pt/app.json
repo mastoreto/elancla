@@ -87,7 +87,6 @@
     "deleteTitle": "Apagar meus dados",
     "deleteText": "Apaga seu progresso, seu e-mail e seus lembretes. Não dá para desfazer.",
     "deleteButton": "Apagar meus dados",
-    "deleteConfirm": "Tem certeza de que quer apagar todo o seu progresso do Desafio?",
     "deleted": "Pronto: apagamos seus dados.",
     "points": "Pontos",
     "rankingTitle": "Ranking",
@@ -128,7 +127,7 @@
     "quizWarningTitle": "Antes de começar 🙈",
     "quizWarning": "A gente adora competir, e sabe disso 🏆. Mas o desafio tem um objetivo mais bonito: que todos juntos nos animemos a aprender um pouco mais.\n\nErrou? Ótimo: agora você sabe onde continuar aprendendo e se aprofundando.\n\nColocamos um par de olhos para cuidar do jogo 👀 e uma ou outra penalidade por abandonar o questionário ou sair para procurar respostas, para nos ajudar a não cair em tentação 😅. Mas lembre que em cada um de nós há Um que vê muito melhor 😉",
     "quizResumeNote": "Seu questionário continua aberto. Voltar conta como uma saída (−7,5 pontos).",
-    "quizStart": "Começar, que o Senhor me guie",
+    "quizStart": "Aceitar",
     "quizStarting": "Preparando…",
     "quizTimeLeft": "Tempo: {time}",
     "quizSubmit": "Enviar respostas",
@@ -308,7 +307,8 @@
     "about": "Sobre o Desafio de verão",
     "churchVisit": "Visitar El Ancla",
     "accountSignIn": "Cadastre-se para guardar seu progresso",
-    "yourData": "Seus dados"
+    "yourData": "Seus dados",
+    "accountPrivacy": "Conta e privacidade"
   },
   "bible": {
     "search": "Buscar um livro",
@@ -411,5 +411,14 @@
     "rereadTitle": "As {count} leituras de {title}",
     "rereadText": "Devocionais e questionários de revisão",
     "ended": "Esta edição terminou: já não soma pontos."
+  },
+  "accountPrivacy": {
+    "title": "Conta e privacidade",
+    "intro": "Aqui você pode apagar os seus dados do Desafio. Fica em uma tela separada para você não tocar sem querer.",
+    "warningTitle": "Isto não pode ser desfeito",
+    "warningText": "Você vai perder o seu progresso, os seus pontos, a sua sequência e o seu lugar no ranking.",
+    "continueButton": "Continuar",
+    "confirmLabel": "Para confirmar, digite {word}",
+    "confirmWord": "APAGAR"
   }
 }
