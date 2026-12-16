@@ -7,7 +7,7 @@ import { db } from "@ancla/db";
 import { auditSourceFrom, writeAudit } from "../../../../core/audit";
 import type { AuthenticatedContext } from "../../../../core/context";
 import { withTransaction } from "../../../../core/db";
-import { passageRange, passageText } from "../../../bible";
+import { passageRange, questionPassageText } from "../../../bible";
 import {
   createQuestionRows,
   findQuestionGuide,
@@ -45,8 +45,8 @@ export async function generateDayQuestions(
   const day = await loadQuestionDay(organizationId, devotionalId);
   const { context } = day;
   if (!context) throw new QuestionContextMissingError();
-  const bibleText = await passageText(context.passage);
-  if (bibleText === "") throw new PassageTextMissingError();
+  const bible = await questionPassageText(context.passage);
+  if (bible.text === "") throw new PassageTextMissingError();
 
   const [rows, guide] = await Promise.all([
     listQuestionRows(organizationId, devotionalId, day.locale),
@@ -60,7 +60,8 @@ export async function generateDayQuestions(
         buildQuestionRequest({
           devotionalId,
           context,
-          passageText: bibleText,
+          passageText: bible.text,
+          passageVersion: bible.versionName,
           level: job.level,
           count: job.count,
           existingPrompts,
