@@ -55,6 +55,8 @@ const TABLES_WITHOUT_TENANT = new Set([
   "movement_revisions",
   "movement_attachments",
   "movement_approvals",
+  // The reopenings of a closed month, reached through the month.
+  "period_reopenings",
 ]);
 /** Float columns that are not money. */
 const ALLOWED_FLOAT_COLUMNS = new Set([

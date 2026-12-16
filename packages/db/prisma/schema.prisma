@@ -93,6 +93,8 @@ model Organization {
   treasuryCategories       TreasuryCategory[]
   movements                Movement[]
   idempotencyKeys          IdempotencyKey[]
+  periodCloses             PeriodClose[]
+  fiscalYearCloses         FiscalYearClose[]
 
   @@map("organizations")
 }
@@ -416,6 +418,63 @@ model MovementApproval {
   /// A user deleted later leaves a null `userId`; Postgres does not compare nulls, so the votes stay.
   @@unique([movementId, userId])
   @@map("movement_approvals")
+}
+
+/// A month of the books that was closed (D-46): its entries cannot be written, edited, voided or voted
+/// while it stays closed. One row per month; `reopenedAt` set means it is open again (the history of
+/// each reopening stays in `PeriodReopening`, the previous close in the audit trail).
+model PeriodClose {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  organizationId     String            @db.Uuid
+  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  year               Int
+  /// 1 to 12.
+  month              Int
+  closedById         String?           @db.Uuid
+  closedBy           User?             @relation("PeriodCloser", fields: [closedById], references: [id], onDelete: SetNull)
+  closedAt           DateTime          @default(now()) @db.Timestamptz(3)
+  /// `[{ currency, balance }]`: what the cash and safe accounts held on the last day of the month.
+  cashBalanceAtClose Json
+  /// Offering not yet deposited when the cash did not close at zero (D-69).
+  pendingDepositNote String?
+  /// Null while the month is closed.
+  reopenedAt         DateTime?         @db.Timestamptz(3)
+  reopenings         PeriodReopening[]
+
+  @@unique([organizationId, year, month])
+  @@map("period_closes")
+}
+
+/// Why, who and when a closed month was opened again (D-46).
+model PeriodReopening {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  periodCloseId String      @db.Uuid
+  periodClose   PeriodClose @relation(fields: [periodCloseId], references: [id], onDelete: Cascade)
+  reason        String
+  reopenedById  String?     @db.Uuid
+  reopenedBy    User?       @relation(fields: [reopenedById], references: [id], onDelete: SetNull)
+  reopenedAt    DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([periodCloseId])
+  @@map("period_reopenings")
+}
+
+/// The year the assembly approved the balance of (D-69): final, never reopened.
+model FiscalYearClose {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  organizationId   String       @db.Uuid
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  year             Int
+  /// The day the assembly approved the balance.
+  assemblyDate     DateTime     @db.Date
+  /// Reference of the minutes (acta) that records the approval.
+  minutesReference String
+  recordedById     String?      @db.Uuid
+  recordedBy       User?        @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  recordedAt       DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([organizationId, year])
+  @@map("fiscal_year_closes")
 }
 
 /// A request already answered for an `Idempotency-Key`: a retry gets the stored response instead of
@@ -777,6 +836,9 @@ model User {
   movementApprovals         MovementApproval[]
   movementAttachments       MovementAttachment[]
   idempotencyKeys           IdempotencyKey[]
+  periodsClosed             PeriodClose[]        @relation("PeriodCloser")
+  periodReopenings          PeriodReopening[]
+  fiscalYearsRecorded       FiscalYearClose[]
 
   @@map("users")
 }

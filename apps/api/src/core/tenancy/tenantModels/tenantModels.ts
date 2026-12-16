@@ -58,4 +58,6 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "TreasuryCategory",
   "Movement",
   "IdempotencyKey",
+  "PeriodClose",
+  "FiscalYearClose",
 ]);
