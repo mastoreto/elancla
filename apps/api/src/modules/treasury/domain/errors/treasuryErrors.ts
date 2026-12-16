@@ -133,6 +133,19 @@ export class MovementBeforeStartDateError extends DomainError {
   }
 }
 
+/**
+ * The opening balances sit on the start date: once the ledger has entries the date is fixed, so
+ * the books cannot end up split across two start dates (D-69).
+ */
+export class StartDateLockedError extends DomainError {
+  readonly status = 409;
+  readonly code = "start_date_locked";
+
+  constructor() {
+    super("The start date cannot change once the treasury has entries");
+  }
+}
+
 /** Currencies are never converted (D-69): a transfer moves money inside one currency. */
 export class TransferCurrencyMismatchError extends DomainError {
   readonly status = 400;
@@ -269,6 +282,21 @@ export class PendingDepositNoteRequiredError extends DomainError {
   constructor(balances: string) {
     super(
       `The cash is not at zero (${balances}): say which offering is still to deposit`,
+    );
+  }
+}
+
+/**
+ * A month cannot close while an expense dated in it still waits for the board: a closed month
+ * accepts no votes and no voids, so the expense would never leave the queue.
+ */
+export class PendingApprovalsInPeriodError extends DomainError {
+  readonly status = 409;
+  readonly code = "pending_approvals_in_period";
+
+  constructor(codes: readonly string[]) {
+    super(
+      `Expenses waiting for approval are dated in this month (${codes.join(", ")}): decide them first`,
     );
   }
 }

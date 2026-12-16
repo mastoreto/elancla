@@ -7,6 +7,7 @@ import {
   test,
 } from "bun:test";
 import type { MovementDetailDto } from "@ancla/contracts";
+import { db } from "@ancla/db";
 import {
   createMovementWorld,
   type MovementWorld,
@@ -55,11 +56,27 @@ async function marchBooks() {
   return { account, posted, pending };
 }
 
+/**
+ * Closing March while its pending expense is still dated in it is refused (see the period tests),
+ * so the expense is moved out for the close and back after it: the state the votes and voids of a
+ * closed month must still be refused in, whatever way the books got there.
+ */
+async function closeMarch(pendingId: string): Promise<void> {
+  const setDate = (day: string) =>
+    db.movement.update({
+      where: { id: pendingId },
+      data: { operationDate: new Date(`${day}T00:00:00.000Z`) },
+    });
+  await setDate(APRIL);
+  await periods.closed(3);
+  await setDate(MARCH);
+}
+
 describe("a closed month blocks the entries dated in it", () => {
   test("registering an income, an expense or a transfer dated in it is a 409 and nothing is written", async () => {
-    const { account } = await marchBooks();
+    const { account, pending } = await marchBooks();
     const other = await periods.account({ openingBalance: "0" });
-    await periods.closed(3);
+    await closeMarch(pending.id);
 
     for (const body of [
       world.incomeBody(account.id, { operationDate: MARCH }),
@@ -87,8 +104,8 @@ describe("a closed month blocks the entries dated in it", () => {
   });
 
   test("another month of the same year still takes entries", async () => {
-    const { account } = await marchBooks();
-    await periods.closed(3);
+    const { account, pending } = await marchBooks();
+    await closeMarch(pending.id);
     const res = await world.register(
       world.incomeBody(account.id, { operationDate: APRIL }),
     );
@@ -97,7 +114,7 @@ describe("a closed month blocks the entries dated in it", () => {
 
   test("editing, attaching to, voiding or voting on an entry dated in it is a 409", async () => {
     const { posted, pending } = await marchBooks();
-    await periods.closed(3);
+    await closeMarch(pending.id);
 
     const edit = await kit.call("PATCH", `/treasury/movements/${posted.id}`, {
       cookie: world.treasurer,
@@ -154,7 +171,7 @@ describe("a closed month blocks the entries dated in it", () => {
 
   test("reopening the month lets the same changes through", async () => {
     const { posted, pending } = await marchBooks();
-    await periods.closed(3);
+    await closeMarch(pending.id);
     expect((await periods.reopen(3)).status).toBe(200);
 
     const edit = await kit.call("PATCH", `/treasury/movements/${posted.id}`, {

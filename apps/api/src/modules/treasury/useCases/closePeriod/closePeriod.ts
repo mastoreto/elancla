@@ -10,6 +10,7 @@ import { withTransaction } from "../../../../core/db";
 import {
   findPeriodCloseRow,
   isFiscalYearClosed,
+  listPendingApprovalCodes,
   lockPeriods,
   saveClosedPeriodRow,
   sumCashBalances,
@@ -18,6 +19,7 @@ import {
   FiscalYearClosedError,
   lastDayOfMonth,
   MovementBeforeStartDateError,
+  PendingApprovalsInPeriodError,
   PendingDepositNoteRequiredError,
   PeriodStateError,
   type YearMonth,
@@ -27,6 +29,8 @@ import { loadTreasuryClock } from "../loadTreasuryClock";
 
 const labelOf = ({ year, month }: YearMonth): string =>
   `${year}-${String(month).padStart(2, "0")}`;
+
+const firstDayOfMonth = (period: YearMonth): string => `${labelOf(period)}-01`;
 
 /**
  * Closes a month (D-46): from then on nothing dated in it is written, edited, voided or voted. A
@@ -66,6 +70,15 @@ export function closePeriod(
         "period_already_closed",
         `${labelOf(period)} is already closed`,
       );
+    }
+
+    const pendingApprovals = await listPendingApprovalCodes(
+      tx,
+      organizationId,
+      { from: firstDayOfMonth(period), to: lastDay },
+    );
+    if (pendingApprovals.length > 0) {
+      throw new PendingApprovalsInPeriodError(pendingApprovals);
     }
 
     const cash = await sumCashBalances(tx, organizationId, lastDay);

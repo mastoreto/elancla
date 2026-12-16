@@ -178,6 +178,9 @@ describe("POST /treasury/retention/purge", () => {
       operationDate: new Date("2024-03-01T00:00:00.000Z"),
     });
 
+    const balanceNow = await world.balanceOf(account.id);
+    const balanceAtCutoff = await world.balanceOf(account.id, PURGE_BEFORE);
+
     const res = await purge({ before: PURGE_BEFORE, reason: REASON });
     expect(res.status).toBe(200);
     expect((await res.json()) as PurgeRetentionResultDto).toEqual({
@@ -198,13 +201,40 @@ describe("POST /treasury/retention/purge", () => {
       await db.movementRevision.count({ where: { movementId: withFile.id } }),
     ).toBe(0);
 
+    // The balances do not move: what left is carried forward on the cutoff day.
+    expect(await world.balanceOf(account.id)).toBe(balanceNow);
+    expect(await world.balanceOf(account.id, PURGE_BEFORE)).toBe(
+      balanceAtCutoff,
+    );
+    const carried = await db.movement.findMany({
+      where: { accountId: account.id, kind: "OPENING_BALANCE" },
+    });
+    expect(carried).toHaveLength(1);
+    expect(carried[0]).toMatchObject({
+      direction: "IN",
+      status: "POSTED",
+      fundId: world.generalFund.id,
+    });
+    expect(carried[0]?.amount.toFixed(4)).toBe("260.0000");
+    expect(carried[0]?.operationDate.toISOString().slice(0, 10)).toBe(
+      PURGE_BEFORE,
+    );
+
     const rows = await auditRowsOf({ requestId: requestIdOf(res) });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
+    expect(rows.map((row) => row.action).sort()).toEqual([
+      "movement.created",
+      "treasuryRetention.purged",
+    ]);
+    const purgeRow = rows.filter(
+      (row) => row.action === "treasuryRetention.purged",
+    );
+    expect(purgeRow).toHaveLength(1);
+    expect(purgeRow[0]).toMatchObject({
       action: "treasuryRetention.purged",
       reason: REASON,
     });
-    const metadata = rows[0]?.metadata as {
+    const metadata = purgeRow[0]?.metadata as {
+      carriedForward: string[];
       deletedMovements: number;
       movements: { code: string; amount: string }[];
       balanceImpact: { accountId: string; currency: string; net: string }[];
@@ -218,6 +248,7 @@ describe("POST /treasury/retention/purge", () => {
       metadata.balanceImpact.find((entry) => entry.accountId === account.id)
         ?.net,
     ).toBe("260.0000");
+    expect(metadata.carriedForward).toEqual([carried[0]?.code]);
   });
 
   test("a second purge finds nothing left and says so", async () => {

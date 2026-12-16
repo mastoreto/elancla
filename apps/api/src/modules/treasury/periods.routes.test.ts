@@ -167,6 +167,33 @@ describe("POST /treasury/periods/:year/:month/close", () => {
     expect(await codeOf(early)).toBe("before_start_date");
   });
 
+  test("a month with an expense still waiting for the board cannot close until it is decided", async () => {
+    const account = await periods.account({ openingBalance: "300" });
+    const pending = await world.registered(
+      world.expenseBody(account.id, { operationDate: "2025-07-10" }),
+    );
+    expect(pending.status).toBe("pending_approval");
+
+    const refused = await periods.close(7, { pendingDepositNote: NOTE });
+    expect(refused.status).toBe(409);
+    const problem = (await refused.json()) as { code: string; detail?: string };
+    expect(problem.code).toBe("pending_approvals_in_period");
+    expect(JSON.stringify(problem)).toContain(pending.code);
+    expect((await periods.listed()).periods[6]?.status).toBe("open");
+
+    const voided = await kit.call(
+      "POST",
+      `/treasury/movements/${pending.id}/void`,
+      {
+        cookie: world.treasurer,
+        body: { version: pending.version, reason: "Compra cancelada" },
+      },
+    );
+    expect(voided.status).toBe(200);
+    const closed = await periods.close(7, { pendingDepositNote: NOTE });
+    expect(closed.status).toBe(200);
+  });
+
   test("closing needs periods:close", async () => {
     const res = await periods.close(
       7,

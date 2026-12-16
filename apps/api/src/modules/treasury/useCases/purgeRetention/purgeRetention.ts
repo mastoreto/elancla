@@ -3,7 +3,7 @@ import {
   type PurgeRetentionBody,
   type PurgeRetentionResultDto,
 } from "@ancla/contracts";
-import { db, Prisma } from "@ancla/db";
+import { db } from "@ancla/db";
 import { auditSourceFrom, writeAudit } from "../../../../core/audit";
 import type { AuthenticatedContext } from "../../../../core/context";
 import { withTransaction } from "../../../../core/db";
@@ -14,7 +14,7 @@ import {
   deleteMovementRows,
   findLinkedRows,
   findPurgeCandidateRows,
-  type PurgeCandidateRow,
+  lockPeriods,
 } from "../../data";
 import {
   RetentionNotElapsedError,
@@ -23,39 +23,14 @@ import {
 } from "../../domain";
 import { toDay } from "../../mappers";
 import { loadTreasuryClock } from "../loadTreasuryClock";
+import { postCarryForward } from "./postCarryForward";
+import { summarizeBalanceImpact } from "./summarizeBalanceImpact";
 
 const MONEY_DECIMALS = 4;
 
 interface StoredFile {
   id: string;
   key: string;
-}
-
-/** What each account's balance changes by when these posted entries leave the ledger. */
-function summarizeBalanceImpact(rows: readonly PurgeCandidateRow[]) {
-  const byAccount = new Map<
-    string,
-    { accountId: string; currency: string; net: Prisma.Decimal }
-  >();
-  for (const row of rows) {
-    if (row.status !== "POSTED") continue;
-    const key = `${row.accountId}:${row.currency}`;
-    const entry = byAccount.get(key) ?? {
-      accountId: row.accountId,
-      currency: row.currency,
-      net: new Prisma.Decimal(0),
-    };
-    entry.net =
-      row.direction === "IN"
-        ? entry.net.plus(row.amount)
-        : entry.net.minus(row.amount);
-    byAccount.set(key, entry);
-  }
-  return [...byAccount.values()].map(({ accountId, currency, net }) => ({
-    accountId,
-    currency,
-    net: net.toFixed(MONEY_DECIMALS),
-  }));
 }
 
 /** The private files are erased after the database commit: a rollback must not lose them. */
@@ -81,8 +56,9 @@ async function eraseStoredFiles(files: readonly StoredFile[]): Promise<void> {
  * Erases the entries dated before a day, with their revisions, votes and files (D-69). Nothing
  * newer than the retention period goes; a pending expense stays, and so does any entry tied to one
  * that stays (a counter-entry and what it cancels, the two legs of a transfer go together). The
- * trail keeps what was erased and by how much each balance moved: the books no longer reach back
- * to those entries, so a balance computed from the ledger shifts by that amount.
+ * net of what was erased is carried forward as an opening-balance entry per account and fund dated
+ * on the cutoff, so balances do not move; the trail keeps what was erased and what was carried.
+ * It takes the periods lock exclusive: it cannot run alongside a close or a write.
  */
 export async function purgeRetention(
   ctx: AuthenticatedContext,
@@ -91,6 +67,7 @@ export async function purgeRetention(
   const files: StoredFile[] = [];
   const result = await withTransaction(db, async (tx) => {
     const { organizationId } = ctx;
+    await lockPeriods(tx, organizationId, "exclusive");
     const clock = await loadTreasuryClock(tx, organizationId);
     const latestAllowed = retentionCutoff(clock.today, clock.retentionYears);
     if (before > latestAllowed) {
@@ -112,6 +89,12 @@ export async function purgeRetention(
       mediaFiles.map((file) => file.id),
     );
     files.push(...mediaFiles);
+    const balanceImpact = summarizeBalanceImpact(purged);
+    const carriedForward = await postCarryForward(tx, ctx, {
+      clock,
+      before,
+      impacts: balanceImpact,
+    });
 
     const outcome: PurgeRetentionResultDto = {
       before,
@@ -126,7 +109,8 @@ export async function purgeRetention(
         ...outcome,
         retentionYears: clock.retentionYears,
         latestAllowed,
-        balanceImpact: summarizeBalanceImpact(purged),
+        balanceImpact,
+        carriedForward,
         movements: purged.map((row) => ({
           code: row.code,
           operationDate: toDay(row.operationDate),

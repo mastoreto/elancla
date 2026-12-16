@@ -10,15 +10,25 @@ import { withTransaction } from "../../../../core/db";
 import {
   createSettingsRow,
   findSettingsRow,
+  hasAnyMovementRow,
+  lockPeriods,
   updateSettingsIfVersion,
 } from "../../data";
-import { mapUniqueViolation, StaleVersionError } from "../../domain";
+import {
+  mapUniqueViolation,
+  StaleVersionError,
+  StartDateLockedError,
+} from "../../domain";
 import { toTreasurySettingsDto } from "../../mappers";
 
 /** Version 0 means "never saved": the first save creates the row. */
 const UNSAVED_VERSION = 0;
 
-/** Saves the start date, the board quorum and the retention years (D-69). */
+/**
+ * Saves the start date, the board quorum and the retention years (D-69). The start date is fixed
+ * once the ledger has entries: the opening balances sit on it. The periods lock (exclusive) keeps
+ * a write from landing between the check and the save.
+ */
 export function updateTreasurySettings(
   ctx: AuthenticatedContext,
   { version, ...body }: UpdateTreasurySettingsBody,
@@ -29,7 +39,15 @@ export function updateTreasurySettings(
   };
   return mapUniqueViolation(
     withTransaction(db, async (tx) => {
+      await lockPeriods(tx, ctx.organizationId, "exclusive");
       const current = await findSettingsRow(tx, ctx.organizationId);
+      const currentStartDate = toTreasurySettingsDto(current).startDate;
+      if (
+        body.startDate !== currentStartDate &&
+        (await hasAnyMovementRow(tx, ctx.organizationId))
+      ) {
+        throw new StartDateLockedError();
+      }
       if (!current) {
         if (version !== UNSAVED_VERSION) throw new StaleVersionError();
         await createSettingsRow(tx, ctx.organizationId, values);

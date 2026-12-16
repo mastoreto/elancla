@@ -106,3 +106,15 @@ export function findLiveOpeningBalanceRow(
     include: movementInclude,
   });
 }
+
+/** Whether the organization has written anything to the ledger yet (live or cancelled). */
+export async function hasAnyMovementRow(
+  client: Client,
+  organizationId: string,
+): Promise<boolean> {
+  const row = await client.movement.findFirst({
+    where: { organizationId },
+    select: { id: true },
+  });
+  return row !== null;
+}

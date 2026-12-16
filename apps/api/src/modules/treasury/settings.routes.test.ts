@@ -103,7 +103,6 @@ describe("treasury settings", () => {
     const res = await kit.call("PATCH", "/treasury/settings", {
       cookie: adminCookie,
       body: validSettings(before.version, {
-        startDate: "2024-03-01",
         approvalQuorum: 4,
         retentionYears: 7,
       }),
@@ -111,7 +110,7 @@ describe("treasury settings", () => {
     expect(res.status).toBe(200);
     const after = (await res.json()) as TreasurySettingsDto;
     expect(after).toEqual({
-      startDate: "2024-03-01",
+      startDate: before.startDate,
       approvalQuorum: 4,
       retentionYears: 7,
       version: before.version + 1,
@@ -176,6 +175,46 @@ describe("treasury settings", () => {
     });
     expect(created.status).toBe(200);
     expect(((await created.json()) as TreasurySettingsDto).version).toBe(1);
+  });
+});
+
+describe("treasury start date lock", () => {
+  test("the start date is fixed once the ledger has entries; the rest still saves", async () => {
+    // An account with an opening balance posts the first entry of the ledger.
+    const created = await kit.call("POST", "/treasury/accounts", {
+      cookie: adminCookie,
+      body: {
+        kind: "cash",
+        name: `Start date lock ${kit.run}`,
+        currency: "UYU",
+        openingBalance: "10",
+      },
+    });
+    expect(created.status).toBe(201);
+    kit.trackAccount(((await created.json()) as { id: string }).id);
+
+    const { version, startDate } = await readSettings();
+    const moved = await kit.call("PATCH", "/treasury/settings", {
+      cookie: adminCookie,
+      body: validSettings(version, { startDate: "2024-05-01" }),
+    });
+    expect(moved.status).toBe(409);
+    expect(((await moved.json()) as { code: string }).code).toBe(
+      "start_date_locked",
+    );
+    expect((await readSettings()).startDate).toBe(startDate);
+
+    const sameDate = await kit.call("PATCH", "/treasury/settings", {
+      cookie: adminCookie,
+      body: validSettings(version, {
+        startDate,
+        approvalQuorum: 2,
+      }),
+    });
+    expect(sameDate.status).toBe(200);
+    expect(
+      ((await sameDate.json()) as TreasurySettingsDto).approvalQuorum,
+    ).toBe(2);
   });
 });
 

@@ -110,6 +110,24 @@ export function countClosedMonths(
   });
 }
 
+/** Codes of the expenses still waiting for the board that are dated between two days (inclusive). */
+export async function listPendingApprovalCodes(
+  client: Client,
+  organizationId: string,
+  range: { from: string; to: string },
+): Promise<string[]> {
+  const rows = await client.movement.findMany({
+    where: {
+      organizationId,
+      status: "PENDING_APPROVAL",
+      operationDate: { gte: toDate(range.from), lte: toDate(range.to) },
+    },
+    select: { code: true },
+    orderBy: { code: "asc" },
+  });
+  return rows.map((row) => row.code);
+}
+
 interface PeriodCloseValues {
   closedById: string;
   cashBalanceAtClose: Prisma.InputJsonValue;

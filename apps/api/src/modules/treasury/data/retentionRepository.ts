@@ -12,6 +12,7 @@ const purgeCandidateSelect = {
   amount: true,
   currency: true,
   accountId: true,
+  fundId: true,
   voidsMovementId: true,
   transferGroupId: true,
   attachments: {
