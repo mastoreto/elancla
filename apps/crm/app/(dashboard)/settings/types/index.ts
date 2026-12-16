@@ -1,6 +1,7 @@
 import type {
   BankDto,
   FundDto,
+  PeriodListDto,
   Permission,
   PermissionScope,
   TreasuryAccountDto,
@@ -47,6 +48,10 @@ export interface TreasuryConfigData {
   banks: BankDto[] | null;
   funds: FundDto[] | null;
   categories: TreasuryCategoryDto[] | null;
+  /** The months of the chosen year with their close state. */
+  periods: PeriodListDto | null;
+  /** The treasury's current day (`YYYY-MM-DD`). */
+  today: string;
 }
 
 export interface NotificationRule {

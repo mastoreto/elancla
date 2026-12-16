@@ -12,6 +12,14 @@ describe("describeTreasuryFailure", () => {
     expect(await describeTreasuryFailure(problem(409, "currency_in_use"))).toContain("Archívalas");
   });
 
+  test("the period codes explain what the close or the lock asks for", async () => {
+    expect(await describeTreasuryFailure(problem(409, "period_closed"))).toContain("reabra");
+    expect(await describeTreasuryFailure(problem(400, "pending_deposit_note_required"))).toContain(
+      "depositar",
+    );
+    expect(await describeTreasuryFailure(problem(409, "months_not_closed"))).toContain("meses");
+  });
+
   test("an unknown 409 falls back to the generic conflict", async () => {
     expect(await describeTreasuryFailure(problem(409, "something_else"))).toContain("conflicto");
   });

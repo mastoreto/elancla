@@ -37,6 +37,7 @@ import { TreasuryCategoriesPanel } from "./TreasuryCategoriesPanel";
 import { TreasuryCurrenciesCard } from "./TreasuryCurrenciesCard";
 import { TreasuryFundsCard } from "./TreasuryFundsCard";
 import { TreasuryLegalCard } from "./TreasuryLegalCard";
+import { TreasuryPeriodsPanel } from "./TreasuryPeriodsPanel";
 import { TreasurySettingsCard } from "./TreasurySettingsCard";
 import { UserDialog } from "./user-dialog";
 import { UsersPanel } from "./users-panel";
@@ -48,7 +49,8 @@ const INTRO: Record<SettingsTabValue, string> = {
   currencies: "Las monedas en las que se llevan las cuentas y los movimientos.",
   categories: "Los rubros con los que se clasifican los ingresos y los egresos.",
   funds: "De quién es el dinero: el fondo general y uno por ministerio.",
-  treasury: "Fecha de arranque, quórum de aprobación y años de conservación.",
+  treasury:
+    "Fecha de arranque, quórum de aprobación, años de conservación y cierre de meses y ejercicios.",
   roles: "Roles con permisos claros para limitar alcance, aprobaciones y auditoría.",
   website: "Claves con las que el sitio público lee el contenido de la iglesia.",
   editorial: "Quién revisa el contenido antes de publicarlo y a quién se le exige revisión.",
@@ -202,7 +204,16 @@ export function SettingsPageContent({
       {tab === "funds" && treasury.funds ? <TreasuryFundsCard funds={treasury.funds} /> : null}
 
       {tab === "treasury" && treasury.settings ? (
-        <TreasurySettingsCard settings={treasury.settings} />
+        <div className={settingsPageContentSettingsPage.panel}>
+          <TreasurySettingsCard settings={treasury.settings} />
+          {treasury.periods ? (
+            <TreasuryPeriodsPanel
+              list={treasury.periods}
+              startDate={treasury.settings.startDate}
+              today={treasury.today}
+            />
+          ) : null}
+        </div>
       ) : null}
 
       {tab === "roles" && roles ? <RolesPanel roles={roles} /> : null}

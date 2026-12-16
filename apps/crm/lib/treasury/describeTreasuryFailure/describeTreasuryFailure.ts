@@ -30,6 +30,16 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   movement_not_pending: "Este egreso ya no está esperando votos.",
   already_voted: "Ya votaste este egreso.",
   creator_cannot_vote: "Quien registró el egreso no vota sobre él.",
+  period_closed: "Ese mes está cerrado. Pide a la directiva que lo reabra para tocarlo.",
+  fiscal_year_closed: "El ejercicio de esa fecha ya lo cerró la asamblea: no se modifica.",
+  pending_deposit_note_required:
+    "La caja no quedó en cero: indica qué ofrenda está pendiente de depositar.",
+  period_not_over: "Ese mes todavía no terminó.",
+  period_already_closed: "Ese mes ya está cerrado. Recarga la página.",
+  period_not_closed: "Ese mes ya está abierto. Recarga la página.",
+  months_not_closed: "Faltan meses por cerrar antes de cerrar el ejercicio.",
+  fiscal_year_already_closed: "Ese ejercicio ya está cerrado.",
+  assembly_date_in_future: "La fecha de la asamblea no puede ser futura.",
   invalid_order: "El orden no coincide con los rubros activos. Recarga la página.",
 };
 
