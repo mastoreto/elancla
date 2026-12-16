@@ -1,0 +1,1 @@
+export { toFundDto } from "./toFundDto";

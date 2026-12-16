@@ -1,0 +1,1 @@
+export { updateFund } from "./updateFund";

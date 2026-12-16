@@ -1,0 +1,1 @@
+export { getTreasuryLegal } from "./getTreasuryLegal";

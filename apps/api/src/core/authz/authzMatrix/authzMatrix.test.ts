@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { grant, PERMISSIONS } from "@ancla/contracts";
+import { grant, PERMISSIONS, type Permission } from "@ancla/contracts";
 import { db } from "@ancla/db";
 import { createApiCaller } from "../../../../test/support/apiCaller";
 import {
@@ -63,6 +63,133 @@ const EDITORIAL_BODIES: Record<string, unknown> = {
     mandatoryReviewUserIds: [],
   },
 };
+
+interface TreasuryEndpoint {
+  method: MatrixRow["method"];
+  path: string;
+  body?: unknown;
+  /** Permissions that let the request through (any of them). */
+  allowed: readonly Permission[];
+}
+
+const TREASURY_READ = [
+  PERMISSIONS.accounts.view,
+  PERMISSIONS.movements.view,
+] as const;
+
+/** Every treasury configuration route with what it needs; `{}` bodies stop at validation (400). */
+const TREASURY_ENDPOINTS: readonly TreasuryEndpoint[] = [
+  { method: "GET", path: "/treasury/settings", allowed: TREASURY_READ },
+  {
+    method: "PATCH",
+    path: "/treasury/settings",
+    body: {},
+    allowed: [PERMISSIONS.settings.edit],
+  },
+  { method: "GET", path: "/treasury/legal", allowed: TREASURY_READ },
+  {
+    method: "PATCH",
+    path: "/treasury/legal",
+    body: {},
+    allowed: [PERMISSIONS.settings.edit],
+  },
+  { method: "GET", path: "/treasury/banks", allowed: TREASURY_READ },
+  {
+    method: "POST",
+    path: "/treasury/banks",
+    body: {},
+    allowed: [PERMISSIONS.accounts.create],
+  },
+  { method: "GET", path: "/treasury/accounts", allowed: TREASURY_READ },
+  {
+    method: "POST",
+    path: "/treasury/accounts",
+    body: {},
+    allowed: [PERMISSIONS.accounts.create],
+  },
+  {
+    method: "PATCH",
+    path: `/treasury/accounts/${UNKNOWN_ID}`,
+    body: {},
+    allowed: [PERMISSIONS.accounts.edit],
+  },
+  {
+    method: "POST",
+    path: `/treasury/accounts/${UNKNOWN_ID}/archive`,
+    body: {},
+    allowed: [PERMISSIONS.accounts.delete],
+  },
+  {
+    method: "POST",
+    path: `/treasury/accounts/${UNKNOWN_ID}/unarchive`,
+    body: {},
+    allowed: [PERMISSIONS.accounts.edit],
+  },
+  {
+    method: "GET",
+    path: "/treasury/funds",
+    allowed: [PERMISSIONS.funds.view, PERMISSIONS.movements.view],
+  },
+  {
+    method: "POST",
+    path: "/treasury/funds",
+    body: {},
+    allowed: [PERMISSIONS.funds.create],
+  },
+  {
+    method: "PATCH",
+    path: `/treasury/funds/${UNKNOWN_ID}`,
+    body: {},
+    allowed: [PERMISSIONS.funds.edit],
+  },
+  {
+    method: "POST",
+    path: `/treasury/funds/${UNKNOWN_ID}/archive`,
+    body: {},
+    allowed: [PERMISSIONS.funds.delete],
+  },
+  {
+    method: "POST",
+    path: `/treasury/funds/${UNKNOWN_ID}/unarchive`,
+    body: {},
+    allowed: [PERMISSIONS.funds.edit],
+  },
+  {
+    method: "GET",
+    path: "/treasury/categories",
+    allowed: [PERMISSIONS.categories.view, PERMISSIONS.movements.view],
+  },
+  {
+    method: "POST",
+    path: "/treasury/categories",
+    body: {},
+    allowed: [PERMISSIONS.categories.create],
+  },
+  {
+    method: "PUT",
+    path: "/treasury/categories/order",
+    body: {},
+    allowed: [PERMISSIONS.categories.edit],
+  },
+  {
+    method: "PATCH",
+    path: `/treasury/categories/${UNKNOWN_ID}`,
+    body: {},
+    allowed: [PERMISSIONS.categories.edit],
+  },
+  {
+    method: "POST",
+    path: `/treasury/categories/${UNKNOWN_ID}/archive`,
+    body: {},
+    allowed: [PERMISSIONS.categories.delete],
+  },
+  {
+    method: "POST",
+    path: `/treasury/categories/${UNKNOWN_ID}/unarchive`,
+    body: {},
+    allowed: [PERMISSIONS.categories.edit],
+  },
+];
 
 /** Each row proves the guard: 401/403 when stopped, anything else (200/400/404) when let through. */
 const rows: MatrixRow[] = [
@@ -2600,6 +2727,64 @@ const rows: MatrixRow[] = [
           } satisfies MatrixRow,
         ]),
   ]),
+
+  // Treasury configuration (2.1): reads are open to whoever reads accounts or movements; each write
+  // needs the permission of its resource, and `settings:edit` guards the parameters and legal data.
+  ...TREASURY_ENDPOINTS.flatMap((endpoint): MatrixRow[] => {
+    const { method, path, body, allowed } = endpoint;
+    const isRead = method === "GET";
+    const reachedStatus = isRead ? 200 : 400;
+    return [
+      {
+        who: "anonymous",
+        caller: "anonymous",
+        method,
+        path,
+        body,
+        expected: 401,
+      },
+      { who: "no role", caller: NOTHING, method, path, body, expected: 403 },
+      {
+        who: PERMISSIONS.vouchers.view,
+        caller: [grant(PERMISSIONS.vouchers.view)],
+        method,
+        path,
+        body,
+        expected: 403,
+      },
+      ...allowed.map(
+        (permission): MatrixRow => ({
+          who: permission,
+          caller: [grant(permission)],
+          method,
+          path,
+          body,
+          expected: reachedStatus,
+        }),
+      ),
+      // Reading is not enough to write.
+      ...(isRead
+        ? []
+        : [
+            {
+              who: PERMISSIONS.accounts.view,
+              caller: [grant(PERMISSIONS.accounts.view)],
+              method,
+              path,
+              body,
+              expected: 403,
+            } satisfies MatrixRow,
+            {
+              who: PERMISSIONS.movements.view,
+              caller: [grant(PERMISSIONS.movements.view)],
+              method,
+              path,
+              body,
+              expected: 403,
+            } satisfies MatrixRow,
+          ]),
+    ];
+  }),
 
   // The seeded admin holds everything, resources added later included.
   {

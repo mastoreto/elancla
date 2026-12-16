@@ -1,0 +1,1 @@
+export { updateTreasuryLegal } from "./updateTreasuryLegal";

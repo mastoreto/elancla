@@ -1,0 +1,1 @@
+export { toTreasuryLegalDto } from "./toTreasuryLegalDto";

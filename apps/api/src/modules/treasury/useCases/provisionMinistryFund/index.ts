@@ -1,0 +1,1 @@
+export { provisionMinistryFund } from "./provisionMinistryFund";

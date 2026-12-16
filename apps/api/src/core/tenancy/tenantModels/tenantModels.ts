@@ -45,4 +45,10 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "ChallengeQuestionBatch",
   "NewsletterSubscriber",
   "NewsletterIssue",
+  "TreasurySettings",
+  // `organizationId` null is the suggested bank catalog of a country, shared by every church.
+  "Bank",
+  "TreasuryAccount",
+  "Fund",
+  "TreasuryCategory",
 ]);
