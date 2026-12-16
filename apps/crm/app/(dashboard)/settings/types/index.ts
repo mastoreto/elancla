@@ -1,10 +1,24 @@
-import type { Permission, PermissionScope } from "@ancla/contracts";
+import type {
+  BankDto,
+  FundDto,
+  PeriodListDto,
+  Permission,
+  PermissionScope,
+  TreasuryAccountDto,
+  TreasuryCategoryDto,
+  TreasuryCurrenciesDto,
+  TreasuryLegalDto,
+  TreasurySettingsDto,
+} from "@ancla/contracts";
 
 export type SettingsTabValue =
   | "users"
   | "church"
-  | "bankAccounts"
+  | "accounts"
   | "currencies"
+  | "categories"
+  | "funds"
+  | "treasury"
   | "roles"
   | "website"
   | "editorial"
@@ -22,24 +36,22 @@ export type PermissionGrid = Partial<Record<Permission, PermissionScope>>;
 
 export type PermissionPresetId = "readonly" | "operational" | "full";
 
-export interface BankAccountSetting {
-  id: string;
-  bank: string;
-  branch: string;
-  accountNumber: string;
-  currency: "UYU" | "USD";
-  owner: string;
-}
-
-export type CurrencyRounding = "integer" | "decimals";
-
-export interface CurrencySetting {
-  code: string;
-  name: string;
-  symbol: string;
-  exchangeRate: string;
-  rounding: CurrencyRounding;
-  active: boolean;
+/**
+ * What the treasury tabs read from the API. Each part is `null` when the caller may not see it
+ * (the API answered 403) or it failed to load, so the tab shows nothing instead of stale data.
+ */
+export interface TreasuryConfigData {
+  legal: TreasuryLegalDto | null;
+  currencies: TreasuryCurrenciesDto | null;
+  settings: TreasurySettingsDto | null;
+  accounts: TreasuryAccountDto[] | null;
+  banks: BankDto[] | null;
+  funds: FundDto[] | null;
+  categories: TreasuryCategoryDto[] | null;
+  /** The months of the chosen year with their close state. */
+  periods: PeriodListDto | null;
+  /** The treasury's current day (`YYYY-MM-DD`). */
+  today: string;
 }
 
 export interface NotificationRule {

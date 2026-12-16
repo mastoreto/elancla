@@ -8,6 +8,7 @@ import { db, type Prisma } from "@ancla/db";
 import { auditSourceFrom, writeAudit } from "../../../../core/audit";
 import type { AuthenticatedContext } from "../../../../core/context";
 import { withTransaction } from "../../../../core/db";
+import { provisionMinistryFund } from "../../../treasury";
 import { createMinistryRow, isMinistrySlugTaken } from "../../data";
 import { requireAllScope, slugifyMinistryName } from "../../domain";
 
@@ -29,7 +30,7 @@ async function freeInternalSlug(
   return candidate;
 }
 
-/** An empty ministry: its public profile is written through the editorial workflow. */
+/** An empty ministry with its fund: its public profile is written through the editorial workflow. */
 export function createMinistry(
   ctx: AuthenticatedContext,
   body: CreateMinistryBody,
@@ -46,6 +47,8 @@ export function createMinistry(
       entity: { type: "ministry", id: created.id },
       after: { id: created.id, name: created.name, slug: created.slug },
     });
+    // Every ministry has its treasury fund from the moment it exists (D-49).
+    await provisionMinistryFund(tx, ctx, created);
     return { id: created.id };
   });
 }

@@ -1,0 +1,1 @@
+export { MovementsPageContent } from "./MovementsPageContent";

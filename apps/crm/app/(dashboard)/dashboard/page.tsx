@@ -24,14 +24,13 @@ import {
   TreasuryNotesCard,
   UpcomingEventsCard,
 } from "./components";
-import {
-  balanceCards,
-  pendingApprovals,
-  projectBudgets,
-  recentMovements,
-  treasuryNote,
-} from "./data/summary";
+import { projectBudgets, treasuryNote } from "./data/summary";
 import { loadPendingCalendar } from "./lib/loadPendingCalendar";
+import {
+  loadBalanceCards,
+  loadPendingApprovals,
+  loadRecentMovements,
+} from "./lib/loadTreasurySummary";
 import type { SummaryItem } from "./types";
 import { formatLongDate, getGreeting } from "./utils";
 
@@ -67,11 +66,22 @@ export default async function DashboardPage() {
   const visible = visibleSummaryWidgets(access);
   const shows = (key: SummaryWidgetKey) => visible.has(key);
   const now = new Date();
-  const [firstName, layout, preview, pendingCalendar] = await Promise.all([
+  const [
+    firstName,
+    layout,
+    preview,
+    pendingCalendar,
+    balanceSummary,
+    recentMovements,
+    pendingApprovals,
+  ] = await Promise.all([
     getFirstName(),
     getLayout(),
     getRolePreview(),
     shows("calendar.pending") ? loadPendingCalendar() : null,
+    shows("treasury.balances") ? loadBalanceCards() : null,
+    shows("treasury.recentMovements") ? loadRecentMovements() : null,
+    shows("treasury.pendingApprovals") ? loadPendingApprovals() : null,
   ]);
 
   // The CRM arrangement. The roles may set another default, and each person may change theirs.
@@ -80,13 +90,15 @@ export default async function DashboardPage() {
       id: "treasury.balances",
       label: "Saldos",
       size: "full",
-      node: <BalanceCards cards={balanceCards} />,
+      node: (
+        <BalanceCards cards={balanceSummary?.cards ?? []} funds={balanceSummary?.funds ?? []} />
+      ),
     },
     shows("treasury.recentMovements") && {
       id: "treasury.recentMovements",
       label: "Movimientos recientes",
       size: "wide",
-      node: <RecentMovementsCard movements={recentMovements} />,
+      node: <RecentMovementsCard movements={recentMovements ?? []} />,
     },
     shows("my.requests") && {
       id: "my.requests",
@@ -122,7 +134,12 @@ export default async function DashboardPage() {
       id: "treasury.pendingApprovals",
       label: "Por aprobar",
       size: "single",
-      node: <PendingApprovalsCard approvals={pendingApprovals} />,
+      node: (
+        <PendingApprovalsCard
+          approvals={pendingApprovals?.items ?? []}
+          hasMore={pendingApprovals?.hasMore ?? false}
+        />
+      ),
     },
     shows("treasury.projectBudgets") && {
       id: "treasury.projectBudgets",

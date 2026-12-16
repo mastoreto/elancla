@@ -1,0 +1,1 @@
+export { getTreasurySettings } from "./getTreasurySettings";

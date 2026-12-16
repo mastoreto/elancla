@@ -1,0 +1,1 @@
+export { setTreasuryCategoryArchived } from "./setTreasuryCategoryArchived";

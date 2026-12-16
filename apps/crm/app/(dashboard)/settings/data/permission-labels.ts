@@ -7,6 +7,12 @@ export const PERMISSION_ACTION_LABELS: Record<PermissionAction, string> = {
   approve: "Aprobar",
   delete: "Eliminar",
   publish: "Publicar",
+  void: "Anular",
+  close: "Cerrar",
+  reopen: "Reabrir",
+  closeYear: "Cerrar ejercicio",
+  purge: "Depurar",
+  export: "Exportar",
 };
 
 export const PERMISSION_SCOPE_LABELS: Record<PermissionScope, string> = {
@@ -17,7 +23,25 @@ export const PERMISSION_SCOPE_LABELS: Record<PermissionScope, string> = {
 
 export const PERMISSION_RESOURCE_INFO: Record<PermissionResource, { label: string; hint: string }> =
   {
-    movements: { label: "Movimientos", hint: "Ingresos y egresos" },
+    movements: {
+      label: "Movimientos",
+      hint: "Ingresos, egresos y transferencias; anular y votar egresos",
+    },
+    "movements.confidentialNotes": {
+      label: "Ofrendas designadas: notas confidenciales",
+      hint: "Leer el comentario de una ofrenda confidencial (cada lectura queda auditada)",
+    },
+    accounts: { label: "Cuentas", hint: "Efectivo, caja fuerte y cuentas bancarias" },
+    funds: { label: "Fondos", hint: "Fondo general y un fondo por ministerio" },
+    categories: { label: "Rubros", hint: "Rubros de ingresos y egresos" },
+    periods: {
+      label: "Períodos",
+      hint: "Cerrar meses, reabrirlos y cerrar el ejercicio",
+    },
+    "treasury.retention": {
+      label: "Conservación de tesorería",
+      hint: "Depurar datos con más de 5 años (nadie lo tiene por defecto)",
+    },
     requests: { label: "Solicitudes", hint: "Pedidos de fondos" },
     vouchers: { label: "Boletas y comprobantes", hint: "Respaldo de gastos" },
     projects: { label: "Proyectos", hint: "Iniciativas con presupuesto" },

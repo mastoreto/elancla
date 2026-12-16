@@ -57,6 +57,18 @@ import {
 } from "./modules/sermons";
 import { siteRoutes } from "./modules/site";
 import { siteKeysRoutes } from "./modules/siteKeys";
+import {
+  treasuryAccountsRoutes,
+  treasuryBalancesRoutes,
+  treasuryBanksRoutes,
+  treasuryCategoriesRoutes,
+  treasuryFundsRoutes,
+  treasuryMovementsRoutes,
+  treasuryPeriodsRoutes,
+  treasuryPrintablesRoutes,
+  treasuryRetentionRoutes,
+  treasurySettingsRoutes,
+} from "./modules/treasury";
 import { visitRoutes } from "./modules/visit";
 
 /**
@@ -157,6 +169,39 @@ const challengeQuestionRoutes = createRouter()
   .route("/", challengeQuestionBankInternalRoutes);
 
 /**
+ * The treasury routes (phase 2.1) have their own type for the same reason: chained into `routes`
+ * they push `hc<AppType>` over the instantiation depth limit. The CRM treasury pages use
+ * `hc<TreasuryAppType>`.
+ */
+const treasuryRoutes = createRouter()
+  .route("/", treasurySettingsRoutes)
+  .route("/", treasuryBanksRoutes)
+  .route("/", treasuryAccountsRoutes)
+  .route("/", treasuryFundsRoutes)
+  .route("/", treasuryCategoriesRoutes)
+  .route("/", treasuryMovementsRoutes)
+  .route("/", treasuryBalancesRoutes);
+
+/**
+ * Month closes, the fiscal-year close and the retention purge (phase 2.1) are one type further: with
+ * them chained into `treasuryRoutes` the client type goes over the instantiation depth limit again.
+ * The CRM talks to them with `hc<TreasuryPeriodsAppType>`.
+ */
+const treasuryPeriodRoutes = createRouter()
+  .route("/", treasuryPeriodsRoutes)
+  .route("/", treasuryRetentionRoutes);
+
+/**
+ * The printable data of the treasury (the book, the cash voucher, the pending documents; D-69, D-17):
+ * the same depth limit gives it its own type, `hc<TreasuryPrintablesAppType>`. It is mounted before
+ * `treasuryRoutes`: `/treasury/movements/pending-documents` must match before `/treasury/movements/{id}`.
+ */
+const treasuryPrintableRoutes = createRouter().route(
+  "/",
+  treasuryPrintablesRoutes,
+);
+
+/**
  * The open question routes (plan 1.16) have their own type for the same reason. The CRM talks to
  * them with `hc<ChallengeOpenQuestionsAppType>`.
  */
@@ -187,6 +232,9 @@ export const app = createApp()
 // instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
 app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
+app.route("/", treasuryPrintableRoutes);
+app.route("/", treasuryRoutes);
+app.route("/", treasuryPeriodRoutes);
 app.route("/", challengeQuestionRoutes);
 app.route("/", challengeOpenRoutes);
 app.route("/", challengeChurchRoutes);
@@ -210,4 +258,7 @@ export type ChallengeOpenQuestionsAppType = typeof challengeOpenRoutes;
 export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;
 export type ChallengesAppType = typeof challengeRoutes;
+export type TreasuryAppType = typeof treasuryRoutes;
+export type TreasuryPeriodsAppType = typeof treasuryPeriodRoutes;
+export type TreasuryPrintablesAppType = typeof treasuryPrintableRoutes;
 export type ChallengeChurchesAppType = typeof challengeChurchRoutes;

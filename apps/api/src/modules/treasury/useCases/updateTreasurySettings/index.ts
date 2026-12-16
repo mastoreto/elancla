@@ -1,0 +1,1 @@
+export { updateTreasurySettings } from "./updateTreasurySettings";

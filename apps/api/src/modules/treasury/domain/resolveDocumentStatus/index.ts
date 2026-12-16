@@ -1,0 +1,1 @@
+export { resolveDocumentStatus } from "./resolveDocumentStatus";

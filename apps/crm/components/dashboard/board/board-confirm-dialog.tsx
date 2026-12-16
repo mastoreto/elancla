@@ -50,6 +50,10 @@ interface BoardConfirmDialogProps {
   icon?: React.ReactNode;
   /** Safer alternative shown between "Cancelar" and the destructive action. */
   alternative?: { label: string; onSelect: () => void };
+  /** A field the confirmation needs (e.g. a reason), shown under the text. */
+  children?: React.ReactNode;
+  /** Blocks the confirm button, e.g. until `children` holds a valid answer. */
+  confirmDisabled?: boolean;
 }
 
 /** Destructive confirmation modal that follows the board's delete dialogs. */
@@ -65,6 +69,8 @@ export function BoardConfirmDialog({
   icon,
   onConfirm,
   alternative,
+  children,
+  confirmDisabled = false,
 }: BoardConfirmDialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -93,6 +99,7 @@ export function BoardConfirmDialog({
         <DialogDescription className={boardConfirmDialogDashboardPage.text}>
           {description}
         </DialogDescription>
+        {children}
         {notice ? (
           <div className={boardConfirmDialogDashboardPage.notice}>
             <Info aria-hidden="true" className={boardConfirmDialogDashboardPage.noticeIcon} />
@@ -108,7 +115,7 @@ export function BoardConfirmDialog({
               {alternative.label}
             </BoardButton>
           ) : null}
-          <BoardButton onClick={run(onConfirm)} variant="primary">
+          <BoardButton disabled={confirmDisabled} onClick={run(onConfirm)} variant="primary">
             {confirmIcon ?? (
               <Trash2 aria-hidden="true" className={boardConfirmDialogDashboardPage.icon} />
             )}

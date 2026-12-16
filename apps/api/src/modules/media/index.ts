@@ -7,3 +7,4 @@ export {
   toMediaFileDto,
 } from "./mappers";
 export { mediaRoutes } from "./media.routes";
+export { issueDownload } from "./useCases";

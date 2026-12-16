@@ -9,7 +9,9 @@ import {
   scopesOf,
 } from "@ancla/contracts";
 import {
+  Archive,
   ArrowLeftRight,
+  Banknote,
   BarChart3,
   CalendarCheck,
   CalendarDays,
@@ -20,6 +22,9 @@ import {
   Globe,
   HeartHandshake,
   KeyRound,
+  Landmark,
+  Layers,
+  LockKeyhole,
   type LucideIcon,
   Mail,
   MapPin,
@@ -35,6 +40,7 @@ import {
   ShieldCheck,
   SquareCheck,
   Sun,
+  Tags,
   TriangleAlert,
   UserRound,
   Users,
@@ -54,6 +60,12 @@ import { SettingsToggle } from "./settings-toggle";
 
 const RESOURCE_ICONS: Record<PermissionResource, LucideIcon> = {
   movements: ArrowLeftRight,
+  "movements.confidentialNotes": LockKeyhole,
+  accounts: Landmark,
+  funds: Banknote,
+  categories: Tags,
+  periods: Layers,
+  "treasury.retention": Archive,
   requests: CircleDollarSign,
   vouchers: Receipt,
   projects: Folder,
@@ -87,11 +99,11 @@ const RESOURCE_ICONS: Record<PermissionResource, LucideIcon> = {
 };
 
 const COLUMNS =
-  "grid-cols-[minmax(170px,1fr)_repeat(6,minmax(78px,1fr))_70px] sm:grid-cols-[1.2fr_repeat(6,1fr)_90px]";
+  "grid-cols-[minmax(170px,1fr)_repeat(11,minmax(78px,1fr))_70px] sm:grid-cols-[1.2fr_repeat(11,1fr)_90px]";
 
 const permissionMatrixSettingsPage = {
   scroller: cn("overflow-x-auto"),
-  table: cn("min-w-[760px]"),
+  table: cn("min-w-[1180px]"),
   head: cn(
     "grid gap-2 rounded-[14px] bg-secondary px-4 py-3 text-xs font-bold text-[var(--tinta-suave)]",
     COLUMNS,

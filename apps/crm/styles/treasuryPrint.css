@@ -1,0 +1,54 @@
+/*
+ * Print rules of the treasury documents (the book, the cash voucher, the pending backing; D-69, D-17).
+ * Tailwind's `print:` variant covers the layout. These two cannot be written with it: a named
+ * `@page` (so the A4 sheet and its margins apply to these documents and not to every printout of
+ * the CRM) and the watermark, which repeats over the sheet and, on paper, over every page.
+ */
+
+@page treasury-a4 {
+  size: A4 portrait;
+  margin: 14mm 12mm 16mm;
+}
+
+.treasury-print-sheet {
+  page: treasury-a4;
+}
+
+/* On screen the mark covers the sheet; on paper it is fixed, which repeats it on every page. */
+.treasury-print-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-around;
+  justify-content: space-around;
+  gap: 4.5rem 3rem;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-28deg) scale(1.7);
+  transform-origin: center;
+}
+
+.treasury-print-watermark-mark {
+  color: rgb(0 0 0 / 0.06);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media print {
+  .treasury-print-watermark {
+    position: fixed;
+  }
+
+  /* Without it the browser drops the light grey of the mark and the table headers to save ink. */
+  .treasury-print-sheet,
+  .treasury-print-watermark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

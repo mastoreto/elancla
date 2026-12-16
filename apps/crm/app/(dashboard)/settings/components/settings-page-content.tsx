@@ -22,31 +22,35 @@ import { canAny } from "@/lib/authz/can";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import { SETTINGS_TAB_PERMISSIONS } from "../data/settings-tabs";
-import type {
-  BankAccountSetting,
-  CurrencySetting,
-  NotificationSettings,
-  SettingsTabValue,
-} from "../types";
+import type { NotificationSettings, SettingsTabValue, TreasuryConfigData } from "../types";
 import { AccountPanel } from "./account-panel";
-import { BankAccountsCard } from "./bank-accounts-card";
 import { ChurchIdentityCard } from "./church-identity-card";
 import { CreateSiteKeyDialog } from "./create-site-key-dialog";
-import { CurrenciesCard } from "./currencies-card";
 import { EditorialSettingsPanel } from "./editorial-settings-panel";
 import { InvitationsPanel } from "./invitations-panel";
 import { InviteDialog } from "./invite-dialog";
 import { NotificationsPanel } from "./notifications-panel";
 import { RolesPanel } from "./roles-panel";
 import { SiteKeysCard } from "./site-keys-card";
+import { TreasuryAccountsPanel } from "./TreasuryAccountsPanel";
+import { TreasuryCategoriesPanel } from "./TreasuryCategoriesPanel";
+import { TreasuryCurrenciesCard } from "./TreasuryCurrenciesCard";
+import { TreasuryFundsCard } from "./TreasuryFundsCard";
+import { TreasuryLegalCard } from "./TreasuryLegalCard";
+import { TreasuryPeriodsPanel } from "./TreasuryPeriodsPanel";
+import { TreasurySettingsCard } from "./TreasurySettingsCard";
 import { UserDialog } from "./user-dialog";
 import { UsersPanel } from "./users-panel";
 
 const INTRO: Record<SettingsTabValue, string> = {
   users: "Usuarios, identidad, cuentas, monedas y reglas de la iglesia.",
-  church: "Identidad de la iglesia, cuentas bancarias y monedas.",
-  bankAccounts: "Identidad de la iglesia, cuentas bancarias y monedas.",
-  currencies: "Identidad de la iglesia, cuentas bancarias y monedas.",
+  church: "Identidad de la iglesia y los datos legales que se imprimen en tesorería.",
+  accounts: "Dónde está el dinero: efectivo, caja fuerte y cuentas bancarias.",
+  currencies: "Las monedas en las que se llevan las cuentas y los movimientos.",
+  categories: "Los rubros con los que se clasifican los ingresos y los egresos.",
+  funds: "De quién es el dinero: el fondo general y uno por ministerio.",
+  treasury:
+    "Fecha de arranque, quórum de aprobación, años de conservación y cierre de meses y ejercicios.",
   roles: "Roles con permisos claros para limitar alcance, aprobaciones y auditoría.",
   website: "Claves con las que el sitio público lee el contenido de la iglesia.",
   editorial: "Quién revisa el contenido antes de publicarlo y a quién se le exige revisión.",
@@ -76,8 +80,7 @@ interface SettingsPageContentProps {
   siteKeys: SiteKeyDto[] | null;
   sites: SiteDto[] | null;
   editorialSettings: EditorialSettingsDto[] | null;
-  bankAccounts: BankAccountSetting[];
-  currencies: CurrencySetting[];
+  treasury: TreasuryConfigData;
   notifications: NotificationSettings;
 }
 
@@ -93,8 +96,7 @@ export function SettingsPageContent({
   siteKeys,
   sites,
   editorialSettings,
-  bankAccounts,
-  currencies,
+  treasury,
   notifications: initialNotifications,
 }: SettingsPageContentProps) {
   const [tab, setTab] = useState<SettingsTabValue>(initialTab);
@@ -106,16 +108,17 @@ export function SettingsPageContent({
   const [siteKeyDialogOpen, setSiteKeyDialogOpen] = useState(false);
   const pendingInvitations = invitations?.filter((item) => item.status === "pending").length ?? 0;
 
-  const currencyOptions = currencies.map((currency) => ({
-    value: currency.code,
-    label: `${currency.code} · ${currency.symbol}`,
-  }));
+  const enabledCurrencies = treasury.currencies?.enabled ?? [];
+  const currencyOptions = enabledCurrencies.map((code) => ({ value: code, label: code }));
 
   const tabs: { value: SettingsTabValue; label: string; count?: number }[] = [
     { value: "users", label: "Usuarios", count: users?.length },
     { value: "church", label: "Iglesia" },
-    { value: "bankAccounts", label: "Cuentas bancarias", count: bankAccounts.length },
-    { value: "currencies", label: "Monedas", count: currencies.length },
+    { value: "accounts", label: "Cuentas", count: treasury.accounts?.length },
+    { value: "currencies", label: "Monedas", count: treasury.currencies?.enabled.length },
+    { value: "categories", label: "Rubros" },
+    { value: "funds", label: "Fondos", count: treasury.funds?.length },
+    { value: "treasury", label: "Tesorería" },
     { value: "roles", label: "Roles y permisos" },
     { value: "website", label: "Sitio web" },
     { value: "editorial", label: "Revisión editorial" },
@@ -123,9 +126,6 @@ export function SettingsPageContent({
     { value: "audit", label: "Auditoría" },
     { value: "account", label: "Mi cuenta" },
   ];
-  const showIdentity = tab === "church";
-  const showBankAccounts = tab === "church" || tab === "bankAccounts";
-  const showCurrencies = tab === "church" || tab === "currencies";
 
   return (
     <div className={settingsPageContentSettingsPage.container}>
@@ -178,13 +178,41 @@ export function SettingsPageContent({
 
       {tab === "account" ? <AccountPanel me={me} /> : null}
 
-      {showIdentity || showBankAccounts || showCurrencies ? (
+      {tab === "church" ? (
         <div className={settingsPageContentSettingsPage.panel}>
-          {showIdentity ? (
-            <ChurchIdentityCard initialName={churchName} initialSubtitle={churchSubtitle} />
+          <ChurchIdentityCard initialName={churchName} initialSubtitle={churchSubtitle} />
+          {treasury.legal ? <TreasuryLegalCard legal={treasury.legal} /> : null}
+        </div>
+      ) : null}
+
+      {tab === "accounts" && treasury.accounts && treasury.banks ? (
+        <TreasuryAccountsPanel
+          accounts={treasury.accounts}
+          banks={treasury.banks}
+          currencies={enabledCurrencies}
+        />
+      ) : null}
+
+      {tab === "currencies" && treasury.currencies ? (
+        <TreasuryCurrenciesCard currencies={treasury.currencies} />
+      ) : null}
+
+      {tab === "categories" && treasury.categories ? (
+        <TreasuryCategoriesPanel categories={treasury.categories} />
+      ) : null}
+
+      {tab === "funds" && treasury.funds ? <TreasuryFundsCard funds={treasury.funds} /> : null}
+
+      {tab === "treasury" && treasury.settings ? (
+        <div className={settingsPageContentSettingsPage.panel}>
+          <TreasurySettingsCard settings={treasury.settings} />
+          {treasury.periods ? (
+            <TreasuryPeriodsPanel
+              list={treasury.periods}
+              startDate={treasury.settings.startDate}
+              today={treasury.today}
+            />
           ) : null}
-          {showBankAccounts ? <BankAccountsCard initialAccounts={bankAccounts} /> : null}
-          {showCurrencies ? <CurrenciesCard initialCurrencies={currencies} /> : null}
         </div>
       ) : null}
 

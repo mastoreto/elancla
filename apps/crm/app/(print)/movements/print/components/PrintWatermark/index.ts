@@ -1,0 +1,1 @@
+export { PrintWatermark } from "./PrintWatermark";

@@ -1,0 +1,1 @@
+export { updateMovement } from "./updateMovement";

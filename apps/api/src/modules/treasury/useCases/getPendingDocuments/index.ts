@@ -1,0 +1,1 @@
+export { getPendingDocuments } from "./getPendingDocuments";

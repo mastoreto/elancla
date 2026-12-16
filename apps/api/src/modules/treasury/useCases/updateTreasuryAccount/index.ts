@@ -1,0 +1,1 @@
+export { updateTreasuryAccount } from "./updateTreasuryAccount";

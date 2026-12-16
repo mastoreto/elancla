@@ -42,6 +42,16 @@ const TREASURY = [
   PERMISSIONS.ministryFinance,
 ];
 
+/** The setup of the treasury: where the money is, whose it is and how it is classified. */
+const TREASURY_SETUP = [
+  PERMISSIONS.accounts,
+  PERMISSIONS.funds,
+  PERMISSIONS.categories,
+];
+
+/** Everything the treasury modules of 2.1 let a role read. */
+const TREASURY_READS = [...TREASURY, ...TREASURY_SETUP, PERMISSIONS.reports];
+
 const TREASURY_CARDS: SummaryWidgetKey[] = [
   "treasury.balances",
   "treasury.recentMovements",
@@ -58,9 +68,23 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
     description:
       "Gestiona movimientos, comprobantes, solicitudes y presupuestos.",
     summaryWidgets: TREASURY_CARDS,
-    grants: [...TREASURY, PERMISSIONS.reports].flatMap((resource) =>
-      everyAction(resource, "all"),
-    ),
+    grants: [
+      ...[
+        PERMISSIONS.requests,
+        PERMISSIONS.vouchers,
+        PERMISSIONS.budgets,
+        PERMISSIONS.projects,
+        PERMISSIONS.ministryFinance,
+        PERMISSIONS.reports,
+        ...TREASURY_SETUP,
+      ].flatMap((resource) => everyAction(resource, "all")),
+      // The board votes on expenses; the treasurer registers and voids them (D-69).
+      grant(PERMISSIONS.movements.view, "all"),
+      grant(PERMISSIONS.movements.create, "all"),
+      grant(PERMISSIONS.movements.edit, "all"),
+      grant(PERMISSIONS.movements.void, "all"),
+      grant(PERMISSIONS.periods.close, "all"),
+    ],
   },
   {
     key: "auditor",
@@ -70,25 +94,28 @@ export const SYSTEM_ROLE_PRESETS: readonly SystemRolePreset[] = [
       (card) => card !== "treasury.pendingApprovals",
     ),
     grants: [
-      ...[...TREASURY, PERMISSIONS.reports].map((resource) =>
-        grant(resource.view, "all"),
-      ),
+      ...TREASURY_READS.map((resource) => grant(resource.view, "all")),
+      grant(PERMISSIONS.movementConfidentialNotes.view, "all"),
       grant(PERMISSIONS.audit.view, "all"),
+      // The Fiscal Commission prints the book and the list of pending documents (D-17, D-69).
+      grant(PERMISSIONS.reports.export, "all"),
     ],
   },
   {
     key: "board",
     name: "Directiva",
     description:
-      "Supervisa la tesorería, aprueba solicitudes y gestiona proyectos.",
+      "Supervisa la tesorería, aprueba egresos y solicitudes, reabre meses y cierra el ejercicio.",
     summaryWidgets: TREASURY_CARDS,
     grants: [
-      ...[...TREASURY, PERMISSIONS.reports].map((resource) =>
-        grant(resource.view, "all"),
-      ),
+      ...TREASURY_READS.map((resource) => grant(resource.view, "all")),
       grant(PERMISSIONS.projects.create, "all"),
       grant(PERMISSIONS.projects.edit, "all"),
       grant(PERMISSIONS.requests.approve, "all"),
+      // D-69: the board votes on expenses, reopens closed months and closes the year.
+      grant(PERMISSIONS.movements.approve, "all"),
+      grant(PERMISSIONS.periods.reopen, "all"),
+      grant(PERMISSIONS.periods.closeYear, "all"),
     ],
   },
   {

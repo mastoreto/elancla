@@ -2,12 +2,13 @@ import { format, isSameMonth, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { StatCard, StatCardGrid } from "@/components/dashboard/board/stat-card";
 import { formatMoneyCompact } from "@/lib/format-money";
-import type { Movement, Project } from "@/lib/types";
+import type { Project } from "@/lib/types";
+import type { ProjectMovement } from "../types";
 import { describeTimeRemaining, getProjectProgress } from "../utils";
 
 interface ProjectDetailStatsProps {
   project: Project;
-  movements: Movement[];
+  movements: ProjectMovement[];
   today: Date;
 }
 

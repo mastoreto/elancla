@@ -2,13 +2,13 @@ import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { formatMoney } from "@/lib/format-money";
-import type { Movement } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import type { ProjectMovement } from "../types";
 
 interface ProjectMovementsCardProps {
   title: string;
   subtitle: string;
-  movements: Movement[];
+  movements: ProjectMovement[];
   action?: React.ReactNode;
 }
 

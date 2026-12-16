@@ -1,0 +1,1 @@
+export { setTreasuryAccountArchived } from "./setTreasuryAccountArchived";

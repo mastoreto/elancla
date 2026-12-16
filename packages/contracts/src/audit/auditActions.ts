@@ -200,6 +200,56 @@ export const AUDIT_ACTIONS = {
     updated: "series.updated",
     deleted: "series.deleted",
   },
+  treasurySettings: { updated: "treasurySettings.updated" },
+  treasuryLegal: { updated: "treasuryLegal.updated" },
+  treasuryCurrencies: { updated: "treasuryCurrencies.updated" },
+  bank: { created: "bank.created" },
+  treasuryAccount: {
+    created: "treasuryAccount.created",
+    updated: "treasuryAccount.updated",
+    archived: "treasuryAccount.archived",
+    unarchived: "treasuryAccount.unarchived",
+  },
+  fund: {
+    created: "fund.created",
+    updated: "fund.updated",
+    archived: "fund.archived",
+    unarchived: "fund.unarchived",
+  },
+  treasuryCategory: {
+    created: "treasuryCategory.created",
+    updated: "treasuryCategory.updated",
+    archived: "treasuryCategory.archived",
+    unarchived: "treasuryCategory.unarchived",
+    reordered: "treasuryCategory.reordered",
+  },
+  movement: {
+    created: "movement.created",
+    updated: "movement.updated",
+    /** An entry was cancelled: with a counter-entry when it had counted, without one while pending. */
+    voided: "movement.voided",
+    /** A board member voted on a pending expense. */
+    voteCast: "movement.vote.cast",
+    /** The vote that reached the quorum: the expense now counts. */
+    approved: "movement.approved",
+    /** The votes against reached the quorum: the expense never counts. */
+    rejected: "movement.rejected",
+    attachmentAdded: "movement.attachment.added",
+    /** Someone read the comment of a confidential designated offering (D-44). */
+    confidentialNoteRead: "movement.confidentialNote.read",
+  },
+  period: {
+    /** A month of the books was closed (D-46); the cash left and the pending deposit go with it. */
+    closed: "period.closed",
+    /** A closed month was opened again, with its reason. */
+    reopened: "period.reopened",
+  },
+  /** The assembly approved the balance of the year (D-69): final. */
+  fiscalYear: { closed: "fiscalYear.closed" },
+  /** Entries older than the retention period were erased (D-69). */
+  treasuryRetention: { purged: "treasuryRetention.purged" },
+  /** A report was extracted to print or download: what, with which parameters, how many rows (D-17). */
+  report: { exported: "report.exported" },
   media: {
     uploadRequested: "media.upload.requested",
     finalized: "media.finalized",

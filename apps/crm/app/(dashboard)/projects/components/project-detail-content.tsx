@@ -4,14 +4,13 @@ import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CreateMovementDialog } from "@/components/create-movement-dialog";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardTabs } from "@/components/dashboard/board/board-tabs";
 import { getChurchRoutePath } from "@/lib/church";
-import { currentUser, projects, movements as seedMovements } from "@/lib/data";
-import type { Movement, ProjectStatus } from "@/lib/types";
+import { currentUser, projects } from "@/lib/data";
+import type { ProjectStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { extraProjectMovements } from "../data/extra-movements";
+import { baseProjectMovements, extraProjectMovements } from "../data/extra-movements";
 import { ProjectDetailHero } from "./project-detail-hero";
 import { ProjectDetailStats } from "./project-detail-stats";
 import { ProjectDocumentsCard } from "./project-documents-card";
@@ -41,11 +40,7 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
   const project = projects.find((item) => item.id === projectId);
   const [activeTab, setActiveTab] = useState<ProjectTab>("summary");
   const [status, setStatus] = useState<ProjectStatus | null>(null);
-  const [movements, setMovements] = useState<Movement[]>([
-    ...seedMovements,
-    ...extraProjectMovements,
-  ]);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const movements = [...baseProjectMovements, ...extraProjectMovements];
   const today = useMemo(() => new Date(), []);
 
   if (!project) {
@@ -63,14 +58,11 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
     currentUser.role === "treasurer" ||
     project.createdBy === currentUser.name;
 
-  const createMovement = (movement: Omit<Movement, "id">) => {
-    setMovements((current) => [{ ...movement, id: `new-${current.length + 1}` }, ...current]);
-  };
-
   const addMovementButton = canEdit ? (
-    <BoardButton onClick={() => setIsCreateOpen(true)} size="sm" variant="soft">
+    // The project funds arrive in phase 2.5; until then movements are registered in the ledger.
+    <BoardButton href={getChurchRoutePath("movements")} size="sm" variant="soft">
       <Plus aria-hidden="true" className={projectDetailContentProjectsPage.addIcon} />
-      Añadir movimiento
+      Registrar en movimientos
     </BoardButton>
   ) : null;
 
@@ -135,13 +127,6 @@ export function ProjectDetailContent({ projectId }: ProjectDetailContentProps) {
       ) : null}
 
       {activeTab === "history" ? <ProjectHistoryCard history={project.history} /> : null}
-
-      <CreateMovementDialog
-        fixedProject={project.name}
-        onOpenChange={setIsCreateOpen}
-        onSubmit={createMovement}
-        open={isCreateOpen}
-      />
     </div>
   );
 }

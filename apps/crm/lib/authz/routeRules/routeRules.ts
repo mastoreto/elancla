@@ -58,6 +58,9 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   // The copy wizard and the reminder recipients need the edit permission (the API checks it too).
   { path: "/calendar/copy", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
   { path: "/calendar/reminders", requires: CALENDAR_EDIT_ROUTE_PERMISSIONS },
+  // The printable treasury documents are extractions audited under D-17: they need the export
+  // permission (the API checks it too), not the one that opens the movements list.
+  { path: "/movements/print", requires: [PERMISSIONS.reports.export] },
   { path: "/settings", requires: [] },
   { path: "/settings/emails", requires: [PERMISSIONS.settings.view] },
   { path: "/settings/audit", requires: [PERMISSIONS.audit.view] },
