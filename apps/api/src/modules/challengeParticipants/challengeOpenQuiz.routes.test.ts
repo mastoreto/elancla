@@ -229,7 +229,7 @@ describe("grading a written answer", () => {
       open: { verdict: "ALIGNED", pointsEarned: 20 },
     });
     expect(open?.open?.feedback).toBeTruthy();
-    expect(JSON.stringify(graded)).not.toContain("antes de la fundación");
+    expect(JSON.stringify(graded)).not.toMatch(/"reference(Answer)?"/);
     // 5 for answering + 4 hits at 10 + 20 for the written answer.
     expect(graded.result).toMatchObject({ correctCount: 5, points: 65 });
     const stored = await db.challengeQuizAttempt.findUniqueOrThrow({
