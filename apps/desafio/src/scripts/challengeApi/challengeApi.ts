@@ -1,10 +1,10 @@
 import type {
-  ChallengeReminderSettings,
   AddAdminBody,
   AdminContextDto,
   AdminMembersDto,
   AdminPenaltiesDto,
   AdminRankingDto,
+  ChallengeReminderSettings,
   ChurchMeDto,
   ChurchPreviewDto,
   CreateChurchBody,
@@ -222,7 +222,6 @@ export async function loadReminderSettings(): Promise<ChallengeReminderSettings 
     throw error;
   }
 }
-
 
 export function saveReminderSettings(
   settings: ChallengeReminderSettings

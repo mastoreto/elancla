@@ -43,8 +43,8 @@ export { recordQuizLeave } from "./recordQuizLeave";
 export { regenerateChurchCode } from "./regenerateChurchCode";
 export { removeChallengeAdmin } from "./removeChallengeAdmin";
 export { requestEmailCode } from "./requestEmailCode";
-export { reviewOpenAnswer } from "./reviewOpenAnswer";
 export { resolveAdminScope } from "./resolveAdminScope";
+export { reviewOpenAnswer } from "./reviewOpenAnswer";
 export { savePushSubscription } from "./savePushSubscription";
 export { saveReminderSettings } from "./saveReminderSettings";
 export {

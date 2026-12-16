@@ -16,9 +16,9 @@ import {
 } from "./modules/calendar";
 import { challengeOpenQuestionsRoutes } from "./modules/challengeOpenQuestions";
 import {
-  challengeOpenReviewRoutes,
   challengeChurchesCrmRoutes,
   challengeChurchesRoutes,
+  challengeOpenReviewRoutes,
   challengeParticipantsCrmRoutes,
   challengeParticipantsInternalRoutes,
   challengeParticipantsPublicRoutes,
@@ -163,6 +163,8 @@ const challengeQuestionRoutes = createRouter()
 const challengeOpenRoutes = createRouter()
   .route("/", challengeOpenQuestionsRoutes)
   .route("/", challengeOpenReviewRoutes);
+
+/**
  * The churches of the challenge (plan 1.15) for the CRM, with their own type for the same reason.
  * The CRM talks to them with `hc<ChallengeChurchesAppType>`.
  */
