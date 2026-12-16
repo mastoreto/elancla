@@ -16,12 +16,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { BoardButton } from "@/components/dashboard/board/board-button";
-import { BoardTabs } from "@/components/dashboard/board/board-tabs";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { canAny } from "@/lib/authz/can";
-import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import { SETTINGS_TAB_PERMISSIONS } from "../data/settings-tabs";
 import type { NotificationSettings, SettingsTabValue, TreasuryConfigData } from "../types";
 import { AccountPanel } from "./account-panel";
 import { ChurchIdentityCard } from "./church-identity-card";
@@ -68,7 +65,8 @@ const settingsPageContentSettingsPage = {
 };
 
 interface SettingsPageContentProps {
-  initialTab: SettingsTabValue;
+  /** The section the address asked for (`?tab=`); the sidebar submenu picks it. */
+  tab: SettingsTabValue;
   churchName: string;
   churchSubtitle: string;
   /** `null` for each list the caller may not see (the API answered 403). */
@@ -85,7 +83,7 @@ interface SettingsPageContentProps {
 }
 
 export function SettingsPageContent({
-  initialTab,
+  tab,
   churchName,
   churchSubtitle,
   users,
@@ -99,7 +97,6 @@ export function SettingsPageContent({
   treasury,
   notifications: initialNotifications,
 }: SettingsPageContentProps) {
-  const [tab, setTab] = useState<SettingsTabValue>(initialTab);
   const access = useAccess();
   const router = useRouter();
   const [notifications, setNotifications] = useState(initialNotifications);
@@ -110,22 +107,6 @@ export function SettingsPageContent({
 
   const enabledCurrencies = treasury.currencies?.enabled ?? [];
   const currencyOptions = enabledCurrencies.map((code) => ({ value: code, label: code }));
-
-  const tabs: { value: SettingsTabValue; label: string; count?: number }[] = [
-    { value: "users", label: "Usuarios", count: users?.length },
-    { value: "church", label: "Iglesia" },
-    { value: "accounts", label: "Cuentas", count: treasury.accounts?.length },
-    { value: "currencies", label: "Monedas", count: treasury.currencies?.enabled.length },
-    { value: "categories", label: "Rubros" },
-    { value: "funds", label: "Fondos", count: treasury.funds?.length },
-    { value: "treasury", label: "Tesorería" },
-    { value: "roles", label: "Roles y permisos" },
-    { value: "website", label: "Sitio web" },
-    { value: "editorial", label: "Revisión editorial" },
-    { value: "notifications", label: "Notificaciones" },
-    { value: "audit", label: "Auditoría" },
-    { value: "account", label: "Mi cuenta" },
-  ];
 
   return (
     <div className={settingsPageContentSettingsPage.container}>
@@ -153,16 +134,6 @@ export function SettingsPageContent({
           </BoardButton>
         ) : null}
       </div>
-
-      <BoardTabs
-        items={tabs.filter((item) => canAny(access, SETTINGS_TAB_PERMISSIONS[item.value]))}
-        label="Secciones de configuración"
-        onValueChange={(next) =>
-          // Auditoría is a page of its own (filters live in the URL), not a panel of this one.
-          next === "audit" ? router.push(getChurchRoutePath("settings", "audit")) : setTab(next)
-        }
-        value={tab}
-      />
 
       {tab === "users" && users ? (
         <>

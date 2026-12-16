@@ -3,19 +3,26 @@
 import type { Permission } from "@ancla/contracts";
 import {
   ArrowLeftRight,
+  Bell,
   BookOpenText,
   Boxes,
+  CalendarCheck,
   CalendarDays,
   CalendarRange,
   ChevronRight,
   Church,
+  Coins,
   FileBarChart2,
+  FileCheck,
   FileText,
   FolderKanban,
   Globe,
   HandCoins,
   HeartHandshake,
+  History,
   Image as ImageIcon,
+  KeyRound,
+  Landmark,
   LayoutDashboard,
   LayoutGrid,
   Mail,
@@ -30,12 +37,16 @@ import {
   ScrollText,
   Settings,
   Settings2,
+  ShieldCheck,
   Sun,
+  Tags,
+  UserRound,
   Users,
   Vote,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type * as React from "react";
 import { useState } from "react";
 import { BrandMark } from "@/components/dashboard";
@@ -62,6 +73,7 @@ import {
   PAGES_ROUTE_PERMISSIONS,
   PEOPLE_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
+  SETTINGS_TAB_PERMISSIONS,
   VISIT_ROUTE_PERMISSIONS,
 } from "@/lib/authz/routePermissions";
 import { churchToDashboardRouteMap, getChurchRoutePath } from "@/lib/church";
@@ -102,6 +114,8 @@ type NavigationGroupItem = {
   }[];
 };
 
+type SettingsTab = keyof typeof SETTINGS_TAB_PERMISSIONS;
+
 type NavigationItem = NavigationLinkItem | NavigationGroupItem;
 
 type NavigationSection = {
@@ -128,6 +142,23 @@ function filterNavigation(
     }))
     .filter((section) => section.items.length > 0);
 }
+
+/** Each section of Configuración, in the order the submenu lists them. */
+const SETTINGS_SECTIONS: { tab: SettingsTab; title: string; icon: NavigationIcon }[] = [
+  { tab: "users", title: "Usuarios", icon: Users },
+  { tab: "church", title: "Iglesia", icon: Church },
+  { tab: "accounts", title: "Cuentas", icon: Landmark },
+  { tab: "currencies", title: "Monedas", icon: Coins },
+  { tab: "categories", title: "Rubros", icon: Tags },
+  { tab: "funds", title: "Fondos", icon: Wallet },
+  { tab: "treasury", title: "Tesorería", icon: CalendarCheck },
+  { tab: "roles", title: "Roles y permisos", icon: ShieldCheck },
+  { tab: "website", title: "Sitio web", icon: KeyRound },
+  { tab: "editorial", title: "Revisión editorial", icon: FileCheck },
+  { tab: "notifications", title: "Notificaciones", icon: Bell },
+  { tab: "audit", title: "Auditoría", icon: History },
+  { tab: "account", title: "Mi cuenta", icon: UserRound },
+];
 
 const pendingRequestsCount = moneyRequests.filter((request) => request.status === "pending").length;
 
@@ -362,11 +393,20 @@ export const navigationSections: NavigationSection[] = [
     label: "Sistema",
     items: [
       {
-        type: "link",
+        type: "group",
+        id: "settings",
         title: "Configuración",
-        url: getChurchRoutePath("settings"),
         icon: Settings,
-        requires: ROUTE_PERMISSIONS.settings,
+        items: SETTINGS_SECTIONS.map(({ tab, title, icon }) => ({
+          title,
+          url:
+            tab === "audit"
+              ? getChurchRoutePath("settings", "audit")
+              : `${getChurchRoutePath("settings")}?tab=${tab}`,
+          icon,
+          // "Mi cuenta" is open to everyone, but it alone should not show the whole group.
+          requires: tab === "account" ? ROUTE_PERMISSIONS.settings : SETTINGS_TAB_PERMISSIONS[tab],
+        })),
       },
     ],
   },
@@ -462,10 +502,21 @@ function getNavigationMatchUrls(url: string): string[] {
   return [url, `/${internalRoute}${suffix}`];
 }
 
-function isNavigationItemActive(pathname: string, url: string | null, exact = false): boolean {
-  if (!url) {
+/** Whether every query parameter of the item (e.g. `?tab=users`) is in the current address. */
+function hasItemQuery(itemQuery: string | undefined, currentQuery: string | undefined): boolean {
+  if (!itemQuery) return true;
+  const current = new URLSearchParams(currentQuery);
+  return [...new URLSearchParams(itemQuery)].every(([key, value]) => current.get(key) === value);
+}
+
+/** `location` is the pathname plus its query, so section links (`?tab=`) light up on their own. */
+function isNavigationItemActive(location: string, itemUrl: string | null, exact = false): boolean {
+  if (!itemUrl) {
     return false;
   }
+  const [pathname, currentQuery] = location.split("?");
+  const [url, itemQuery] = itemUrl.split("?");
+  if (!hasItemQuery(itemQuery, currentQuery)) return false;
   return getNavigationMatchUrls(url).some(
     (matchUrl) => pathname === matchUrl || (!exact && pathname.startsWith(`${matchUrl}/`)),
   );
@@ -483,7 +534,9 @@ function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname
         className={appSidebarSharedPage.menuButton}
         isActive={isNavigationItemActive(pathname, item.url, item.exact)}
       >
-        <Link href={item.url}>
+        {/* No prefetch: each section is its own function, and prefetching the whole sidebar
+            cold-started all of them on every dashboard load (Vercel Active CPU). */}
+        <Link href={item.url} prefetch={false}>
           <item.icon />
           <span>{item.title}</span>
           {item.badge ? <span className={appSidebarSharedPage.badge}>{item.badge}</span> : null}
@@ -519,7 +572,7 @@ function NavigationGroup({ item, pathname }: { item: NavigationGroupItem; pathna
                     className={appSidebarSharedPage.subButton}
                     isActive={isNavigationItemActive(pathname, subItem.url, subItem.exact)}
                   >
-                    <Link href={subItem.url}>
+                    <Link href={subItem.url} prefetch={false}>
                       <subItem.icon className="size-4" />
                       <span>{subItem.title}</span>
                     </Link>
@@ -545,14 +598,20 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ user }: AppSidebarProps) {
-  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // The query rides along so the Configuración sections (`?tab=`) know which one is open.
+  const pathname = `${usePathname()}?${searchParams.toString()}`;
   const access = useAccess();
   const visibleSections = filterNavigation(navigationSections, access);
 
   return (
     <Sidebar className={appSidebarSharedPage.sidebar} collapsible="offcanvas" variant="inset">
       <SidebarHeader className={appSidebarSharedPage.header}>
-        <Link className={appSidebarSharedPage.brandLink} href={getChurchRoutePath("resume")}>
+        <Link
+          className={appSidebarSharedPage.brandLink}
+          href={getChurchRoutePath("resume")}
+          prefetch={false}
+        >
           <BrandMark className={appSidebarSharedPage.brandMark} />
           <b className={appSidebarSharedPage.brandName}>iEkklesia</b>
         </Link>
