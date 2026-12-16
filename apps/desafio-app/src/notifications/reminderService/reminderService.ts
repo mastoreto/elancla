@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
+import { planReleaseNotices } from '../../utils/planReleaseNotices';
 import { planReminders } from '../../utils/planReminders';
-import type { ReminderPrefs } from '../reminderPrefs';
+import type { ReminderPrefs } from '../parseReminderPrefs';
 
 /*
  * Local reminders (D-64): scheduled on the device with expo-notifications, no server, no Firebase.
@@ -12,14 +13,19 @@ const CHANNEL_ID = 'daily-reminder';
 
 export interface ReminderTexts {
   title: string;
-  body: string;
+  /** One body per reminder position, so the ones of a day do not read the same. */
+  bodies: readonly string[];
+  releaseTitle: string;
+  releaseBody: string;
   channelName: string;
 }
 
 export interface SyncInput {
-  prefs: ReminderPrefs | null;
+  prefs: ReminderPrefs;
   /** The edition's period, `YYYY-MM-DD`; `null` when there is no active edition. */
   period: { startsOn: string; endsOn: string } | null;
+  /** When each day of the edition is released, for the "devotional is out" notice. */
+  publishAts: readonly string[];
   readToday: boolean;
   texts: ReminderTexts;
   now?: Date;
@@ -57,30 +63,43 @@ export function cancelReminders(): Promise<void> {
 export async function syncReminders(input: SyncInput): Promise<number> {
   await cancelReminders();
   const { prefs, period } = input;
-  if (!prefs?.enabled || !period) return 0;
+  const slots = prefs.reminders.filter((reminder) => reminder.enabled);
+  if ((slots.length === 0 && !prefs.releaseNotice) || !period) return 0;
   if (!(await hasNotificationPermission())) return 0;
-  const moments = planReminders({
-    now: input.now ?? new Date(),
-    hour: prefs.hour,
+  const now = input.now ?? new Date();
+  const reminders = planReminders({
+    now,
+    reminders: slots,
     startsOn: period.startsOn,
     endsOn: period.endsOn,
     readToday: input.readToday,
   });
+  const releases = prefs.releaseNotice
+    ? planReleaseNotices({ now, publishAts: input.publishAts })
+    : [];
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: input.texts.channelName,
     importance: Notifications.AndroidImportance.DEFAULT,
   });
-  await Promise.all(
-    moments.map((date) =>
-      Notifications.scheduleNotificationAsync({
-        content: { title: input.texts.title, body: input.texts.body },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date,
-          channelId: CHANNEL_ID,
-        },
-      })
-    )
-  );
-  return moments.length;
+  const { bodies } = input.texts;
+  await Promise.all([
+    ...reminders.map(({ date, position }) =>
+      schedule(date, input.texts.title, bodies[position % bodies.length] ?? '')
+    ),
+    ...releases.map((date) =>
+      schedule(date, input.texts.releaseTitle, input.texts.releaseBody)
+    ),
+  ]);
+  return reminders.length + releases.length;
+}
+
+function schedule(date: Date, title: string, body: string): Promise<string> {
+  return Notifications.scheduleNotificationAsync({
+    content: { title, body },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date,
+      channelId: CHANNEL_ID,
+    },
+  });
 }

@@ -1,25 +1,34 @@
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useReminders } from '../../context';
 import type { AppMessages } from '../../i18n';
-import { requestNotificationPermission } from '../../notifications';
+import {
+  REMINDERS_MAX,
+  type ReminderPrefs,
+  requestNotificationPermission,
+} from '../../notifications';
 import { challengeColors, font } from '../../theme';
-import { formatHour } from '../../utils/formatDate';
 import { interpolate } from '../../utils/interpolate';
+import {
+  activeTimes,
+  addReminder,
+  hasActiveNotice,
+  newReminder,
+  removeReminder,
+  updateReminder,
+} from '../../utils/reminderList';
 import { Icon } from '../Icon';
 import { Button, Card, Toggle } from '../ui';
+import { ReminderRow } from './components/ReminderRow';
 
 interface RemindersCardProps {
-  /** The edition's default reminder hour. */
+  /** The edition's default reminder hour, for the reminders the person adds. */
   defaultHour: number;
   messages: AppMessages;
 }
 
-// The three quick hours of the design; "Otra" opens every hour of the day.
-const QUICK_HOURS = [8, 13, 20] as const;
-const ALL_HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-
 const remindersCardStyles = StyleSheet.create({
+  list: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tile: {
     width: 44,
@@ -32,24 +41,6 @@ const remindersCardStyles = StyleSheet.create({
   text: { flex: 1, gap: 3 },
   label: { ...font.bold, color: challengeColors.ink, fontSize: 15 },
   status: { ...font.semibold, color: challengeColors.bark, fontSize: 13 },
-  hours: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hour: {
-    flexBasis: '22%',
-    flexGrow: 1,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(31,42,48,0.16)',
-    backgroundColor: challengeColors.paper,
-  },
-  hourSelected: {
-    borderWidth: 2,
-    borderColor: challengeColors.ink,
-    backgroundColor: challengeColors.sky,
-  },
-  hourText: { ...font.extrabold, color: challengeColors.ink, fontSize: 14 },
   help: {
     ...font.regular,
     color: challengeColors.bark,
@@ -58,98 +49,89 @@ const remindersCardStyles = StyleSheet.create({
   },
 });
 
-/** The daily reminder (D-64): a local notification at the chosen hour, with no server involved. */
+/**
+ * The reminders (D-64): up to three local notifications, each with its own hour, minutes and
+ * switch, plus the separate "today's devotional is out" notice. No server involved.
+ */
 export function RemindersCard({
   defaultHour,
   messages,
 }: RemindersCardProps): React.JSX.Element {
   const { participant: text, settings } = messages;
   const { prefs, hasPeriod, update } = useReminders();
-  const [hour, setHour] = useState(prefs?.hour ?? defaultHour);
   const [denied, setDenied] = useState(false);
-  const [showAll, setShowAll] = useState(false);
-  const enabled = prefs?.enabled ?? false;
-  const activeHour = enabled ? (prefs?.hour ?? hour) : hour;
-  const isQuick = (QUICK_HOURS as readonly number[]).includes(activeHour);
+  const [draft] = useState(() => newReminder(defaultHour));
 
-  async function toggle(next: boolean): Promise<void> {
-    if (!next) {
-      await update({ enabled: false, hour: activeHour });
-      return;
+  /** Saves the change; turning something on first needs the notification permission. */
+  async function commit(next: ReminderPrefs): Promise<void> {
+    if (hasActiveNotice(next) && !hasActiveNotice(prefs)) {
+      const granted = await requestNotificationPermission();
+      setDenied(!granted);
+      if (!granted) return;
     }
-    const granted = await requestNotificationPermission();
-    setDenied(!granted);
-    if (granted) await update({ enabled: true, hour });
+    await update(next);
   }
 
-  async function pickHour(next: number): Promise<void> {
-    setHour(next);
-    setShowAll(false);
-    if (enabled) await update({ enabled: true, hour: next });
-  }
-
-  const hourButton = (value: number | 'other') => {
-    const selected =
-      value === 'other' ? !isQuick || showAll : value === activeHour;
-    return (
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityState={{ checked: selected }}
-        key={value}
-        onPress={() =>
-          value === 'other' ? setShowAll((open) => !open) : void pickHour(value)
-        }
-        style={[
-          remindersCardStyles.hour,
-          selected && remindersCardStyles.hourSelected,
-        ]}
-      >
-        <Text style={remindersCardStyles.hourText}>
-          {value === 'other'
-            ? isQuick
-              ? settings.hourOther
-              : formatHour(activeHour)
-            : `${value}:00`}
-        </Text>
-      </Pressable>
-    );
-  };
+  // The first reminder is always on screen (switched off) so there is something to turn on.
+  const reminders = prefs.reminders.length > 0 ? prefs.reminders : [draft];
+  const times = activeTimes(prefs);
 
   return (
     <Card>
+      <View style={remindersCardStyles.list}>
+        {reminders.map((reminder, index) => (
+          <ReminderRow
+            decreaseLabel={settings.stepDown}
+            hourLabel={text.reminderHour}
+            increaseLabel={settings.stepUp}
+            key={reminder.id}
+            minuteLabel={settings.reminderMinute}
+            onChange={(patch) =>
+              void commit(
+                prefs.reminders.length > 0
+                  ? updateReminder(prefs, reminder.id, patch)
+                  : { ...prefs, reminders: [{ ...reminder, ...patch }] }
+              )
+            }
+            onRemove={() => void commit(removeReminder(prefs, reminder.id))}
+            reminder={reminder}
+            removeLabel={settings.reminderRemove}
+            title={interpolate(settings.reminderItem, { n: index + 1 })}
+          />
+        ))}
+      </View>
+      {prefs.reminders.length > 0 && prefs.reminders.length < REMINDERS_MAX ? (
+        <Button
+          label={settings.reminderAdd}
+          onPress={() =>
+            void commit(addReminder(prefs, newReminder(defaultHour)))
+          }
+          variant="outline"
+        />
+      ) : null}
       <View style={remindersCardStyles.row}>
         <View style={remindersCardStyles.tile}>
           <Icon name="bell" strokeWidth={2.2} />
         </View>
         <View style={remindersCardStyles.text}>
           <Text style={remindersCardStyles.label}>
-            {settings.reminderLabel}
+            {settings.releaseNoticeLabel}
           </Text>
           <Text style={remindersCardStyles.status}>
-            {enabled
-              ? interpolate(text.remindersActive, {
-                  hour: formatHour(activeHour),
-                })
-              : settings.reminderOff}
+            {settings.releaseNoticeHelp}
           </Text>
         </View>
         <Toggle
-          label={text.remindersTitle}
-          onChange={(value) => void toggle(value)}
-          value={enabled}
+          label={settings.releaseNoticeLabel}
+          onChange={(releaseNotice) => void commit({ ...prefs, releaseNotice })}
+          value={prefs.releaseNotice}
         />
       </View>
-      <View accessibilityRole="radiogroup" style={remindersCardStyles.hours}>
-        {QUICK_HOURS.map(hourButton)}
-        {hourButton('other')}
-      </View>
-      {showAll ? (
-        <View accessibilityRole="radiogroup" style={remindersCardStyles.hours}>
-          {ALL_HOURS.filter(
-            (value) => !(QUICK_HOURS as readonly number[]).includes(value)
-          ).map(hourButton)}
-        </View>
-      ) : null}
+      <Text style={remindersCardStyles.status}>
+        {times
+          ? interpolate(text.remindersActive, { times })
+          : settings.reminderOff}
+      </Text>
       <Text style={remindersCardStyles.help}>{text.remindersText}</Text>
       {!hasPeriod ? (
         <Text style={remindersCardStyles.help}>{text.remindersOutside}</Text>

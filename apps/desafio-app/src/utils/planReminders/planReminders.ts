@@ -1,22 +1,35 @@
 /*
- * The local reminders of the challenge (D-64): one notification per remaining day of the edition,
- * at the chosen hour on the device's clock. They are dated (not a daily repeat) so that reading
- * today's day can drop today's and nothing is ever scheduled outside the edition's period.
+ * The local reminders of the challenge (D-64): for each reminder (hour and minutes), one
+ * notification per remaining day of the edition on the device's clock. They are dated (not a daily
+ * repeat) so that reading today's day can drop today's and nothing is ever scheduled outside the
+ * edition's period.
  */
 
 /** Keeps the schedule well inside what the OS accepts for pending notifications. */
 const MAX_REMINDERS = 64;
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export interface ReminderPlanInput {
-  now: Date;
+export interface ReminderSlot {
   /** 0-23, device clock. */
   hour: number;
+  minute: number;
+}
+
+export interface ReminderPlanInput {
+  now: Date;
+  /** The reminders switched on; their order picks the text of each. */
+  reminders: readonly ReminderSlot[];
   /** First and last day of the edition, `YYYY-MM-DD`. */
   startsOn: string;
   endsOn: string;
-  /** Today's reading is done: today's reminder is skipped. */
+  /** Today's reading is done: today's reminders are skipped. */
   readToday: boolean;
+}
+
+export interface PlannedReminder {
+  date: Date;
+  /** Index in `reminders`, to choose that reminder's text. */
+  position: number;
 }
 
 function parseCalendarDate(value: string): Date | null {
@@ -34,25 +47,28 @@ function isSameDay(a: Date, b: Date): boolean {
 }
 
 /** The moments to notify, in order. Empty outside the edition's period. */
-export function planReminders(input: ReminderPlanInput): Date[] {
+export function planReminders(input: ReminderPlanInput): PlannedReminder[] {
   const first = parseCalendarDate(input.startsOn);
   const last = parseCalendarDate(input.endsOn);
   if (!first || !last) return [];
-  const reminders: Date[] = [];
+  const planned: PlannedReminder[] = [];
   for (
     let day = first;
-    day <= last && reminders.length < MAX_REMINDERS;
+    day <= last && planned.length < MAX_REMINDERS;
     day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)
   ) {
-    const trigger = new Date(
-      day.getFullYear(),
-      day.getMonth(),
-      day.getDate(),
-      input.hour
-    );
-    if (trigger <= input.now) continue;
     if (input.readToday && isSameDay(day, input.now)) continue;
-    reminders.push(trigger);
+    input.reminders.forEach((reminder, position) => {
+      const date = new Date(
+        day.getFullYear(),
+        day.getMonth(),
+        day.getDate(),
+        reminder.hour,
+        reminder.minute
+      );
+      if (date > input.now && planned.length < MAX_REMINDERS)
+        planned.push({ date, position });
+    });
   }
-  return reminders;
+  return planned.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
