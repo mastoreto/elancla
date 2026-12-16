@@ -11,9 +11,15 @@ import {
 import { cn } from "@/lib/utils";
 
 const boardFormSheetDashboardPage = {
-  content: cn("w-full gap-0 overflow-y-auto sm:max-w-lg"),
+  content: cn("w-full gap-0 overflow-y-auto"),
+  width: {
+    default: cn("sm:max-w-lg"),
+    wide: cn("sm:max-w-2xl"),
+  } satisfies Record<BoardFormSheetWidth, string>,
   body: cn("px-4 pb-6"),
 };
+
+type BoardFormSheetWidth = "default" | "wide";
 
 interface BoardFormSheetProps {
   open: boolean;
@@ -21,6 +27,8 @@ interface BoardFormSheetProps {
   onClose: () => void;
   title: string;
   description?: string;
+  /** `wide` for long forms (a movement); the default fits the short ones. */
+  width?: BoardFormSheetWidth;
   children: React.ReactNode;
 }
 
@@ -33,6 +41,7 @@ export function BoardFormSheet({
   onClose,
   title,
   description,
+  width = "default",
   children,
 }: BoardFormSheetProps) {
   return (
@@ -42,7 +51,12 @@ export function BoardFormSheet({
       }}
       open={open}
     >
-      <SheetContent className={boardFormSheetDashboardPage.content}>
+      <SheetContent
+        className={cn(
+          boardFormSheetDashboardPage.content,
+          boardFormSheetDashboardPage.width[width],
+        )}
+      >
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           {description ? <SheetDescription>{description}</SheetDescription> : null}

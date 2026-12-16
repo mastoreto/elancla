@@ -8,11 +8,11 @@ import {
   BoardTableRow,
 } from "@/components/dashboard/board/board-table";
 import { Switch } from "@/components/ui/switch";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../hooks/useTreasuryRequest";
 import { currencyName, currencySymbol } from "./utils/currencyLabel";
 
 const COLUMNS = "1.4fr 90px 90px";

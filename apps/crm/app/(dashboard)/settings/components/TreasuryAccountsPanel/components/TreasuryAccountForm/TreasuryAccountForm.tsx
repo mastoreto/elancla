@@ -18,10 +18,10 @@ import {
   BoardInput,
   BoardSelect,
 } from "@/components/dashboard/board/board-form";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
+import { ACCOUNT_KIND_LABELS } from "@/lib/treasury/treasuryLabels";
 import { cn } from "@/lib/utils";
-import { ACCOUNT_KIND_LABELS } from "../../../../data/treasury-labels";
-import { useTreasuryRequest } from "../../../../hooks/useTreasuryRequest";
 import {
   type AccountFormValues,
   hasAccountErrors,

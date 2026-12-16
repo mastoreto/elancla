@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { describeTreasuryFailure } from "../../utils/describeTreasuryFailure";
+import { describeTreasuryFailure } from "@/lib/treasury/describeTreasuryFailure";
 
 const FALLBACK_MESSAGE = "No se pudo completar la acción. Revisa tu conexión.";
 

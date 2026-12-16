@@ -13,9 +13,9 @@ import {
   BoardFormSection,
   BoardInput,
 } from "@/components/dashboard/board/board-form";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../../../hooks/useTreasuryRequest";
 
 const treasuryCategoryFormSettingsPage = {
   container: cn("flex flex-col gap-3.5"),

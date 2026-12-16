@@ -12,8 +12,8 @@ import {
 } from "@/components/dashboard/board/board-table";
 import { RowIconButton, rowIconButtonClass } from "@/components/dashboard/board/row-icon-button";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
+import { CATEGORY_TYPE_LABELS } from "@/lib/treasury/treasuryLabels";
 import { cn } from "@/lib/utils";
-import { CATEGORY_TYPE_LABELS } from "../../../../data/treasury-labels";
 import type { MoveDirection } from "../../utils/moveCategory";
 
 const COLUMNS = "1.6fr 100px 100px 150px";

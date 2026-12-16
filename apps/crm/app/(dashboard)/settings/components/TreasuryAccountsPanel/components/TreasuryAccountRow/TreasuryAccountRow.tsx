@@ -7,9 +7,9 @@ import { BoardTableRow } from "@/components/dashboard/board/board-table";
 import { IconBubble } from "@/components/dashboard/board/icon-bubble";
 import { RowIconButton, rowIconButtonClass } from "@/components/dashboard/board/row-icon-button";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
+import { formatMoney } from "@/lib/treasury/formatMoney";
+import { ACCOUNT_KIND_LABELS } from "@/lib/treasury/treasuryLabels";
 import { cn } from "@/lib/utils";
-import { ACCOUNT_KIND_LABELS } from "../../../../data/treasury-labels";
-import { formatMoney } from "../../utils/formatMoney";
 
 const KIND_ICONS = { cash: Banknote, safe: Vault, bank: Landmark } as const;
 

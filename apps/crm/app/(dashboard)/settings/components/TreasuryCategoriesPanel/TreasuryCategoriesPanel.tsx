@@ -8,11 +8,11 @@ import {
 } from "@ancla/contracts";
 import { useState } from "react";
 import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../hooks/useTreasuryRequest";
 import { TreasuryCategoryForm } from "./components/TreasuryCategoryForm";
 import { TreasuryCategoryList } from "./components/TreasuryCategoryList";
 import { type MoveDirection, moveCategory } from "./utils/moveCategory";

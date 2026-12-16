@@ -6,8 +6,8 @@ import {
   BoardTableRow,
 } from "@/components/dashboard/board/board-table";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
+import { FUND_KIND_LABELS } from "@/lib/treasury/treasuryLabels";
 import { cn } from "@/lib/utils";
-import { FUND_KIND_LABELS } from "../../data/treasury-labels";
 
 const COLUMNS = "1.6fr 1fr 110px";
 const HEADERS = ["Fondo", "Tipo", "Estado"];

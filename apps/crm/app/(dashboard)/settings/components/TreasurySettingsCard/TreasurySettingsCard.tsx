@@ -8,11 +8,11 @@ import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { BoardDateInput } from "@/components/dashboard/board/board-date-input";
 import { BoardFormRow, BoardInput } from "@/components/dashboard/board/board-form";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../hooks/useTreasuryRequest";
 import {
   hasSettingsErrors,
   type SettingsFormValues,

@@ -7,11 +7,11 @@ import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { BoardTableHead, BoardTableList } from "@/components/dashboard/board/board-table";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../hooks/useTreasuryRequest";
 import { TreasuryAccountForm } from "./components/TreasuryAccountForm";
 import { TreasuryAccountRow } from "./components/TreasuryAccountRow";
 

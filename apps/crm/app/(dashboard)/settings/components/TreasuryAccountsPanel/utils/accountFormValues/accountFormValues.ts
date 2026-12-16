@@ -5,7 +5,7 @@ import {
   type TreasuryAccountKindValue,
   type UpdateTreasuryAccountBody,
 } from "@ancla/contracts";
-import { parseMoneyInput } from "../parseMoneyInput";
+import { parseMoneyInput } from "@/lib/treasury/parseMoneyInput";
 
 /** Select value that stands for "a bank the catalog does not have": its name is typed below. */
 export const NEW_BANK_OPTION = "new";

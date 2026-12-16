@@ -6,11 +6,11 @@ import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard, BoardCardHeader } from "@/components/dashboard/board/board-card";
 import { BoardFormRow, BoardInput } from "@/components/dashboard/board/board-form";
+import { useTreasuryRequest } from "@/hooks/useTreasuryRequest";
 import { treasuryApiClient } from "@/lib/api/treasuryApiClient";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { cn } from "@/lib/utils";
-import { useTreasuryRequest } from "../../hooks/useTreasuryRequest";
 
 const treasuryLegalCardSettingsPage = {
   fields: cn("flex flex-col gap-3.5"),

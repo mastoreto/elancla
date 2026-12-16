@@ -1,18 +1,12 @@
-const SCALE = 10_000n;
+import { MONEY_SCALE, toScaled } from "../scaledMoney";
+
+const SCALE = MONEY_SCALE;
 const CENT = 100n;
 const THOUSANDS_SEPARATOR = ".";
 const DECIMAL_SEPARATOR = ",";
 
 function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS_SEPARATOR);
-}
-
-/** The decimal string ("1500.5000") in ten-thousandths, so no float ever touches the amount. */
-function toScaled(amount: string): bigint {
-  const negative = amount.startsWith("-");
-  const [integer = "0", fraction = ""] = amount.replace("-", "").split(".");
-  const scaled = BigInt(integer) * SCALE + BigInt(fraction.padEnd(4, "0").slice(0, 4));
-  return negative ? -scaled : scaled;
 }
 
 /** "UYU 1.500,50": two decimals on screen (D-69), rounded half away from zero. */
