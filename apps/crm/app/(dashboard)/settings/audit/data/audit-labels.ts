@@ -169,6 +169,10 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.movement.rejected]: "Egreso rechazado",
   [AUDIT_ACTIONS.movement.attachmentAdded]: "Respaldo adjuntado",
   [AUDIT_ACTIONS.movement.confidentialNoteRead]: "Comentario confidencial leído",
+  [AUDIT_ACTIONS.period.closed]: "Mes cerrado",
+  [AUDIT_ACTIONS.period.reopened]: "Mes reabierto",
+  [AUDIT_ACTIONS.fiscalYear.closed]: "Ejercicio cerrado",
+  [AUDIT_ACTIONS.treasuryRetention.purged]: "Registros vencidos borrados",
 };
 
 export const AUDIT_OUTCOME_LABELS: Record<AuditOutcome, string> = {

@@ -238,6 +238,16 @@ export const AUDIT_ACTIONS = {
     /** Someone read the comment of a confidential designated offering (D-44). */
     confidentialNoteRead: "movement.confidentialNote.read",
   },
+  period: {
+    /** A month of the books was closed (D-46); the cash left and the pending deposit go with it. */
+    closed: "period.closed",
+    /** A closed month was opened again, with its reason. */
+    reopened: "period.reopened",
+  },
+  /** The assembly approved the balance of the year (D-69): final. */
+  fiscalYear: { closed: "fiscalYear.closed" },
+  /** Entries older than the retention period were erased (D-69). */
+  treasuryRetention: { purged: "treasuryRetention.purged" },
   media: {
     uploadRequested: "media.upload.requested",
     finalized: "media.finalized",
