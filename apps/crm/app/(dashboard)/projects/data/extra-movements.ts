@@ -1,7 +1,7 @@
-import type { Movement } from "@/lib/types";
+import type { ProjectMovement } from "../types";
 
 /** Earlier expenses of "Fondo de Construcción", shown in its detail tabs. */
-export const extraProjectMovements: Movement[] = [
+export const extraProjectMovements: ProjectMovement[] = [
   {
     id: "extra-1",
     date: "2026-03-02",
@@ -31,5 +31,93 @@ export const extraProjectMovements: Movement[] = [
     currency: "UYU",
     amount: 17_000,
     project: "Fondo de Construcción",
+  },
+];
+
+/** The ledger lines the project screens show until the project funds arrive (phase 2.5). */
+export const baseProjectMovements: ProjectMovement[] = [
+  {
+    id: "1",
+    date: "2026-03-22",
+    concept: "Ofrenda dominical",
+    type: "income",
+    reconciliation: "reconciled",
+    description: "Culto de adoración",
+    currency: "UYU",
+    amount: 45_000,
+  },
+  {
+    id: "2",
+    date: "2026-03-21",
+    concept: "Factura de luz",
+    type: "expense",
+    reconciliation: "pending",
+    description: "UTE · marzo",
+    currency: "UYU",
+    amount: 8500,
+  },
+  {
+    id: "3",
+    date: "2026-03-20",
+    concept: "Donación campamento",
+    type: "income",
+    reconciliation: "reconciled",
+    description: "Aporte de familia",
+    currency: "USD",
+    amount: 500,
+    project: "Jóvenes",
+  },
+  {
+    id: "4",
+    date: "2026-03-19",
+    concept: "Equipo de sonido",
+    type: "expense",
+    reconciliation: "flagged",
+    description: "Cables y micrófonos",
+    currency: "USD",
+    amount: 350,
+    project: "Adoración",
+  },
+  {
+    id: "5",
+    date: "2026-03-18",
+    concept: "Diezmos",
+    type: "income",
+    reconciliation: "pending",
+    description: "Semana 3",
+    currency: "UYU",
+    amount: 125_000,
+  },
+  {
+    id: "6",
+    date: "2026-03-17",
+    concept: "Mantenimiento del templo",
+    type: "expense",
+    reconciliation: "reconciled",
+    description: "Pintura del frente",
+    currency: "UYU",
+    amount: 35_000,
+    project: "Fondo de Construcción",
+  },
+  {
+    id: "7",
+    date: "2026-03-16",
+    concept: "Fondos viaje misionero",
+    type: "income",
+    reconciliation: "reconciled",
+    description: "Pasajes",
+    currency: "USD",
+    amount: 1200,
+    project: "Misiones",
+  },
+  {
+    id: "8",
+    date: "2026-03-15",
+    concept: "Útiles de oficina",
+    type: "expense",
+    reconciliation: "pending",
+    description: "Papelería",
+    currency: "UYU",
+    amount: 2800,
   },
 ];

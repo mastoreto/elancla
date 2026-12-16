@@ -1,0 +1,1 @@
+export { useInlineCategory } from "./useInlineCategory";

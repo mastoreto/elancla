@@ -1,20 +1,4 @@
-export type MovementType = "income" | "expense";
-
 export type Currency = "UYU" | "USD";
-
-export type MovementReconciliation = "reconciled" | "pending" | "flagged";
-
-export interface Movement {
-  id: string;
-  date: string;
-  concept: string;
-  type: MovementType;
-  description: string;
-  currency: Currency;
-  amount: number;
-  project?: string;
-  reconciliation?: MovementReconciliation;
-}
 
 export interface User {
   id: string;
