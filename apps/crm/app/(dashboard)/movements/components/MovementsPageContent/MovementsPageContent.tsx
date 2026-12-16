@@ -1,12 +1,13 @@
 "use client";
 
 import { PERMISSIONS } from "@ancla/contracts";
-import { Landmark, Plus } from "lucide-react";
+import { FileWarning, Landmark, Plus, Printer } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
+import { ledgerPrintHref, pendingDocumentsPrintHref } from "@/lib/treasury/treasuryPrintHrefs";
 import { cn } from "@/lib/utils";
 import { useMovementsNavigation } from "../../hooks/useMovementsNavigation";
 import type { MovementsPageData } from "../../types";
@@ -68,6 +69,7 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
       })
     : null;
   const mayCreate = can(access, PERMISSIONS.movements.create);
+  const mayExport = can(access, PERMISSIONS.reports.export);
 
   return (
     <div className={movementsPageContentMovementsPage.page}>
@@ -76,38 +78,62 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
           El libro de tesorería: cada ingreso, egreso y transferencia de las cuentas de la iglesia,
           con su comprobante.
         </p>
-        {mayCreate ? (
-          <div className={movementsPageContentMovementsPage.actions}>
-            <BoardButton
-              disabled={deposit === null}
-              onClick={() =>
-                deposit &&
-                setForm({ type: "create", initialValues: deposit, title: "Depositar efectivo" })
-              }
-              variant="outline"
-            >
-              <Landmark
-                aria-hidden="true"
-                className={movementsPageContentMovementsPage.actionIcon}
-              />
-              Depositar
-            </BoardButton>
-            <BoardButton
-              disabled={activeAccounts.length === 0}
-              onClick={() =>
-                setForm({
-                  type: "create",
-                  initialValues: emptyCreateValues(formContext),
-                  title: "Nuevo movimiento",
-                })
-              }
-              variant="primary"
-            >
-              <Plus aria-hidden="true" className={movementsPageContentMovementsPage.actionIcon} />
-              Nuevo movimiento
-            </BoardButton>
-          </div>
-        ) : null}
+        <div className={movementsPageContentMovementsPage.actions}>
+          {mayExport ? (
+            <>
+              <BoardButton
+                href={ledgerPrintHref({ ...view.filters })}
+                prefetch={false}
+                variant="outline"
+              >
+                <Printer
+                  aria-hidden="true"
+                  className={movementsPageContentMovementsPage.actionIcon}
+                />
+                Imprimir libro
+              </BoardButton>
+              <BoardButton href={pendingDocumentsPrintHref()} prefetch={false} variant="outline">
+                <FileWarning
+                  aria-hidden="true"
+                  className={movementsPageContentMovementsPage.actionIcon}
+                />
+                Respaldos pendientes
+              </BoardButton>
+            </>
+          ) : null}
+          {mayCreate ? (
+            <>
+              <BoardButton
+                disabled={deposit === null}
+                onClick={() =>
+                  deposit &&
+                  setForm({ type: "create", initialValues: deposit, title: "Depositar efectivo" })
+                }
+                variant="outline"
+              >
+                <Landmark
+                  aria-hidden="true"
+                  className={movementsPageContentMovementsPage.actionIcon}
+                />
+                Depositar
+              </BoardButton>
+              <BoardButton
+                disabled={activeAccounts.length === 0}
+                onClick={() =>
+                  setForm({
+                    type: "create",
+                    initialValues: emptyCreateValues(formContext),
+                    title: "Nuevo movimiento",
+                  })
+                }
+                variant="primary"
+              >
+                <Plus aria-hidden="true" className={movementsPageContentMovementsPage.actionIcon} />
+                Nuevo movimiento
+              </BoardButton>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {activeAccounts.length === 0 ? (

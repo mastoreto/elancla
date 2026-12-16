@@ -37,6 +37,7 @@ export { type FundOption, fundOptions, generalFundIdOf } from "./fundOptions";
 export {
   acceptsAttachments,
   canVoteOnMovement,
+  hasCashVoucher,
   isLedgerEntry,
   isMovementEditable,
   isMovementVoidable,

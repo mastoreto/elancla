@@ -1,13 +1,14 @@
 "use client";
 
 import { type MovementDetailDto, type MovementDto, PERMISSIONS } from "@ancla/contracts";
-import { Lock, PencilLine } from "lucide-react";
+import { Lock, PencilLine, Printer } from "lucide-react";
 import Link from "next/link";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
+import { voucherPrintHref } from "@/lib/treasury/treasuryPrintHrefs";
 import { cn } from "@/lib/utils";
 import type { MovementsLookups, MovementsView } from "../../types";
 import {
@@ -17,6 +18,7 @@ import {
   canVoteOnMovement,
   describeMovementStatus,
   describeRevisions,
+  hasCashVoucher,
   isInClosedPeriod,
   isMovementEditable,
   isMovementVoidable,
@@ -103,6 +105,12 @@ export function MovementDetailSheet({
             <BoardButton onClick={() => onEdit(detail)} variant="soft">
               <PencilLine aria-hidden="true" className={movementDetailSheetMovementsPage.icon} />
               Editar
+            </BoardButton>
+          ) : null}
+          {can(access, PERMISSIONS.reports.export) && hasCashVoucher(detail) ? (
+            <BoardButton href={voucherPrintHref(detail.id)} prefetch={false} variant="soft">
+              <Printer aria-hidden="true" className={movementDetailSheetMovementsPage.icon} />
+              Imprimir comprobante
             </BoardButton>
           ) : null}
           {!locked && can(access, PERMISSIONS.movements.void) && isMovementVoidable(detail) ? (

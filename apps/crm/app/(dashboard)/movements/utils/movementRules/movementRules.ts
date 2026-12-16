@@ -25,6 +25,19 @@ export function acceptsAttachments(movement: StandingFields): boolean {
   return isStanding(movement);
 }
 
+/**
+ * The cash voucher (D-69) exists for a recorded income or expense that was not cancelled and is
+ * not a counter-entry; the API answers 409 for anything else.
+ */
+export function hasCashVoucher(movement: StandingFields): boolean {
+  return (
+    isLedgerEntry(movement) &&
+    movement.status === "posted" &&
+    !movement.voided &&
+    movement.voidsMovementId === null
+  );
+}
+
 /** Only the ledger entries carry a counterparty, a category and document fields. */
 export function isLedgerEntry(movement: Pick<MovementDto, "kind">): boolean {
   return movement.kind === "income" || movement.kind === "expense";

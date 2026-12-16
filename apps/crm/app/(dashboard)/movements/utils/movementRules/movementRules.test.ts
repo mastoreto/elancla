@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   acceptsAttachments,
   canVoteOnMovement,
+  hasCashVoucher,
   isLedgerEntry,
   isMovementEditable,
   isMovementVoidable,
@@ -40,6 +41,25 @@ describe("editing and voiding", () => {
   test("only incomes and expenses are ledger entries", () => {
     expect(isLedgerEntry({ kind: "income" })).toBe(true);
     expect(isLedgerEntry({ kind: "account_transfer" })).toBe(false);
+  });
+});
+
+describe("hasCashVoucher", () => {
+  test("a recorded income or expense has a voucher", () => {
+    expect(hasCashVoucher(standing)).toBe(true);
+    expect(hasCashVoucher({ ...standing, kind: "income" })).toBe(true);
+  });
+
+  test("a transfer, an opening balance, a counter-entry or a cancelled entry has none", () => {
+    expect(hasCashVoucher({ ...standing, kind: "account_transfer" })).toBe(false);
+    expect(hasCashVoucher({ ...standing, kind: "opening_balance" })).toBe(false);
+    expect(hasCashVoucher({ ...standing, voidsMovementId: "x" })).toBe(false);
+    expect(hasCashVoucher({ ...standing, voided: true })).toBe(false);
+  });
+
+  test("an expense that waits for the board or was rejected has none", () => {
+    expect(hasCashVoucher({ ...standing, status: "pending_approval" })).toBe(false);
+    expect(hasCashVoucher({ ...standing, status: "rejected" })).toBe(false);
   });
 });
 

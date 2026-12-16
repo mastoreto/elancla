@@ -1,6 +1,7 @@
 export {
   acceptsAttachments,
   canVoteOnMovement,
+  hasCashVoucher,
   isLedgerEntry,
   isMovementEditable,
   isMovementVoidable,
