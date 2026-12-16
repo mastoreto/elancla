@@ -63,17 +63,6 @@ ALTER TABLE "challenge_open_answers" ADD CONSTRAINT "challenge_open_answers_atte
 
 -- AddForeignKey
 ALTER TABLE "challenge_open_answers" ADD CONSTRAINT "challenge_open_answers_questionId_fkey" FOREIGN KEY ("questionId") REFERENCES "challenge_open_questions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-┌─────────────────────────────────────────────────────────┐
-│  Update available 7.10.1 -> 8.0.0-rc.43                 │
-│                                                         │
-│  This is a major update - please follow the guide at    │
-│  https://pris.ly/d/major-version-upgrade                │
-│                                                         │
-│  Run the following to update                            │
-│    npm i --save-dev prisma@latest                       │
-│    npm i @prisma/client@latest                          │
-└─────────────────────────────────────────────────────────┘
-
 
 -- Security baseline (D-21): RLS and the app_runtime policy for the new tables.
 SELECT public.app_secure_tables();
