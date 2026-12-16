@@ -7,5 +7,16 @@ export {
   encodeMovementCursor,
   type MovementCursor,
 } from "./movementCursor";
+export {
+  lastDayOfMonth,
+  monthOfDay,
+  monthsRequiredToCloseYear,
+  retentionCutoff,
+  type YearMonth,
+} from "./periodCalendar";
 export { resolveDocumentStatus } from "./resolveDocumentStatus";
+export {
+  type PurgeNode,
+  selectPurgeableMovements,
+} from "./selectPurgeableMovements";
 export { laterDay, todayInTimeZone } from "./todayInTimeZone";

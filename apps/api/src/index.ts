@@ -11,5 +11,6 @@ export {
   type PodcastsAppType,
   type SermonsAppType,
   type TreasuryAppType,
+  type TreasuryPeriodsAppType,
 } from "./app";
 export { getAuth } from "./core/auth";

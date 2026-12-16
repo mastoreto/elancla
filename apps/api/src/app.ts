@@ -64,6 +64,8 @@ import {
   treasuryCategoriesRoutes,
   treasuryFundsRoutes,
   treasuryMovementsRoutes,
+  treasuryPeriodsRoutes,
+  treasuryRetentionRoutes,
   treasurySettingsRoutes,
 } from "./modules/treasury";
 import { visitRoutes } from "./modules/visit";
@@ -180,6 +182,15 @@ const treasuryRoutes = createRouter()
   .route("/", treasuryBalancesRoutes);
 
 /**
+ * Month closes, the fiscal-year close and the retention purge (phase 2.1) are one type further: with
+ * them chained into `treasuryRoutes` the client type goes over the instantiation depth limit again.
+ * The CRM talks to them with `hc<TreasuryPeriodsAppType>`.
+ */
+const treasuryPeriodRoutes = createRouter()
+  .route("/", treasuryPeriodsRoutes)
+  .route("/", treasuryRetentionRoutes);
+
+/**
  * The open question routes (plan 1.16) have their own type for the same reason. The CRM talks to
  * them with `hc<ChallengeOpenQuestionsAppType>`.
  */
@@ -211,6 +222,7 @@ export const app = createApp()
 app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
 app.route("/", treasuryRoutes);
+app.route("/", treasuryPeriodRoutes);
 app.route("/", challengeQuestionRoutes);
 app.route("/", challengeOpenRoutes);
 app.route("/", challengeChurchRoutes);
@@ -235,4 +247,5 @@ export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;
 export type ChallengesAppType = typeof challengeRoutes;
 export type TreasuryAppType = typeof treasuryRoutes;
+export type TreasuryPeriodsAppType = typeof treasuryPeriodRoutes;
 export type ChallengeChurchesAppType = typeof challengeChurchRoutes;

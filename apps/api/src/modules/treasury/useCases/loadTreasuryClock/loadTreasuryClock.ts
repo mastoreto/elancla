@@ -13,6 +13,8 @@ export interface TreasuryClock {
   /** The first day of the books, `YYYY-MM-DD` (D-69). */
   startDate: string;
   approvalQuorum: number;
+  /** Years nothing can be erased for (D-69). */
+  retentionYears: number;
 }
 
 const YEAR_LENGTH = 4;
@@ -31,5 +33,6 @@ export async function loadTreasuryClock(
     year: Number(today.slice(0, YEAR_LENGTH)),
     startDate: settings.startDate,
     approvalQuorum: settings.approvalQuorum,
+    retentionYears: settings.retentionYears,
   };
 }

@@ -250,6 +250,42 @@ const TREASURY_ENDPOINTS: readonly TreasuryEndpoint[] = [
     path: "/treasury/balances",
     allowed: [PERMISSIONS.movements.view],
   },
+  {
+    method: "GET",
+    path: "/treasury/periods",
+    allowed: [
+      PERMISSIONS.movements.view,
+      PERMISSIONS.periods.close,
+      PERMISSIONS.periods.reopen,
+      PERMISSIONS.periods.closeYear,
+    ],
+  },
+  // A year before 2000 stops at validation (400): the guard is what these rows prove, and a valid
+  // month would really close it.
+  {
+    method: "POST",
+    path: "/treasury/periods/1999/1/close",
+    body: {},
+    allowed: [PERMISSIONS.periods.close],
+  },
+  {
+    method: "POST",
+    path: "/treasury/periods/1999/1/reopen",
+    body: {},
+    allowed: [PERMISSIONS.periods.reopen],
+  },
+  {
+    method: "POST",
+    path: "/treasury/fiscal-years/1999/close",
+    body: {},
+    allowed: [PERMISSIONS.periods.closeYear],
+  },
+  {
+    method: "POST",
+    path: "/treasury/retention/purge",
+    body: {},
+    allowed: [PERMISSIONS.treasuryRetention.purge],
+  },
 ];
 
 /** Each row proves the guard: 401/403 when stopped, anything else (200/400/404) when let through. */

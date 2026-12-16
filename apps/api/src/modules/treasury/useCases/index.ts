@@ -1,5 +1,7 @@
 export { attachMovementFile } from "./attachMovementFile";
 export { castMovementVote } from "./castMovementVote";
+export { closeFiscalYear } from "./closeFiscalYear";
+export { closePeriod } from "./closePeriod";
 export { createBank } from "./createBank";
 export { createFund } from "./createFund";
 export { createMovement } from "./createMovement";
@@ -14,9 +16,12 @@ export { issueMovementAttachmentDownload } from "./issueMovementAttachmentDownlo
 export { listBanks } from "./listBanks";
 export { listFunds } from "./listFunds";
 export { listMovements } from "./listMovements";
+export { listPeriods } from "./listPeriods";
 export { listTreasuryAccounts } from "./listTreasuryAccounts";
 export { listTreasuryCategories } from "./listTreasuryCategories";
 export { provisionMinistryFund } from "./provisionMinistryFund";
+export { purgeRetention } from "./purgeRetention";
+export { reopenPeriod } from "./reopenPeriod";
 export { reorderTreasuryCategories } from "./reorderTreasuryCategories";
 export { setFundArchived } from "./setFundArchived";
 export { setTreasuryAccountArchived } from "./setTreasuryAccountArchived";

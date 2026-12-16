@@ -10,6 +10,8 @@ import {
   type MovementRow,
 } from "../../data";
 import { MovementNotVoidableError, StaleVersionError } from "../../domain";
+import { toDay } from "../../mappers";
+import { assertPeriodOpen } from "../assertPeriodOpen";
 import { cancelPostedEntries, markVoided } from "../counterEntries";
 import { loadMovementDetail } from "../loadMovementDetail";
 import { loadTreasuryClock } from "../loadTreasuryClock";
@@ -44,16 +46,22 @@ export function voidMovement(
     const clock = await loadTreasuryClock(tx, ctx.organizationId);
     const found = await findMovementRow(tx, ctx.organizationId, id);
     if (!found) throw new NotFoundError("The movement was not found");
-    const legIds = found.transferGroupId
-      ? (
-          await findTransferGroupRows(
-            tx,
-            ctx.organizationId,
-            found.transferGroupId,
-          )
-        ).map((leg) => leg.id)
-      : [found.id];
-    await lockMovementRows(tx, ctx.organizationId, legIds);
+    const legs = found.transferGroupId
+      ? await findTransferGroupRows(
+          tx,
+          ctx.organizationId,
+          found.transferGroupId,
+        )
+      : [found];
+    // A transfer leg or a counter-entry can sit in another month than the one that was asked for.
+    for (const leg of legs) {
+      await assertPeriodOpen(tx, ctx.organizationId, toDay(leg.operationDate));
+    }
+    await lockMovementRows(
+      tx,
+      ctx.organizationId,
+      legs.map((leg) => leg.id),
+    );
 
     // Read again under the lock: someone may have voted, edited or voided meanwhile.
     const row = await findMovementRow(tx, ctx.organizationId, id);
@@ -64,12 +72,12 @@ export function voidMovement(
     if (row.status === "PENDING_APPROVAL") {
       await markVoided(tx, ctx, clock, row, reason, "VOIDED");
     } else {
-      const legs = await findTransferGroupRowsOrSelf(
+      const liveLegs = await findTransferGroupRowsOrSelf(
         tx,
         ctx.organizationId,
         row,
       );
-      await cancelPostedEntries(tx, ctx, clock, legs, reason);
+      await cancelPostedEntries(tx, ctx, clock, liveLegs, reason);
     }
     return loadMovementDetail(tx, {
       organizationId: ctx.organizationId,

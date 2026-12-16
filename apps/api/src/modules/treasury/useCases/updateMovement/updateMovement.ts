@@ -21,7 +21,8 @@ import {
   MovementNotEditableError,
   StaleVersionError,
 } from "../../domain";
-import { toMovementDto, toMovementSnapshot } from "../../mappers";
+import { toDay, toMovementDto, toMovementSnapshot } from "../../mappers";
+import { assertPeriodOpen } from "../assertPeriodOpen";
 import { loadMovementDetail } from "../loadMovementDetail";
 import { loadTreasuryClock } from "../loadTreasuryClock";
 import { resolveCategory, resolveFund } from "../resolveMovementReferences";
@@ -95,6 +96,11 @@ export function updateMovement(
     await lockMovementRows(tx, ctx.organizationId, [id]);
     const current = await findMovementRow(tx, ctx.organizationId, id);
     if (!current) throw new NotFoundError("The movement was not found");
+    await assertPeriodOpen(
+      tx,
+      ctx.organizationId,
+      toDay(current.operationDate),
+    );
     if (current.version !== body.version) throw new StaleVersionError();
     assertEditable(current, body);
     await assertReferences(tx, ctx.organizationId, current, body);

@@ -221,3 +221,75 @@ export class AttachmentLimitError extends DomainError {
     super(`A movement holds at most ${limit} files`);
   }
 }
+
+/** The month of the entry was closed (D-46): reopen it, with permission and a reason, to change it. */
+export class PeriodClosedError extends DomainError {
+  readonly status = 409;
+  readonly code = "period_closed";
+
+  constructor(year: number, month: number) {
+    super(`The month ${year}-${String(month).padStart(2, "0")} is closed`);
+  }
+}
+
+/** The assembly approved the balance of the year (D-69): nothing in it changes any more. */
+export class FiscalYearClosedError extends DomainError {
+  readonly status = 409;
+  readonly code = "fiscal_year_closed";
+
+  constructor(year: number) {
+    super(`The fiscal year ${year} was closed by the assembly and is final`);
+  }
+}
+
+type PeriodStateCode =
+  | "period_not_over"
+  | "period_already_closed"
+  | "period_not_closed"
+  | "fiscal_year_already_closed"
+  | "months_not_closed";
+
+/** A period action that the state of the books does not allow right now. */
+export class PeriodStateError extends DomainError {
+  readonly status = 409;
+
+  constructor(
+    readonly code: PeriodStateCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The cash did not close at zero: the month needs a note saying which offering is still to deposit. */
+export class PendingDepositNoteRequiredError extends DomainError {
+  readonly status = 400;
+  readonly code = "pending_deposit_note_required";
+
+  constructor(balances: string) {
+    super(
+      `The cash is not at zero (${balances}): say which offering is still to deposit`,
+    );
+  }
+}
+
+export class AssemblyDateInFutureError extends DomainError {
+  readonly status = 400;
+  readonly code = "assembly_date_in_future";
+
+  constructor() {
+    super("The assembly date cannot be in the future");
+  }
+}
+
+/** Nothing is erased before the retention years pass (D-69). */
+export class RetentionNotElapsedError extends DomainError {
+  readonly status = 409;
+  readonly code = "retention_not_elapsed";
+
+  constructor(retentionYears: number, latestAllowed: string) {
+    super(
+      `Records are kept ${retentionYears} years: only those dated before ${latestAllowed} can be erased`,
+    );
+  }
+}

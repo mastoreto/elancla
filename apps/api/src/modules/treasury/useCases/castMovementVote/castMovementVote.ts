@@ -21,7 +21,8 @@ import {
   decideVotes,
   MovementNotPendingError,
 } from "../../domain";
-import { DECISION_FROM_WIRE, toMovementDto } from "../../mappers";
+import { DECISION_FROM_WIRE, toDay, toMovementDto } from "../../mappers";
+import { assertPeriodOpen } from "../assertPeriodOpen";
 import { loadMovementDetail } from "../loadMovementDetail";
 import { loadTreasuryClock, type TreasuryClock } from "../loadTreasuryClock";
 
@@ -92,6 +93,7 @@ export function castMovementVote(
     await lockMovementRows(tx, ctx.organizationId, [id]);
     const row = await findMovementRow(tx, ctx.organizationId, id);
     if (!row) throw new NotFoundError("The movement was not found");
+    await assertPeriodOpen(tx, ctx.organizationId, toDay(row.operationDate));
     if (row.status !== "PENDING_APPROVAL" || row.voidedAt) {
       throw new MovementNotPendingError();
     }
