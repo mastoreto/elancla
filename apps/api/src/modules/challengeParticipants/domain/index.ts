@@ -77,6 +77,12 @@ export {
   rankChallengeParticipants,
 } from "./rankChallengeParticipants";
 export {
+  type Recovery,
+  type RecoveryDay,
+  type RecoveryInput,
+  resolveRecovery,
+} from "./resolveRecovery";
+export {
   type ScoredAttemptRow,
   type ScoredContent,
   type ScoredParticipant,
@@ -85,4 +91,8 @@ export {
   type WeekScore,
 } from "./scoreParticipantWeeks";
 export { toLegacyQuizResult } from "./toLegacyQuizResult";
-export { type QuizAttemptSource, toQuizAttemptDto } from "./toQuizAttemptDto";
+export {
+  type QuizAttemptExtras,
+  type QuizAttemptSource,
+  toQuizAttemptDto,
+} from "./toQuizAttemptDto";

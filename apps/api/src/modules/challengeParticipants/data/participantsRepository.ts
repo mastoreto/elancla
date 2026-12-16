@@ -149,7 +149,12 @@ export async function mergeParticipantInto(
 ): Promise<void> {
   const moved = await tx.challengeProgress.findMany({
     where: { participantId: fromId },
-    select: { devotionalId: true, readAt: true, quizAnswers: true },
+    select: {
+      devotionalId: true,
+      readAt: true,
+      quizAnswers: true,
+      recovery: true,
+    },
   });
   if (moved.length > 0) {
     await tx.challengeProgress.createMany({
@@ -158,6 +163,7 @@ export async function mergeParticipantInto(
         devotionalId: row.devotionalId,
         readAt: row.readAt,
         quizAnswers: row.quizAnswers ?? undefined,
+        recovery: row.recovery,
       })),
       skipDuplicates: true,
     });
@@ -171,6 +177,18 @@ export async function mergeParticipantInto(
     where: {
       participantId: fromId,
       devotionalId: { notIn: taken.map((attempt) => attempt.devotionalId) },
+    },
+    data: { participantId: intoId },
+  });
+  // One grace save per edition: the target's own stands, the rest move over.
+  const spent = await tx.challengeStreakGrace.findMany({
+    where: { participantId: intoId },
+    select: { editionId: true },
+  });
+  await tx.challengeStreakGrace.updateMany({
+    where: {
+      participantId: fromId,
+      editionId: { notIn: spent.map((grace) => grace.editionId) },
     },
     data: { participantId: intoId },
   });

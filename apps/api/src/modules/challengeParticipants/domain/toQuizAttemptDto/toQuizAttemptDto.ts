@@ -1,4 +1,8 @@
-import { QUIZ_LEAVE_PENALTY, type QuizAttemptDto } from "@ancla/contracts";
+import {
+  halvePoints,
+  QUIZ_LEAVE_PENALTY,
+  type QuizAttemptDto,
+} from "@ancla/contracts";
 import {
   parseStoredAnswers,
   parseStoredQuestions,
@@ -19,21 +23,31 @@ export interface QuizAttemptSource {
 
 const MS_PER_SECOND = 1000;
 
+/** What else the DTO needs besides the attempt; an object so later flags do not become positional. */
+export interface QuizAttemptExtras {
+  /** The day was completed late after the grace save was spent: its quiz points count half. */
+  halved?: boolean;
+}
+
 /** What the participant sees of an attempt: the open quiz without answers, or its graded result. */
 export function toQuizAttemptDto(
   attempt: QuizAttemptSource,
   now: Date,
+  extras: QuizAttemptExtras = {},
 ): QuizAttemptDto {
   const questions = parseStoredQuestions(attempt.questions);
   if (attempt.submittedAt) {
+    const result = toQuizResult({
+      questions,
+      answers: parseStoredAnswers(attempt.answers),
+      leaves: attempt.leaves.length,
+      level: attempt.level,
+    });
     return {
       status: "submitted",
-      result: toQuizResult({
-        questions,
-        answers: parseStoredAnswers(attempt.answers),
-        leaves: attempt.leaves.length,
-        level: attempt.level,
-      }),
+      result: extras.halved
+        ? { ...result, points: halvePoints(result.points), halved: true }
+        : result,
     };
   }
   return {

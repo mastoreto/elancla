@@ -54,4 +54,22 @@ describe("toQuizAttemptDto", () => {
       },
     });
   });
+
+  test("a halved day shows its quiz points halved and says so", () => {
+    const submitted = {
+      ...base,
+      answers: [1],
+      leaves: [],
+      submittedAt: new Date("2027-01-13T10:05:00.000Z"),
+    };
+    const now = new Date("2027-01-13T10:06:00.000Z");
+    const full = toQuizAttemptDto(submitted, now);
+    const halved = toQuizAttemptDto(submitted, now, { halved: true });
+    if (full.status !== "submitted" || halved.status !== "submitted") {
+      throw new Error("expected submitted attempts");
+    }
+    expect(full.result.halved).toBeUndefined();
+    expect(halved.result.halved).toBe(true);
+    expect(halved.result.points).toBe(Math.floor(full.result.points) / 2);
+  });
 });

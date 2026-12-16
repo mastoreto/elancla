@@ -16,15 +16,18 @@ test('summarizes the participant against the published days', () => {
         readAt: '2027-01-01T10:00:00Z',
         quizAnswers: null,
         quizAnswered: false,
+        recovery: 'on_time' as const,
       },
       {
         day: 2,
         readAt: '2027-01-02T10:00:00Z',
         quizAnswers: [1],
         quizAnswered: true,
+        recovery: 'on_time' as const,
       },
     ],
     points: { total: 25, byWeek: { '1': 25 } },
+    grace: { used: false, coveredThroughDay: null },
   });
   expect(result.days).toEqual({ totalDays: 3, latestAvailableDay: 2 });
   expect(result.quizDays).toEqual([2]);

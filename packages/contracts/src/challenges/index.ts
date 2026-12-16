@@ -86,10 +86,12 @@ export {
   parseChallengeReminders,
 } from "./challengeRemindersDto";
 export {
+  type ChallengeRecoveryKind,
   CORRECT_ANSWER_POINTS,
   CORRECT_ANSWER_POINTS_BY_LEVEL,
   correctAnswerPoints,
   fromStoredPoints,
+  halvePoints,
   POINTS_STORAGE_FACTOR,
   type ProgressScore,
   pickQuizForLocale,
@@ -162,6 +164,7 @@ export {
   participantPointsDto,
   participantProgressDto,
   progressEntryDto,
+  streakGraceDto,
 } from "./progressDto";
 export {
   PUBLIC_DEVOTIONAL_STATES,
@@ -214,3 +217,10 @@ export {
 } from "./quizFairPlay";
 export { type QuizStats, quizStats } from "./quizStats";
 export { rankingGap } from "./rankingGap";
+export {
+  type LateDayValue,
+  lateDayRecovery,
+  lateDayValue,
+  NO_GRACE_USED,
+  type StreakGrace,
+} from "./streakGrace";

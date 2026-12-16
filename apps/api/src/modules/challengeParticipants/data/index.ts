@@ -28,6 +28,7 @@ export {
   listProgressRows,
   type ProgressRow,
   saveProgressRow,
+  toRecoveryKind,
 } from "./progressRepository";
 export {
   deletePushSubscriptionByEndpoint,
@@ -53,3 +54,8 @@ export {
   scoredAttemptSelect,
   toScoredAttemptRow,
 } from "./quizAttemptsRepository";
+export {
+  findStreakGrace,
+  type StreakGraceRow,
+  spendStreakGrace,
+} from "./streakGraceRepository";

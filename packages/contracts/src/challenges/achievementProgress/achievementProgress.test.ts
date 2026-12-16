@@ -30,3 +30,13 @@ test("progress of each kind of achievement", () => {
     target: 40,
   });
 });
+
+test("constancy progresses with the days read until the grace save is used", () => {
+  expect(achievementProgress("constancy", input)).toEqual({
+    current: 5,
+    target: 40,
+  });
+  expect(
+    achievementProgress("constancy", { ...input, graceUsed: true }),
+  ).toEqual({ current: 0, target: 40 });
+});

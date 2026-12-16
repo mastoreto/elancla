@@ -88,7 +88,12 @@ export function listRankingParticipantRows(
       showNameInRanking: true,
       progress: {
         where: { devotionalId: { in: devotionalIds } },
-        select: { devotionalId: true, readAt: true, quizAnswers: true },
+        select: {
+          devotionalId: true,
+          readAt: true,
+          quizAnswers: true,
+          recovery: true,
+        },
       },
       quizAttempts: {
         where: { devotionalId: { in: devotionalIds } },

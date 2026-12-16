@@ -43,6 +43,8 @@ export const quizResultDto = z.strictObject({
   penaltyPoints: points,
   /** The quiz's points after the penalty (never below 0). */
   points,
+  /** The day was completed late after the grace save was spent: `points` is already halved. */
+  halved: z.boolean().optional(),
   questions: z.array(quizResultQuestionDto),
 });
 export type QuizResultDto = z.infer<typeof quizResultDto>;

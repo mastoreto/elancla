@@ -24,14 +24,17 @@ export async function getQuizAttempt(input: {
     input.day,
     input.now,
   );
-  const attempt = await findQuizAttempt(input.participantId, day.devotionalId);
+  const [attempt, progress] = await Promise.all([
+    findQuizAttempt(input.participantId, day.devotionalId),
+    findProgressRow(input.participantId, day.devotionalId),
+  ]);
   if (attempt) {
     return toQuizAttemptDto(
       await closeIfExpired(attempt, input.now),
       input.now,
+      { halved: progress?.recovery === "halved" },
     );
   }
-  const progress = await findProgressRow(input.participantId, day.devotionalId);
   const picked = pickAttemptQuestions(
     day.scored.translations,
     input.locale,

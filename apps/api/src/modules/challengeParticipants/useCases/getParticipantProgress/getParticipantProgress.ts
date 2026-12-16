@@ -1,5 +1,13 @@
-import type { ParticipantProgressDto } from "@ancla/contracts";
-import { listProgressRows, listScoredAttempts } from "../../data";
+import {
+  NO_GRACE_USED,
+  type ParticipantProgressDto,
+  type StreakGrace,
+} from "@ancla/contracts";
+import {
+  findStreakGrace,
+  listProgressRows,
+  listScoredAttempts,
+} from "../../data";
 import { scoreParticipantWeeks } from "../../domain";
 import { loadEditionDays } from "../loadEditionDays";
 
@@ -20,6 +28,7 @@ export async function getParticipantProgress(input: {
     listProgressRows(input.participantId),
     listScoredAttempts(input.participantId),
   ]);
+  const grace = await loadGrace(input.participantId, edition?.id);
   const dayOf = new Map(days.map((day) => [day.devotionalId, day.day]));
   const attemptOf = new Map(
     attempts.map((attempt) => [attempt.devotionalId, attempt]),
@@ -38,6 +47,7 @@ export async function getParticipantProgress(input: {
         quizAnswered: attempt
           ? attempt.submitted && attempt.answeredCount > 0
           : quizAnswers !== null,
+        recovery: row.recovery,
       },
     ];
   });
@@ -55,5 +65,17 @@ export async function getParticipantProgress(input: {
     },
     year: edition?.year ?? null,
     entries: entries.sort((a, b) => a.day - b.day),
+    grace,
   };
+}
+
+async function loadGrace(
+  participantId: string,
+  editionId: string | undefined,
+): Promise<StreakGrace> {
+  if (!editionId) return NO_GRACE_USED;
+  const row = await findStreakGrace(participantId, editionId);
+  return row
+    ? { used: true, coveredThroughDay: row.coveredThroughDay }
+    : NO_GRACE_USED;
 }

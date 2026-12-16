@@ -1,1 +1,5 @@
-export { type QuizAttemptSource, toQuizAttemptDto } from "./toQuizAttemptDto";
+export {
+  type QuizAttemptExtras,
+  type QuizAttemptSource,
+  toQuizAttemptDto,
+} from "./toQuizAttemptDto";

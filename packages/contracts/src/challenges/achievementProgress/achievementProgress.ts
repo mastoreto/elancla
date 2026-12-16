@@ -6,6 +6,8 @@ interface AchievementProgressInput {
   longestStreak: number;
   quizCount: number;
   totalDays: number;
+  /** The grace save was used: constancy is lost. */
+  graceUsed?: boolean;
 }
 
 export interface AchievementProgress {
@@ -32,6 +34,11 @@ export function achievementProgress(
     return { current: Math.min(input.quizCount, 1), target: 1 };
   if (id === "challenge-complete")
     return { current: input.readDays.size, target: input.totalDays };
+  if (id === "constancy")
+    return {
+      current: input.graceUsed ? 0 : input.readDays.size,
+      target: input.totalDays,
+    };
   const [kind, count] = id.split("-");
   const target = Number(count);
   if (kind === "streak")
