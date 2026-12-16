@@ -15,6 +15,7 @@ import {
 } from "../../domain";
 import { toTreasuryAccountDto } from "../../mappers";
 import { assertBankIsVisible } from "../assertBankIsVisible";
+import { postOpeningBalance } from "../postOpeningBalance";
 import { requireOrganization } from "../requireOrganization";
 
 const KIND_FROM_WIRE: Record<
@@ -62,6 +63,7 @@ export function createTreasuryAccount(
         entity: { type: "treasuryAccount", id: created.id },
         after: created,
       });
+      await postOpeningBalance(tx, ctx, created);
       return created;
     }),
     () => new TreasuryNameTakenError("account_name_taken", body.name),

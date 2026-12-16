@@ -1,5 +1,7 @@
 export { toBankDto } from "./toBankDto";
 export { toFundDto } from "./toFundDto";
+export { toMovementDetailDto, toMovementSnapshot } from "./toMovementDetailDto";
+export * from "./toMovementDto";
 export {
   toAccountKindValue,
   toTreasuryAccountDto,

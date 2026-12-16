@@ -1,0 +1,1 @@
+export { linkAttachments } from "./linkAttachments";

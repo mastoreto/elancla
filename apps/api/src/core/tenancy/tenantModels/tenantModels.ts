@@ -56,4 +56,6 @@ export const TENANT_MODELS: ReadonlySet<string> = new Set([
   "TreasuryAccount",
   "Fund",
   "TreasuryCategory",
+  "Movement",
+  "IdempotencyKey",
 ]);

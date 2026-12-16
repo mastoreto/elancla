@@ -70,6 +70,8 @@ interface TreasuryEndpoint {
   body?: unknown;
   /** Permissions that let the request through (any of them). */
   allowed: readonly Permission[];
+  /** What a request that passes the guard gets: a read of an unknown id is a 404, not a 200. */
+  reaches?: number;
 }
 
 const TREASURY_READ = [
@@ -195,6 +197,58 @@ const TREASURY_ENDPOINTS: readonly TreasuryEndpoint[] = [
     path: `/treasury/categories/${UNKNOWN_ID}/unarchive`,
     body: {},
     allowed: [PERMISSIONS.categories.edit],
+  },
+  {
+    method: "GET",
+    path: "/treasury/movements",
+    allowed: [PERMISSIONS.movements.view],
+  },
+  {
+    method: "GET",
+    path: `/treasury/movements/${UNKNOWN_ID}`,
+    allowed: [PERMISSIONS.movements.view],
+    reaches: 404,
+  },
+  {
+    method: "POST",
+    path: "/treasury/movements",
+    body: {},
+    allowed: [PERMISSIONS.movements.create],
+  },
+  {
+    method: "PATCH",
+    path: `/treasury/movements/${UNKNOWN_ID}`,
+    body: {},
+    allowed: [PERMISSIONS.movements.edit],
+  },
+  {
+    method: "POST",
+    path: `/treasury/movements/${UNKNOWN_ID}/void`,
+    body: {},
+    allowed: [PERMISSIONS.movements.void],
+  },
+  {
+    method: "POST",
+    path: `/treasury/movements/${UNKNOWN_ID}/approvals`,
+    body: {},
+    allowed: [PERMISSIONS.movements.approve],
+  },
+  {
+    method: "POST",
+    path: `/treasury/movements/${UNKNOWN_ID}/attachments`,
+    body: {},
+    allowed: [PERMISSIONS.movements.edit],
+  },
+  {
+    method: "GET",
+    path: `/treasury/movements/${UNKNOWN_ID}/attachments/${UNKNOWN_ID}/download`,
+    allowed: [PERMISSIONS.movements.view],
+    reaches: 404,
+  },
+  {
+    method: "GET",
+    path: "/treasury/balances",
+    allowed: [PERMISSIONS.movements.view],
   },
 ];
 
@@ -2868,7 +2922,7 @@ const rows: MatrixRow[] = [
   ...TREASURY_ENDPOINTS.flatMap((endpoint): MatrixRow[] => {
     const { method, path, body, allowed } = endpoint;
     const isRead = method === "GET";
-    const reachedStatus = isRead ? 200 : 400;
+    const reachedStatus = endpoint.reaches ?? (isRead ? 200 : 400);
     return [
       {
         who: "anonymous",

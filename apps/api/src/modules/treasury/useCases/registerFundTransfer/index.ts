@@ -1,0 +1,1 @@
+export { registerFundTransfer } from "./registerFundTransfer";

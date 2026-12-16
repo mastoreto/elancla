@@ -101,3 +101,123 @@ export class CurrencyInUseError extends DomainError {
     super(`Active accounts still use ${currencies.join(", ")}`);
   }
 }
+
+type MovementReferenceCode =
+  | "invalid_account"
+  | "invalid_fund"
+  | "invalid_category"
+  | "category_type_mismatch"
+  | "invalid_attachment";
+
+/** A movement points at something missing, archived or of another organization. */
+export class InvalidMovementReferenceError extends DomainError {
+  readonly status = 400;
+
+  constructor(
+    readonly code: MovementReferenceCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The system starts on `TreasurySettings.startDate` (D-69): nothing can be dated before it. */
+export class MovementBeforeStartDateError extends DomainError {
+  readonly status = 400;
+  readonly code = "before_start_date";
+
+  constructor(startDate: string) {
+    super(
+      `The treasury starts on ${startDate}: earlier dates are not accepted`,
+    );
+  }
+}
+
+/** Currencies are never converted (D-69): a transfer moves money inside one currency. */
+export class TransferCurrencyMismatchError extends DomainError {
+  readonly status = 400;
+  readonly code = "transfer_currency_mismatch";
+
+  constructor() {
+    super("A transfer moves money between accounts of the same currency");
+  }
+}
+
+/** The organization has no general fund to file the movement under (D-69). */
+export class GeneralFundMissingError extends DomainError {
+  readonly status = 409;
+  readonly code = "general_fund_missing";
+
+  constructor() {
+    super("The organization has no general fund");
+  }
+}
+
+/** Amount, account, currency and date are fixed: the entry is voided and registered again (D-69). */
+export class FieldNotEditableError extends DomainError {
+  readonly status = 400;
+  readonly code = "field_not_editable";
+
+  constructor(field: string) {
+    super(
+      `${field} cannot be edited on this movement; void it and register it again`,
+    );
+  }
+}
+
+export class CounterpartyRequiredError extends DomainError {
+  readonly status = 400;
+  readonly code = "counterparty_required";
+
+  constructor() {
+    super("An expense always names who was paid");
+  }
+}
+
+/** Voided, rejected, counter-entries and opening balances are not edited. */
+export class MovementNotEditableError extends DomainError {
+  readonly status = 409;
+  readonly code = "movement_not_editable";
+}
+
+export class MovementNotVoidableError extends DomainError {
+  readonly status = 409;
+  readonly code = "movement_not_voidable";
+}
+
+export class MovementNotPendingError extends DomainError {
+  readonly status = 409;
+  readonly code = "movement_not_pending";
+
+  constructor() {
+    super("Only an expense waiting for approval takes votes");
+  }
+}
+
+/** Who registered an expense does not vote on it (D-69). */
+export class CreatorCannotVoteError extends DomainError {
+  readonly status = 403;
+  readonly code = "creator_cannot_vote";
+
+  constructor() {
+    super("Who registered the expense cannot vote on it");
+  }
+}
+
+export class AlreadyVotedError extends DomainError {
+  readonly status = 409;
+  readonly code = "already_voted";
+
+  constructor() {
+    super("You already voted on this expense");
+  }
+}
+
+export class AttachmentLimitError extends DomainError {
+  readonly status = 409;
+  readonly code = "attachment_limit";
+
+  constructor(limit: number) {
+    super(`A movement holds at most ${limit} files`);
+  }
+}

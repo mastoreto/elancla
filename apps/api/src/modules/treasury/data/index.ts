@@ -39,6 +39,39 @@ export {
   updateFundNameIfVersion,
 } from "./fundsRepository";
 export {
+  type ApprovalRow,
+  type AttachmentRow,
+  countAttachments,
+  countVotes,
+  createApprovalRow,
+  createAttachmentRow,
+  createRevisionRow,
+  findAttachableMediaFile,
+  findAttachmentRow,
+  listApprovalRows,
+  listAttachmentRows,
+  listRevisionRows,
+  type RevisionRow,
+} from "./movementDetailsRepository";
+export { buildMovementWhere } from "./movementFilters";
+export {
+  type BalanceSum,
+  type KindTotal,
+  listMovementRows,
+  sumBalances,
+  sumIncomeAndExpense,
+} from "./movementReadsRepository";
+export {
+  createMovementRow,
+  findLiveOpeningBalanceRow,
+  findMovementRow,
+  findTransferGroupRows,
+  findVoidPairRows,
+  lockMovementRows,
+  type MovementRow,
+  updateMovementIfVersion,
+} from "./movementsRepository";
+export {
   findOrganizationTreasuryRow,
   listCurrenciesInUse,
   type OrganizationTreasuryRow,

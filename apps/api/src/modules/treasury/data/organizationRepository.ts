@@ -5,6 +5,7 @@ type Client = Prisma.TransactionClient | typeof db;
 const treasurySelect = {
   id: true,
   country: true,
+  timezone: true,
   currencies: true,
   legalName: true,
   taxId: true,

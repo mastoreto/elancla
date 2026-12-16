@@ -59,9 +59,11 @@ import { siteRoutes } from "./modules/site";
 import { siteKeysRoutes } from "./modules/siteKeys";
 import {
   treasuryAccountsRoutes,
+  treasuryBalancesRoutes,
   treasuryBanksRoutes,
   treasuryCategoriesRoutes,
   treasuryFundsRoutes,
+  treasuryMovementsRoutes,
   treasurySettingsRoutes,
 } from "./modules/treasury";
 import { visitRoutes } from "./modules/visit";
@@ -173,7 +175,9 @@ const treasuryRoutes = createRouter()
   .route("/", treasuryBanksRoutes)
   .route("/", treasuryAccountsRoutes)
   .route("/", treasuryFundsRoutes)
-  .route("/", treasuryCategoriesRoutes);
+  .route("/", treasuryCategoriesRoutes)
+  .route("/", treasuryMovementsRoutes)
+  .route("/", treasuryBalancesRoutes);
 
 /**
  * The open question routes (plan 1.16) have their own type for the same reason. The CRM talks to

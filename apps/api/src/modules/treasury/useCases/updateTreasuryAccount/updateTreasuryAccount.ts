@@ -20,6 +20,7 @@ import {
 } from "../../domain";
 import { toTreasuryAccountDto } from "../../mappers";
 import { assertBankIsVisible } from "../assertBankIsVisible";
+import { replaceOpeningBalance } from "../postOpeningBalance";
 import { requireOrganization } from "../requireOrganization";
 
 /** Replaces the editable fields; the kind and the currency stay (movements are posted in them). */
@@ -62,6 +63,9 @@ export function updateTreasuryAccount(
       before: toTreasuryAccountDto(current),
       after,
     });
+    if (!current.openingBalance.equals(updated.openingBalance)) {
+      await replaceOpeningBalance(tx, ctx, after);
+    }
     return after;
   });
 }

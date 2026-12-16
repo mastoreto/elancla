@@ -1,0 +1,1 @@
+export { getMovement } from "./getMovement";

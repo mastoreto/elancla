@@ -51,6 +51,17 @@ export function createTreasuryKit() {
     trackCategory: (id: string) => categoryIds.push(id),
 
     async cleanup(): Promise<void> {
+      // Entries keep their account, fund and category (Restrict): they go first. A counter-entry
+      // and the entry it cancels are removed in one statement (NO ACTION is checked at its end).
+      await db.movement.deleteMany({
+        where: {
+          OR: [
+            { accountId: { in: accountIds } },
+            { fundId: { in: fundIds } },
+            { categoryId: { in: categoryIds } },
+          ],
+        },
+      });
       await db.treasuryAccount.deleteMany({
         where: { id: { in: accountIds } },
       });
