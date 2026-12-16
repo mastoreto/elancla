@@ -262,7 +262,16 @@
     "leftTitle": "You left the screen",
     "previousQuestion": "Back",
     "quizMeta": "Quiz · {count} questions",
-    "pointsRange": "+5 and up to +10 per right answer"
+    "pointsRange": "+5 and up to +10 per right answer",
+    "openLabel": "Your answer",
+    "openPlaceholder": "Write it in your own words, in a sentence or two.",
+    "openHint": "This question is answered by writing. An AI compares your answer with a pastor's and leaves you feedback; spelling and length do not count.",
+    "reviewOpen": "Your answer: “{answer}”",
+    "reviewOpenBlank": "Left blank.",
+    "reviewOpenPending": "Your answer is under review: the points for this question arrive once the pastoral team grades it.",
+    "openVerdictAligned": "In line with the passage · +{points}",
+    "openVerdictPartial": "On the right track · +{points}",
+    "openVerdictOff": "Keep digging deeper · +{points}"
   },
   "ranking": {
     "you": "You",
