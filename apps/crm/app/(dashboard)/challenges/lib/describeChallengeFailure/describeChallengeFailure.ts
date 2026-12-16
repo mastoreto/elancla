@@ -16,7 +16,7 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   question_context_missing:
     "El día necesita el texto del devocional y su pasaje antes de generar preguntas.",
   passage_text_missing:
-    "El texto bíblico del pasaje de este día no está cargado (Reina-Valera 1909).",
+    "No se pudo leer el texto bíblico del pasaje de este día (NVI en YouVersion).",
 };
 
 const GENERATION_FAILED = "question_generation_failed";

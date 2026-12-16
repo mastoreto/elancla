@@ -14,6 +14,7 @@ const request: QuestionRequest = {
   count: 2,
   passageReference: "Efesios 1",
   passageText: "1:1 Pablo",
+  passageVersion: "Reina-Valera 1909",
   devotionalTitle: "T",
   devotionalText: "Texto",
   existingPrompts: [],

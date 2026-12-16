@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   correctQuestionIds,
   findInvalidAnswer,
+  findInvalidOpenAnswer,
   gradeQuizAttempt,
   parseStoredQuestions,
   type StoredQuizQuestion,
@@ -30,6 +31,7 @@ describe("toServedQuestions", () => {
     expect(JSON.stringify(served)).not.toContain("correctIndex");
     expect(JSON.stringify(served)).not.toContain("Ef 1:8");
     expect(served[0]).toEqual({
+      kind: "choice",
       prompt: "¿Qué sobreabunda?",
       options: ["La gracia", "El miedo"],
       level: 1,
@@ -98,6 +100,7 @@ describe("toQuizResult", () => {
       points: 0,
     });
     expect(result.questions[0]).toEqual({
+      kind: "choice",
       level: 1,
       points: 5,
       prompt: "¿Qué sobreabunda?",
@@ -161,5 +164,126 @@ describe("mixed-level quizzes", () => {
 
   test("a question without a level counts at the attempt's", () => {
     expect(sumCorrectPoints(questions, [0, 0], 3)).toBe(20);
+  });
+});
+
+describe("open questions", () => {
+  const open: StoredQuizQuestion = {
+    kind: "open",
+    id: "open-1",
+    level: 3,
+    prompt: "¿Qué significa estar en Cristo?",
+    options: [],
+    correctIndex: -1,
+    reference: "Haber sido escogidos y adoptados en él (Ef 1:4-5).",
+  };
+  const quiz = [...questions, open];
+  const outcome = (
+    verdict: "ALIGNED" | "PARTIAL" | "OFF" | null,
+    points: number,
+  ) => ({
+    index: 2,
+    text: "Estar unidos a Cristo y ser sus hijos",
+    verdict,
+    points,
+    feedback: "Muy bien (Ef 1:5)",
+  });
+
+  test("is served without its reference, as an open question worth 20", () => {
+    const served = toServedQuestions(quiz, 3);
+    expect(served[2]).toEqual({
+      kind: "open",
+      prompt: open.prompt,
+      options: [],
+      level: 3,
+      points: 20,
+    });
+    expect(JSON.stringify(served)).not.toContain("Ef 1:4-5");
+  });
+
+  test("a written answer in the line adds 20 to the hits, and counts as answered", () => {
+    const graded = gradeQuizAttempt({
+      questions: quiz,
+      answers: [null, null, null],
+      leaves: 0,
+      level: 3,
+      open: [outcome("ALIGNED", 20)],
+    });
+    expect(graded).toMatchObject({
+      correctCount: 1,
+      correctPoints: 20,
+      answeredCount: 1,
+      pointsStored: 50,
+    });
+  });
+
+  test("a partial answer is worth 10 and is not a hit", () => {
+    const graded = gradeQuizAttempt({
+      questions: quiz,
+      answers: [0, 0, null],
+      leaves: 0,
+      level: 3,
+      open: [outcome("PARTIAL", 10)],
+    });
+    expect(graded.correctCount).toBe(2);
+    expect(graded.correctPoints).toBe(2 * 10 + 10);
+  });
+
+  test("an answer waiting for review scores nothing yet but is answered", () => {
+    const graded = gradeQuizAttempt({
+      questions: quiz,
+      answers: [null, null, null],
+      leaves: 0,
+      level: 3,
+      open: [outcome(null, 0)],
+    });
+    expect(graded.correctPoints).toBe(0);
+    expect(graded.answeredCount).toBe(1);
+  });
+
+  test("the result shows the feedback and never the reference", () => {
+    const result = toQuizResult({
+      questions: quiz,
+      answers: [0, 0, null],
+      leaves: 0,
+      level: 3,
+      open: [outcome("ALIGNED", 20)],
+    });
+    expect(result.questions[2]).toMatchObject({
+      kind: "open",
+      correctIndex: -1,
+      open: {
+        verdict: "ALIGNED",
+        pointsEarned: 20,
+        feedback: "Muy bien (Ef 1:5)",
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain("Ef 1:4-5");
+  });
+
+  test("an open question left blank shows a zero", () => {
+    const result = toQuizResult({
+      questions: quiz,
+      answers: [0, 0, null],
+      leaves: 0,
+      level: 3,
+    });
+    expect(result.questions[2]?.open).toEqual({
+      text: "",
+      verdict: "OFF",
+      pointsEarned: 0,
+    });
+  });
+
+  test("text for a multiple-choice question is rejected, blanks are fine", () => {
+    expect(findInvalidOpenAnswer(quiz, [null, null, "algo"])).toBeNull();
+    expect(findInvalidOpenAnswer(quiz, ["texto", null, null])).not.toBeNull();
+    expect(findInvalidOpenAnswer(quiz, ["", " ", ""])).toBeNull();
+    expect(findInvalidOpenAnswer(quiz, [null, null, null, "x"])).not.toBeNull();
+    expect(findInvalidOpenAnswer(quiz, undefined)).toBeNull();
+  });
+
+  test("an option picked for the open slot is rejected", () => {
+    expect(findInvalidAnswer(quiz, [null, null, 0])).not.toBeNull();
   });
 });

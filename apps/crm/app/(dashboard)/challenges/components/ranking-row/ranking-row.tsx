@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { rankingParticipantLabel } from "../../utils/rankingParticipantLabel";
 
 /** Shared by the table head and every row so the columns stay aligned. */
-export const RANKING_TABLE_COLUMNS = "64px minmax(0,2fr) 90px 110px 90px 90px 100px 100px";
+export const RANKING_TABLE_COLUMNS = "64px minmax(0,2fr) 90px 110px 90px 90px 100px 90px 100px";
 export const RANKING_TABLE_HEADERS = [
   "Puesto",
   "Participante",
@@ -13,6 +13,7 @@ export const RANKING_TABLE_HEADERS = [
   "Aciertos",
   "Salidas",
   "Penalización",
+  "A mitad",
   "Puntos",
 ];
 
@@ -45,6 +46,9 @@ export function RankingRow({ row }: RankingRowProps) {
       </span>
       <span className={rankingRowChallengesPage.penalty} data-testid="challenge-ranking-penalty">
         {row.penaltyPoints > 0 ? `−${formatPoints(row.penaltyPoints, CRM_LOCALE)}` : "—"}
+      </span>
+      <span className={rankingRowChallengesPage.number} data-testid="challenge-ranking-halved">
+        {row.halvedDays > 0 ? row.halvedDays : "—"}
       </span>
       <span className={rankingRowChallengesPage.points} data-testid="challenge-ranking-points">
         {formatPoints(row.points, CRM_LOCALE)}

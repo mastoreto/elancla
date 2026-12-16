@@ -12,18 +12,22 @@ import { achievementMedal } from '../../utils/achievementMedals';
 
 interface Props {
   totalDays: number;
+  /** Late days exist (days come out one by one): the constancy medal is on offer. */
+  constancy: boolean;
   badge: PublicChallengeEdition['badge'];
   locale: Locale;
 }
 
-const { totalDays, badge, locale } = Astro.props;
+const { totalDays, badge, constancy, locale } = Astro.props;
 const messages = getMessages(locale);
 const { participant, progress: text } = messages;
-const achievements = editionAchievements(totalDays).map((id) => ({
-  id,
-  label: achievementLabel(id, participant),
-  ...achievementMedal(id),
-}));
+const achievements = editionAchievements(totalDays, { constancy }).map(
+  (id) => ({
+    id,
+    label: achievementLabel(id, participant),
+    ...achievementMedal(id),
+  })
+);
 
 const achievementsPanel = {
   container: cn('flex flex-col gap-6'),

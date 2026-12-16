@@ -1,8 +1,9 @@
-import { QUIZ_LEAVE_PENALTY } from "@ancla/contracts";
+import { challengeWeekOf, QUIZ_LEAVE_PENALTY } from "@ancla/contracts";
 import {
   type ScoredContent,
   type ScoredParticipant,
-  scoreParticipantWeeks,
+  scoreParticipantDays,
+  sumDaysByWeek,
 } from "../scoreParticipantWeeks";
 
 export interface RankableParticipant extends ScoredParticipant {
@@ -10,6 +11,9 @@ export interface RankableParticipant extends ScoredParticipant {
   displayName: string | null;
   email: string | null;
   showNameInRanking: boolean;
+  /** Carried to the ranked row, for the church filter and the admin detail. */
+  churchId?: string | null;
+  lastSeenAt?: Date;
 }
 
 export interface RankedParticipant {
@@ -25,7 +29,13 @@ export interface RankedParticipant {
   /** Times they left a quiz, and what that took off (leaves x 7.5). */
   leaves: number;
   penaltyPoints: number;
+  /** Days that counted half: completed late after the grace save was spent. */
+  halvedDays: number;
   points: number;
+  churchId: string | null;
+  lastSeenAt: Date | null;
+  /** Points earned on each day read inside the period asked for, by day number. */
+  dayPoints: { day: number; points: number }[];
 }
 
 interface Tally extends Omit<RankedParticipant, "position"> {
@@ -44,11 +54,12 @@ export function rankChallengeParticipants(input: {
   week?: number;
 }): RankedParticipant[] {
   const tallies = input.participants.map((participant): Tally => {
-    const weeks = scoreParticipantWeeks(
+    const days = scoreParticipantDays(
       input.contents,
       participant,
       input.defaultLocale,
     );
+    const weeks = sumDaysByWeek(days);
     const tally: Tally = {
       participantId: participant.id,
       displayName: participant.displayName,
@@ -59,7 +70,17 @@ export function rankChallengeParticipants(input: {
       correctAnswers: 0,
       leaves: 0,
       penaltyPoints: 0,
+      halvedDays: 0,
       points: 0,
+      churchId: participant.churchId ?? null,
+      lastSeenAt: participant.lastSeenAt ?? null,
+      dayPoints: days
+        .filter(
+          (day) =>
+            input.week === undefined || challengeWeekOf(day.day) === input.week,
+        )
+        .map(({ day, points }) => ({ day, points }))
+        .sort((a, b) => a.day - b.day),
       lastActivityAt: Number.POSITIVE_INFINITY,
     };
     let lastActivityAt = Number.NEGATIVE_INFINITY;
@@ -70,6 +91,7 @@ export function rankChallengeParticipants(input: {
       tally.correctAnswers += score.correctAnswers;
       tally.leaves += score.leaves;
       tally.penaltyPoints += score.leaves * QUIZ_LEAVE_PENALTY;
+      tally.halvedDays += score.halvedDays;
       tally.points += score.points;
       if (score.lastActivityAt) {
         lastActivityAt = Math.max(

@@ -8,6 +8,7 @@ import {
 import {
   addQuizLeave,
   pickAttemptQuestions,
+  type QuizAttemptExtras,
   QuizNotAvailableError,
   toLegacyQuizResult,
   toQuizAttemptDto,
@@ -15,6 +16,7 @@ import {
 import { assignAttemptQuestions } from "../assignAttemptQuestions";
 import { closeIfExpired } from "../finalizeQuizAttempt";
 import { loadQuizDay } from "../loadQuizDay";
+import { presentQuizAttempt } from "../presentQuizAttempt";
 
 const MS_PER_SECOND = 1000;
 /**
@@ -34,6 +36,8 @@ export async function startQuizAttempt(input: {
   locale: string;
   day: number;
   now: Date;
+  /** The client can show an open question (plan 1.16); an older one is never given one. */
+  supportsOpenQuestions?: boolean;
 }): Promise<QuizAttemptDto> {
   const { day, defaultLocale, editionId } = await loadQuizDay(
     input.organizationId,
@@ -41,8 +45,15 @@ export async function startQuizAttempt(input: {
     input.now,
   );
   const existing = await findQuizAttempt(input.participantId, day.devotionalId);
-  if (existing)
-    return resume(await closeIfExpired(existing, input.now), input.now);
+  if (existing) {
+    const progress = await findProgressRow(
+      input.participantId,
+      day.devotionalId,
+    );
+    return resume(await closeIfExpired(existing, input.now), input.now, {
+      halved: progress?.recovery === "halved",
+    });
+  }
 
   // A day answered with the app up to 0.2.2 (graded on the device) cannot be played again.
   const authored = pickAttemptQuestions(
@@ -68,6 +79,7 @@ export async function startQuizAttempt(input: {
     day,
     locale: input.locale,
     defaultLocale,
+    supportsOpenQuestions: input.supportsOpenQuestions ?? false,
   });
   if (!picked) throw new QuizNotAvailableError();
 
@@ -77,7 +89,10 @@ export async function startQuizAttempt(input: {
     locale: picked.locale,
     level: picked.level,
     questionIds: picked.questions.flatMap((question) =>
-      question.id ? [question.id] : [],
+      question.id && question.kind !== "open" ? [question.id] : [],
+    ),
+    openQuestionIds: picked.questions.flatMap((question) =>
+      question.id && question.kind === "open" ? [question.id] : [],
     ),
     questions: picked.questions,
     startedAt: input.now,
@@ -91,13 +106,18 @@ export async function startQuizAttempt(input: {
 async function resume(
   attempt: Awaited<ReturnType<typeof closeIfExpired>>,
   now: Date,
+  extras: QuizAttemptExtras,
 ): Promise<QuizAttemptDto> {
-  if (attempt.submittedAt) return toQuizAttemptDto(attempt, now);
+  if (attempt.submittedAt) return presentQuizAttempt(attempt, now, extras);
   const lastVisit = attempt.leaves.at(-1) ?? attempt.startedAt;
   if (now.getTime() - lastVisit.getTime() < RESUME_SAME_VISIT_MS) {
-    return toQuizAttemptDto(attempt, now);
+    return toQuizAttemptDto(attempt, now, extras);
   }
   const leaves = addQuizLeave(attempt.leaves, now);
-  if (!leaves) return toQuizAttemptDto(attempt, now);
-  return toQuizAttemptDto(await replaceQuizLeaves(attempt.id, leaves), now);
+  if (!leaves) return toQuizAttemptDto(attempt, now, extras);
+  return toQuizAttemptDto(
+    await replaceQuizLeaves(attempt.id, leaves),
+    now,
+    extras,
+  );
 }

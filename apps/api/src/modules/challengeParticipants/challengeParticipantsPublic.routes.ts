@@ -1,5 +1,6 @@
 import {
   challengeDayParams,
+  challengeReminderSettings,
   createParticipantBody,
   deletePushSubscriptionBody,
   emailCodeAcceptedDto,
@@ -21,6 +22,7 @@ import {
   quizLeaveDto,
   requestEmailCodeBody,
   savePushSubscriptionBody,
+  startQuizBody,
   submitQuizBody,
   updateParticipantBody,
   updateParticipantPreferencesBody,
@@ -30,6 +32,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import type { AppEnv } from "../../core/context";
 import { createRouter } from "../../core/createApp";
+import { getApiEnv } from "../../core/env";
 import { rateLimit } from "../../core/http";
 import { jsonResponse, problemResponse } from "../../core/openapi";
 import { anonymousAuditSource } from "../newsletter";
@@ -50,10 +53,12 @@ import {
   getPublicChallengeRanking,
   getPushPublicKey,
   getQuizAttempt,
+  getReminderSettings,
   markDayRead,
   recordQuizLeave,
   requestEmailCode,
   savePushSubscription,
+  saveReminderSettings,
   startGoogleSignIn,
   startQuizAttempt,
   submitQuizAttempt,
@@ -190,7 +195,7 @@ const rankingRoute = createRoute({
   path: "/{churchSlug}/challenge/ranking",
   tags: TAGS,
   summary:
-    "Top 10 of the active edition (total, or one week). Names only for participants who opted in. With a valid participant token it adds the caller's own place.",
+    "Top 10 of the active edition (total, or one week; `scope=church` = only the caller's church). Names only for participants who opted in. With a valid participant token it adds the caller's own place.",
   middleware: [...site, rateLimit(RANKING_LIMIT)],
   request: { params: churchParams, query: publicChallengeRankingQuery },
   responses: {
@@ -269,7 +274,7 @@ const quizStartRoute = createRoute({
   summary:
     "Starts the quiz of a day (one attempt per day) or picks up the open one; once it is submitted it returns the result. The questions carry no correct answer.",
   middleware: participant(WRITE_LIMIT),
-  request: { params: dayParams, ...json(leaveQuizBody) },
+  request: { params: dayParams, ...json(startQuizBody) },
   responses: {
     200: jsonResponse("The attempt", quizAttemptDto),
     404: problemResponse(
@@ -418,11 +423,39 @@ const savePushRoute = createRoute({
   method: "put",
   path: `${BASE}/push-subscription`,
   tags: TAGS,
-  summary: "Saves this browser's Web Push subscription and the reminder hour.",
+  summary: "Saves this browser's Web Push subscription.",
   middleware: participant(WRITE_LIMIT),
   request: { params: churchParams, ...json(savePushSubscriptionBody) },
   responses: {
     204: { description: "Saved" },
+    400: problemResponse("The body is not valid"),
+    ...unauthorized,
+  },
+});
+
+const getRemindersRoute = createRoute({
+  method: "get",
+  path: `${BASE}/reminders`,
+  tags: TAGS,
+  summary: "The reminders and the release notice of this participant.",
+  middleware: participant(),
+  request: { params: churchParams },
+  responses: {
+    200: jsonResponse("The reminders", challengeReminderSettings),
+    ...unauthorized,
+  },
+});
+
+const saveRemindersRoute = createRoute({
+  method: "put",
+  path: `${BASE}/reminders`,
+  tags: TAGS,
+  summary:
+    "Replaces up to three daily reminders (hour, minutes, own switch) and the release notice.",
+  middleware: participant(WRITE_LIMIT),
+  request: { params: churchParams, ...json(challengeReminderSettings) },
+  responses: {
+    200: jsonResponse("Saved", challengeReminderSettings),
     400: problemResponse("The body is not valid"),
     ...unauthorized,
   },
@@ -466,6 +499,10 @@ export const challengeParticipantsPublicRoutes = createRouter()
       organizationId: orgOf(c),
       participantId: caller?.id,
       week: c.req.valid("query").week,
+      scope: getApiEnv().CHALLENGE_CHURCHES_ENABLED
+        ? c.req.valid("query").scope
+        : undefined,
+      churchId: caller?.churchId,
       now: new Date(),
     });
     return c.json(ranking, 200);
@@ -515,6 +552,7 @@ export const challengeParticipantsPublicRoutes = createRouter()
       locale: participantOf(c).participant.locale,
       day: c.req.valid("param").day,
       now: new Date(),
+      supportsOpenQuestions: c.req.valid("json").openQuestions === true,
     });
     return c.json(quiz, 200);
   })
@@ -594,6 +632,18 @@ export const challengeParticipantsPublicRoutes = createRouter()
     );
     return c.body(null, 204);
   })
+  .openapi(getRemindersRoute, async (c) =>
+    c.json(await getReminderSettings(participantOf(c).participant.id), 200),
+  )
+  .openapi(saveRemindersRoute, async (c) =>
+    c.json(
+      await saveReminderSettings(
+        participantOf(c).participant.id,
+        c.req.valid("json"),
+      ),
+      200,
+    ),
+  )
   .openapi(deletePushRoute, async (c) => {
     await deletePushSubscription(
       participantOf(c).participant.id,

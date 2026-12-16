@@ -34,7 +34,7 @@ export class QuestionContextMissingError extends DomainError {
   }
 }
 
-/** The passage is not in the stored Bible text (the RV1909 was not imported for it). */
+/** The passage text could not be read (YouVersion lacks it, or the stored RV1909 does). */
 export class PassageTextMissingError extends DomainError {
   readonly status = 422;
   readonly code = "passage_text_missing";

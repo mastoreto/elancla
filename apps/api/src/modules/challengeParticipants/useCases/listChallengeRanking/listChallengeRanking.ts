@@ -24,7 +24,15 @@ export async function listChallengeRanking(
   });
   const items = ranking.rows
     .filter((row) => row.displayName !== null || row.email !== null)
-    .map(({ showNameInRanking: _shown, ...row }) => row);
+    .map(
+      ({
+        showNameInRanking: _shown,
+        churchId: _church,
+        lastSeenAt: _seen,
+        dayPoints: _days,
+        ...row
+      }) => row,
+    );
   await writeAudit(db, auditSourceFrom(ctx, ctx.organizationId), {
     action: AUDIT_ACTIONS.challengeParticipant.listed,
     entity: { type: "challengeEdition", id: query.editionId },

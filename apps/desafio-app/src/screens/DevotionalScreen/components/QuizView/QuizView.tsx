@@ -1,7 +1,9 @@
 import type {
+  FairPlayNoticeDto,
   PublicDevotionalDto,
   QuizAttemptDto,
   QuizResultDto,
+  QuizResultQuestionDto,
 } from '@ancla/contracts';
 import {
   QUIZ_LEAVE_PENALTY,
@@ -13,16 +15,19 @@ import {
   formatCountdown,
   formatPoints,
 } from '@ancla/contracts/challenges/quizFairPlay';
+import { graceNoticeKind } from '@ancla/contracts/challenges/streakGrace';
 import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { challengeApi } from '../../../../api';
+import { GraceNotice } from '../../../../components/GraceNotice';
 import { Button, StateMessage } from '../../../../components/ui';
-import { useParticipant } from '../../../../context';
+import { useChallengeContent, useParticipant } from '../../../../context';
 import { useMessages } from '../../../../hooks';
 import { challengeColors, font, shadows } from '../../../../theme';
+import { editionProgress } from '../../../../utils/editionProgress';
 import { interpolate } from '../../../../utils/interpolate';
 import { pluralize } from '../../../../utils/pluralize';
 import { useCountdown } from '../../hooks/useCountdown';
@@ -30,6 +35,7 @@ import { useLeaveWatcher } from '../../hooks/useLeaveWatcher';
 import { QuizFeedback } from '../QuizFeedback';
 import { QuizGate } from '../QuizGate';
 import { QuizHeader } from '../QuizHeader';
+import { QuizOpenAnswer } from '../QuizOpenAnswer';
 import { QuizOption } from '../QuizOption';
 import { QuizResult } from '../QuizResult';
 
@@ -42,13 +48,28 @@ type OpenQuiz = Extract<QuizAttemptDto, { status: 'open' }>;
 
 type Phase =
   | { name: 'loading' }
-  | { name: 'gate'; resuming: boolean; starting: boolean; failed: boolean }
+  | {
+      name: 'gate';
+      resuming: boolean;
+      starting: boolean;
+      failed: boolean;
+      /** The church's notice (plan 1.15); absent = the default one. */
+      fairPlay?: FairPlayNoticeDto;
+    }
   | { name: 'open'; quiz: OpenQuiz }
   | { name: 'result'; result: QuizResultDto };
 
 interface QuizViewProps {
   devotional: PublicDevotionalDto;
 }
+
+/** What a question gave: a written answer by its own grade, a pick by its worth when right. */
+const pointsOf = (question: QuizResultQuestionDto): number => {
+  if (question.kind === 'open') return question.open?.pointsEarned ?? 0;
+  return question.answer !== null && question.answer === question.correctIndex
+    ? question.points
+    : 0;
+};
 
 const quizViewStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: challengeColors.paper },
@@ -94,12 +115,25 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
   const router = useRouter();
   const { locale, messages } = useMessages();
   const { quiz: text, participant } = messages;
-  const { refresh } = useParticipant();
+  const { refresh, progress } = useParticipant();
+  const { state } = useChallengeContent();
   const [phase, setPhase] = useState<Phase>({ name: 'loading' });
   const close = () =>
     router.canGoBack() ? router.back() : router.navigate('/');
   const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
   const points = (value: number) => formatPoints(value, locale);
+  // A late day says what it is worth before it starts: the grace save, or half points.
+  const standing = editionProgress(
+    state.status === 'ready' ? state.challenge.devotionals : [],
+    progress
+  );
+  const lateDay =
+    standing.dailyRelease &&
+    devotional.day < standing.days.latestAvailableDay &&
+    !standing.readDays.has(devotional.day);
+  const graceKind = lateDay
+    ? graceNoticeKind(standing.grace, devotional.day)
+    : null;
 
   const show = useCallback((quiz: QuizAttemptDto | null) => {
     if (quiz?.status === 'open') setPhase({ name: 'open', quiz });
@@ -107,6 +141,7 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
       setPhase({ name: 'result', result: quiz.result });
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `start` only reads the day and the language, which are fixed for this screen
   useEffect(() => {
     let cancelled = false;
     challengeApi
@@ -114,12 +149,19 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
       .then((quiz) => {
         if (cancelled) return;
         if (quiz.status === 'submitted') show(quiz);
+        // With the church's notice off the quiz starts right away; its rules still apply.
+        else if (
+          quiz.status === 'not_started' &&
+          quiz.fairPlay?.enabled === false
+        )
+          void start();
         else
           setPhase({
             name: 'gate',
             resuming: quiz.status === 'open',
             starting: false,
             failed: false,
+            fairPlay: quiz.status === 'not_started' ? quiz.fairPlay : undefined,
           });
       })
       .catch(() => {
@@ -184,12 +226,20 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
         labels={{
           close: text.close,
           title: participant.quizWarningTitle,
-          warning: participant.quizWarning,
+          warning: phase.fairPlay?.message ?? participant.quizWarning,
           start: participant.quizStart,
           starting: participant.quizStarting,
           resume: phase.resuming ? participant.quizResumeNote : undefined,
           error: phase.failed ? participant.quizLoadError : undefined,
         }}
+        notice={
+          graceKind ? (
+            <GraceNotice
+              text={messages.grace[graceKind]}
+              title={messages.grace.title}
+            />
+          ) : undefined
+        }
         onClose={close}
         onStart={() => void start()}
         starting={phase.starting}
@@ -213,19 +263,22 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
   }
 
   const { result } = phase;
-  const answered = result.questions.some(
-    (question) => question.answer !== null
+  const answered = result.questions.some((question) =>
+    question.kind === 'open'
+      ? (question.open?.text ?? '') !== ''
+      : question.answer !== null
   );
-  // The hits' worth by their own level, as the server adds them; the penalty shown is what it took
-  // off before the floor at 0, so the lines add up to the server's total.
-  const correctPoints = result.questions
-    .filter(
-      (question) =>
-        question.answer !== null && question.answer === question.correctIndex
-    )
-    .reduce((sum, question) => sum + question.points, 0);
+  // The hits' worth by their own level (and a written answer by its grade), as the server adds
+  // them; the penalty shown is what it took off before the floor at 0, so the lines add up to the
+  // server's total.
+  const correctPoints = result.questions.reduce(
+    (sum, question) => sum + pointsOf(question),
+    0
+  );
   const gross = answered ? QUIZ_POINTS + correctPoints : 0;
   const penaltyShown = Math.min(result.penaltyPoints, gross);
+  // A halved day (late, after the grace save was spent): what halving took off, so the lines add up.
+  const halvedAway = result.halved ? gross - penaltyShown - result.points : 0;
   return (
     <QuizResult
       formatPoints={points}
@@ -252,8 +305,18 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
         ...(penaltyShown > 0
           ? [{ label: text.pointsPenalty, points: -penaltyShown }]
           : []),
+        ...(halvedAway > 0
+          ? [{ label: messages.grace.quizHalved, points: -halvedAway }]
+          : []),
       ]}
       review={result.questions.map((question) => {
+        if (question.kind === 'open') {
+          return {
+            question: question.prompt,
+            right: question.open?.verdict === 'ALIGNED',
+            answer: openReview(question, text, points),
+          };
+        }
         const right = question.answer === question.correctIndex;
         const correct = question.options[question.correctIndex] ?? '';
         const answer = right
@@ -306,6 +369,9 @@ function OpenQuizView({
   const [answers, setAnswers] = useState<(number | null)[]>(() =>
     quiz.questions.map(() => null)
   );
+  const [written, setWritten] = useState<string[]>(() =>
+    quiz.questions.map(() => '')
+  );
   const [current, setCurrent] = useState(0);
   const [leaves, setLeaves] = useState(quiz.leaves);
   const [leftWarning, setLeftWarning] = useState(quiz.leaves > 0);
@@ -319,8 +385,11 @@ function OpenQuizView({
   const pending = useRef<Promise<unknown>>(Promise.resolve());
   const answersRef = useRef(answers);
   answersRef.current = answers;
+  const writtenRef = useRef(written);
+  writtenRef.current = written;
   const closed = useRef(false);
   const clockSent = useRef(false);
+  const hasOpenQuestion = quiz.questions.some((item) => item.kind === 'open');
 
   async function send(fromTimeUp: boolean): Promise<void> {
     if (closed.current) return;
@@ -331,7 +400,13 @@ function OpenQuizView({
     try {
       await pending.current;
       onGraded(
-        await challengeApi.submitQuiz(quiz.attemptId, answersRef.current)
+        await challengeApi.submitQuiz(
+          quiz.attemptId,
+          answersRef.current,
+          hasOpenQuestion
+            ? writtenRef.current.map((text) => text.trim() || null)
+            : undefined
+        )
       );
     } catch {
       // Nothing was graded: the participant can send again.
@@ -400,6 +475,21 @@ function OpenQuizView({
               {question.prompt}
             </Text>
           </View>
+          {question.kind === 'open' ? (
+            <QuizOpenAnswer
+              disabled={sending}
+              hint={text.openHint}
+              label={text.openLabel}
+              onChange={(value) =>
+                setWritten((values) =>
+                  values.map((item, at) => (at === current ? value : item))
+                )
+              }
+              placeholder={text.openPlaceholder}
+              question={question.prompt}
+              value={written[current] ?? ''}
+            />
+          ) : null}
           {question.options.map((option, index) => (
             <QuizOption
               key={option}
@@ -453,7 +543,8 @@ function OpenQuizView({
                   sending ||
                   (canSendNow &&
                     !timeUp &&
-                    answers.every((answer) => answer === null))
+                    answers.every((answer) => answer === null) &&
+                    written.every((value) => value.trim() === ''))
                 }
                 icon="arrowRight"
                 label={
@@ -478,4 +569,26 @@ function OpenQuizView({
       ) : null}
     </ScrollView>
   );
+}
+
+/** The written answer, its verdict with the points and the grader's feedback (never a dry "wrong"). */
+function openReview(
+  question: QuizResultQuestionDto,
+  text: ReturnType<typeof useMessages>['messages']['quiz'],
+  points: (value: number) => string
+): string {
+  const open = question.open;
+  if (!open || open.text === '') return text.reviewOpenBlank;
+  const written = interpolate(text.reviewOpen, { answer: open.text });
+  if (open.verdict === null) return `${written}\n${text.reviewOpenPending}`;
+  const verdict = {
+    ALIGNED: text.openVerdictAligned,
+    PARTIAL: text.openVerdictPartial,
+    OFF: text.openVerdictOff,
+  }[open.verdict];
+  const lines = [
+    written,
+    interpolate(verdict, { points: points(open.pointsEarned) }),
+  ];
+  return (open.feedback ? [...lines, open.feedback] : lines).join('\n');
 }

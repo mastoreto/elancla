@@ -59,7 +59,7 @@ const STANDALONE_QUIZ_POINTS = 5 + 2 * 5 - 7.5;
 const TOTAL_POINTS = ARTICLE_POINTS + STANDALONE_QUIZ_POINTS;
 /** Halves show with a decimal comma in Spanish. */
 const TOTAL_TEXT = String(TOTAL_POINTS).replace(".", ",");
-const START_QUIZ = "Empezar, que el Señor me guíe";
+const START_QUIZ = "Aceptar";
 const LEAVE_MIN_AWAY_MS = 1200;
 const PARTICIPANT_NAME = "Participante e2e";
 
@@ -284,9 +284,11 @@ test("a visitor answers the quiz, follows their progress, signs up and erases th
   await expect(rankingRow.getByTestId("challenge-ranking-points")).toHaveText(TOTAL_TEXT);
 
   // Erasure from the site (Ley 18.331): the CRM no longer lists them.
-  await page.goto(`${DESAFIO_URL}/configuracion`);
-  page.once("dialog", (dialog) => void dialog.accept());
+  await page.goto(`${DESAFIO_URL}/cuenta-y-privacidad`);
   await page.getByTestId("my-challenge-delete").click();
+  await page.getByTestId("my-challenge-delete-continue").click();
+  await page.getByTestId("my-challenge-delete-input").fill("BORRAR");
+  await page.getByTestId("my-challenge-delete-confirm").click();
   await expect(page.getByTestId("my-challenge-delete-status")).toHaveText(
     "Listo: borramos tus datos.",
   );

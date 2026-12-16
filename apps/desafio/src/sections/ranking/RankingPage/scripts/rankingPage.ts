@@ -1,7 +1,11 @@
 import type { PublicChallengeRankingEntryDto } from '@ancla/contracts';
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
 import { rankingGap } from '@ancla/contracts/challenges/rankingGap';
-import { loadRanking } from 'src/scripts/challengeApi';
+import {
+  loadChurchRanking,
+  loadMyChurch,
+  loadRanking,
+} from 'src/scripts/challengeApi';
 import { PARTICIPANT_CHANGED_EVENT } from 'src/scripts/participantEvents';
 import { fillTemplate } from 'src/utils/fillTemplate';
 
@@ -13,6 +17,7 @@ interface RankingMessages {
   error: string;
   gap: string;
   leader: string;
+  noChurch: string;
 }
 
 const TOTAL = 'total';
@@ -29,6 +34,10 @@ export function initRankingPage(root: HTMLElement): void {
     root.querySelector<HTMLTemplateElement>('[data-ranking-row]');
   const status = root.querySelector<HTMLElement>('[data-ranking-status]');
   const meBar = root.querySelector<HTMLElement>('[data-ranking-me]');
+  const scopeBar = root.querySelector<HTMLElement>('[data-ranking-scope-tabs]');
+  const scopeTabs = [
+    ...root.querySelectorAll<HTMLButtonElement>('[data-scope]'),
+  ];
   // Only the answer to the latest choice may paint: a slow one must not overwrite a newer one.
   let requestId = 0;
 
@@ -45,6 +54,12 @@ export function initRankingPage(root: HTMLElement): void {
     entry.name ?? messages.anonymous;
   const pointsOf = (points: number) =>
     fillTemplate(messages.points, { points: formatPoints(points, locale) });
+  const churchScope = () =>
+    scopeTabs.some(
+      (tab) =>
+        tab.dataset.scope === 'church' &&
+        tab.getAttribute('aria-selected') === 'true'
+    );
   const selectedPeriod = (): number | undefined => {
     const value =
       tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset
@@ -103,7 +118,11 @@ export function initRankingPage(root: HTMLElement): void {
 
   async function refresh(): Promise<void> {
     const current = ++requestId;
-    const ranking = await loadRanking(selectedPeriod()).catch(() => null);
+    const week = selectedPeriod();
+    const ranking = await (churchScope()
+      ? loadChurchRanking(week)
+      : loadRanking(week)
+    ).catch(() => null);
     if (current !== requestId || !list) return;
     const places = root.querySelectorAll<HTMLElement>('[data-podium-place]');
     if (!ranking) {
@@ -128,7 +147,10 @@ export function initRankingPage(root: HTMLElement): void {
         .slice(PODIUM_SIZE)
         .flatMap((entry, index) => renderRow(entry, index, isMe(entry)) ?? [])
     );
-    say(top.length === 0 ? messages.empty : null);
+    const noChurch = churchScope() && !ranking.churchName;
+    say(
+      noChurch ? messages.noChurch : top.length === 0 ? messages.empty : null
+    );
     paintMe(top, me);
   }
 
@@ -156,6 +178,21 @@ export function initRankingPage(root: HTMLElement): void {
       next.focus();
       select(next);
     });
+  for (const tab of scopeTabs) {
+    tab.addEventListener('click', () => {
+      for (const other of scopeTabs) {
+        other.setAttribute('aria-selected', String(other === tab));
+        other.tabIndex = other === tab ? 0 : -1;
+      }
+      void refresh();
+    });
+  }
+  // The church scope exists once churches are on (the kill switch answers 404 and hides it).
+  void loadMyChurch()
+    .then(() => {
+      if (scopeBar) scopeBar.hidden = false;
+    })
+    .catch(() => undefined);
   void refresh();
   window.addEventListener(PARTICIPANT_CHANGED_EVENT, () => void refresh());
 }

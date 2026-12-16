@@ -12,7 +12,9 @@ export type AchievementId =
   | `streak-${(typeof STREAK_MILESTONES)[number]}`
   | `week-${number}`
   | "first-quiz"
-  | "challenge-complete";
+  | "challenge-complete"
+  /** Finished every day without ever needing the grace save. */
+  | "constancy";
 
 export interface AchievementInput {
   /** Days read (any order, duplicates allowed). */
@@ -23,6 +25,11 @@ export interface AchievementInput {
   totalDays: number;
   /** Days whose quiz was answered. */
   quizDays?: readonly number[];
+  /**
+   * The grace save was used (a streak break happened). Constancy is only earned when it is known
+   * to be `false`, so an offline visitor does not get it by default.
+   */
+  graceUsed?: boolean;
 }
 
 export interface AchievementSummary {
@@ -95,6 +102,8 @@ export function summarizeAchievements(
   for (const week of completedWeeks) achievements.push(`week-${week}`);
   if ((input.quizDays?.length ?? 0) > 0) achievements.push("first-quiz");
   if (challengeCompleted) achievements.push("challenge-complete");
+  if (challengeCompleted && input.graceUsed === false)
+    achievements.push("constancy");
 
   return {
     currentStreak,

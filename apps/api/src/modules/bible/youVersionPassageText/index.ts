@@ -1,0 +1,1 @@
+export { youVersionPassageText } from "./youVersionPassageText";

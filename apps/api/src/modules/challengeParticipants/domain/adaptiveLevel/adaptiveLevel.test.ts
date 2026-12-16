@@ -102,4 +102,21 @@ describe("levelFromHistory", () => {
   test("a blank answer inside an answered attempt is a miss", () => {
     expect(levelFromHistory([attempt(2, [0, null, null, null, null])])).toBe(1);
   });
+
+  test("a written answer says nothing about the level", () => {
+    const open = {
+      kind: "open" as const,
+      prompt: "¿Por qué?",
+      options: [],
+      correctIndex: -1,
+    };
+    const base = attempt(2, [0, 0, 0, 0, null]);
+    const withOpen = {
+      ...base,
+      questions: [...base.questions.slice(0, 4), open],
+    };
+    // Four hits are too few to move the level; counting the open one as a miss would make five.
+    expect(levelFromHistory([withOpen])).toBe(2);
+    expect(levelFromHistory([base])).toBe(3);
+  });
 });

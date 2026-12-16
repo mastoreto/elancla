@@ -1,5 +1,14 @@
 import type { BibleChapterDto } from '@ancla/content/bibleText';
 import type {
+  AddAdminBody,
+  AdminContextDto,
+  AdminMembersDto,
+  AdminPenaltiesDto,
+  AdminRankingDto,
+  ChurchMeDto,
+  ChurchPreviewDto,
+  CreateChurchBody,
+  FairPlaySettingsDto,
   ParticipantMeDto,
   ParticipantProgressDto,
   PublicChallengeDto,
@@ -22,6 +31,7 @@ const APP_CLIENT = 'android';
 const TOKEN_HEADER = 'x-participant-token';
 const REQUEST_TIMEOUT_MS = 15_000;
 const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
 const NO_CONTENT = 204;
 // A 401 about the Google token says nothing about this device's participant.
 const GOOGLE_TOKEN_INVALID = 'google_token_invalid';
@@ -236,15 +246,26 @@ export function createChallengeClient(options: ChallengeClientOptions) {
 
     /** Starts the quiz of a day, or picks up the open one (coming back counts as a leave). */
     startQuiz: (day: number, locale: string) =>
-      call<QuizAttemptDto>('POST', `quiz/${day}/start`, { locale, body: {} }),
+      // The app can show an open question (plan 1.16): it says so, or the server never serves one.
+      call<QuizAttemptDto>('POST', `quiz/${day}/start`, {
+        locale,
+        body: { openQuestions: true },
+      }),
 
     leaveQuiz: (attemptId: string) =>
       call<QuizLeaveDto>('POST', `quiz/${attemptId}/leave`, { body: {} }),
 
-    /** `null` = the question was left blank. */
-    submitQuiz: (attemptId: string, answers: (number | null)[]) =>
+    /**
+     * `null` = the question was left blank. `openAnswers` carries the written answers aligned with
+     * the questions; it is left out for a quiz without any.
+     */
+    submitQuiz: (
+      attemptId: string,
+      answers: (number | null)[],
+      openAnswers?: (string | null)[]
+    ) =>
       call<QuizAttemptDto>('POST', `quiz/${attemptId}/submit`, {
-        body: { answers },
+        body: openAnswers ? { answers, openAnswers } : { answers },
       }),
 
     requestEmailCode: (email: string, displayName: string, locale: string) =>
@@ -273,6 +294,73 @@ export function createChallengeClient(options: ChallengeClientOptions) {
     /** Ends it with the proof the browser brought back; same answer as the email code. */
     finishGoogleSignIn: (handoff: string, verifier: string, locale: string) =>
       session('google/finish', locale, { handoff, verifier }),
+
+    /** The ranking of the participant's own church (plan 1.15); empty without one. */
+    loadChurchRanking: (week?: number) =>
+      call<PublicChallengeRankingDto>(
+        'GET',
+        week === undefined ? 'ranking/church' : `ranking/church/${week}`
+      ),
+
+    /** The participant's church and what they administer; `null` before they have a participant. */
+    loadMyChurch: () =>
+      orNullWhenUnknown(call<ChurchMeDto>('GET', 'me/church')),
+
+    previewChurch: (code: string) =>
+      call<ChurchPreviewDto>('GET', `churches/${encodeURIComponent(code)}`),
+
+    /** Joining needs no account; changing church only works during the first week. */
+    joinChurch: (code: string) =>
+      call<ChurchMeDto>('PUT', 'me/church', { body: { code } }),
+
+    leaveChurch: () => call<ChurchMeDto>('DELETE', 'me/church'),
+
+    createChurch: (body: CreateChurchBody) =>
+      call<ChurchMeDto>('POST', 'churches', { body }),
+
+    /** What the participant administers, or `null` when nothing (the server decides). */
+    async loadAdminContext(): Promise<AdminContextDto | null> {
+      try {
+        return await call<AdminContextDto>('GET', 'admin');
+      } catch (error) {
+        const denied =
+          error instanceof ChallengeApiError &&
+          (error.status === UNAUTHORIZED || error.status === FORBIDDEN);
+        if (denied) return null;
+        throw error;
+      }
+    },
+
+    loadAdminRanking: (churchId?: string) =>
+      call<AdminRankingDto>(
+        'GET',
+        churchId ? `admin/ranking/${churchId}` : 'admin/ranking'
+      ),
+
+    loadAdminPenalties: (churchId?: string) =>
+      call<AdminPenaltiesDto>(
+        'GET',
+        churchId ? `admin/penalties/${churchId}` : 'admin/penalties'
+      ),
+
+    forgivePenalty: (attemptId: string) =>
+      call<null>('POST', `admin/penalties/${attemptId}/forgive`, { body: {} }),
+
+    loadFairPlay: (churchId: string) =>
+      call<FairPlaySettingsDto>('GET', `admin/churches/${churchId}/fair-play`),
+
+    saveFairPlay: (churchId: string, settings: FairPlaySettingsDto) =>
+      call<FairPlaySettingsDto>('PUT', `admin/churches/${churchId}/fair-play`, {
+        body: settings,
+      }),
+
+    loadAdmins: () => call<AdminMembersDto>('GET', 'admin/admins'),
+
+    addAdmin: (body: AddAdminBody) =>
+      call<null>('POST', 'admin/admins', { body }),
+
+    removeAdmin: (participantId: string) =>
+      call<null>('DELETE', `admin/admins/${participantId}`),
 
     /** Erases the participant on the server and forgets the token. */
     async deleteMe(): Promise<void> {

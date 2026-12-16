@@ -6,9 +6,11 @@ import {
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
 import { countdownTarget } from '@ancla/contracts/challenges/countdownTarget';
 import { formatPoints } from '@ancla/contracts/challenges/quizFairPlay';
+import { lateDayValue } from '@ancla/contracts/challenges/streakGrace';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DayRow } from '../../components/DayRow';
+import { GraceNotice } from '../../components/GraceNotice';
 import { Screen, StateMessage } from '../../components/ui';
 import { apiBaseUrl } from '../../config';
 import { useChallengeContent, useParticipant } from '../../context';
@@ -366,11 +368,26 @@ export function TodayScreen(): React.JSX.Element {
           {pending.length === 0 ? (
             <Text style={todayScreenStyles.upToDate}>{today.upToDate}</Text>
           ) : null}
+          {standing.dailyRelease &&
+          !standing.grace.used &&
+          pending.length > 0 ? (
+            <GraceNotice
+              text={messages.grace.available}
+              title={messages.grace.title}
+            />
+          ) : null}
           {pending.map((item) => (
             <DayRow
               day={item.day}
               key={item.day}
-              meta={`${formatWeekdayDay(item.publishAt, locale, timezone)} · ${today.stillCounts}`}
+              meta={
+                standing.dailyRelease &&
+                lateDayValue(standing.grace, item.day) === 'half'
+                  ? interpolate(messages.grace.pendingMetaHalf, {
+                      date: formatWeekdayDay(item.publishAt, locale, timezone),
+                    })
+                  : `${formatWeekdayDay(item.publishAt, locale, timezone)} · ${today.stillCounts}`
+              }
               slug={item.slug}
               state="missed"
               title={item.title}

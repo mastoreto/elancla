@@ -1,0 +1,1 @@
+export { regenerateChurchCode } from "./regenerateChurchCode";

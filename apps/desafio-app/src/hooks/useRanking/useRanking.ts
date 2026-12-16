@@ -13,7 +13,9 @@ export type RankingState =
  */
 export function useRanking(
   week: number | null | undefined,
-  refreshKey: number
+  refreshKey: number,
+  /** `church` = only the participant's own church (plan 1.15). */
+  scope: 'all' | 'church' = 'all'
 ): RankingState {
   const [state, setState] = useState<RankingState>({ status: 'loading' });
 
@@ -22,8 +24,10 @@ export function useRanking(
     if (week === undefined) return;
     let cancelled = false;
     setState({ status: 'loading' });
-    challengeApi
-      .loadRanking(week ?? undefined)
+    (scope === 'church'
+      ? challengeApi.loadChurchRanking(week ?? undefined)
+      : challengeApi.loadRanking(week ?? undefined)
+    )
       .then((ranking) => {
         if (cancelled) return;
         setState(ranking ? { status: 'ready', ranking } : { status: 'error' });
@@ -34,7 +38,7 @@ export function useRanking(
     return () => {
       cancelled = true;
     };
-  }, [week, refreshKey]);
+  }, [week, refreshKey, scope]);
 
   return state;
 }

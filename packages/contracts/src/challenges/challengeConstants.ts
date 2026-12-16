@@ -19,6 +19,11 @@ export const CHALLENGE_BADGE_NAME_MAX_LENGTH = 80;
 /** The hour (0–23, church time zone) a reminder goes out when the person did not pick one. */
 export const CHALLENGE_REMINDER_DEFAULT_HOUR = 7;
 export const CHALLENGE_REMINDER_HOUR_MAX = 23;
+/** Reminders per person, each with its own hour, minutes and switch. */
+export const CHALLENGE_REMINDERS_MAX = 3;
+/** Minutes are picked in steps of five. */
+export const CHALLENGE_REMINDER_MINUTE_STEP = 5;
+export const CHALLENGE_REMINDER_ID_MAX_LENGTH = 40;
 
 /** DAILY releases day N on `startsOn + N - 1`; ALL_AT_START releases every day on `startsOn`. */
 export const CHALLENGE_RELEASE_MODES = ["DAILY", "ALL_AT_START"] as const;
@@ -62,3 +67,13 @@ export const PUSH_ENDPOINT_MAX_LENGTH = 2048;
 export const PUSH_KEY_MAX_LENGTH = 256;
 export const TIMEZONE_MAX_LENGTH = 64;
 export const CHALLENGE_DAYS_PER_WEEK = 7;
+
+/** Churches of the challenge (plan 1.15). The code skips look-alikes: no 0/O and no 1/I. */
+export const CHURCH_CODE_LENGTH = 6;
+export const CHURCH_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const CHURCH_NAME_MAX_LENGTH = 80;
+export const CHURCH_CITY_MAX_LENGTH = 60;
+export const CHURCH_ADDRESS_MAX_LENGTH = 120;
+export const FAIR_PLAY_MESSAGE_MAX_LENGTH = 600;
+/** How many churches one person may create in a day. */
+export const CHURCH_CREATE_DAILY_LIMIT = 3;

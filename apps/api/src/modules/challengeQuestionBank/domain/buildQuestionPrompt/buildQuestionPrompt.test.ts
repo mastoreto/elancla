@@ -10,6 +10,7 @@ const request: QuestionRequest = {
   count: 25,
   passageReference: "Efesios 1:3-14",
   passageText: "1:3 Bendito el Dios y Padre",
+  passageVersion: "Reina-Valera 1909",
   devotionalTitle: "Bendecidos",
   devotionalText: "Dios nos bendijo en Cristo.",
   existingPrompts: [],

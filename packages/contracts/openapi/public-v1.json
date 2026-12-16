@@ -8042,6 +8042,14 @@
                             },
                             "minItems": 1
                           },
+                          "theme": {
+                            "type": "string",
+                            "enum": [
+                              "classic",
+                              "christmas",
+                              "challenge"
+                            ]
+                          },
                           "endsAt": {
                             "type": "string",
                             "format": "date-time"
@@ -9202,6 +9210,55 @@
                             "image"
                           ],
                           "additionalProperties": false
+                        },
+                        "badge": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "image": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "height": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "image"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "reminderDefaultHour": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "archived": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -9213,7 +9270,10 @@
                         "startsOn",
                         "endsOn",
                         "readings",
-                        "cover"
+                        "cover",
+                        "badge",
+                        "reminderDefaultHour",
+                        "archived"
                       ],
                       "additionalProperties": false
                     },
@@ -9224,6 +9284,13 @@
                         "properties": {
                           "day": {
                             "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "article",
+                              "quiz"
+                            ]
                           },
                           "state": {
                             "type": "string",
@@ -9445,10 +9512,45 @@
                               "image"
                             ],
                             "additionalProperties": false
+                          },
+                          "hasQuiz": {
+                            "type": "boolean"
+                          },
+                          "linkedDevotional": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "article",
+                                  "quiz"
+                                ]
+                              },
+                              "day": {
+                                "type": "integer"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "day",
+                              "slug",
+                              "title"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
                           "day",
+                          "kind",
                           "state",
                           "slug",
                           "title",
@@ -9458,7 +9560,9 @@
                           "readingMinutes",
                           "publishAt",
                           "locale",
-                          "cover"
+                          "cover",
+                          "hasQuiz",
+                          "linkedDevotional"
                         ],
                         "additionalProperties": false
                       }
@@ -9676,6 +9780,17 @@
             "required": false,
             "name": "locale",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "server"
+              ]
+            },
+            "required": false,
+            "name": "grading",
+            "in": "query"
           }
         ],
         "responses": {
@@ -9688,6 +9803,13 @@
                   "properties": {
                     "day": {
                       "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "article",
+                        "quiz"
+                      ]
                     },
                     "slug": {
                       "type": "string"
@@ -9853,7 +9975,10 @@
                       "additionalProperties": false
                     },
                     "readingMinutes": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 1
                     },
                     "publishAt": {
@@ -9904,7 +10029,83 @@
                       ],
                       "additionalProperties": false
                     },
+                    "hasQuiz": {
+                      "type": "boolean"
+                    },
+                    "linkedDevotional": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "article",
+                            "quiz"
+                          ]
+                        },
+                        "day": {
+                          "type": "integer"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "day",
+                        "slug",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
                     "body": {},
+                    "quiz": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 240
+                          },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 140
+                            },
+                            "minItems": 2,
+                            "maxItems": 4
+                          },
+                          "correctIndex": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "explanation": {
+                            "type": "string",
+                            "maxLength": 400
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "options",
+                          "correctIndex"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 2,
+                      "maxItems": 4
+                    },
                     "seoDescription": {
                       "type": [
                         "string",
@@ -9995,6 +10196,7 @@
                   },
                   "required": [
                     "day",
+                    "kind",
                     "slug",
                     "title",
                     "excerpt",
@@ -10004,7 +10206,10 @@
                     "publishAt",
                     "locale",
                     "cover",
+                    "hasQuiz",
+                    "linkedDevotional",
                     "body",
+                    "quiz",
                     "seoDescription",
                     "edition",
                     "previous",

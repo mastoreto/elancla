@@ -33,6 +33,8 @@ export const progressEntryDto = z.strictObject({
   quizAnswers: z.array(z.number().int()).nullable(),
   /** The day's quiz was answered: with a server-graded attempt or, before it, with `quizAnswers`. */
   quizAnswered: z.boolean(),
+  /** How the day was completed: on time, with the grace save, or late at half points. */
+  recovery: z.enum(["on_time", "grace", "halved"]),
 });
 export type ProgressEntryDto = z.infer<typeof progressEntryDto>;
 
@@ -45,10 +47,18 @@ export const participantPointsDto = z.strictObject({
 });
 export type ParticipantPointsDto = z.infer<typeof participantPointsDto>;
 
+/** The participant's one "salvada de gracia" in the shown edition (see `lateDayValue`). */
+export const streakGraceDto = z.strictObject({
+  used: z.boolean(),
+  /** The last day that was overdue when it was used; days up to it kept their full points. */
+  coveredThroughDay: z.number().int().min(1).nullable(),
+});
+
 /** `GET participants/progress`: the days read in the active edition (empty without one). */
 export const participantProgressDto = z.strictObject({
   year: z.number().int().nullable(),
   entries: z.array(progressEntryDto),
   points: participantPointsDto,
+  grace: streakGraceDto,
 });
 export type ParticipantProgressDto = z.infer<typeof participantProgressDto>;

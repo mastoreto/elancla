@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { matchParticipantRoute } from './participantRoute';
 
+const CHURCH = '0197c0de-1234-7abc-8def-0123456789ab';
+
 describe('matchParticipantRoute', () => {
   test('maps the allowed routes to the public API', () => {
     expect(matchParticipantRoute('PUT', 'progress/12')).toEqual({
@@ -151,8 +153,21 @@ describe('matchParticipantRoute', () => {
       'email-code/verify',
       'push-public-key',
       'push-subscription',
+      'reminders',
       'content',
       'devotionals/volver-a-casa',
+      'ranking/church',
+      'churches/ANCLA7',
+      'churches',
+      'me/church',
+      `admin`,
+      `admin/ranking`,
+      `admin/ranking/${CHURCH}`,
+      `admin/penalties`,
+      `admin/penalties/${CHURCH}/forgive`,
+      `admin/churches/${CHURCH}/fair-play`,
+      'admin/admins',
+      `admin/admins/${CHURCH}`,
       // Nothing outside the table: other API areas must stay unreachable with the site key.
       'participants',
       'participants/me',
@@ -161,7 +176,10 @@ describe('matchParticipantRoute', () => {
       'challenge',
       'posts',
       'settings',
-      'admin',
+      'admin/unknown',
+      'admin/ranking/not-a-uuid',
+      'churches/ANCL',
+      'churches/ANC0A7',
       '',
     ];
     const allowed = methods
@@ -188,9 +206,54 @@ describe('matchParticipantRoute', () => {
         'GET push-public-key',
         'PUT push-subscription',
         'DELETE push-subscription',
+        'GET reminders',
+        'PUT reminders',
         'GET content',
         'GET devotionals/volver-a-casa',
+        'GET ranking/church',
+        'GET churches/ANCLA7',
+        'POST churches',
+        'GET me/church',
+        'PUT me/church',
+        'DELETE me/church',
+        'GET admin',
+        'GET admin/ranking',
+        `GET admin/ranking/${CHURCH}`,
+        'GET admin/penalties',
+        `POST admin/penalties/${CHURCH}/forgive`,
+        `GET admin/churches/${CHURCH}/fair-play`,
+        `PUT admin/churches/${CHURCH}/fair-play`,
+        'GET admin/admins',
+        'POST admin/admins',
+        `DELETE admin/admins/${CHURCH}`,
       ].sort()
     );
+  });
+
+  test('forwards the church routes, uppercasing the code and keeping the week', () => {
+    expect(matchParticipantRoute('GET', 'churches/ancla7')).toEqual({
+      method: 'GET',
+      upstreamPath: '/participants/churches/ANCLA7',
+      access: 'create',
+    });
+    expect(matchParticipantRoute('PUT', 'me/church')?.access).toBe('create');
+    expect(matchParticipantRoute('GET', 'me/church')?.access).toBe('existing');
+    expect(matchParticipantRoute('GET', 'ranking/church/2')?.upstreamPath).toBe(
+      '/ranking?scope=church&week=2'
+    );
+    expect(matchParticipantRoute('GET', 'ranking/church')?.upstreamPath).toBe(
+      '/ranking?scope=church'
+    );
+  });
+
+  test('forwards the admin routes only to an existing participant', () => {
+    expect(matchParticipantRoute('GET', `admin/ranking/${CHURCH}`)).toEqual({
+      method: 'GET',
+      upstreamPath: `/participants/admin/ranking?churchId=${CHURCH}`,
+      access: 'existing',
+    });
+    expect(matchParticipantRoute('GET', 'admin/ranking?churchId=x')).toBeNull();
+    expect(matchParticipantRoute('POST', 'admin/ranking')).toBeNull();
+    expect(matchParticipantRoute('PATCH', 'admin/admins')).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import {
   parseStoredQuestions,
   type QuizAnswers,
 } from "../../domain";
+import type { GradedOpenAnswer } from "../gradeOpenAnswers";
 
 /**
  * Grades an open attempt and closes it. The first grade stands: when it was closed in the
@@ -22,6 +23,8 @@ export async function finalizeQuizAttempt(input: {
   submittedAt: Date;
   /** A blank attempt closed by the clock is not a sign of anything. */
   skipFlag?: boolean;
+  /** The graded written answers (plan 1.16) and the church they belong to. */
+  open?: { organizationId: string; answers: readonly GradedOpenAnswer[] };
 }): Promise<QuizAttemptRow> {
   const { attempt } = input;
   const questions = parseStoredQuestions(attempt.questions);
@@ -30,6 +33,7 @@ export async function finalizeQuizAttempt(input: {
     answers: input.answers,
     leaves: attempt.leaves.length,
     level: attempt.level,
+    open: input.open?.answers,
   });
   const closed = await closeQuizAttempt(
     attempt.id,
@@ -50,6 +54,16 @@ export async function finalizeQuizAttempt(input: {
           }),
     },
     correctQuestionIds(questions, input.answers),
+    (input.open?.answers ?? []).map((answer) => ({
+      organizationId: input.open?.organizationId ?? "",
+      questionId: answer.questionId,
+      position: answer.index,
+      text: answer.text,
+      verdict: answer.verdict,
+      points: answer.points,
+      feedback: answer.feedback,
+      model: answer.model,
+    })),
   );
   if (closed) {
     return {

@@ -61,7 +61,7 @@ export function buildQuestionPrompt(request: QuestionRequest): QuestionPrompt {
     "",
     "Reglas:",
     "- Usa SOLO lo que dicen esos dos textos. No uses otros conocimientos, otros pasajes ni otras versiones de la Biblia.",
-    "- Apunta al sentido del texto, no a una palabra exacta: la Biblia citada es la Reina-Valera 1909 y difiere un poco de otras versiones.",
+    `- Apunta al sentido del texto, no a una palabra exacta: la Biblia citada es la ${request.passageVersion} y difiere un poco de otras versiones.`,
     `- Cada pregunta tiene entre ${QUESTION_BANK_OPTIONS_MIN} y ${QUESTION_BANK_OPTIONS_MAX} opciones y UNA sola correcta, inequívoca: nadie con los textos delante puede dudar de cuál es.`,
     "- Los distractores son verosímiles y del mismo tipo que la respuesta correcta, sin ser correctos ni absurdos. Nunca uses «todas las anteriores» ni «ninguna de las anteriores».",
     "- Varía la posición de la opción correcta.",
@@ -83,7 +83,7 @@ export function buildQuestionPrompt(request: QuestionRequest): QuestionPrompt {
         ]
       : [];
   const input = [
-    `Pasaje: ${request.passageReference} (Reina-Valera 1909)`,
+    `Pasaje: ${request.passageReference} (${request.passageVersion})`,
     request.passageText,
     "",
     `Devocional: ${request.devotionalTitle}`,

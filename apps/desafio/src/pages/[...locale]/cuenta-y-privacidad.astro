@@ -1,0 +1,32 @@
+---
+import { getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import AccountPrivacyPage from 'src/sections/settings/AccountPrivacyPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/cuenta-y-privacidad';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale);
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+// Personal page: the content comes from the browser, so it is never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  description={messages.participant.seoDescription}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(PATH, locale)}
+  tabBar={false}
+  title={messages.accountPrivacy.seoTitle}
+>
+  <AccountPrivacyPage locale={locale} />
+</Layout>

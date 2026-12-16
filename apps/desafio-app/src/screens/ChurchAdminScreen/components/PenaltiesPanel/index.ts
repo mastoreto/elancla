@@ -1,0 +1,1 @@
+export { PenaltiesPanel } from './PenaltiesPanel';

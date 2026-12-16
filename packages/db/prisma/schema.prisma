@@ -71,8 +71,12 @@ model Organization {
   challengeSettings        ChallengeSettings?
   challengeDevotionals     ChallengeDevotional[]
   challengeParticipants    ChallengeParticipant[]
+  challengeChurches        ChallengeChurch[]
+  challengeAdmins          ChallengeAdmin[]
   challengeEmailCodes      ChallengeEmailCode[]
   challengeQuestions       ChallengeQuestion[]
+  challengeOpenQuestions   ChallengeOpenQuestion[]
+  challengeOpenAnswers     ChallengeOpenAnswer[]
   challengeQuestionBatches ChallengeQuestionBatch[]
   newsletterSubscribers    NewsletterSubscriber[]
   newsletterIssues         NewsletterIssue[]
@@ -1448,6 +1452,7 @@ model ChallengeEdition {
   translations        ChallengeEditionTranslation[]
   devotionals         ChallengeDevotional[]
   questionBatches     ChallengeQuestionBatch[]
+  streakGraces        ChallengeStreakGrace[]
   createdAt           DateTime                      @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime                      @updatedAt @db.Timestamptz(3)
 
@@ -1457,12 +1462,15 @@ model ChallengeEdition {
 
 /// Settings of the summer challenge that outlive an edition, one row per church.
 model ChallengeSettings {
-  organizationId String       @id @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId       String       @id @db.Uuid
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// The church's own guide for the AI-written questions (tone, kinds of questions, examples). It is
   /// added to the fixed rules of every generation; empty means the fixed rules alone.
-  questionGuide  String       @default("")
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  questionGuide        String       @default("")
+  /// Open questions (plan 1.16) are served only while this is on: the pastoral turns it on once it
+  /// has approved questions and trusts the grading. Off by default.
+  openQuestionsEnabled Boolean      @default(false)
+  updatedAt            DateTime     @updatedAt @db.Timestamptz(3)
 
   @@map("challenge_settings")
 }
@@ -1485,18 +1493,19 @@ model ChallengeEditionTranslation {
 /// A devotional of an edition. Its content lives in the snapshots of its ContentRevision
 /// (editorial workflow, `CHALLENGE_DEVOTIONAL`).
 model ChallengeDevotional {
-  id               String                 @id @default(uuid(7)) @db.Uuid
-  organizationId   String                 @db.Uuid
-  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  editionId        String                 @db.Uuid
-  edition          ChallengeEdition       @relation(fields: [editionId], references: [id], onDelete: Restrict)
-  firstLiveAt      DateTime?              @db.Timestamptz(3)
+  id               String                  @id @default(uuid(7)) @db.Uuid
+  organizationId   String                  @db.Uuid
+  organization     Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editionId        String                  @db.Uuid
+  edition          ChallengeEdition        @relation(fields: [editionId], references: [id], onDelete: Restrict)
+  firstLiveAt      DateTime?               @db.Timestamptz(3)
   /// The Sanity document it was imported from: makes the import idempotent.
   sanityDocumentId String?
-  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  createdAt        DateTime                @default(now()) @db.Timestamptz(3)
   progress         ChallengeProgress[]
   quizAttempts     ChallengeQuizAttempt[]
   questions        ChallengeQuestion[]
+  openQuestions    ChallengeOpenQuestion[]
 
   @@unique([organizationId, sanityDocumentId])
   @@index([organizationId, editionId])
@@ -1547,6 +1556,69 @@ model ChallengeQuestion {
   @@index([devotionalId, level, status])
   @@index([batchId])
   @@map("challenge_questions")
+}
+
+/// How an open answer compares with the pastoral reference (plan 1.16): in its line (20 points),
+/// partly (10) or not (0).
+enum ChallengeOpenVerdict {
+  ALIGNED
+  PARTIAL
+  OFF
+}
+
+/// A question with a written answer (plan 1.16): the pastoral writes it with the reference answer
+/// the AI compares against, or asks the AI to propose it and approves it. Only APPROVED ones are
+/// served. The reference never leaves the server.
+model ChallengeOpenQuestion {
+  id             String                  @id @default(uuid(7)) @db.Uuid
+  organizationId String                  @db.Uuid
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  devotionalId   String                  @db.Uuid
+  devotional     ChallengeDevotional     @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  locale         String
+  prompt         String
+  /// What a pastor or collaborator answers to it: the frame the AI grades against.
+  reference      String
+  source         ChallengeQuestionSource
+  status         ChallengeQuestionStatus @default(PENDING)
+  /// The model that proposed it; null for one the pastoral wrote.
+  model          String?
+  timesServed    Int                     @default(0)
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                @updatedAt @db.Timestamptz(3)
+  answers        ChallengeOpenAnswer[]
+
+  @@index([devotionalId, locale, status])
+  @@map("challenge_open_questions")
+}
+
+/// What a participant wrote for an open question of an attempt, and how it was graded. `verdict`
+/// null means the grader could not answer: it waits for the pastoral and scores nothing meanwhile.
+model ChallengeOpenAnswer {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  organizationId String                @db.Uuid
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attemptId      String                @db.Uuid
+  attempt        ChallengeQuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId     String                @db.Uuid
+  question       ChallengeOpenQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// The position of the question in the attempt.
+  position       Int
+  text           String
+  verdict        ChallengeOpenVerdict?
+  /// 20, 10 or 0; real points, not doubled.
+  points         Int                   @default(0)
+  /// The short pastoral feedback shown to the participant.
+  feedback       String?
+  /// The model that graded it; null when the prescreen or the pastoral decided.
+  model          String?
+  /// When the pastoral set the grade by hand.
+  reviewedAt     DateTime?             @db.Timestamptz(3)
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+
+  @@unique([attemptId, questionId])
+  @@index([organizationId, createdAt])
+  @@map("challenge_open_answers")
 }
 
 enum ChallengeQuestionBatchStatus {
@@ -1624,14 +1696,26 @@ model ChallengeParticipant {
   displayName       String?
   /// Opt-in: the public ranking shows the name only when this is true (otherwise "Anónimo").
   showNameInRanking Boolean                     @default(false)
+  /// Up to three daily reminders (`{ id, hour, minute, enabled }`, read in the time zone of each
+  /// push subscription). Validated by `challengeRemindersSchema`.
+  reminders         Json                        @default("[]")
+  /// Opt-in "today's devotional is out" notice, separate from the reminders.
+  releaseNotice     Boolean                     @default(false)
   createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
   lastSeenAt        DateTime                    @default(now()) @db.Timestamptz(3)
+  /// The church (team) the participant counts for in the church ranking (plan 1.15).
+  churchId          String?                     @db.Uuid
+  church            ChallengeChurch?            @relation(fields: [churchId], references: [id], onDelete: SetNull)
+  churchJoinedAt    DateTime?                   @db.Timestamptz(3)
+  admin             ChallengeAdmin?
   tokens            ChallengeParticipantToken[]
   progress          ChallengeProgress[]
   quizAttempts      ChallengeQuizAttempt[]
   pushSubscriptions ChallengePushSubscription[]
+  streakGraces      ChallengeStreakGrace[]
 
   @@index([organizationId, lastSeenAt])
+  @@index([churchId])
   @@map("challenge_participants")
 }
 
@@ -1656,49 +1740,85 @@ model ChallengeProgress {
   devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
   readAt        DateTime             @db.Timestamptz(3)
   quizAnswers   Json?
+  /// How the day was completed: on time, with the grace save or late afterwards (half points).
+  /// Decided once, when the row is created.
+  recovery      ChallengeRecovery    @default(ON_TIME)
 
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
   @@map("challenge_progress")
 }
 
+enum ChallengeRecovery {
+  /// Read the day it was released (or before the next one came out).
+  ON_TIME
+  /// A late day covered by the participant's one grace save: full points.
+  GRACE
+  /// A late day after the grace save was spent: reading and quiz count half.
+  HALVED
+}
+
+/// The "salvada de gracia": the first time a participant completes a late day in an edition, the
+/// first streak break is forgiven. Every day that was overdue then (`coveredThroughDay` and
+/// before) keeps its full points; later late days are halved. One per participant and edition.
+model ChallengeStreakGrace {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  participantId     String               @db.Uuid
+  participant       ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  editionId         String               @db.Uuid
+  edition           ChallengeEdition     @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  usedAt            DateTime             @db.Timestamptz(3)
+  /// The last day that was overdue when the grace was used; days up to it are covered.
+  coveredThroughDay Int
+
+  @@unique([participantId, editionId])
+  @@index([editionId])
+  @@map("challenge_streak_graces")
+}
+
 /// One graded quiz of a participant on one day (plan 1.14). The server grades it: the questions are
 /// frozen here when it starts (the correct answers never reach the device) and a participant has a
 /// single attempt per day. Points are stored doubled (`points` 15 = 7.5) because a leave costs 7.5.
 model ChallengeQuizAttempt {
-  id            String               @id @default(uuid(7)) @db.Uuid
-  participantId String               @db.Uuid
-  participant   ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
-  devotionalId  String               @db.Uuid
-  devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
+  id            String                @id @default(uuid(7)) @db.Uuid
+  participantId String                @db.Uuid
+  participant   ChallengeParticipant  @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  devotionalId  String                @db.Uuid
+  devotional    ChallengeDevotional   @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
   /// The language the questions were served in.
   locale        String
   /// The difficulty level assigned to the participant when it started (adaptive, 1 to 3). The
   /// questions can come from the neighbouring level when the bank is thin; each carries its own.
-  level         Int                  @default(1)
+  level         Int                   @default(1)
   /// The bank questions assigned, in order (empty when the day fell back to the author's quiz or
   /// for an attempt from before the bank). Serve and hit counters hang from them.
-  questionIds   String[]             @default([]) @db.Uuid
+  questionIds   String[]              @default([]) @db.Uuid
   /// The questions as served, with `correctIndex` and `explanation`: [{ id?, level?, prompt, options, correctIndex, explanation? }].
   questions     Json
-  startedAt     DateTime             @db.Timestamptz(3)
+  startedAt     DateTime              @db.Timestamptz(3)
   /// When the time limit ends; an answer sent after it is graded but flagged.
-  expiresAt     DateTime             @db.Timestamptz(3)
-  submittedAt   DateTime?            @db.Timestamptz(3)
+  expiresAt     DateTime              @db.Timestamptz(3)
+  submittedAt   DateTime?             @db.Timestamptz(3)
   /// The option picked for each question (null = left blank); set on submit.
   answers       Json?
-  correctCount  Int                  @default(0)
+  correctCount  Int                   @default(0)
   /// What the correct answers are worth together (each by its question's level); null for an
   /// attempt graded before levels, whose hits are all worth the attempt's level.
   correctPoints Int?
   /// When the participant left the quiz (each one costs the penalty).
-  leaves        DateTime[]           @db.Timestamptz(3)
+  leaves        DateTime[]            @db.Timestamptz(3)
   /// Doubled: what the leaves took off.
-  penaltyPoints Int                  @default(0)
+  penaltyPoints Int                   @default(0)
   /// Doubled: the quiz's points once graded, never below 0.
-  points        Int                  @default(0)
+  points        Int                   @default(0)
   /// Why the attempt looks irregular, for the CRM to review; null when it does not.
   flagReason    String?
+  /// The written answers of the attempt (plan 1.16); empty for a quiz without open questions.
+  openAnswers   ChallengeOpenAnswer[]
+  /// When an administrator forgave the leaves: from then on they cost nothing.
+  forgivenAt    DateTime?            @db.Timestamptz(3)
+  /// Who forgave them (the admin's participant id, or the CRM user's email); informative only.
+  forgivenBy    String?
 
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
@@ -1713,9 +1833,10 @@ model ChallengePushSubscription {
   endpoint      String               @unique
   p256dh        String
   auth          String
-  reminderHour  Int
   timezone      String
-  lastSentAt    DateTime?            @db.Timestamptz(3)
+  /// What was already sent, so a cron run never repeats it: reminder id to the local date it rang,
+  /// and `release` to the devotional the release notice announced.
+  sent          Json                 @default("{}")
   createdAt     DateTime             @default(now()) @db.Timestamptz(3)
 
   @@index([participantId])
@@ -1754,4 +1875,66 @@ model BibleVerse {
 
   @@unique([version, book, chapter, verse])
   @@map("bible_verses")
+}
+
+enum ChallengeChurchStatus {
+  ACTIVE
+  HIDDEN
+}
+
+/// A church (team) of the challenge (plan 1.15). The host church (El Ancla) is created by the
+/// migration; the others are created from the app or the site, without approval but without
+/// duplicates (`dedupeKey`). Everyone reads the same challenge: the church only groups the ranking.
+model ChallengeChurch {
+  id                     String                 @id @default(uuid(7)) @db.Uuid
+  organizationId         String                 @db.Uuid
+  organization           Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                   String
+  /// ISO-3166 alpha-2.
+  country                String
+  city                   String
+  address                String
+  /// Country + city + address, normalized (no accents, lower case, no punctuation).
+  dedupeKey              String
+  /// Six characters without look-alikes; how people join.
+  code                   String                 @unique
+  isHost                 Boolean                @default(false)
+  status                 ChallengeChurchStatus  @default(ACTIVE)
+  createdByParticipantId String?                @db.Uuid
+  /// Whether the notice of the fair-play rules is shown before each quiz (the rules still apply).
+  fairPlayEnabled        Boolean                @default(true)
+  /// `{ [locale]: text }` with the church's own notice; null = the default text of the apps.
+  fairPlayMessages       Json?
+  createdAt              DateTime               @default(now()) @db.Timestamptz(3)
+  participants           ChallengeParticipant[]
+  admins                 ChallengeAdmin[]
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, status])
+  @@map("challenge_churches")
+}
+
+enum ChallengeAdminRole {
+  /// Sees and configures everything of the church (organization) of the challenge.
+  CHALLENGE
+  /// Sees and configures only their own church.
+  CHURCH
+}
+
+/// Someone who administers the challenge from the app (plan 1.15). At most one role per participant.
+model ChallengeAdmin {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  organizationId String               @db.Uuid
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  participantId  String               @unique @db.Uuid
+  participant    ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  role           ChallengeAdminRole
+  /// Required for CHURCH, null for CHALLENGE.
+  churchId       String?              @db.Uuid
+  church         ChallengeChurch?     @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+  @@index([churchId])
+  @@map("challenge_admins")
 }

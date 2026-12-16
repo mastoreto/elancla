@@ -1,0 +1,1 @@
+export { getAdminRanking } from "./getAdminRanking";

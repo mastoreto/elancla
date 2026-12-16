@@ -59,7 +59,8 @@ export function RankingScreen(): React.JSX.Element {
   const points = progress?.points.total ?? 0;
   // `undefined` until the participant's points are known: the opening week depends on them.
   const [week, setWeek] = useState<number | null | undefined>(undefined);
-  const ranking = useRanking(week, points);
+  const [scope, setScope] = useState<'all' | 'church'>('all');
+  const ranking = useRanking(week, points, scope);
 
   useEffect(() => {
     if (week !== undefined || !loaded || state.status !== 'ready') return;
@@ -118,6 +119,21 @@ export function RankingScreen(): React.JSX.Element {
           title={messages.nav.ranking}
         >
           <Segmented
+            onChange={setScope}
+            options={[
+              {
+                value: 'all' as const,
+                label: messages.churches.rankingGeneral,
+              },
+              {
+                value: 'church' as const,
+                label: messages.churches.rankingChurch,
+              },
+            ]}
+            tone="onColor"
+            value={scope}
+          />
+          <Segmented
             onChange={(value) =>
               setWeek(value === TOTAL ? null : Number(value))
             }
@@ -147,7 +163,11 @@ export function RankingScreen(): React.JSX.Element {
         <Text style={rankingScreenStyles.muted}>{text.rankingError}</Text>
       ) : null}
       {ranking.status === 'ready' && top.length === 0 ? (
-        <Text style={rankingScreenStyles.muted}>{text.rankingEmpty}</Text>
+        <Text style={rankingScreenStyles.muted}>
+          {scope === 'church' && !ranking.ranking.churchName
+            ? messages.churches.rankingNoChurch
+            : text.rankingEmpty}
+        </Text>
       ) : null}
       {top.length > PODIUM_SIZE ? (
         <View style={rankingScreenStyles.list}>

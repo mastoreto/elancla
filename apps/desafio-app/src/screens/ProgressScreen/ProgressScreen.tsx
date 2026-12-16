@@ -53,7 +53,13 @@ export function ProgressScreen(): React.JSX.Element {
 
   const { devotionals, edition } = state.challenge;
   const standing = editionProgress(devotionals, progress);
-  const total = editionAchievements(standing.days.totalDays).length;
+  const listed = editionAchievements(standing.days.totalDays, {
+    constancy: standing.dailyRelease,
+  });
+  const total = listed.length;
+  const earned = listed.filter((id) =>
+    standing.summary.achievements.includes(id)
+  ).length;
   return (
     <Screen gap={14} tabs>
       {view === 'stats' ? (
@@ -61,7 +67,7 @@ export function ProgressScreen(): React.JSX.Element {
       ) : (
         <PageHeader
           subtitle={interpolate(text.achievementsCount, {
-            earned: standing.summary.achievements.length,
+            earned,
             total,
           })}
           title={text.achievementsTitle}

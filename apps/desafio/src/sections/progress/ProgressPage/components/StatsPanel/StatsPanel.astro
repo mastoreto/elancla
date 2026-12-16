@@ -6,13 +6,15 @@ import { getMessages, interpolate, type Locale } from 'src/i18n';
 interface Props {
   /** The edition ended: no day is "today", so the legend leaves it out. */
   archived: boolean;
+  /** Days come out one by one, so a day can be late: the grace save card applies. */
+  dailyRelease: boolean;
   totalDays: number;
   /** The days of each week, for its bar. */
   weeks: readonly { week: number; days: readonly number[] }[];
   locale: Locale;
 }
 
-const { archived, totalDays, weeks, locale } = Astro.props;
+const { archived, dailyRelease, totalDays, weeks, locale } = Astro.props;
 const messages = getMessages(locale);
 const text = messages.progress;
 const LEGEND = [
@@ -31,6 +33,10 @@ const statsPanel = {
   streakLabel: cn('text-sm font-extrabold'),
   streakValue: cn('font-woodland text-[34px] leading-none'),
   streakBest: cn('text-[13px] font-bold'),
+  grace: cn('flex flex-col gap-1.5 rounded-3xl bg-challenge-sun-tint p-4'),
+  graceTitle: cn('text-base font-extrabold'),
+  graceText: cn('text-sm leading-[1.5] font-semibold'),
+  graceHalved: cn('text-[13px] font-extrabold text-challenge-bark'),
   section: cn('flex flex-col gap-3'),
   sectionHead: cn('flex items-baseline justify-between'),
   heading: cn('text-xl font-extrabold'),
@@ -111,6 +117,15 @@ const TILES = [
       <span class={statsPanel.streakBest} data-stat="longest"></span>
     </div>
   </section>
+
+  {dailyRelease && (
+    <section aria-labelledby="progress-grace" class={statsPanel.grace} data-testid="my-challenge-grace">
+      <h2 class={statsPanel.graceTitle} id="progress-grace">{messages.grace.title}</h2>
+      <p class={statsPanel.graceText} data-grace-state="available">{messages.grace.progressAvailable}</p>
+      <p class={statsPanel.graceText} data-grace-state="used" hidden>{messages.grace.progressUsed}</p>
+      <p class={statsPanel.graceHalved} data-grace-halved hidden></p>
+    </section>
+  )}
 
   <section aria-labelledby="progress-calendar" class={statsPanel.section}>
     <div class={statsPanel.sectionHead}>

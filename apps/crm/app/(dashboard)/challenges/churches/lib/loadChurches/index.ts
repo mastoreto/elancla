@@ -1,0 +1,1 @@
+export { loadChurches } from "./loadChurches";

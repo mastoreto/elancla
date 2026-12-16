@@ -66,7 +66,7 @@ const quizResult = {
   reviewText: cn('flex flex-1 flex-col gap-[3px]'),
   reviewQuestion: cn('text-[15px] leading-[1.35] font-bold'),
   reviewAnswer: cn(
-    'text-[13px] leading-[1.4] font-semibold text-challenge-bark'
+    'text-[13px] leading-[1.4] font-semibold whitespace-pre-line text-challenge-bark'
   ),
   reviewExplanation: cn('text-[13px] leading-[1.45] empty:hidden'),
   actions: cn('mt-1 grid grid-cols-2 gap-2.5'),
@@ -116,6 +116,10 @@ const quizResult = {
       <p class={cn(quizResult.line, quizResult.penalty)} data-quiz-penalty data-testid="devotional-quiz-penalty" hidden>
         <span data-penalty-label></span>
         <span class={quizResult.lineValue} data-penalty-value></span>
+      </p>
+      <p class={cn(quizResult.line, quizResult.penalty)} data-quiz-halved data-testid="devotional-quiz-halved" hidden>
+        <span>{messages.grace.quizHalved}</span>
+        <span class={quizResult.lineValue} data-halved-value></span>
       </p>
       <div aria-hidden="true" class={quizResult.divider}></div>
       <p class={quizResult.total}>
