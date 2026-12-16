@@ -65,6 +65,7 @@ import {
   treasuryFundsRoutes,
   treasuryMovementsRoutes,
   treasuryPeriodsRoutes,
+  treasuryPrintablesRoutes,
   treasuryRetentionRoutes,
   treasurySettingsRoutes,
 } from "./modules/treasury";
@@ -191,6 +192,16 @@ const treasuryPeriodRoutes = createRouter()
   .route("/", treasuryRetentionRoutes);
 
 /**
+ * The printable data of the treasury (the book, the cash voucher, the pending documents; D-69, D-17):
+ * the same depth limit gives it its own type, `hc<TreasuryPrintablesAppType>`. It is mounted before
+ * `treasuryRoutes`: `/treasury/movements/pending-documents` must match before `/treasury/movements/{id}`.
+ */
+const treasuryPrintableRoutes = createRouter().route(
+  "/",
+  treasuryPrintablesRoutes,
+);
+
+/**
  * The open question routes (plan 1.16) have their own type for the same reason. The CRM talks to
  * them with `hc<ChallengeOpenQuestionsAppType>`.
  */
@@ -221,6 +232,7 @@ export const app = createApp()
 // instantiation depth limit. The CRM talks to it through `hc<NewsletterAppType>`, not through `app`.
 app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
+app.route("/", treasuryPrintableRoutes);
 app.route("/", treasuryRoutes);
 app.route("/", treasuryPeriodRoutes);
 app.route("/", challengeQuestionRoutes);
@@ -248,4 +260,5 @@ export type NewsletterAppType = typeof newsletterRoutes;
 export type ChallengesAppType = typeof challengeRoutes;
 export type TreasuryAppType = typeof treasuryRoutes;
 export type TreasuryPeriodsAppType = typeof treasuryPeriodRoutes;
+export type TreasuryPrintablesAppType = typeof treasuryPrintableRoutes;
 export type ChallengeChurchesAppType = typeof challengeChurchRoutes;

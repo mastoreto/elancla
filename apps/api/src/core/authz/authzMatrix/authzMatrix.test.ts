@@ -250,6 +250,25 @@ const TREASURY_ENDPOINTS: readonly TreasuryEndpoint[] = [
     path: "/treasury/balances",
     allowed: [PERMISSIONS.movements.view],
   },
+  // Printable data (D-17): reading the books is not enough, printing needs its own permission.
+  {
+    method: "GET",
+    path: "/treasury/ledger",
+    allowed: [PERMISSIONS.reports.export],
+    // Without a period it stops at validation (400): the guard is what the row proves.
+    reaches: 400,
+  },
+  {
+    method: "GET",
+    path: "/treasury/movements/pending-documents",
+    allowed: [PERMISSIONS.reports.export],
+  },
+  {
+    method: "GET",
+    path: `/treasury/movements/${UNKNOWN_ID}/document`,
+    allowed: [PERMISSIONS.reports.export],
+    reaches: 404,
+  },
   {
     method: "GET",
     path: "/treasury/periods",

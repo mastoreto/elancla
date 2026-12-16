@@ -22,8 +22,10 @@ export {
   PendingDepositNoteRequiredError,
   PeriodClosedError,
   PeriodStateError,
+  ReportTooLargeError,
   RetentionNotElapsedError,
   StaleVersionError,
   TransferCurrencyMismatchError,
   TreasuryNameTakenError,
+  VoucherNotAvailableError,
 } from "./treasuryErrors";

@@ -1,8 +1,11 @@
 export { toBankDto } from "./toBankDto";
+export { toCashVoucherEntryDto } from "./toCashVoucherEntryDto";
 export { toFiscalYearCloseDto } from "./toFiscalYearCloseDto";
 export { toFundDto } from "./toFundDto";
+export { toLedgerAccountDtos } from "./toLedgerAccountDtos";
 export { toMovementDetailDto, toMovementSnapshot } from "./toMovementDetailDto";
 export * from "./toMovementDto";
+export { toPendingDocumentRowDto } from "./toPendingDocumentRowDto";
 export { toCashBalanceDtos, toPeriodDto } from "./toPeriodDto";
 export {
   toAccountKindValue,

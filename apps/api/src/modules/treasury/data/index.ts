@@ -95,6 +95,12 @@ export {
   sumCashBalances,
 } from "./periodsRepository";
 export {
+  findPrintableEntryRow,
+  listLedgerEntryRows,
+  listPendingDocumentRows,
+  type PrintableEntryRow,
+} from "./printablesRepository";
+export {
   countPendingBefore,
   deleteMediaFileRows,
   deleteMovementRows,

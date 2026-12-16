@@ -293,3 +293,27 @@ export class RetentionNotElapsedError extends DomainError {
     );
   }
 }
+
+/** A printed report is a page set: past `limit` rows the period or the filters must be narrowed. */
+export class ReportTooLargeError extends DomainError {
+  readonly status = 400;
+  readonly code = "report_too_large";
+
+  constructor(limit: number) {
+    super(
+      `The report has more than ${limit} rows; narrow the period or the filters`,
+    );
+  }
+}
+
+/** Only a counted income or expense has a cash voucher: not a transfer, a cancelled or pending entry. */
+export class VoucherNotAvailableError extends DomainError {
+  readonly status = 409;
+  readonly code = "voucher_not_available";
+
+  constructor() {
+    super(
+      "A cash voucher is issued for a posted income or expense that was not cancelled",
+    );
+  }
+}
