@@ -19,6 +19,7 @@ export const PARTICIPANT_SELECT = {
   displayName: true,
   locale: true,
   showNameInRanking: true,
+  churchId: true,
 } as const;
 
 export type ParticipantRow = Prisma.ChallengeParticipantGetPayload<{
@@ -197,6 +198,7 @@ export async function mergeParticipantInto(
     data: { participantId: intoId },
   });
   await mergeReminderSettings(tx, fromId, intoId);
+  await moveChurchMembership(tx, fromId, intoId);
   await tx.challengeParticipant.delete({ where: { id: fromId } });
 }
 
@@ -227,4 +229,42 @@ async function mergeReminderSettings(
       releaseNotice: into.releaseNotice || from.releaseNotice,
     },
   });
+}
+
+/**
+ * The target keeps its own church; when it has none it takes the one the anonymous device had.
+ * The admin role follows only to a target without one (a person has a single role).
+ */
+async function moveChurchMembership(
+  tx: Prisma.TransactionClient,
+  fromId: string,
+  intoId: string,
+): Promise<void> {
+  const [from, into] = await Promise.all([
+    tx.challengeParticipant.findUnique({
+      where: { id: fromId },
+      select: {
+        churchId: true,
+        churchJoinedAt: true,
+        admin: { select: { id: true } },
+      },
+    }),
+    tx.challengeParticipant.findUnique({
+      where: { id: intoId },
+      select: { churchId: true, admin: { select: { id: true } } },
+    }),
+  ]);
+  if (!from || !into) return;
+  if (from.churchId && !into.churchId) {
+    await tx.challengeParticipant.update({
+      where: { id: intoId },
+      data: { churchId: from.churchId, churchJoinedAt: from.churchJoinedAt },
+    });
+  }
+  if (from.admin && !into.admin) {
+    await tx.challengeAdmin.update({
+      where: { id: from.admin.id },
+      data: { participantId: intoId },
+    });
+  }
 }

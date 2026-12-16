@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fairPlayNoticeDto } from "./challengeChurchDto";
 import {
   DEVOTIONAL_QUIZ_MAX_OPTIONS,
   QUIZ_ATTEMPT_MAX_QUESTIONS,
@@ -73,7 +74,11 @@ export type QuizResultDto = z.infer<typeof quizResultDto>;
 
 /** The quiz of a day for one participant: not started, open (answering) or submitted. */
 export const quizAttemptDto = z.discriminatedUnion("status", [
-  z.strictObject({ status: z.literal("not_started") }),
+  z.strictObject({
+    status: z.literal("not_started"),
+    /** The notice of the participant's church (plan 1.15); absent = the default one. */
+    fairPlay: fairPlayNoticeDto.optional(),
+  }),
   z.strictObject({
     status: z.literal("open"),
     attemptId: z.uuid(),

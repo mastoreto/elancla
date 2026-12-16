@@ -1,6 +1,16 @@
 import type { QuizAttemptDto } from "@ancla/contracts";
-import { findProgressRow, findQuizAttempt } from "../../data";
-import { pickAttemptQuestions, toLegacyQuizResult } from "../../domain";
+import { db } from "@ancla/db";
+import { getApiEnv } from "../../../../core/env";
+import {
+  findChurchOfParticipant,
+  findProgressRow,
+  findQuizAttempt,
+} from "../../data";
+import {
+  pickAttemptQuestions,
+  resolveFairPlayNotice,
+  toLegacyQuizResult,
+} from "../../domain";
 import { closeIfExpired } from "../finalizeQuizAttempt";
 import { loadQuizDay } from "../loadQuizDay";
 import { presentQuizAttempt } from "../presentQuizAttempt";
@@ -40,7 +50,12 @@ export async function getQuizAttempt(input: {
   const legacy = picked
     ? toLegacyQuizResult(picked.questions, progress?.quizAnswers)
     : null;
-  return legacy
-    ? { status: "submitted", result: legacy }
-    : { status: "not_started" };
+  if (legacy) return { status: "submitted", result: legacy };
+  // The notice of the participant's church; with churches off, the apps show the default one.
+  if (!getApiEnv().CHALLENGE_CHURCHES_ENABLED) return { status: "not_started" };
+  const church = await findChurchOfParticipant(db, input.participantId);
+  return {
+    status: "not_started",
+    fairPlay: resolveFairPlayNotice(church, input.locale, defaultLocale),
+  };
 }

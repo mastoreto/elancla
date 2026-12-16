@@ -34,6 +34,8 @@ export async function getChallengeRanking(input: {
   organizationId: string;
   editionId: string;
   week?: number;
+  /** Only the members of these churches (plan 1.15); omitted = everyone. */
+  churchIds?: readonly string[];
 }): Promise<ChallengeRanking> {
   const [organization, devotionals, live] = await Promise.all([
     findOrganizationLocales(input.organizationId),
@@ -56,6 +58,7 @@ export async function getChallengeRanking(input: {
   const participants = await listRankingParticipantRows(
     input.organizationId,
     contents.map((content) => content.devotionalId),
+    input.churchIds,
   );
   return {
     rows: rankChallengeParticipants({

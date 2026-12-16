@@ -60,15 +60,30 @@ export interface WeekScore {
 const isAnswerList = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every((item) => Number.isInteger(item));
 
+/** What one day read is worth, with the facts the week tally and the admin detail read. */
+export interface DayScore {
+  day: number;
+  readAt: Date;
+  readings: number;
+  quizzes: number;
+  correctAnswers: number;
+  /** Leaves of a submitted attempt (0 when the attempt was forgiven). */
+  leaves: number;
+  /** The day counted half (late after the grace save was spent). */
+  halved: boolean;
+  points: number;
+}
+
 /**
- * A participant's score per week (1-based, the week of each content's day, even when it was
- * completed late). Progress of devotionals outside `contents` (other editions) is ignored.
+ * A participant's score per day read (the content's day, even when it was completed late).
+ * Progress of devotionals outside `contents` (other editions) is ignored. Days that earned
+ * nothing are left out.
  */
-export function scoreParticipantWeeks(
+export function scoreParticipantDays(
   contents: readonly ScoredContent[],
   participant: ScoredParticipant,
   defaultLocale: string,
-): Map<number, WeekScore> {
+): DayScore[] {
   const byId = new Map(
     contents.map((content) => [content.devotionalId, content]),
   );
@@ -78,7 +93,7 @@ export function scoreParticipantWeeks(
       attempt,
     ]),
   );
-  const weeks = new Map<number, WeekScore>();
+  const days: DayScore[] = [];
   for (const row of participant.progress) {
     const content = byId.get(row.devotionalId);
     if (!content) continue;
@@ -100,7 +115,28 @@ export function scoreParticipantWeeks(
     );
     // A quiz at the floor (its leaves took every point) still counts as answered.
     if (score.points === 0 && score.quizzes === 0) continue;
-    const week = challengeWeekOf(content.day);
+    const attempt = attemptOf.get(row.devotionalId);
+    days.push({
+      day: content.day,
+      readAt: row.readAt,
+      readings: score.readings,
+      quizzes: score.quizzes,
+      correctAnswers: score.correctAnswers,
+      leaves: attempt?.submitted ? attempt.leaves : 0,
+      halved: score.halved === true,
+      points: score.points,
+    });
+  }
+  return days;
+}
+
+/** Adds the days up by week (1-based, the week of each content's day). */
+export function sumDaysByWeek(
+  days: readonly DayScore[],
+): Map<number, WeekScore> {
+  const weeks = new Map<number, WeekScore>();
+  for (const day of days) {
+    const week = challengeWeekOf(day.day);
     const total = weeks.get(week) ?? {
       readings: 0,
       quizzes: 0,
@@ -110,19 +146,29 @@ export function scoreParticipantWeeks(
       points: 0,
       lastActivityAt: null,
     };
-    const attempt = attemptOf.get(row.devotionalId);
     weeks.set(week, {
-      readings: total.readings + score.readings,
-      quizzes: total.quizzes + score.quizzes,
-      correctAnswers: total.correctAnswers + score.correctAnswers,
-      leaves: total.leaves + (attempt?.submitted ? attempt.leaves : 0),
-      halvedDays: total.halvedDays + (score.halved ? 1 : 0),
-      points: total.points + score.points,
+      readings: total.readings + day.readings,
+      quizzes: total.quizzes + day.quizzes,
+      correctAnswers: total.correctAnswers + day.correctAnswers,
+      leaves: total.leaves + day.leaves,
+      halvedDays: total.halvedDays + (day.halved ? 1 : 0),
+      points: total.points + day.points,
       lastActivityAt:
-        total.lastActivityAt && total.lastActivityAt > row.readAt
+        total.lastActivityAt && total.lastActivityAt > day.readAt
           ? total.lastActivityAt
-          : row.readAt,
+          : day.readAt,
     });
   }
   return weeks;
+}
+
+/** A participant's score per week (1-based, the week of each content's day). */
+export function scoreParticipantWeeks(
+  contents: readonly ScoredContent[],
+  participant: ScoredParticipant,
+  defaultLocale: string,
+): Map<number, WeekScore> {
+  return sumDaysByWeek(
+    scoreParticipantDays(contents, participant, defaultLocale),
+  );
 }

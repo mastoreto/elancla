@@ -1,0 +1,1 @@
+export { joinChurch } from "./joinChurch";

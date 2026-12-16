@@ -17,6 +17,8 @@ import {
 import { challengeOpenQuestionsRoutes } from "./modules/challengeOpenQuestions";
 import {
   challengeOpenReviewRoutes,
+  challengeChurchesCrmRoutes,
+  challengeChurchesRoutes,
   challengeParticipantsCrmRoutes,
   challengeParticipantsInternalRoutes,
   challengeParticipantsPublicRoutes,
@@ -161,6 +163,13 @@ const challengeQuestionRoutes = createRouter()
 const challengeOpenRoutes = createRouter()
   .route("/", challengeOpenQuestionsRoutes)
   .route("/", challengeOpenReviewRoutes);
+ * The churches of the challenge (plan 1.15) for the CRM, with their own type for the same reason.
+ * The CRM talks to them with `hc<ChallengeChurchesAppType>`.
+ */
+const challengeChurchRoutes = createRouter().route(
+  "/",
+  challengeChurchesCrmRoutes,
+);
 
 // Better Auth is mounted next to the typed routes but kept out of `AppType`: it has its own client.
 export const app = createApp()
@@ -178,9 +187,12 @@ app.route("/", newsletterRoutes);
 app.route("/", challengeRoutes);
 app.route("/", challengeQuestionRoutes);
 app.route("/", challengeOpenRoutes);
+app.route("/", challengeChurchRoutes);
 // The challenge participant API (D-62, D-63), public like `/public/v1` but mounted apart for the
 // same depth limit; the challenge site calls it with plain fetch.
 app.route("/public/v1", challengeParticipantsPublicRoutes);
+// Churches and the in-app administration of the challenge (plan 1.15): same API, mounted apart.
+app.route("/public/v1", challengeChurchesRoutes);
 
 // ponytail: the private contract is never published; the endpoint only exists outside production.
 if (process.env.NODE_ENV !== "production") {
@@ -196,3 +208,4 @@ export type ChallengeOpenQuestionsAppType = typeof challengeOpenRoutes;
 export type AnnouncementsAppType = typeof announcementRoutes;
 export type NewsletterAppType = typeof newsletterRoutes;
 export type ChallengesAppType = typeof challengeRoutes;
+export type ChallengeChurchesAppType = typeof challengeChurchRoutes;

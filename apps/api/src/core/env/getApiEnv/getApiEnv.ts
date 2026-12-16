@@ -36,6 +36,12 @@ const apiEnvSchema = z.object({
   OPENAI_QUESTION_MODEL: z.string().min(1).default("gpt-6-luna"),
   // `fake` writes deterministic questions with no network: tests, CI and e2e (.env.test).
   QUESTION_GENERATOR: z.enum(["openai", "fake"]).default("openai"),
+  // Kill switch of the church codes and the in-app administration of the challenge (plan 1.15):
+  // "false" answers 404 on those routes and the apps hide the rows. On by default.
+  CHALLENGE_CHURCHES_ENABLED: z
+    .string()
+    .default("true")
+    .transform((value) => value.trim().toLowerCase() !== "false"),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

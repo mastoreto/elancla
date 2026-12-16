@@ -194,7 +194,7 @@ const rankingRoute = createRoute({
   path: "/{churchSlug}/challenge/ranking",
   tags: TAGS,
   summary:
-    "Top 10 of the active edition (total, or one week). Names only for participants who opted in. With a valid participant token it adds the caller's own place.",
+    "Top 10 of the active edition (total, or one week; `scope=church` = only the caller's church). Names only for participants who opted in. With a valid participant token it adds the caller's own place.",
   middleware: [...site, rateLimit(RANKING_LIMIT)],
   request: { params: churchParams, query: publicChallengeRankingQuery },
   responses: {
@@ -498,6 +498,8 @@ export const challengeParticipantsPublicRoutes = createRouter()
       organizationId: orgOf(c),
       participantId: caller?.id,
       week: c.req.valid("query").week,
+      scope: c.req.valid("query").scope,
+      churchId: caller?.churchId,
       now: new Date(),
     });
     return c.json(ranking, 200);

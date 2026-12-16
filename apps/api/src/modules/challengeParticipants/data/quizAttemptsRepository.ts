@@ -181,6 +181,7 @@ export const scoredAttemptSelect = {
   correctPoints: true,
   answers: true,
   leaves: true,
+  forgivenAt: true,
   submittedAt: true,
 } satisfies Prisma.ChallengeQuizAttemptSelect;
 
@@ -197,7 +198,8 @@ export function toScoredAttemptRow(
     answeredCount: parseStoredAnswers(row.answers).filter(
       (answer) => answer !== null,
     ).length,
-    leaves: row.leaves.length,
+    // A forgiven attempt costs nothing: the leaves stay on record but no longer count.
+    leaves: row.forgivenAt ? 0 : row.leaves.length,
     submitted: row.submittedAt !== null,
   };
 }
