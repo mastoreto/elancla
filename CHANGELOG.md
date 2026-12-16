@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.2.26](https://github.com/mastoreto/elancla/compare/v0.2.25...v0.2.26) (2026-12-16)
+
+### Features
+
+* **api:** add church codes, church ranking and in-app administration to the challenge ([3bcecfe](https://github.com/mastoreto/elancla/commit/3bcecfed62a9182d70bf5d6a540ee6d8fbb3489d))
+* **api:** count late days by the grace save and halve them afterwards ([639aa64](https://github.com/mastoreto/elancla/commit/639aa642a5f5df93f1e75875d85430e743e25525))
+* **api:** grade open questions with AI and manage them from the CRM API ([c2cbecc](https://github.com/mastoreto/elancla/commit/c2cbecceae90f3f2990df10caa87efc31f279193))
+* **api:** up to three reminders per person plus a release notice for Web Push ([710de96](https://github.com/mastoreto/elancla/commit/710de96f9fc84dc894e858183ea12acfc3a2395c))
+* **api:** write the challenge questions from the NVI read from YouVersion ([601181d](https://github.com/mastoreto/elancla/commit/601181d30566095f40a5dd9320ec51c5c31959eb))
+* **contracts:** add open question contracts and open items in the quiz DTOs ([e66b710](https://github.com/mastoreto/elancla/commit/e66b7103b83a5da1a6f083441379c7c7205c2285))
+* **crm:** add the challenge churches page with codes, fair-play notice and first admin ([4d52f01](https://github.com/mastoreto/elancla/commit/4d52f017d7bafb2d08926fe83521d3fd09d735a6))
+* **crm:** author open questions and review their written answers ([b77a625](https://github.com/mastoreto/elancla/commit/b77a625369ad8dda40e2f8201a480b1a51c7a621))
+* **db:** add churches, in-app admins and forgiven quiz penalties to the challenge ([4185497](https://github.com/mastoreto/elancla/commit/41854973e2d5ce95113bd6e8605081f718af4bab))
+* **db:** add grace-save recovery on challenge progress and streak graces table ([c20cf0b](https://github.com/mastoreto/elancla/commit/c20cf0b561f93ed726e9de44ecdd265466a2b10d))
+* **db:** add open questions and open answers tables ([7554a8c](https://github.com/mastoreto/elancla/commit/7554a8c331cc4972dd2210737285f0af16d08c70))
+* **desafio-app:** add churches, church ranking, admin screens and fair-play notice to the app ([3c3da6d](https://github.com/mastoreto/elancla/commit/3c3da6dfc30933ac37d7a023d2c4b2b6f12cc9b3))
+* **desafio-app:** announce the grace save and show late days at half points in the app ([e47825c](https://github.com/mastoreto/elancla/commit/e47825c8ff0b9a8dc930159e3b8c3660ee460c8d))
+* **desafio-app:** answer open questions in the quiz and show their feedback ([a379b50](https://github.com/mastoreto/elancla/commit/a379b50b175c75b770f6589872885645d7a958bb))
+* **desafio-app:** up to three local reminders and a release notice ([e672a9c](https://github.com/mastoreto/elancla/commit/e672a9ce78ddec90cb7fc4d5552a093cbf6b4941))
+* **desafio:** add churches, invitation link, church ranking and admin to the site ([59f59b3](https://github.com/mastoreto/elancla/commit/59f59b3af4e2cfffa39371ecb0ec35b4050e0f81))
+* **desafio:** announce the grace save and show late days at half points on the site ([c5d1cb4](https://github.com/mastoreto/elancla/commit/c5d1cb4f4e0bed2f885acb718467b778aef71e69))
+* **desafio:** answer open questions on the quiz page and show their feedback ([d4a2bfa](https://github.com/mastoreto/elancla/commit/d4a2bface5fe0dfb45c05c31dc388a84031f6203))
+* **desafio:** ask for a two-step confirmation in a dedicated account and privacy screen ([33a8b5e](https://github.com/mastoreto/elancla/commit/33a8b5eee9507a7536f5db824819711412aac657))
+* **desafio:** up to three reminders and a release notice on the settings page ([0adbaa7](https://github.com/mastoreto/elancla/commit/0adbaa7f3e7f199d903ebda7b82149a846c8df55))
+
+### Bug Fixes
+
+* **crm:** open questions page passes plain filter URLs; exact code field in e2e ([4ddd5bb](https://github.com/mastoreto/elancla/commit/4ddd5bbac7a216f8d096fc2085ecf5a9d050d511))
+* **db:** strip the Prisma update notice from the open questions migration ([7939d78](https://github.com/mastoreto/elancla/commit/7939d78af60533e881807ae909c51392fa8f5bad))
+
 ## [0.2.25](https://github.com/mastoreto/elancla/compare/v0.2.24...v0.2.25) (2026-12-15)
 
 ### Bug Fixes
