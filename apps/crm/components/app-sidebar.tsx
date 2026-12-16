@@ -20,6 +20,7 @@ import {
   Mail,
   MapPin,
   Megaphone,
+  MessageSquareText,
   Mic,
   MonitorPlay,
   Newspaper,
@@ -280,6 +281,12 @@ export const navigationSections: NavigationSection[] = [
             title: "Contenido del día",
             url: getChurchRoutePath("challenges", "content"),
             icon: BookOpenText,
+            requires: ROUTE_PERMISSIONS.challenges,
+          },
+          {
+            title: "Respuestas abiertas",
+            url: getChurchRoutePath("challenges", "open-questions"),
+            icon: MessageSquareText,
             requires: ROUTE_PERMISSIONS.challenges,
           },
           {

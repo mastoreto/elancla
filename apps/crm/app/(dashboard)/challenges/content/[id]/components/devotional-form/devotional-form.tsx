@@ -5,6 +5,7 @@ import {
   type ChallengeDevotionalListItemDto,
   type ChallengeQuestionBankDto,
   type EditorialStatusDto,
+  type OpenQuestionListDto,
   PERMISSIONS,
   type QuestionRepetitionLevelDto,
 } from "@ancla/contracts";
@@ -41,6 +42,7 @@ import {
   withTitle,
 } from "../../utils/devotionalFormValues";
 import { DevotionalDetailsCard } from "../devotional-details-card";
+import { DevotionalOpenQuestions } from "../devotional-open-questions";
 import { DevotionalQuestions } from "../devotional-questions";
 import { DevotionalQuizCard } from "../devotional-quiz-card";
 import { DevotionalTranslationFields } from "../devotional-translation-fields";
@@ -58,6 +60,8 @@ interface DevotionalFormProps {
   articles: readonly LinkableArticle[];
   /** The question bank of the day; `null` when the role cannot read it. */
   questions: ChallengeQuestionBankDto | null;
+  /** The open questions of the day; `null` when the role cannot read them. */
+  openQuestions: OpenQuestionListDto | null;
   /** The real repetition of the day by level; empty until people are served quizzes. */
   repetition: readonly QuestionRepetitionLevelDto[];
 }
@@ -76,6 +80,7 @@ export function DevotionalForm({
   authors,
   articles,
   questions,
+  openQuestions,
   repetition,
 }: DevotionalFormProps) {
   const devotionalId = devotional.id;
@@ -148,12 +153,21 @@ export function DevotionalForm({
         />
       ) : null}
       {tab === "preguntas" && questions ? (
-        <DevotionalQuestions
-          bank={questions}
-          canEdit={canEdit}
-          devotionalId={devotionalId}
-          repetition={repetition}
-        />
+        <>
+          <DevotionalQuestions
+            bank={questions}
+            canEdit={canEdit}
+            devotionalId={devotionalId}
+            repetition={repetition}
+          />
+          {openQuestions ? (
+            <DevotionalOpenQuestions
+              canEdit={canEdit}
+              devotionalId={devotionalId}
+              list={openQuestions}
+            />
+          ) : null}
+        </>
       ) : (
         <>
           <BoardFormCard

@@ -18,6 +18,7 @@ export const PAGE_LABELS: Readonly<Record<string, string>> = {
   "challenges/editions": "Ediciones",
   "challenges/editions/*": "Edición",
   "challenges/editions/new": "Nueva edición",
+  "challenges/open-questions": "Respuestas abiertas",
   "challenges/participants": "Participantes",
   "challenges/settings": "Ajustes",
   "calendar/events/*": "Evento",

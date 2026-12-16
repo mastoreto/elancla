@@ -32,6 +32,7 @@ describe("sidebar navigation", () => {
       "Resumen",
       "Ediciones",
       "Contenido del día",
+      "Respuestas abiertas",
       "Participantes",
       "Ajustes",
     ]);
