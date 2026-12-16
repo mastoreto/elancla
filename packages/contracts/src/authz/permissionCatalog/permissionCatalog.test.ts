@@ -96,3 +96,68 @@ describe("publish permission", () => {
     expect(isDangerousPermission("editorial", "view")).toBe(false);
   });
 });
+
+describe("treasury permissions (D-69)", () => {
+  test("movements are voided, never deleted, and approved by vote", () => {
+    expect(Object.keys(PERMISSIONS.movements)).toEqual([
+      "view",
+      "create",
+      "edit",
+      "approve",
+      "void",
+    ]);
+    expect(
+      isGrantSupported({
+        resource: "movements",
+        action: "delete",
+        scope: "all",
+      }),
+    ).toBe(false);
+    expect(PERMISSIONS.movements.void).toBe("movements:void");
+  });
+
+  test("the setup resources, periods, confidential notes and retention exist", () => {
+    expect(Object.keys(PERMISSIONS.accounts)).toEqual([
+      "view",
+      "create",
+      "edit",
+      "delete",
+    ]);
+    expect(Object.keys(PERMISSIONS.funds)).toEqual([
+      "view",
+      "create",
+      "edit",
+      "delete",
+    ]);
+    expect(Object.keys(PERMISSIONS.categories)).toEqual([
+      "view",
+      "create",
+      "edit",
+      "delete",
+    ]);
+    expect(Object.keys(PERMISSIONS.periods)).toEqual([
+      "close",
+      "reopen",
+      "closeYear",
+    ]);
+    expect(PERMISSIONS.movementConfidentialNotes.view).toBe(
+      "movements.confidentialNotes:view",
+    );
+    expect(PERMISSIONS.treasuryRetention.purge).toBe(
+      "treasury.retention:purge",
+    );
+  });
+
+  test("they only take the all scope", () => {
+    for (const resource of [
+      "accounts",
+      "funds",
+      "categories",
+      "periods",
+      "movements.confidentialNotes",
+      "treasury.retention",
+    ] as const) {
+      expect(scopesOf(resource)).toEqual(["all"]);
+    }
+  });
+});

@@ -182,6 +182,28 @@ export const AUDIT_ACTIONS = {
     updated: "series.updated",
     deleted: "series.deleted",
   },
+  treasurySettings: { updated: "treasurySettings.updated" },
+  treasuryLegal: { updated: "treasuryLegal.updated" },
+  bank: { created: "bank.created" },
+  treasuryAccount: {
+    created: "treasuryAccount.created",
+    updated: "treasuryAccount.updated",
+    archived: "treasuryAccount.archived",
+    unarchived: "treasuryAccount.unarchived",
+  },
+  fund: {
+    created: "fund.created",
+    updated: "fund.updated",
+    archived: "fund.archived",
+    unarchived: "fund.unarchived",
+  },
+  treasuryCategory: {
+    created: "treasuryCategory.created",
+    updated: "treasuryCategory.updated",
+    archived: "treasuryCategory.archived",
+    unarchived: "treasuryCategory.unarchived",
+    reordered: "treasuryCategory.reordered",
+  },
   media: {
     uploadRequested: "media.upload.requested",
     finalized: "media.finalized",

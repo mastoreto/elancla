@@ -1,4 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import {
+  PERMISSIONS,
+  type Permission,
+  toPermission,
+} from "../permissionCatalog";
 import { permissionGrantsSchema } from "../permissionGrant";
 import { SYSTEM_ROLE_PRESETS } from "./systemRolePresets";
 
@@ -116,5 +121,82 @@ describe("institutional site presets", () => {
     expect(
       Object.fromEntries((grants ?? []).map((g) => [g.action, g.scope])),
     ).toMatchObject({ view: "all", edit: "all", publish: "all" });
+  });
+});
+
+describe("treasury presets (D-69)", () => {
+  const permissionsOf = (key: string): Permission[] =>
+    (
+      SYSTEM_ROLE_PRESETS.find((preset) => preset.key === key)?.grants ?? []
+    ).map((g) => toPermission(g.resource, g.action));
+
+  test("the treasurer sets up the treasury, registers and voids movements, and closes months", () => {
+    const treasurer = permissionsOf("treasurer");
+    for (const permission of [
+      ...Object.values(PERMISSIONS.accounts),
+      ...Object.values(PERMISSIONS.funds),
+      ...Object.values(PERMISSIONS.categories),
+      PERMISSIONS.movements.view,
+      PERMISSIONS.movements.create,
+      PERMISSIONS.movements.edit,
+      PERMISSIONS.movements.void,
+      PERMISSIONS.periods.close,
+    ]) {
+      expect(treasurer).toContain(permission);
+    }
+  });
+
+  test("the treasurer does not vote, reopen months or close the year", () => {
+    const treasurer = permissionsOf("treasurer");
+    expect(treasurer).not.toContain(PERMISSIONS.movements.approve);
+    expect(treasurer).not.toContain(PERMISSIONS.periods.reopen);
+    expect(treasurer).not.toContain(PERMISSIONS.periods.closeYear);
+  });
+
+  test("the board votes on expenses, reopens months and closes the year", () => {
+    const board = permissionsOf("board");
+    expect(board).toContain(PERMISSIONS.movements.approve);
+    expect(board).toContain(PERMISSIONS.periods.reopen);
+    expect(board).toContain(PERMISSIONS.periods.closeYear);
+    expect(board).not.toContain(PERMISSIONS.movements.create);
+    expect(board).not.toContain(PERMISSIONS.periods.close);
+  });
+
+  test("the auditor only reads, confidential notes included", () => {
+    const auditor = SYSTEM_ROLE_PRESETS.find(
+      (preset) => preset.key === "auditor",
+    );
+    expect(auditor?.grants.every((g) => g.action === "view")).toBe(true);
+    const permissions = permissionsOf("auditor");
+    expect(permissions).toContain(PERMISSIONS.movementConfidentialNotes.view);
+    expect(permissions).toContain(PERMISSIONS.accounts.view);
+    expect(permissions).toContain(PERMISSIONS.movements.view);
+  });
+
+  test("only the auditor reads confidential notes by default (the admin holds everything)", () => {
+    const withNotes = SYSTEM_ROLE_PRESETS.filter((preset) =>
+      permissionsOf(preset.key).includes(
+        PERMISSIONS.movementConfidentialNotes.view,
+      ),
+    ).map((preset) => preset.key);
+    expect(withNotes).toEqual(["auditor"]);
+  });
+
+  test("nobody holds the retention purge by default", () => {
+    for (const preset of SYSTEM_ROLE_PRESETS) {
+      expect(permissionsOf(preset.key)).not.toContain(
+        PERMISSIONS.treasuryRetention.purge,
+      );
+    }
+  });
+
+  test("no preset still grants the retired movements:delete", () => {
+    for (const preset of SYSTEM_ROLE_PRESETS) {
+      expect(
+        preset.grants.some(
+          (g) => g.resource === "movements" && g.action === "delete",
+        ),
+      ).toBe(false);
+    }
   });
 });

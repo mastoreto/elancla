@@ -7,6 +7,12 @@ export const PERMISSION_ACTIONS = [
   "approve",
   "delete",
   "publish",
+  // Treasury (D-69): voiding replaces delete on movements; the rest are period and retention acts.
+  "void",
+  "close",
+  "reopen",
+  "closeYear",
+  "purge",
 ] as const;
 
 export const PERMISSION_SCOPES = ["own", "ministry", "all"] as const;
@@ -33,6 +39,9 @@ interface ResourceDefinition {
 const CRUD = ["view", "create", "edit", "delete"] as const;
 const WITH_APPROVAL = ["view", "create", "edit", "approve", "delete"] as const;
 const CRUD_AND_PUBLISH = [...CRUD, "publish"] as const;
+// Movements are immutable (D-03): they are voided with a counter-entry, never deleted (D-69).
+// `approve` is the vote of a board member on an expense.
+const MOVEMENT_ACTIONS = ["view", "create", "edit", "approve", "void"] as const;
 const ALL_ONLY = ["all"] as const;
 const MINISTRY_OR_ALL = ["ministry", "all"] as const;
 const OWN_MINISTRY_OR_ALL = ["own", "ministry", "all"] as const;
@@ -44,7 +53,30 @@ const OWN_MINISTRY_OR_ALL = ["own", "ministry", "all"] as const;
 export const PERMISSION_CATALOG = {
   movements: {
     resource: "movements",
-    actions: WITH_APPROVAL,
+    actions: MOVEMENT_ACTIONS,
+    scopes: ALL_ONLY,
+  },
+  // Reading the comment of a confidential designated offering is audited on every read (D-44).
+  movementConfidentialNotes: {
+    resource: "movements.confidentialNotes",
+    actions: ["view"],
+    scopes: ALL_ONLY,
+  },
+  // Accounts, funds and categories are never deleted (D-69 keeps everything 5 years): `delete`
+  // archives, and `edit` also restores.
+  accounts: { resource: "accounts", actions: CRUD, scopes: ALL_ONLY },
+  funds: { resource: "funds", actions: CRUD, scopes: ALL_ONLY },
+  categories: { resource: "categories", actions: CRUD, scopes: ALL_ONLY },
+  // Month close (D-46), reopening a closed month and the year close the assembly approves (D-69).
+  periods: {
+    resource: "periods",
+    actions: ["close", "reopen", "closeYear"],
+    scopes: ALL_ONLY,
+  },
+  // Erasing data older than the retention period: its own permission, nobody holds it by default.
+  treasuryRetention: {
+    resource: "treasury.retention",
+    actions: ["purge"],
     scopes: ALL_ONLY,
   },
   requests: {
