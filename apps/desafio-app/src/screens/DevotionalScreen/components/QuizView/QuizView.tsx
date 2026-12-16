@@ -1,4 +1,5 @@
 import type {
+  FairPlayNoticeDto,
   PublicDevotionalDto,
   QuizAttemptDto,
   QuizResultDto,
@@ -47,7 +48,14 @@ type OpenQuiz = Extract<QuizAttemptDto, { status: 'open' }>;
 
 type Phase =
   | { name: 'loading' }
-  | { name: 'gate'; resuming: boolean; starting: boolean; failed: boolean }
+  | {
+      name: 'gate';
+      resuming: boolean;
+      starting: boolean;
+      failed: boolean;
+      /** The church's notice (plan 1.15); absent = the default one. */
+      fairPlay?: FairPlayNoticeDto;
+    }
   | { name: 'open'; quiz: OpenQuiz }
   | { name: 'result'; result: QuizResultDto };
 
@@ -133,6 +141,7 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
       setPhase({ name: 'result', result: quiz.result });
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `start` only reads the day and the language, which are fixed for this screen
   useEffect(() => {
     let cancelled = false;
     challengeApi
@@ -140,12 +149,19 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
       .then((quiz) => {
         if (cancelled) return;
         if (quiz.status === 'submitted') show(quiz);
+        // With the church's notice off the quiz starts right away; its rules still apply.
+        else if (
+          quiz.status === 'not_started' &&
+          quiz.fairPlay?.enabled === false
+        )
+          void start();
         else
           setPhase({
             name: 'gate',
             resuming: quiz.status === 'open',
             starting: false,
             failed: false,
+            fairPlay: quiz.status === 'not_started' ? quiz.fairPlay : undefined,
           });
       })
       .catch(() => {
@@ -210,7 +226,7 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
         labels={{
           close: text.close,
           title: participant.quizWarningTitle,
-          warning: participant.quizWarning,
+          warning: phase.fairPlay?.message ?? participant.quizWarning,
           start: participant.quizStart,
           starting: participant.quizStarting,
           resume: phase.resuming ? participant.quizResumeNote : undefined,
