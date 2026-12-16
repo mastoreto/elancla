@@ -22,6 +22,13 @@ export interface QuizMessages {
   penalty: string;
   reviewWrong: string;
   reviewBlank: string;
+  openHint: string;
+  reviewOpen: string;
+  reviewOpenBlank: string;
+  reviewOpenPending: string;
+  openVerdictAligned: string;
+  openVerdictPartial: string;
+  openVerdictOff: string;
 }
 
 export type OpenQuiz = Extract<QuizAttemptDto, { status: 'open' }>;

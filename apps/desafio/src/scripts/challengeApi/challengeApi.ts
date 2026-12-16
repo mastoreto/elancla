@@ -114,19 +114,29 @@ export function startQuiz(
   day: number,
   locale: string
 ): Promise<QuizAttemptDto | null> {
-  return call('POST', `quiz/${day}/start`, { locale, body: {} });
+  // This page can show an open question (plan 1.16): it says so, or the server never serves one.
+  return call('POST', `quiz/${day}/start`, {
+    locale,
+    body: { openQuestions: true },
+  });
 }
 
 export function leaveQuiz(attemptId: string): Promise<QuizLeaveDto | null> {
   return call('POST', `quiz/${attemptId}/leave`, { body: {} });
 }
 
-/** `null` = the question was left blank. */
+/**
+ * `null` = the question was left blank. `openAnswers` carries the written answers aligned with the
+ * questions; it is left out for a quiz without any.
+ */
 export function submitQuiz(
   attemptId: string,
-  answers: (number | null)[]
+  answers: (number | null)[],
+  openAnswers?: (string | null)[]
 ): Promise<QuizAttemptDto | null> {
-  return call('POST', `quiz/${attemptId}/submit`, { body: { answers } });
+  return call('POST', `quiz/${attemptId}/submit`, {
+    body: openAnswers ? { answers, openAnswers } : { answers },
+  });
 }
 
 export function requestEmailCode(

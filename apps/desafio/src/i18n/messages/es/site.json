@@ -206,7 +206,16 @@
     "reviewBlank": "Sin responder. Era: «{answer}»",
     "loadError": "No pudimos cargar el cuestionario. Probá de nuevo.",
     "sendError": "No pudimos enviar tus respuestas. Probá de nuevo.",
-    "unavailable": "Este día no tiene cuestionario."
+    "unavailable": "Este día no tiene cuestionario.",
+    "openLabel": "Tu respuesta",
+    "openPlaceholder": "Escribí con tus palabras, en una o dos frases.",
+    "openHint": "Esta pregunta se responde escribiendo. Una IA compara tu respuesta con la de un pastor y te deja una devolución; no cuenta la ortografía ni el largo.",
+    "reviewOpen": "Tu respuesta: «{answer}»",
+    "reviewOpenBlank": "Sin responder.",
+    "reviewOpenPending": "Tu respuesta quedó en revisión: los puntos de esta pregunta llegan cuando la pastoral la corrija.",
+    "openVerdictAligned": "Va en la línea del pasaje · +{points}",
+    "openVerdictPartial": "Vas por buen camino · +{points}",
+    "openVerdictOff": "A seguir profundizando · +{points}"
   },
   "ranking": {
     "gap": "A {points} pts del {position}.º puesto",
