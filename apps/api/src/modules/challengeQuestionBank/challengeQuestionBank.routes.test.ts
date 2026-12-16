@@ -398,6 +398,50 @@ describe("generation that fails", () => {
       }),
     ).toBe(0);
   });
+
+  test("the church's guide is saved by an editor and reaches every generation request", async () => {
+    const guide =
+      "Preguntá por personajes y lugares; evitá preguntas de fechas.";
+    const denied = await call("PUT", "/challenges/questions/guide", {
+      cookie: viewer,
+      body: { guide },
+    });
+    expect(denied.status).toBe(403);
+    const saved = await call("PUT", "/challenges/questions/guide", {
+      cookie: editor,
+      body: { guide: `  ${guide}  ` },
+    });
+    expect(saved.status).toBe(200);
+    const read = await call("GET", "/challenges/questions/guide", {
+      cookie: viewer,
+    });
+    expect(await read.json()).toEqual({ guide });
+
+    const seen: string[] = [];
+    const fake = createFakeQuestionGenerator();
+    const spy: QuestionGenerator = {
+      ...fake,
+      generateLevel: (request) => {
+        seen.push(request.guide);
+        return fake.generateLevel(request);
+      },
+    };
+    await generateDayQuestions(
+      ctx(),
+      dayForEdition,
+      { levels: [1] },
+      { generator: spy },
+    );
+    expect(seen).toEqual([guide]);
+
+    await call("PUT", "/challenges/questions/guide", {
+      cookie: editor,
+      body: { guide: "" },
+    });
+    await db.challengeQuestion.deleteMany({
+      where: { devotionalId: dayForEdition },
+    });
+  });
 });
 
 describe("the bank of an edition", () => {

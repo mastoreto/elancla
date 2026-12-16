@@ -31,7 +31,7 @@ const DAY_TITLE = `Bendecidos e2e ${RUN_ID}`;
 const AUTHOR_NAME = `Autor banco ${RUN_ID}`;
 const PARTICIPANT_EMAIL = `banco-${RUN_ID}@example.test`;
 const PARTICIPANT_NAME = `Persona banco ${RUN_ID}`;
-const START_QUIZ = "Empezar, que el Señor me guíe";
+const START_QUIZ = "Aceptar";
 const FIRST_LEVEL_META = "Nivel 1 · Vale 5 puntos";
 const LEAVE_MIN_AWAY_MS = 1200;
 
@@ -225,9 +225,11 @@ test("a participant plays a bank quiz with a leave and the CRM shows what it cos
   await crm.context().close();
 
   // Erasure from the site (Ley 18.331), so the ranking of the next specs starts clean.
-  await page.goto(`${DESAFIO_URL}/configuracion`);
-  page.once("dialog", (dialog) => void dialog.accept());
+  await page.goto(`${DESAFIO_URL}/cuenta-y-privacidad`);
   await page.getByTestId("my-challenge-delete").click();
+  await page.getByTestId("my-challenge-delete-continue").click();
+  await page.getByTestId("my-challenge-delete-input").fill("BORRAR");
+  await page.getByTestId("my-challenge-delete-confirm").click();
   await expect(page.getByTestId("my-challenge-delete-status")).toHaveText(
     "Listo: borramos tus datos.",
   );

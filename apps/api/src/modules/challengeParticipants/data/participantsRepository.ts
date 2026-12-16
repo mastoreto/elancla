@@ -1,4 +1,8 @@
-import type { ParticipantClient } from "@ancla/contracts";
+import {
+  type ChallengeReminderSettings,
+  type ParticipantClient,
+  parseChallengeReminders,
+} from "@ancla/contracts";
 import { db, type Prisma } from "@ancla/db";
 
 type Client = Prisma.TransactionClient | typeof db;
@@ -15,6 +19,7 @@ export const PARTICIPANT_SELECT = {
   displayName: true,
   locale: true,
   showNameInRanking: true,
+  churchId: true,
 } as const;
 
 export type ParticipantRow = Prisma.ChallengeParticipantGetPayload<{
@@ -86,6 +91,32 @@ export function updateParticipantRow(
   });
 }
 
+export async function findReminderSettings(
+  id: string,
+): Promise<ChallengeReminderSettings> {
+  const row = await db.challengeParticipant.findUniqueOrThrow({
+    where: { id },
+    select: { reminders: true, releaseNotice: true },
+  });
+  return {
+    reminders: parseChallengeReminders(row.reminders),
+    releaseNotice: row.releaseNotice,
+  };
+}
+
+export async function saveReminderSettings(
+  id: string,
+  settings: ChallengeReminderSettings,
+): Promise<void> {
+  await db.challengeParticipant.update({
+    where: { id },
+    data: {
+      reminders: settings.reminders,
+      releaseNotice: settings.releaseNotice,
+    },
+  });
+}
+
 export async function deleteParticipantRow(
   client: Client,
   organizationId: string,
@@ -119,7 +150,12 @@ export async function mergeParticipantInto(
 ): Promise<void> {
   const moved = await tx.challengeProgress.findMany({
     where: { participantId: fromId },
-    select: { devotionalId: true, readAt: true, quizAnswers: true },
+    select: {
+      devotionalId: true,
+      readAt: true,
+      quizAnswers: true,
+      recovery: true,
+    },
   });
   if (moved.length > 0) {
     await tx.challengeProgress.createMany({
@@ -128,6 +164,7 @@ export async function mergeParticipantInto(
         devotionalId: row.devotionalId,
         readAt: row.readAt,
         quizAnswers: row.quizAnswers ?? undefined,
+        recovery: row.recovery,
       })),
       skipDuplicates: true,
     });
@@ -144,9 +181,90 @@ export async function mergeParticipantInto(
     },
     data: { participantId: intoId },
   });
+  // One grace save per edition: the target's own stands, the rest move over.
+  const spent = await tx.challengeStreakGrace.findMany({
+    where: { participantId: intoId },
+    select: { editionId: true },
+  });
+  await tx.challengeStreakGrace.updateMany({
+    where: {
+      participantId: fromId,
+      editionId: { notIn: spent.map((grace) => grace.editionId) },
+    },
+    data: { participantId: intoId },
+  });
   await tx.challengePushSubscription.updateMany({
     where: { participantId: fromId },
     data: { participantId: intoId },
   });
+  await mergeReminderSettings(tx, fromId, intoId);
+  await moveChurchMembership(tx, fromId, intoId);
   await tx.challengeParticipant.delete({ where: { id: fromId } });
+}
+
+/** The target's own reminders stand; the anonymous device's move over only when it has none. */
+async function mergeReminderSettings(
+  tx: Prisma.TransactionClient,
+  fromId: string,
+  intoId: string,
+): Promise<void> {
+  const [from, into] = await Promise.all([
+    tx.challengeParticipant.findUniqueOrThrow({
+      where: { id: fromId },
+      select: { reminders: true, releaseNotice: true },
+    }),
+    tx.challengeParticipant.findUniqueOrThrow({
+      where: { id: intoId },
+      select: { reminders: true, releaseNotice: true },
+    }),
+  ]);
+  const reminders = parseChallengeReminders(into.reminders);
+  await tx.challengeParticipant.update({
+    where: { id: intoId },
+    data: {
+      reminders:
+        reminders.length > 0
+          ? reminders
+          : parseChallengeReminders(from.reminders),
+      releaseNotice: into.releaseNotice || from.releaseNotice,
+    },
+  });
+}
+
+/**
+ * The target keeps its own church; when it has none it takes the one the anonymous device had.
+ * The admin role follows only to a target without one (a person has a single role).
+ */
+async function moveChurchMembership(
+  tx: Prisma.TransactionClient,
+  fromId: string,
+  intoId: string,
+): Promise<void> {
+  const [from, into] = await Promise.all([
+    tx.challengeParticipant.findUnique({
+      where: { id: fromId },
+      select: {
+        churchId: true,
+        churchJoinedAt: true,
+        admin: { select: { id: true } },
+      },
+    }),
+    tx.challengeParticipant.findUnique({
+      where: { id: intoId },
+      select: { churchId: true, admin: { select: { id: true } } },
+    }),
+  ]);
+  if (!from || !into) return;
+  if (from.churchId && !into.churchId) {
+    await tx.challengeParticipant.update({
+      where: { id: intoId },
+      data: { churchId: from.churchId, churchJoinedAt: from.churchJoinedAt },
+    });
+  }
+  if (from.admin && !into.admin) {
+    await tx.challengeAdmin.update({
+      where: { id: from.admin.id },
+      data: { participantId: intoId },
+    });
+  }
 }

@@ -1,4 +1,14 @@
 import type {
+  AddAdminBody,
+  AdminContextDto,
+  AdminMembersDto,
+  AdminPenaltiesDto,
+  AdminRankingDto,
+  ChallengeReminderSettings,
+  ChurchMeDto,
+  ChurchPreviewDto,
+  CreateChurchBody,
+  FairPlaySettingsDto,
   ParticipantMeDto,
   ParticipantProgressDto,
   PublicChallengeRankingDto,
@@ -113,19 +123,29 @@ export function startQuiz(
   day: number,
   locale: string
 ): Promise<QuizAttemptDto | null> {
-  return call('POST', `quiz/${day}/start`, { locale, body: {} });
+  // This page can show an open question (plan 1.16): it says so, or the server never serves one.
+  return call('POST', `quiz/${day}/start`, {
+    locale,
+    body: { openQuestions: true },
+  });
 }
 
 export function leaveQuiz(attemptId: string): Promise<QuizLeaveDto | null> {
   return call('POST', `quiz/${attemptId}/leave`, { body: {} });
 }
 
-/** `null` = the question was left blank. */
+/**
+ * `null` = the question was left blank. `openAnswers` carries the written answers aligned with the
+ * questions; it is left out for a quiz without any.
+ */
 export function submitQuiz(
   attemptId: string,
-  answers: (number | null)[]
+  answers: (number | null)[],
+  openAnswers?: (string | null)[]
 ): Promise<QuizAttemptDto | null> {
-  return call('POST', `quiz/${attemptId}/submit`, { body: { answers } });
+  return call('POST', `quiz/${attemptId}/submit`, {
+    body: openAnswers ? { answers, openAnswers } : { answers },
+  });
 }
 
 export function requestEmailCode(
@@ -177,7 +197,6 @@ export async function loadPushPublicKey(): Promise<string | null> {
 
 export function savePushSubscription(
   subscription: PushSubscriptionJSON,
-  reminderHour: number,
   locale: string
 ): Promise<null> {
   return call('PUT', 'push-subscription', {
@@ -185,7 +204,6 @@ export function savePushSubscription(
     body: {
       endpoint: subscription.endpoint,
       keys: subscription.keys,
-      reminderHour,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
   });
@@ -193,4 +211,123 @@ export function savePushSubscription(
 
 export function deletePushSubscription(endpoint: string): Promise<null> {
   return call('DELETE', 'push-subscription', { body: { endpoint } });
+}
+
+/** The reminders and the release notice, or `null` before the first one is saved. */
+export async function loadReminderSettings(): Promise<ChallengeReminderSettings | null> {
+  try {
+    return await call<ChallengeReminderSettings>('GET', 'reminders');
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function saveReminderSettings(
+  settings: ChallengeReminderSettings
+): Promise<ChallengeReminderSettings | null> {
+  return call<ChallengeReminderSettings>('PUT', 'reminders', {
+    body: settings,
+  });
+}
+
+const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
+
+/** The ranking of the visitor's own church (plan 1.15); empty when they have none. */
+export function loadChurchRanking(
+  week?: number
+): Promise<PublicChallengeRankingDto | null> {
+  return call(
+    'GET',
+    week === undefined ? 'ranking/church' : `ranking/church/${week}`
+  );
+}
+
+/** The visitor's church and what they administer, or `null` before they have a participant. */
+export async function loadMyChurch(): Promise<ChurchMeDto | null> {
+  try {
+    return await call<ChurchMeDto>('GET', 'me/church');
+  } catch (error) {
+    if (error instanceof ChallengeApiError && error.status === UNAUTHORIZED)
+      return null;
+    throw error;
+  }
+}
+
+export function previewChurch(code: string): Promise<ChurchPreviewDto | null> {
+  return call('GET', `churches/${encodeURIComponent(code)}`);
+}
+
+export function joinChurch(code: string): Promise<ChurchMeDto | null> {
+  return call('PUT', 'me/church', { body: { code } });
+}
+
+export function leaveChurch(): Promise<ChurchMeDto | null> {
+  return call('DELETE', 'me/church');
+}
+
+export function createChurch(
+  body: CreateChurchBody
+): Promise<ChurchMeDto | null> {
+  return call('POST', 'churches', { body });
+}
+
+/** What the visitor administers, or `null` when nothing (no participant, or not an admin). */
+export async function loadAdminContext(): Promise<AdminContextDto | null> {
+  try {
+    return await call<AdminContextDto>('GET', 'admin');
+  } catch (error) {
+    const denied =
+      error instanceof ChallengeApiError &&
+      (error.status === UNAUTHORIZED || error.status === FORBIDDEN);
+    if (denied) return null;
+    throw error;
+  }
+}
+
+const withChurch = (path: string, churchId?: string): string =>
+  churchId ? `${path}/${churchId}` : path;
+
+export function loadAdminRanking(
+  churchId?: string
+): Promise<AdminRankingDto | null> {
+  return call('GET', withChurch('admin/ranking', churchId));
+}
+
+export function loadAdminPenalties(
+  churchId?: string
+): Promise<AdminPenaltiesDto | null> {
+  return call('GET', withChurch('admin/penalties', churchId));
+}
+
+export function forgivePenalty(attemptId: string): Promise<null> {
+  return call('POST', `admin/penalties/${attemptId}/forgive`, { body: {} });
+}
+
+export function loadFairPlay(
+  churchId: string
+): Promise<FairPlaySettingsDto | null> {
+  return call('GET', `admin/churches/${churchId}/fair-play`);
+}
+
+export function saveFairPlay(
+  churchId: string,
+  settings: FairPlaySettingsDto
+): Promise<FairPlaySettingsDto | null> {
+  return call('PUT', `admin/churches/${churchId}/fair-play`, {
+    body: settings,
+  });
+}
+
+export function loadAdmins(): Promise<AdminMembersDto | null> {
+  return call('GET', 'admin/admins');
+}
+
+export function addAdmin(body: AddAdminBody): Promise<null> {
+  return call('POST', 'admin/admins', { body });
+}
+
+export function removeAdmin(participantId: string): Promise<null> {
+  return call('DELETE', `admin/admins/${participantId}`);
 }

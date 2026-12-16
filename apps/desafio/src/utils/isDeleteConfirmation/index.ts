@@ -1,0 +1,1 @@
+export { isDeleteConfirmation } from './isDeleteConfirmation';

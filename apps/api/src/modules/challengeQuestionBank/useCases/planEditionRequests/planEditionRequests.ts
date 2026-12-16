@@ -1,9 +1,9 @@
 import type { SkippedQuestionDayDto } from "@ancla/contracts";
 import { db } from "@ancla/db";
-import { passageText } from "../../../bible";
+import { questionPassageText } from "../../../bible";
 import { listDevotionalRows } from "../../../challenges";
 import { listCurrentRevisionRows } from "../../../editorial";
-import { listInFlightRequests } from "../../data";
+import { findQuestionGuide, listInFlightRequests } from "../../data";
 import {
   currentSnapshot,
   type DevotionalContext,
@@ -44,6 +44,7 @@ interface DayInput {
   context: DevotionalContext;
   jobs: LevelJob[];
   existingPrompts: string[];
+  guide: string;
 }
 
 /** The requests of one day, or why it is left out. */
@@ -52,18 +53,21 @@ async function planDay({
   context,
   jobs,
   existingPrompts,
+  guide,
 }: DayInput) {
-  const bibleText = await passageText(context.passage);
-  if (bibleText === "")
+  const bible = await questionPassageText(context.passage);
+  if (bible.text === "")
     return { requests: [], reason: "no_passage_text" as const };
   const requests = jobs.map((job) =>
     buildQuestionRequest({
       devotionalId,
       context,
-      passageText: bibleText,
+      passageText: bible.text,
+      passageVersion: bible.versionName,
       level: job.level,
       count: job.count,
       existingPrompts,
+      guide,
     }),
   );
   return { requests, reason: null };
@@ -84,12 +88,13 @@ export async function planEditionRequests(
     listCurrentRevisionRows(organizationId, "CHALLENGE_DEVOTIONAL"),
   ]);
   const ids = rows.map((row) => row.id);
-  const [questions, inFlight] = await Promise.all([
+  const [questions, inFlight, guide] = await Promise.all([
     db.challengeQuestion.findMany({
       where: { organizationId, devotionalId: { in: ids }, locale },
       select: { devotionalId: true, level: true, status: true, prompt: true },
     }),
     listInFlightRequests(organizationId, ids),
+    findQuestionGuide(organizationId),
   ]);
   const plan: EditionPlan = { requests: [], skipped: [] };
   for (const { id } of rows) {
@@ -117,6 +122,7 @@ export async function planEditionRequests(
       context,
       jobs,
       existingPrompts: own.map((question) => question.prompt),
+      guide,
     });
     if (day.reason)
       plan.skipped.push({ devotionalId: id, ...facts, reason: day.reason });

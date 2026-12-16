@@ -45,6 +45,8 @@ export interface RouteOptions {
 }
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+// A church code: six characters without look-alikes (0/O, 1/I), case and spaces handled upstream.
+const CHURCH_CODE = '[A-Za-z2-9]{6}';
 
 const ROUTES: readonly RouteSpec[] = [
   {
@@ -131,6 +133,97 @@ const ROUTES: readonly RouteSpec[] = [
     access: 'optional',
   },
   {
+    // The ranking of the visitor's own church (plan 1.15); `ranking/church/2` is a week.
+    method: 'GET',
+    pattern: /^ranking\/church(?:\/(\d{1,2}))?$/,
+    upstream: (match) =>
+      match[1]
+        ? `/ranking?scope=church&week=${match[1]}`
+        : '/ranking?scope=church',
+    access: 'optional',
+  },
+  {
+    // Churches (plan 1.15): joining needs no account, so a visitor without a participant gets one.
+    method: 'GET',
+    pattern: new RegExp(`^churches/(${CHURCH_CODE})$`),
+    upstream: (match) => `/participants/churches/${match[1]?.toUpperCase()}`,
+    access: 'create',
+  },
+  {
+    method: 'POST',
+    pattern: /^churches$/,
+    upstream: () => '/participants/churches',
+    access: 'create',
+  },
+  {
+    method: 'GET',
+    pattern: /^me\/church$/,
+    upstream: () => '/participants/me/church',
+    access: 'existing',
+  },
+  {
+    method: 'PUT',
+    pattern: /^me\/church$/,
+    upstream: () => '/participants/me/church',
+    access: 'create',
+  },
+  {
+    method: 'DELETE',
+    pattern: /^me\/church$/,
+    upstream: () => '/participants/me/church',
+    access: 'existing',
+  },
+  {
+    // In-app administration (plan 1.15). The API checks the role on every call.
+    method: 'GET',
+    pattern: /^admin$/,
+    upstream: () => '/participants/admin',
+    access: 'existing',
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^admin/(ranking|penalties)(?:/(${UUID}))?$`),
+    upstream: (match) =>
+      `/participants/admin/${match[1]}${match[2] ? `?churchId=${match[2]}` : ''}`,
+    access: 'existing',
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^admin/penalties/(${UUID})/forgive$`),
+    upstream: (match) => `/participants/admin/penalties/${match[1]}/forgive`,
+    access: 'existing',
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^admin/churches/(${UUID})/fair-play$`),
+    upstream: (match) => `/participants/admin/churches/${match[1]}/fair-play`,
+    access: 'existing',
+  },
+  {
+    method: 'PUT',
+    pattern: new RegExp(`^admin/churches/(${UUID})/fair-play$`),
+    upstream: (match) => `/participants/admin/churches/${match[1]}/fair-play`,
+    access: 'existing',
+  },
+  {
+    method: 'GET',
+    pattern: /^admin\/admins$/,
+    upstream: () => '/participants/admin/admins',
+    access: 'existing',
+  },
+  {
+    method: 'POST',
+    pattern: /^admin\/admins$/,
+    upstream: () => '/participants/admin/admins',
+    access: 'existing',
+  },
+  {
+    method: 'DELETE',
+    pattern: new RegExp(`^admin/admins/(${UUID})$`),
+    upstream: (match) => `/participants/admin/admins/${match[1]}`,
+    access: 'existing',
+  },
+  {
     method: 'POST',
     pattern: /^email-code$/,
     upstream: () => '/participants/email-code',
@@ -171,6 +264,19 @@ const ROUTES: readonly RouteSpec[] = [
     method: 'PUT',
     pattern: /^push-subscription$/,
     upstream: () => '/participants/push-subscription',
+    access: 'create',
+  },
+  {
+    // The reminders and the release notice (up to three, each with its own hour and switch).
+    method: 'GET',
+    pattern: /^reminders$/,
+    upstream: () => '/participants/reminders',
+    access: 'existing',
+  },
+  {
+    method: 'PUT',
+    pattern: /^reminders$/,
+    upstream: () => '/participants/reminders',
     access: 'create',
   },
   {

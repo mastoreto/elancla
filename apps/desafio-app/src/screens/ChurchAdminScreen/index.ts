@@ -1,0 +1,1 @@
+export { ChurchAdminScreen } from './ChurchAdminScreen';

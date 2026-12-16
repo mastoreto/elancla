@@ -1,0 +1,1 @@
+export { addChallengeAdmin } from "./addChallengeAdmin";

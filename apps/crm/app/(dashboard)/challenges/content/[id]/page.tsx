@@ -1,4 +1,5 @@
 import { createServerApiClient } from "@/lib/api/createServerApiClient";
+import { createServerChallengeOpenQuestionsApiClient } from "@/lib/api/createServerChallengeOpenQuestionsApiClient";
 import { createServerChallengeQuestionsApiClient } from "@/lib/api/createServerChallengeQuestionsApiClient";
 import { createServerChallengesApiClient } from "@/lib/api/createServerChallengesApiClient";
 import { loadChallengeSite } from "../../lib/loadChallengeSite";
@@ -9,6 +10,7 @@ import { linkableArticles } from "../utils/linkableArticles";
 import { DevotionalForm } from "./components/devotional-form";
 import { loadDevotionalStatus } from "./lib/loadDevotionalStatus";
 import { loadEditionRepetition } from "./lib/loadEditionRepetition";
+import { loadOpenQuestions } from "./lib/loadOpenQuestions";
 import { loadQuestionBank } from "./lib/loadQuestionBank";
 
 interface EditDevotionalPageProps {
@@ -21,12 +23,14 @@ export default async function EditDevotionalPage({ params }: EditDevotionalPageP
   const api = await createServerApiClient();
   const challenges = await createServerChallengesApiClient();
   const questionsApi = await createServerChallengeQuestionsApiClient();
-  const [status, devotional, site, authors, questions] = await Promise.all([
+  const openQuestionsApi = await createServerChallengeOpenQuestionsApiClient();
+  const [status, devotional, site, authors, questions, openQuestions] = await Promise.all([
     loadDevotionalStatus(api, id),
     loadDevotional(challenges, id),
     loadChallengeSite(api),
     loadDevotionalAuthors(api),
     loadQuestionBank(questionsApi, id),
+    loadOpenQuestions(openQuestionsApi, id),
   ]);
   const [siblings, repetition] = await Promise.all([
     loadDevotionals(challenges, devotional.editionId),
@@ -37,6 +41,7 @@ export default async function EditDevotionalPage({ params }: EditDevotionalPageP
       articles={linkableArticles(siblings)}
       authors={authors}
       devotional={devotional}
+      openQuestions={openQuestions}
       questions={questions}
       repetition={repetition}
       site={site}

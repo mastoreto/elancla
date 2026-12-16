@@ -71,6 +71,8 @@
     "share": {
       "title": "Compartilhe o convite",
       "shareImage": "Compartilhar imagem",
+      "shareVideo": "Compartilhar vídeo",
+      "linkHint": "Ao compartilhar, o link fica copiado para colar como legenda.",
       "download": "Baixar imagem",
       "downloadVideo": "Baixar vídeo",
       "videoFileName": "historia-natal-el-ancla.mp4",

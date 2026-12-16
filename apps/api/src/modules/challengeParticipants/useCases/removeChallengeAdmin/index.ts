@@ -1,0 +1,1 @@
+export { removeChallengeAdmin } from "./removeChallengeAdmin";

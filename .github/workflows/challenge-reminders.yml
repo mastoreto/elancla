@@ -1,11 +1,12 @@
-# Hourly Web Push reminders of the summer challenge (D-64). Vercel crons of this project run once a
-# day, so GitHub calls the API's internal route every hour instead. The route sends only to people
-# whose chosen hour is the current one and who have not read today's devotional.
+# Web Push reminders of the summer challenge (D-64). Vercel crons of this project run once a day,
+# so GitHub calls the API's internal route every five minutes instead (reminders go by hour and
+# minutes, in steps of five). The route sends the reminders whose time has come to people who have
+# not read today's devotional, and the "today's devotional is out" notice to whoever asked for it.
 name: Challenge reminders
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch: {}
 
 permissions: {}

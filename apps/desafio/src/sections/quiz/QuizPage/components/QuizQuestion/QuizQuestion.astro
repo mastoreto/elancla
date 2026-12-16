@@ -1,4 +1,5 @@
 ---
+import { OPEN_ANSWER_MAX_LENGTH } from '@ancla/contracts';
 import { cn } from '@ancla/utils';
 import Icon, { ICON_COLOR } from 'src/components/Icon';
 import { getMessages, type Locale } from 'src/i18n';
@@ -38,6 +39,13 @@ const quizQuestion = {
   ),
   text: cn('flex-1 text-base leading-[1.35] font-semibold'),
   hint: cn('mt-4 text-center text-sm font-semibold text-challenge-bark'),
+  open: cn('flex flex-col gap-2'),
+  openLabel: cn('text-[15px] font-extrabold'),
+  openInput: cn(
+    'min-h-[132px] w-full resize-y rounded-[22px] border-2 border-challenge-ink/14 bg-white px-4 py-3',
+    'text-base leading-[1.45] font-semibold shadow-[0_3px_0_rgba(31,42,48,0.08)]',
+    'focus-visible:border-challenge-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-challenge-ink'
+  ),
   next: cn(
     'mt-1.5 flex h-[54px] items-center justify-center gap-2 rounded-full bg-challenge-sun text-base font-extrabold',
     'disabled:opacity-50',
@@ -54,7 +62,11 @@ const quizQuestion = {
       <h2 class={quizQuestion.prompt} data-quiz-prompt></h2>
     </div>
     <div class={quizQuestion.options} data-quiz-options role="group"></div>
-    <p class={quizQuestion.hint}>{messages.hint}</p>
+    <label class={quizQuestion.open} data-quiz-open hidden>
+      <span class={quizQuestion.openLabel}>{messages.openLabel}</span>
+      <textarea class={quizQuestion.openInput} data-quiz-open-input data-testid="devotional-quiz-open-input" maxlength={OPEN_ANSWER_MAX_LENGTH} placeholder={messages.openPlaceholder} rows="5"></textarea>
+    </label>
+    <p class={quizQuestion.hint} data-quiz-hint>{messages.hint}</p>
     <button class={quizQuestion.next} data-quiz-next disabled type="button">
       <span data-quiz-next-label></span>
       <Icon name="arrowRight" size={18} stroke={ICON_COLOR.ink} strokeWidth={2.6} />

@@ -229,3 +229,15 @@ export const collectQuestionsResponse = z.strictObject({
   errors: z.array(z.string()),
 });
 export type CollectQuestionsResponse = z.infer<typeof collectQuestionsResponse>;
+
+/** Longest church guide for the AI questions: room for a few paragraphs and examples. */
+export const QUESTION_GUIDE_MAX_LENGTH = 4000;
+
+/** The church's own guide for the AI-written questions, added to the fixed rules. */
+export const questionGuideDto = z.object({ guide: z.string() });
+export type QuestionGuideDto = z.infer<typeof questionGuideDto>;
+
+export const questionGuideBody = z.strictObject({
+  guide: z.string().trim().max(QUESTION_GUIDE_MAX_LENGTH),
+});
+export type QuestionGuideBody = z.infer<typeof questionGuideBody>;

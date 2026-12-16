@@ -1,0 +1,1 @@
+export { JoinChurchScreen } from './JoinChurchScreen';

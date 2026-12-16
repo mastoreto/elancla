@@ -1,8 +1,10 @@
 export {
+  type ChallengeRecoveryKind,
   CORRECT_ANSWER_POINTS,
   CORRECT_ANSWER_POINTS_BY_LEVEL,
   correctAnswerPoints,
   fromStoredPoints,
+  halvePoints,
   POINTS_STORAGE_FACTOR,
   type ProgressScore,
   pickQuizForLocale,

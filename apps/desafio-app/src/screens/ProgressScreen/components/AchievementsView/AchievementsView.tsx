@@ -119,15 +119,21 @@ export function AchievementsView({
   const { participant, progress: text } = messages;
   const { summary, days, readDays } = standing;
   const earnedIds = new Set<string>(summary.achievements);
-  const all = editionAchievements(days.totalDays);
+  const all = editionAchievements(days.totalDays, {
+    constancy: standing.dailyRelease,
+  });
   const earned = all.filter((id) => earnedIds.has(id));
-  const locked = all.filter((id) => !earnedIds.has(id));
+  // Spending the grace save loses constancy for good: it is no longer something to aim for.
+  const locked = all.filter(
+    (id) => !earnedIds.has(id) && !(id === 'constancy' && standing.grace.used)
+  );
   const badgeImage = badge?.image.at(-1);
   const input = {
     readDays,
     longestStreak: summary.longestStreak,
     quizCount: standing.quizDays.length,
     totalDays: days.totalDays,
+    graceUsed: standing.grace.used,
   };
   const toGo = days.totalDays - readDays.size;
 

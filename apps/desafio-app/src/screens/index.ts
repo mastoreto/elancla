@@ -1,8 +1,11 @@
+export { AccountPrivacyScreen } from './AccountPrivacyScreen';
 export { AccountScreen } from './AccountScreen';
 export { BibleBooksScreen } from './BibleBooksScreen';
 export { BibleScreen } from './BibleScreen';
+export { ChurchAdminScreen } from './ChurchAdminScreen';
 export { DeleteAccountScreen } from './DeleteAccountScreen';
 export { DevotionalScreen } from './DevotionalScreen';
+export { JoinChurchScreen } from './JoinChurchScreen';
 export { NotificationsScreen } from './NotificationsScreen';
 export { ProgressScreen } from './ProgressScreen';
 export { RankingScreen } from './RankingScreen';

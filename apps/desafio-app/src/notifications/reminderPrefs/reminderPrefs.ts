@@ -1,32 +1,14 @@
 import * as SecureStore from 'expo-secure-store';
-
-export interface ReminderPrefs {
-  enabled: boolean;
-  /** 0-23, the device's clock. */
-  hour: number;
-}
+import { parseReminderPrefs, type ReminderPrefs } from '../parseReminderPrefs';
 
 const PREFS_KEY = 'reminder-prefs';
 
-function isPrefs(value: unknown): value is ReminderPrefs {
-  if (typeof value !== 'object' || value === null) return false;
-  const { enabled, hour } = value as Record<string, unknown>;
-  return (
-    typeof enabled === 'boolean' &&
-    typeof hour === 'number' &&
-    Number.isInteger(hour) &&
-    hour >= 0 &&
-    hour <= 23
-  );
-}
-
-/** The saved reminder choice, or `null` when the person never set one (D-64: it lives on the device). */
+/** The saved choices, or `null` when the person never set any (D-64: they live on the device). */
 export async function loadReminderPrefs(): Promise<ReminderPrefs | null> {
   const raw = await SecureStore.getItemAsync(PREFS_KEY);
   if (!raw) return null;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    return isPrefs(parsed) ? parsed : null;
+    return parseReminderPrefs(JSON.parse(raw));
   } catch {
     return null;
   }

@@ -1,4 +1,12 @@
-import { QUIZ_QUESTIONS_PER_ATTEMPT } from "@ancla/contracts";
+import {
+  OPEN_QUESTION_LEVEL,
+  QUIZ_QUESTIONS_PER_ATTEMPT,
+} from "@ancla/contracts";
+import {
+  findOpenQuestionsEnabled,
+  listApprovedOpenQuestionRows,
+  pickOpenQuestion,
+} from "../../../challengeOpenQuestions";
 import {
   listApprovedQuestionRows,
   syncAuthorQuestions,
@@ -14,6 +22,7 @@ import {
   parseStoredAnswers,
   parseStoredQuestions,
   pickAttemptQuestions,
+  placeOpenQuestion,
   type StoredQuizQuestion,
 } from "../../domain";
 import type { EditionDay } from "../loadEditionDays";
@@ -81,6 +90,37 @@ async function loadParticipantLevel(
 }
 
 /**
+ * The open question that takes the hardest place of the quiz (plan 1.16): only for the hardest
+ * level, only for a client that can show it, only while the pastoral has the switch on, and only
+ * when the day has an approved one. `null` otherwise, and the quiz stays multiple choice.
+ */
+async function dealOpenQuestion(input: {
+  organizationId: string;
+  devotionalId: string;
+  level: number;
+  locales: readonly string[];
+  supportsOpenQuestions: boolean;
+}): Promise<StoredQuizQuestion | null> {
+  if (!input.supportsOpenQuestions || input.level !== OPEN_QUESTION_LEVEL) {
+    return null;
+  }
+  if (!(await findOpenQuestionsEnabled(input.organizationId))) return null;
+  const picked = pickOpenQuestion(
+    await listApprovedOpenQuestionRows(input.devotionalId, input.locales),
+  );
+  if (!picked) return null;
+  return {
+    kind: "open",
+    id: picked.id,
+    level: OPEN_QUESTION_LEVEL,
+    prompt: picked.prompt,
+    options: [],
+    correctIndex: -1,
+    reference: picked.reference,
+  };
+}
+
+/**
  * Picks the quiz of a participant for a day (plan 1.14, phase D): their adaptive level, then the
  * approved questions of the day's bank that were served the least. The author's quiz is made sure
  * to be in the bank first (it is approved at level 1), so a day with only that quiz works the
@@ -94,6 +134,7 @@ export async function assignAttemptQuestions(input: {
   day: EditionDay;
   locale: string;
   defaultLocale: string;
+  supportsOpenQuestions?: boolean;
 }): Promise<AssignedQuiz | null> {
   const { day } = input;
   await syncAuthorQuestions({
@@ -113,17 +154,27 @@ export async function assignAttemptQuestions(input: {
       candidates: chosen.bank,
       level,
     });
+    const questions: StoredQuizQuestion[] = picked.map((question) => ({
+      id: question.id,
+      level: question.level,
+      prompt: question.prompt,
+      options: question.options,
+      correctIndex: question.correctIndex,
+      ...(question.explanation ? { explanation: question.explanation } : {}),
+    }));
+    const open = await dealOpenQuestion({
+      organizationId: input.organizationId,
+      devotionalId: day.devotionalId,
+      level,
+      locales: [...new Set([chosen.locale, input.defaultLocale, input.locale])],
+      supportsOpenQuestions: input.supportsOpenQuestions ?? false,
+    });
     return {
       locale: chosen.locale,
       level,
-      questions: picked.map((question) => ({
-        id: question.id,
-        level: question.level,
-        prompt: question.prompt,
-        options: question.options,
-        correctIndex: question.correctIndex,
-        ...(question.explanation ? { explanation: question.explanation } : {}),
-      })),
+      questions: open
+        ? placeOpenQuestion(questions, open, QUIZ_QUESTIONS_PER_ATTEMPT)
+        : questions,
     };
   }
   const authored = pickAttemptQuestions(

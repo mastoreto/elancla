@@ -23,6 +23,8 @@ interface ProgressMessages {
   badgeLocked: string;
   badgeToGo: string;
   badgeEarned: string;
+  halvedDays: string;
+  halvedDaysOne: string;
 }
 
 const ACHIEVEMENTS_HASH = '#logros';
@@ -70,6 +72,23 @@ export function initProgressPage(root: HTMLElement): void {
     }
   }
 
+  function paintGrace({ grace, halvedDays }: Standing): void {
+    for (const state of root.querySelectorAll<HTMLElement>(
+      '[data-grace-state]'
+    ))
+      state.hidden = (state.dataset.graceState === 'used') !== grace.used;
+    const halved = root.querySelector<HTMLElement>('[data-grace-halved]');
+    if (!halved) return;
+    halved.hidden = halvedDays === 0;
+    halved.textContent = fillTemplate(
+      pluralize(locale, halvedDays, {
+        one: messages.halvedDaysOne,
+        other: messages.halvedDays,
+      }),
+      { count: halvedDays }
+    );
+  }
+
   function paintStats(standing: Standing): void {
     const { summary, readDays, progress } = standing;
     const stats = quizStats({ entries: progress?.entries ?? [], articleDays });
@@ -89,6 +108,7 @@ export function initProgressPage(root: HTMLElement): void {
       count(summary.completedWeeks.length, challengeWeeksIn(totalDays))
     );
     paintWeeks(readDays);
+    paintGrace(standing);
     paintDayStatuses(
       root.querySelector('[data-progress-panel="stats"]') ?? root,
       standing
@@ -123,6 +143,7 @@ export function initProgressPage(root: HTMLElement): void {
       longestStreak: summary.longestStreak,
       quizCount: quizDays.size,
       totalDays,
+      graceUsed: standing.grace.used,
     };
     const cards = [...root.querySelectorAll<HTMLElement>('[data-achievement]')];
     for (const card of cards) {
@@ -138,7 +159,8 @@ export function initProgressPage(root: HTMLElement): void {
         `[data-achievement-next="${id}"]`
       );
       if (!next) continue;
-      next.hidden = isEarned;
+      // Spending the grace save loses constancy for good: it is no longer something to aim for.
+      next.hidden = isEarned || (id === 'constancy' && standing.grace.used);
       const { current, target } = achievementProgress(id, input);
       const counter = next.querySelector<HTMLElement>(
         '[data-achievement-count]'

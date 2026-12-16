@@ -17,7 +17,8 @@ export async function registerParticipant(
   ).toBeVisible();
   const code = (await latestMailTo(participant.email)).match(EMAIL_CODE)?.[1];
   expect(code).toBeDefined();
-  await page.getByLabel("Código").fill(code as string);
+  // Exact: the page also has the church code field ("Código de la iglesia").
+  await page.getByLabel("Código", { exact: true }).fill(code as string);
   await page.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByTestId("my-challenge-registered")).toHaveText(
     `Registrado como ${participant.email}.`,

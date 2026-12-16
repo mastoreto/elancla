@@ -8,6 +8,7 @@ import {
   CalendarDays,
   CalendarRange,
   ChevronRight,
+  Church,
   FileBarChart2,
   FileText,
   FolderKanban,
@@ -20,6 +21,7 @@ import {
   Mail,
   MapPin,
   Megaphone,
+  MessageSquareText,
   Mic,
   MonitorPlay,
   Newspaper,
@@ -283,10 +285,22 @@ export const navigationSections: NavigationSection[] = [
             requires: ROUTE_PERMISSIONS.challenges,
           },
           {
+            title: "Respuestas abiertas",
+            url: getChurchRoutePath("challenges", "open-questions"),
+            icon: MessageSquareText,
+            requires: ROUTE_PERMISSIONS.challenges,
+          },
+          {
             title: "Participantes",
             url: getChurchRoutePath("challenges", "participants"),
             icon: Users,
             requires: CHALLENGE_PARTICIPANTS_ROUTE_PERMISSIONS,
+          },
+          {
+            title: "Iglesias",
+            url: getChurchRoutePath("challenges", "churches"),
+            icon: Church,
+            requires: ROUTE_PERMISSIONS.challenges,
           },
           {
             title: "Ajustes",

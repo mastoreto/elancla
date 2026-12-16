@@ -28,6 +28,8 @@ export const challengeRankingRowDto = z.strictObject({
   readings: z.number().int().min(0),
   quizzes: z.number().int().min(0),
   correctAnswers: z.number().int().min(0),
+  /** Days of the period completed late after the grace save was spent: they count half. */
+  halvedDays: z.number().int().min(0),
   /** Times the person left a quiz in the period. */
   leaves: z.number().int().min(0),
   /** What those leaves took off, leaves x 7.5 (before the floor of each quiz at 0). */
@@ -48,7 +50,11 @@ export const challengeRankingDto = z.strictObject({
 export type ChallengeRankingDto = z.infer<typeof challengeRankingDto>;
 
 /** `GET {church}/challenge/ranking?week=` (challenge site key; `x-participant-token` optional). */
-export const publicChallengeRankingQuery = z.object({ week: week.optional() });
+export const publicChallengeRankingQuery = z.object({
+  week: week.optional(),
+  /** `church` = only the caller's church (plan 1.15); the default is everyone. */
+  scope: z.enum(["all", "church"]).optional(),
+});
 export type PublicChallengeRankingQuery = z.infer<
   typeof publicChallengeRankingQuery
 >;
@@ -70,6 +76,10 @@ export const publicChallengeRankingDto = z.strictObject({
   currentWeek: z.number().int().nullable(),
   /** How many weeks the edition spans; 0 without an active edition. */
   weeks: z.number().int().min(0),
+  /** `church` when the ranking is the caller's church only. */
+  scope: z.enum(["all", "church"]).optional(),
+  /** Name of the church of a `church` ranking. */
+  churchName: z.string().optional(),
   /** The ten best, only people with points. */
   top: z.array(publicChallengeRankingEntryDto),
   /** The calling participant (valid token, with points in this period); absent otherwise. */

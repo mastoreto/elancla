@@ -10,6 +10,9 @@ import type { ShareImageContent } from './scripts/shareImage';
 export interface Props {
   title: string;
   shareImageLabel: string;
+  shareVideoLabel: string;
+  /** Tells that sharing copies the link, to paste it as the caption. */
+  linkHint: string;
   downloadLabel: string;
   fileName: string;
   text: string;
@@ -23,6 +26,8 @@ export interface Props {
 const {
   title,
   shareImageLabel,
+  shareVideoLabel,
+  linkHint,
   downloadLabel,
   fileName,
   text,
@@ -31,7 +36,7 @@ const {
   video,
   linksCopy,
 } = Astro.props;
-const settings = JSON.stringify({ content: image, fileName, text, url });
+const settings = JSON.stringify({ content: image, fileName, text, url, video });
 
 const shareInvitationTourFinale = {
   container: cn('grid gap-5'),
@@ -39,6 +44,7 @@ const shareInvitationTourFinale = {
     'font-obra-sans-bold text-[0.8125rem] tracking-[0.16em] text-christmas-gold uppercase'
   ),
   buttons: cn('flex flex-wrap gap-3'),
+  hint: cn('text-sm text-obra-cream/80'),
   links: cn('text-obra-cream'),
 };
 ---
@@ -47,11 +53,13 @@ const shareInvitationTourFinale = {
   <p class={shareInvitationTourFinale.title}>{title}</p>
   <div class={shareInvitationTourFinale.buttons}>
     <Button arrow arrowGlyph="↗" data-share-image>{shareImageLabel}</Button>
+    <Button arrow arrowGlyph="↗" data-share-video>{shareVideoLabel}</Button>
     <Button variant="light" arrow arrowGlyph="↓" data-share-download>{downloadLabel}</Button>
     <Button href={video.href} download={video.fileName} variant="light" arrow arrowGlyph="↓">
       {video.label}
     </Button>
   </div>
+  <p class={shareInvitationTourFinale.hint}>{linkHint}</p>
   <ShareLinks url={url} title={text} copy={linksCopy} class={shareInvitationTourFinale.links} />
 </div>
 

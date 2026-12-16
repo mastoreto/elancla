@@ -29,6 +29,7 @@ const TABLES_WITHOUT_TENANT = new Set([
   // Reached through their participant (D-62), which carries the church.
   "challenge_participant_tokens",
   "challenge_progress",
+  "challenge_streak_graces",
   "challenge_quiz_attempts",
   // Requests of a question batch, reached through their batch.
   "challenge_question_requests",

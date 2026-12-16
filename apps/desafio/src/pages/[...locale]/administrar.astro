@@ -1,0 +1,32 @@
+---
+import { getChallenge } from '@ancla/content';
+import { getMessages, locales, localizePath } from 'src/i18n';
+import Layout from 'src/layouts/Layout';
+import AdminPage from 'src/sections/church/AdminPage';
+import { resolvePageLocale } from 'src/utils/resolvePageLocale';
+
+const PATH = '/administrar';
+
+const locale = resolvePageLocale(Astro.params.locale);
+if (!locale) return Astro.rewrite('/404');
+
+const challenge = await getChallenge(locale);
+const messages = getMessages(locale);
+const languageLinks = Object.fromEntries(
+  locales.map((code) => [code, localizePath(PATH, code)])
+);
+// Personal page: who may see it is decided by the API, and it is never indexed.
+---
+
+<Layout
+  church={challenge.church}
+  description={messages.churchAdmin.seoTitle}
+  languageLinks={languageLinks}
+  locale={locale}
+  noindex={true}
+  path={localizePath(PATH, locale)}
+  tabBar={false}
+  title={messages.churchAdmin.seoTitle}
+>
+  <AdminPage locale={locale} />
+</Layout>

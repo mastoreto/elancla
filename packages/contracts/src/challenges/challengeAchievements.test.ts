@@ -93,4 +93,27 @@ describe("summarizeAchievements", () => {
       }).challengeCompleted,
     ).toBe(false);
   });
+
+  test("constancy needs a finished edition and a grace save never used", () => {
+    const complete = {
+      readDays: range(1, 31),
+      latestAvailableDay: 31,
+      totalDays: 31,
+    };
+    const earned = (graceUsed?: boolean) =>
+      summarizeAchievements({ ...complete, graceUsed }).achievements.includes(
+        "constancy",
+      );
+    expect(earned(false)).toBe(true);
+    expect(earned(true)).toBe(false);
+    expect(earned(undefined)).toBe(false);
+    expect(
+      summarizeAchievements({
+        readDays: range(1, 10),
+        latestAvailableDay: 10,
+        totalDays: 31,
+        graceUsed: false,
+      }).achievements,
+    ).not.toContain("constancy");
+  });
 });

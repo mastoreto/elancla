@@ -167,6 +167,10 @@ test("the challenge site shows the published devotional, then the paused edition
   await expect(page.getByTestId("challenge-google-callback")).toHaveText(
     `${DESAFIO_URL}/api/challenge/google/callback`,
   );
+  // The church's guide for the AI questions lives on the same page.
+  await page.locator("#challenge-question-guide").fill("Preguntá por personajes y lugares.");
+  await page.getByRole("button", { name: "Guardar guía" }).click();
+  await expect(page.getByText("Guía guardada: la próxima generación ya la usa")).toBeVisible();
   // The main site links to the challenge while the edition is active.
   await expect(async () => {
     await page.goto(WEB_URL);

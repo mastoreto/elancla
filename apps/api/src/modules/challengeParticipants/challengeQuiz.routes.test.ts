@@ -121,7 +121,10 @@ describe("server-graded quiz attempts", () => {
       where: { participant: { organizationId: world.organizationId } },
     });
     const before = await get(token, `/quiz/${QUIZ_DAY}`);
-    expect(await before.json()).toEqual({ status: "not_started" });
+    expect(await before.json()).toEqual({
+      status: "not_started",
+      fairPlay: { enabled: true, message: null },
+    });
     expect(
       await db.challengeQuizAttempt.count({
         where: { participant: { organizationId: world.organizationId } },

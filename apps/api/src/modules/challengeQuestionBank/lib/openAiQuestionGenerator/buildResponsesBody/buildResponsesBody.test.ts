@@ -10,9 +10,11 @@ const request: QuestionRequest = {
   count: 25,
   passageReference: "Efesios 1:3-14",
   passageText: "1:3 Bendito",
+  passageVersion: "Reina-Valera 1909",
   devotionalTitle: "Bendecidos",
   devotionalText: "Texto",
   existingPrompts: [],
+  guide: "",
 };
 
 describe("buildResponsesBody", () => {

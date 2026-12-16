@@ -1,4 +1,8 @@
-import type { QuizAttemptDto, QuizResultDto } from '@ancla/contracts';
+import type {
+  FairPlayNoticeDto,
+  QuizAttemptDto,
+  QuizResultDto,
+} from '@ancla/contracts';
 import { QUIZ_LEAVE_PENALTY } from '@ancla/contracts/challenges/challengeScore';
 import {
   createLeaveTracker,
@@ -165,7 +169,7 @@ export function initQuizPage(root: HTMLElement): void {
     showText('[data-quiz-send-error]', null);
     try {
       await pending;
-      const graded = await submitQuiz(id, steps.answers());
+      const graded = await submitQuiz(id, steps.answers(), steps.openAnswers());
       if (graded?.status !== 'submitted') throw new Error('Quiz not graded');
       finish(graded.result, timeUp);
     } catch {
@@ -175,6 +179,29 @@ export function initQuizPage(root: HTMLElement): void {
       if (Date.now() < deadline) startCountdown();
       steps.setSending(false);
       showText('[data-quiz-send-error]', messages.sendError);
+    }
+  }
+
+  /**
+   * The church's fair-play notice (plan 1.15): its own text replaces the default one, and with the
+   * notice off the quiz starts right away (the time limit and the penalties still apply).
+   */
+  function applyFairPlay(fairPlay: FairPlayNoticeDto | undefined): void {
+    if (!fairPlay) return;
+    const text = part('[data-quiz-gate-text]');
+    if (fairPlay.message && text) {
+      text.replaceChildren(
+        ...fairPlay.message.split('\n\n').map((paragraph) => {
+          const element = document.createElement('p');
+          element.className = text.firstElementChild?.className ?? '';
+          element.textContent = paragraph;
+          return element;
+        })
+      );
+    }
+    if (!fairPlay.enabled) {
+      if (text) text.hidden = true;
+      startButton?.click();
     }
   }
 
@@ -201,6 +228,7 @@ export function initQuizPage(root: HTMLElement): void {
   void loadQuiz(day)
     .then((quiz) => {
       if (quiz.status === 'submitted') return render(quiz);
+      if (quiz.status === 'not_started') return applyFairPlay(quiz.fairPlay);
       if (quiz.status !== 'open') return;
       part('[data-quiz-resume]')?.removeAttribute('hidden');
       if (startButton) startButton.textContent = messages.resume;
