@@ -4,6 +4,7 @@ import {
   type QuizAttemptDto,
 } from "@ancla/contracts";
 import {
+  type OpenOutcome,
   parseStoredAnswers,
   parseStoredQuestions,
   toQuizResult,
@@ -23,10 +24,12 @@ export interface QuizAttemptSource {
 
 const MS_PER_SECOND = 1000;
 
-/** What else the DTO needs besides the attempt; an object so later flags do not become positional. */
+/** What an attempt shows besides its own columns; every unit adds its field here, never a flag. */
 export interface QuizAttemptExtras {
   /** The day was completed late after the grace save was spent: its quiz points count half. */
   halved?: boolean;
+  /** How the written answers were graded (plan 1.16); empty for a quiz without any. */
+  openOutcomes?: readonly OpenOutcome[];
 }
 
 /** What the participant sees of an attempt: the open quiz without answers, or its graded result. */
@@ -42,6 +45,7 @@ export function toQuizAttemptDto(
       answers: parseStoredAnswers(attempt.answers),
       leaves: attempt.leaves.length,
       level: attempt.level,
+      open: extras.openOutcomes,
     });
     return {
       status: "submitted",

@@ -22,6 +22,7 @@ import {
   quizLeaveDto,
   requestEmailCodeBody,
   savePushSubscriptionBody,
+  startQuizBody,
   submitQuizBody,
   updateParticipantBody,
   updateParticipantPreferencesBody,
@@ -272,7 +273,7 @@ const quizStartRoute = createRoute({
   summary:
     "Starts the quiz of a day (one attempt per day) or picks up the open one; once it is submitted it returns the result. The questions carry no correct answer.",
   middleware: participant(WRITE_LIMIT),
-  request: { params: dayParams, ...json(leaveQuizBody) },
+  request: { params: dayParams, ...json(startQuizBody) },
   responses: {
     200: jsonResponse("The attempt", quizAttemptDto),
     404: problemResponse(
@@ -546,6 +547,7 @@ export const challengeParticipantsPublicRoutes = createRouter()
       locale: participantOf(c).participant.locale,
       day: c.req.valid("param").day,
       now: new Date(),
+      supportsOpenQuestions: c.req.valid("json").openQuestions === true,
     });
     return c.json(quiz, 200);
   })

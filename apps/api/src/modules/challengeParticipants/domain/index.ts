@@ -52,8 +52,10 @@ export {
   correctQuestionIds,
   countCorrectAnswers,
   findInvalidAnswer,
+  findInvalidOpenAnswer,
   type GradedQuiz,
   gradeQuizAttempt,
+  type OpenOutcome,
   parseStoredAnswers,
   parseStoredQuestions,
   type QuizAnswers,
@@ -70,6 +72,8 @@ export {
   type AttemptQuestions,
   pickAttemptQuestions,
 } from "./pickAttemptQuestions";
+export { placeOpenQuestion } from "./placeOpenQuestion";
+export { prescreenFeedback } from "./prescreenFeedback";
 export { addQuizLeave, QUIZ_MAX_LEAVES } from "./quizLeaves";
 export {
   type RankableParticipant,

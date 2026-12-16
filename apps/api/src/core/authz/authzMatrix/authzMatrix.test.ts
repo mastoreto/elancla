@@ -2059,6 +2059,23 @@ const rows: MatrixRow[] = [
         `/challenges/editions/${UNKNOWN_ID}/questions/collect`,
         undefined,
       ],
+      ["GET", "/challenges/open-questions/settings", undefined],
+      ["PUT", "/challenges/open-questions/settings", {}],
+      [
+        "GET",
+        `/challenges/devotionals/${UNKNOWN_ID}/open-questions`,
+        undefined,
+      ],
+      ["POST", `/challenges/devotionals/${UNKNOWN_ID}/open-questions`, {}],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/open-questions/propose`,
+        {},
+      ],
+      ["PUT", `/challenges/open-questions/${UNKNOWN_ID}`, {}],
+      ["PUT", `/challenges/open-questions/${UNKNOWN_ID}/status`, {}],
+      ["GET", `/challenges/editions/${UNKNOWN_ID}/open-answers`, undefined],
+      ["PUT", `/challenges/open-answers/${UNKNOWN_ID}/review`, {}],
     ] as const
   ).flatMap(([method, path, body]): MatrixRow[] => [
     {
@@ -2221,6 +2238,69 @@ const rows: MatrixRow[] = [
         undefined,
         PERMISSIONS.challenges.edit,
         200,
+      ],
+      [
+        "GET",
+        "/challenges/open-questions/settings",
+        undefined,
+        PERMISSIONS.challenges.view,
+        200,
+      ],
+      [
+        "PUT",
+        "/challenges/open-questions/settings",
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "GET",
+        `/challenges/devotionals/${UNKNOWN_ID}/open-questions`,
+        undefined,
+        PERMISSIONS.challenges.view,
+        404,
+      ],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/open-questions`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "POST",
+        `/challenges/devotionals/${UNKNOWN_ID}/open-questions/propose`,
+        {},
+        PERMISSIONS.challenges.edit,
+        404,
+      ],
+      [
+        "PUT",
+        `/challenges/open-questions/${UNKNOWN_ID}`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "PUT",
+        `/challenges/open-questions/${UNKNOWN_ID}/status`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
+      ],
+      [
+        "GET",
+        `/challenges/editions/${UNKNOWN_ID}/open-answers`,
+        undefined,
+        PERMISSIONS.challenges.view,
+        404,
+      ],
+      [
+        "PUT",
+        `/challenges/open-answers/${UNKNOWN_ID}/review`,
+        {},
+        PERMISSIONS.challenges.edit,
+        400,
       ],
     ] as const
   ).flatMap(([method, path, body, permission, allowed]): MatrixRow[] => [
