@@ -6,9 +6,9 @@ import { createServerTreasuryApiClient } from "@/lib/api/createServerTreasuryApi
 import { createServerTreasuryPeriodsApiClient } from "@/lib/api/createServerTreasuryPeriodsApiClient";
 import { type AccessSnapshot, can, canAny } from "@/lib/authz/can";
 import { getAccess } from "@/lib/authz/getAccess";
+import { SETTINGS_TAB_PERMISSIONS } from "@/lib/authz/routePermissions";
 import { SettingsPageContent } from "./components/settings-page-content";
 import { settingsNotifications } from "./data/notifications";
-import { SETTINGS_TAB_PERMISSIONS } from "./data/settings-tabs";
 import type { SettingsTabValue, TreasuryConfigData } from "./types";
 
 const CHURCH_NAME = "Iglesia El Ancla";
@@ -155,9 +155,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
 
   return (
     <SettingsPageContent
-      // A new ?tab= (e.g. "Mi cuenta" from the sidebar menu) remounts the content on that tab.
+      // A new ?tab= (a sidebar submenu item) remounts the content, closing any open dialog.
       key={tab}
-      initialTab={tab}
+      tab={tab}
       invitations={invitations}
       me={me}
       churchName={CHURCH_NAME}

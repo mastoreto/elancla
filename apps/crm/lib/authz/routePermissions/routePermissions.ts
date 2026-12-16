@@ -11,6 +11,23 @@ export const SETTINGS_PERMISSIONS = [
   PERMISSIONS.audit.view,
 ] as const satisfies readonly Permission[];
 
+/** Any one of these shows a Configuración section (`?tab=`); an empty list shows it to everyone. */
+export const SETTINGS_TAB_PERMISSIONS = {
+  users: [PERMISSIONS.users.view],
+  church: [PERMISSIONS.settings.view],
+  accounts: [PERMISSIONS.accounts.view],
+  currencies: [PERMISSIONS.settings.view, PERMISSIONS.accounts.view],
+  categories: [PERMISSIONS.categories.view],
+  funds: [PERMISSIONS.funds.view],
+  treasury: [PERMISSIONS.settings.view, PERMISSIONS.accounts.view],
+  roles: [PERMISSIONS.roles.view],
+  website: [PERMISSIONS.siteKeys.view],
+  editorial: [PERMISSIONS.editorial.view],
+  notifications: [PERMISSIONS.settings.view],
+  audit: [PERMISSIONS.audit.view],
+  account: [],
+} as const satisfies Record<string, readonly Permission[]>;
+
 /** Team profiles live under /website but have their own permission resource. */
 export const PEOPLE_ROUTE_PERMISSIONS = [
   PERMISSIONS.people.view,

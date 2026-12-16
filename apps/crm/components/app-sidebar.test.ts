@@ -14,7 +14,8 @@ describe("sidebar navigation", () => {
     );
     expect(urls.length).toBeGreaterThan(10);
     for (const url of urls) {
-      const [church] = url.replace(CHURCH_PREFIX, "").split("/");
+      // A Configuración section carries its tab in the query (`settings?tab=users`).
+      const [church] = url.replace(CHURCH_PREFIX, "").split(/[/?]/);
       const internal = churchToDashboardRouteMap[church as keyof typeof churchToDashboardRouteMap];
       expect({ url, rule: matchRouteRule(`/${internal}`) !== undefined }).toEqual({
         url,
@@ -38,5 +39,17 @@ describe("sidebar navigation", () => {
       "Ajustes",
     ]);
     expect(group.items.filter((item) => item.exact).map((item) => item.title)).toEqual(["Resumen"]);
+  });
+
+  test("Configuración is a group with one link per section, each to its own address", () => {
+    const group = navigationSections
+      .flatMap((section) => section.items)
+      .find((item) => item.type === "group" && item.id === "settings");
+    if (group?.type !== "group") throw new Error("The settings group is missing");
+    const urls = group.items.map((item) => item.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    expect(urls).toContain("/el-ancla/settings?tab=users");
+    expect(urls).toContain("/el-ancla/settings?tab=account");
+    expect(urls).toContain("/el-ancla/settings/audit");
   });
 });

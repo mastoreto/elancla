@@ -10,21 +10,10 @@ import type {
   TreasuryLegalDto,
   TreasurySettingsDto,
 } from "@ancla/contracts";
+import type { SETTINGS_TAB_PERMISSIONS } from "@/lib/authz/routePermissions";
 
-export type SettingsTabValue =
-  | "users"
-  | "church"
-  | "accounts"
-  | "currencies"
-  | "categories"
-  | "funds"
-  | "treasury"
-  | "roles"
-  | "website"
-  | "editorial"
-  | "notifications"
-  | "audit"
-  | "account";
+/** A section of Configuración, opened with `?tab=`. */
+export type SettingsTabValue = keyof typeof SETTINGS_TAB_PERMISSIONS;
 
 export interface SettingsSelectOption {
   value: string;
