@@ -20,21 +20,27 @@ datasource db {
 // ─── Tenancy ─────────────────────────────────────────────────────────────────
 
 model Organization {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  slug          String   @unique
-  name          String
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  slug                  String   @unique
+  name                  String
   /// ISO 3166-1 alpha-2.
-  country       String   @db.Char(2)
+  country               String   @db.Char(2)
   /// IANA time zone, e.g. America/Montevideo.
-  timezone      String
+  timezone              String
   /// BCP 47 language code used when a translation is missing.
-  defaultLocale String
+  defaultLocale         String
   /// Enabled content locales; always includes defaultLocale.
-  locales       String[]
+  locales               String[]
   /// Enabled ISO 4217 currencies.
-  currencies    String[]
-  createdAt     DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  currencies            String[]
+  /// Legal data printed on the treasury documents (D-69); all optional until the church loads them.
+  legalName             String?
+  /// RUT (Uruguayan tax id).
+  taxId                 String?
+  legalPersonhoodNumber String?
+  legalAddress          String?
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(3)
 
   siteSettings             SiteSettings?
   documentSequences        DocumentSequence[]
@@ -75,6 +81,11 @@ model Organization {
   challengeQuestionBatches ChallengeQuestionBatch[]
   newsletterSubscribers    NewsletterSubscriber[]
   newsletterIssues         NewsletterIssue[]
+  treasurySettings         TreasurySettings?
+  banks                    Bank[]
+  treasuryAccounts         TreasuryAccount[]
+  funds                    Fund[]
+  treasuryCategories       TreasuryCategory[]
 
   @@map("organizations")
 }
@@ -91,6 +102,133 @@ model DocumentSequence {
 
   @@id([organizationId, type, year])
   @@map("document_sequences")
+}
+
+// ─── Treasury (phase 2.1, D-69) ──────────────────────────────────────────────
+
+enum TreasuryAccountKind {
+  CASH
+  SAFE
+  BANK
+}
+
+enum FundKind {
+  GENERAL
+  MINISTRY
+  PROJECT
+}
+
+enum TreasuryCategoryType {
+  INCOME
+  EXPENSE
+}
+
+/// One row per organization: the parameters D-69 wants editable without touching code.
+model TreasurySettings {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @unique @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// The system starts empty on this date with the opening balance of each account.
+  startDate      DateTime     @default("2024-01-01T00:00:00.000Z") @db.Date
+  /// Board votes an expense needs to be approved (half the board plus one).
+  approvalQuorum Int          @default(3)
+  /// Years nothing can be erased for (Ley 18.331 aside, D-69).
+  retentionYears Int          @default(5)
+  /// Optimistic lock (409 stale_version).
+  version        Int          @default(1)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@map("treasury_settings")
+}
+
+/// `organizationId` null is the suggested catalog of the country; set, it is a bank the church added.
+model Bank {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  organizationId String?           @db.Uuid
+  organization   Organization?     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// ISO 3166-1 alpha-2.
+  country        String            @db.Char(2)
+  name           String
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  accounts       TreasuryAccount[]
+
+  @@index([organizationId])
+  @@index([country])
+  @@map("banks")
+}
+
+/// Where the money is: the cash box, the safe or a bank account. Its currency is the movements'.
+model TreasuryAccount {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  organizationId String              @db.Uuid
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  kind           TreasuryAccountKind
+  /// Required when `kind` is BANK.
+  bankId         String?             @db.Uuid
+  bank           Bank?               @relation(fields: [bankId], references: [id], onDelete: Restrict)
+  /// Account number, as the bank prints it.
+  number         String?
+  holder         String?
+  /// ISO 4217, one of the organization's enabled currencies.
+  currency       String              @db.Char(3)
+  /// Balance on the treasury start date (D-69).
+  openingBalance Decimal             @default(0) @db.Decimal(19, 4)
+  /// Optimistic lock (409 stale_version).
+  version        Int                 @default(1)
+  archivedAt     DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([organizationId, archivedAt])
+  @@map("treasury_accounts")
+}
+
+/// Whose money it is (D-49): the general one, one per ministry, one per project (from 2.5).
+model Fund {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           FundKind
+  name           String
+  /// The ministry of a MINISTRY fund. Cascade so a ministry can be removed while it has no movements:
+  /// once movements point at the fund, their FK (Restrict) keeps both.
+  ministryId     String?      @unique @db.Uuid
+  ministry       Ministry?    @relation(fields: [ministryId], references: [id], onDelete: Cascade)
+  /// The project of a PROJECT fund (relation arrives with phase 2.5).
+  projectId      String?      @unique @db.Uuid
+  /// Optimistic lock (409 stale_version).
+  version        Int          @default(1)
+  archivedAt     DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([organizationId, kind])
+  @@map("funds")
+}
+
+/// Flat list of income and expense categories (D-44).
+model TreasuryCategory {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  organizationId String               @db.Uuid
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           TreasuryCategoryType
+  name           String
+  /// Optional short code for the accountant's chart.
+  code           String?
+  sortOrder      Int                  @default(0)
+  /// Optimistic lock (409 stale_version).
+  version        Int                  @default(1)
+  archivedAt     DateTime?            @db.Timestamptz(3)
+  createdById    String?              @db.Uuid
+  createdBy      User?                @relation("TreasuryCategoryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, type, name])
+  @@index([organizationId, type, sortOrder])
+  @@map("treasury_categories")
 }
 
 // ─── Public site configuration ───────────────────────────────────────────────
@@ -396,33 +534,34 @@ model PersonRoleTranslation {
 // Authorization lives in the RBAC models below (roles, permissions, ministries).
 
 model User {
-  id                      String               @id @default(uuid(7)) @db.Uuid
-  name                    String
-  email                   String               @unique
-  emailVerified           Boolean              @default(false)
-  image                   String?
+  id                        String               @id @default(uuid(7)) @db.Uuid
+  name                      String
+  email                     String               @unique
+  emailVerified             Boolean              @default(false)
+  image                     String?
   /// Better Auth two-factor plugin flag.
-  twoFactorEnabled        Boolean              @default(false)
+  twoFactorEnabled          Boolean              @default(false)
   /// How the person arranged the CRM summary (`summaryLayoutDto`); null is the default.
-  summaryLayout           Json?
-  createdAt               DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt               DateTime             @updatedAt @db.Timestamptz(3)
-  sessions                Session[]
-  accounts                Account[]
-  twoFactors              TwoFactor[]
-  invitationsSent         Invitation[]
-  siteApiKeysCreated      SiteApiKey[]
-  userRoles               UserRole[]
-  userMinistries          UserMinistry[]
-  mediaFiles              MediaFile[]
-  authoredRevisions       ContentRevision[]    @relation("RevisionAuthor")
-  reviewedRevisions       ContentRevision[]    @relation("RevisionReviewer")
-  personProfiles          PersonProfile[]
-  createdPosts            Post[]               @relation("PostCreator")
-  createdNewsletterIssues NewsletterIssue[]    @relation("NewsletterIssueCreator")
-  sentNewsletterIssues    NewsletterIssue[]    @relation("NewsletterIssueSender")
-  publishedCalendarYears  CalendarYear[]
-  confirmedYearReviews    ActivityYearReview[]
+  summaryLayout             Json?
+  createdAt                 DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime             @updatedAt @db.Timestamptz(3)
+  sessions                  Session[]
+  accounts                  Account[]
+  twoFactors                TwoFactor[]
+  invitationsSent           Invitation[]
+  siteApiKeysCreated        SiteApiKey[]
+  userRoles                 UserRole[]
+  userMinistries            UserMinistry[]
+  mediaFiles                MediaFile[]
+  authoredRevisions         ContentRevision[]    @relation("RevisionAuthor")
+  reviewedRevisions         ContentRevision[]    @relation("RevisionReviewer")
+  personProfiles            PersonProfile[]
+  createdPosts              Post[]               @relation("PostCreator")
+  createdNewsletterIssues   NewsletterIssue[]    @relation("NewsletterIssueCreator")
+  sentNewsletterIssues      NewsletterIssue[]    @relation("NewsletterIssueSender")
+  publishedCalendarYears    CalendarYear[]
+  confirmedYearReviews      ActivityYearReview[]
+  createdTreasuryCategories TreasuryCategory[]   @relation("TreasuryCategoryCreator")
 
   @@map("users")
 }
@@ -562,6 +701,7 @@ model Ministry {
   members        UserMinistry[]
   leaders        PersonRole[]
   activities     RecurringActivityMinistry[]
+  fund           Fund?
 
   @@unique([organizationId, slug])
   @@map("ministries")

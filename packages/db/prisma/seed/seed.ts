@@ -16,6 +16,7 @@ import { seedPodcasts } from "./seedPodcasts";
 import { seedRoles } from "./seedRoles";
 import { seedSermons } from "./seedSermons";
 import { seedSimplePages } from "./seedSimplePages";
+import { seedTreasury } from "./seedTreasury";
 import { seedVisit } from "./seedVisit";
 
 /**
@@ -65,6 +66,7 @@ async function seed(): Promise<void> {
   await seedCalendar(db, organization.id);
   await seedCalendarEvents(db, organization.id);
   await seedSimplePages(db, organization.id);
+  await seedTreasury(db, organization.id, organization.country);
 
   if (SEED_PROFILE === "production") {
     console.info(
@@ -75,6 +77,8 @@ async function seed(): Promise<void> {
 
   await seedPeople(db, organization.id);
   await seedMinistries(db, organization.id);
+  // The example ministries were just created: they get their funds too.
+  await seedTreasury(db, organization.id, organization.country);
   await seedVisit(db, organization.id);
   await seedBlog(db, organization.id);
   await seedSermons(db, organization.id);
