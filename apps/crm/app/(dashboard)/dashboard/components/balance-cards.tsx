@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { type ChurchRouteSegment, getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import type { BalanceCard } from "../data/summary";
+import type { BalanceCard } from "../types";
 
 const balanceCardsDashboardPage = {
   grid: cn("grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"),
@@ -27,6 +27,7 @@ const balanceCardsDashboardPage = {
     "relative font-display text-4xl leading-none font-semibold tracking-tight whitespace-nowrap tabular-nums",
   ),
   detail: cn("relative flex items-center gap-2 text-xs text-[var(--tinta-apagada)]"),
+  empty: cn("rounded-[26px] bg-card p-5 text-sm text-[var(--tinta-apagada)] shadow-(--sombra)"),
   detailHighlighted: cn("text-white/90"),
   detailChip: cn("rounded-md bg-secondary px-[7px] py-0.5 font-bold text-[var(--tinta-suave)]"),
   detailChipHighlighted: cn("bg-white/20 text-white"),
@@ -37,6 +38,9 @@ interface BalanceCardsProps {
 }
 
 export function BalanceCards({ cards }: BalanceCardsProps) {
+  if (cards.length === 0) {
+    return <p className={balanceCardsDashboardPage.empty}>No se pudieron leer los saldos ahora.</p>;
+  }
   return (
     <div className={balanceCardsDashboardPage.grid}>
       {cards.map((card) => {

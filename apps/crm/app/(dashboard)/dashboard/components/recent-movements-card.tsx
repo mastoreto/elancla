@@ -5,7 +5,7 @@ import { IconBubble } from "@/components/dashboard/board/icon-bubble";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
-import type { RecentMovement } from "../data/summary";
+import type { RecentMovement } from "../types";
 
 const KIND = {
   income: { label: "Ingreso", bubble: "green", pill: "green", amount: cn("text-[var(--vida)]") },
@@ -29,6 +29,7 @@ const recentMovementsCardDashboardPage = {
   note: cn("truncate text-[12.5px] text-[var(--tinta-apagada)]"),
   kind: cn("hidden sm:block"),
   amount: cn("text-right tabular-nums whitespace-nowrap"),
+  empty: cn("py-6 text-center text-sm text-[var(--tinta-apagada)]"),
 };
 
 interface RecentMovementsCardProps {
@@ -54,6 +55,9 @@ export function RecentMovementsCard({ movements }: RecentMovementsCardProps) {
           <span className={recentMovementsCardDashboardPage.headCell}>Tipo</span>
           <span className={recentMovementsCardDashboardPage.headCell}>Monto</span>
         </div>
+        {movements.length === 0 ? (
+          <p className={recentMovementsCardDashboardPage.empty}>Todavía no hay movimientos.</p>
+        ) : null}
         {movements.map((movement) => {
           const kind = KIND[movement.kind];
           return (

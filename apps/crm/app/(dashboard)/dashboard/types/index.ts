@@ -11,3 +11,31 @@ export interface SummaryItem {
   size: SummaryItemSize;
   node: ReactNode;
 }
+
+export interface BalanceCard {
+  id: string;
+  label: string;
+  value: string;
+  detail: string;
+  href: string;
+  highlighted?: boolean;
+}
+
+export interface RecentMovement {
+  id: string;
+  concept: string;
+  note: string;
+  kind: "income" | "expense";
+  amount: string;
+}
+
+export interface PendingApproval {
+  id: string;
+  initials: string;
+  title: string;
+  owner: string;
+  amount: string;
+  tone: "rose" | "gold" | "green";
+  /** The movement, opened in its detail panel. */
+  href: string;
+}
