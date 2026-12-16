@@ -3,6 +3,7 @@ import {
   CORRECT_ANSWER_POINTS,
   correctAnswerPoints,
   fromStoredPoints,
+  halvePoints,
   pickQuizForLocale,
   QUIZ_LEAVE_PENALTY,
   QUIZ_POINTS,
@@ -29,7 +30,13 @@ describe("scoreProgress", () => {
   test("a read article without quiz answers scores the reading", () => {
     expect(
       scoreProgress({ kind: "article", quiz }, { readAt, quizAnswers: null }),
-    ).toEqual({ readings: 1, quizzes: 0, correctAnswers: 0, points: 10 });
+    ).toEqual({
+      readings: 1,
+      quizzes: 0,
+      correctAnswers: 0,
+      points: 10,
+      halved: false,
+    });
   });
 
   test("an article with every answer right adds the quiz and the hits", () => {
@@ -58,6 +65,7 @@ describe("scoreProgress", () => {
       quizzes: 1,
       correctAnswers: 1,
       points: QUIZ_POINTS + CORRECT_ANSWER_POINTS,
+      halved: false,
     });
   });
 
@@ -173,7 +181,13 @@ describe("scoreProgress with a server-graded attempt", () => {
         quizAnswers: null,
         quizAttempt: attempt({ leaves: 1 }),
       }),
-    ).toEqual({ readings: 1, quizzes: 1, correctAnswers: 2, points: 10 + 7.5 });
+    ).toEqual({
+      readings: 1,
+      quizzes: 1,
+      correctAnswers: 2,
+      points: 10 + 7.5,
+      halved: false,
+    });
   });
 
   test("answers graded on the device are ignored once there is an attempt", () => {
@@ -183,7 +197,13 @@ describe("scoreProgress with a server-graded attempt", () => {
         quizAnswers: [1, 0],
         quizAttempt: attempt({ submitted: false }),
       }),
-    ).toEqual({ readings: 1, quizzes: 0, correctAnswers: 0, points: 10 });
+    ).toEqual({
+      readings: 1,
+      quizzes: 0,
+      correctAnswers: 0,
+      points: 10,
+      halved: false,
+    });
   });
 
   test("a stand-alone quiz is only its attempt", () => {
@@ -193,5 +213,66 @@ describe("scoreProgress with a server-graded attempt", () => {
         { readAt, quizAnswers: null, quizAttempt: attempt({ leaves: 1 }) },
       ).points,
     ).toBe(7.5);
+  });
+});
+
+describe("halved days", () => {
+  const content = { kind: "article" as const, quiz };
+
+  test("halvePoints rounds down to a multiple of 0.5", () => {
+    expect(halvePoints(15)).toBe(7.5);
+    expect(halvePoints(7.5)).toBe(3.5);
+    expect(halvePoints(10)).toBe(5);
+    expect(halvePoints(0.5)).toBe(0);
+  });
+
+  test("a halved day counts half its reading and half its quiz", () => {
+    const score = scoreProgress(content, {
+      readAt,
+      quizAnswers: null,
+      recovery: "halved",
+      quizAttempt: attempt({ leaves: 1 }),
+    });
+    // Reading 10 -> 5, quiz 15 - 7.5 = 7.5 -> 3.5.
+    expect(score).toEqual({
+      readings: 1,
+      quizzes: 1,
+      correctAnswers: 2,
+      points: 5 + 3.5,
+      halved: true,
+    });
+  });
+
+  test("a halved day with answers graded on the device counts half too", () => {
+    const score = scoreProgress(content, {
+      readAt,
+      quizAnswers: [1, 0],
+      recovery: "halved",
+    });
+    expect(score.points).toBe(
+      halvePoints(READING_POINTS) +
+        halvePoints(QUIZ_POINTS + 2 * CORRECT_ANSWER_POINTS),
+    );
+  });
+
+  test("on time and grace days count in full", () => {
+    for (const recovery of ["on_time", "grace", undefined] as const) {
+      const score = scoreProgress(content, {
+        readAt,
+        quizAnswers: null,
+        recovery,
+      });
+      expect(score).toMatchObject({ points: 10, halved: false });
+    }
+  });
+
+  test("an unread day stays at zero whatever its recovery", () => {
+    expect(
+      scoreProgress(content, {
+        readAt: null,
+        quizAnswers: null,
+        recovery: "halved",
+      }).points,
+    ).toBe(0);
   });
 });

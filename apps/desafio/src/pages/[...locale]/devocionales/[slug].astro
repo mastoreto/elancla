@@ -1,10 +1,12 @@
 ---
 import { getChallenge, getDevotional } from '@ancla/content';
+import { releasesDayByDay } from '@ancla/contracts/challenges/streakGrace';
 import { devotionalPath, localizePath } from 'src/i18n';
 import Layout from 'src/layouts/Layout';
 import DevotionalPage from 'src/sections/devotional/DevotionalPage';
 import QuizPage from 'src/sections/quiz/QuizPage';
 import { buildDevotionalJsonLd } from 'src/utils/buildJsonLd';
+import { challengeDays } from 'src/utils/challengeDays';
 import { resolvePageLocale } from 'src/utils/resolvePageLocale';
 
 const locale = resolvePageLocale(Astro.params.locale);
@@ -39,6 +41,13 @@ const coverImage = devotional.cover?.image.at(-1)?.url;
 const hasUpcoming = challenge.devotionals.some((item) => item.state === 'next');
 // Between editions the last one stays readable, but nothing scores: no marking, no quiz.
 const archived = challenge.edition?.archived ?? false;
+// What the quiz needs to tell a late day from today's (and whether late days exist at all).
+const lateDays = {
+  latestDay: challengeDays(challenge.devotionals).latestAvailableDay,
+  dailyRelease: releasesDayByDay(
+    challenge.devotionals.map((item) => item.publishAt)
+  ),
+};
 // A quiz day is the quiz itself; it closes back to the article it is about, if any.
 const quizCloseHref = devotional.linkedDevotional
   ? devotionalPath(devotional.linkedDevotional.slug, locale)
@@ -61,7 +70,7 @@ const quizCloseHref = devotional.linkedDevotional
 >
   {
     devotional.kind === 'quiz' ? (
-      <QuizPage archived={archived} closeHref={quizCloseHref} devotional={devotional} locale={locale} />
+      <QuizPage archived={archived} closeHref={quizCloseHref} devotional={devotional} locale={locale} {...lateDays} />
     ) : (
       <DevotionalPage archived={archived} devotional={devotional} hasUpcoming={hasUpcoming} locale={locale} timezone={challenge.timezone} />
     )

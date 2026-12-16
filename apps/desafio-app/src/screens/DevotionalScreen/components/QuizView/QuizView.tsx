@@ -13,16 +13,19 @@ import {
   formatCountdown,
   formatPoints,
 } from '@ancla/contracts/challenges/quizFairPlay';
+import { graceNoticeKind } from '@ancla/contracts/challenges/streakGrace';
 import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { challengeApi } from '../../../../api';
+import { GraceNotice } from '../../../../components/GraceNotice';
 import { Button, StateMessage } from '../../../../components/ui';
-import { useParticipant } from '../../../../context';
+import { useChallengeContent, useParticipant } from '../../../../context';
 import { useMessages } from '../../../../hooks';
 import { challengeColors, font, shadows } from '../../../../theme';
+import { editionProgress } from '../../../../utils/editionProgress';
 import { interpolate } from '../../../../utils/interpolate';
 import { pluralize } from '../../../../utils/pluralize';
 import { useCountdown } from '../../hooks/useCountdown';
@@ -94,12 +97,25 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
   const router = useRouter();
   const { locale, messages } = useMessages();
   const { quiz: text, participant } = messages;
-  const { refresh } = useParticipant();
+  const { refresh, progress } = useParticipant();
+  const { state } = useChallengeContent();
   const [phase, setPhase] = useState<Phase>({ name: 'loading' });
   const close = () =>
     router.canGoBack() ? router.back() : router.navigate('/');
   const context = `${interpolate(messages.day, { day: devotional.day })} · ${devotional.title}`;
   const points = (value: number) => formatPoints(value, locale);
+  // A late day says what it is worth before it starts: the grace save, or half points.
+  const standing = editionProgress(
+    state.status === 'ready' ? state.challenge.devotionals : [],
+    progress
+  );
+  const lateDay =
+    standing.dailyRelease &&
+    devotional.day < standing.days.latestAvailableDay &&
+    !standing.readDays.has(devotional.day);
+  const graceKind = lateDay
+    ? graceNoticeKind(standing.grace, devotional.day)
+    : null;
 
   const show = useCallback((quiz: QuizAttemptDto | null) => {
     if (quiz?.status === 'open') setPhase({ name: 'open', quiz });
@@ -190,6 +206,14 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
           resume: phase.resuming ? participant.quizResumeNote : undefined,
           error: phase.failed ? participant.quizLoadError : undefined,
         }}
+        notice={
+          graceKind ? (
+            <GraceNotice
+              text={messages.grace[graceKind]}
+              title={messages.grace.title}
+            />
+          ) : undefined
+        }
         onClose={close}
         onStart={() => void start()}
         starting={phase.starting}
@@ -226,6 +250,8 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
     .reduce((sum, question) => sum + question.points, 0);
   const gross = answered ? QUIZ_POINTS + correctPoints : 0;
   const penaltyShown = Math.min(result.penaltyPoints, gross);
+  // A halved day (late, after the grace save was spent): what halving took off, so the lines add up.
+  const halvedAway = result.halved ? gross - penaltyShown - result.points : 0;
   return (
     <QuizResult
       formatPoints={points}
@@ -251,6 +277,9 @@ export function QuizView({ devotional }: QuizViewProps): React.JSX.Element {
         },
         ...(penaltyShown > 0
           ? [{ label: text.pointsPenalty, points: -penaltyShown }]
+          : []),
+        ...(halvedAway > 0
+          ? [{ label: messages.grace.quizHalved, points: -halvedAway }]
           : []),
       ]}
       review={result.questions.map((question) => {

@@ -174,4 +174,33 @@ describe("rankChallengeParticipants with quiz attempts", () => {
     );
     expect(otherWeek).toMatchObject({ leaves: 0, penaltyPoints: 0 });
   });
+
+  test("halved days count half in the points and are counted for the CRM", () => {
+    const rows = rank([
+      person("on-time", [
+        { devotionalId: "a1", readAt: at(1), quizAnswers: null },
+      ]),
+      person("halved", [
+        {
+          devotionalId: "a1",
+          readAt: at(1),
+          quizAnswers: null,
+          recovery: "halved",
+        },
+      ]),
+      person("grace", [
+        {
+          devotionalId: "a1",
+          readAt: at(1),
+          quizAnswers: null,
+          recovery: "grace",
+        },
+      ]),
+    ]);
+    const byId = new Map(rows.map((item) => [item.participantId, item]));
+    expect(byId.get("on-time")).toMatchObject({ points: 10, halvedDays: 0 });
+    expect(byId.get("grace")).toMatchObject({ points: 10, halvedDays: 0 });
+    expect(byId.get("halved")).toMatchObject({ points: 5, halvedDays: 1 });
+    expect(rows.at(-1)?.participantId).toBe("halved");
+  });
 });

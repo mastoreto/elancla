@@ -33,7 +33,8 @@ export function achievedOnDay(
     return readDays.size > 0 ? Math.min(...readDays) : null;
   if (id === 'first-quiz')
     return quizDays.length > 0 ? Math.min(...quizDays) : null;
-  if (id === 'challenge-complete') return totalDays > 0 ? totalDays : null;
+  if (id === 'challenge-complete' || id === 'constancy')
+    return totalDays > 0 ? totalDays : null;
   const [kind, count] = id.split('-');
   const target = Number(count);
   return kind === 'streak'

@@ -1,7 +1,9 @@
 ---
 import type { PublicChallenge } from '@ancla/content';
 import { challengeWeekOf } from '@ancla/contracts/challenges/challengeWeek';
+import { releasesDayByDay } from '@ancla/contracts/challenges/streakGrace';
 import { cn } from '@ancla/utils';
+import GraceNotice from 'src/components/GraceNotice';
 import { CHURCH_URL_FALLBACK } from 'src/data/churchFallback';
 import { getMessages, interpolate, type Locale } from 'src/i18n';
 import { challengeDays } from 'src/utils/challengeDays';
@@ -63,6 +65,8 @@ const scriptMessages = {
   streakDays: messages.today.streakDays,
   streakDaysOne: messages.today.streakDaysOne,
   positionValue: messages.today.positionValue,
+  pendingMeta: messages.today.pendingMeta,
+  pendingMetaHalf: messages.grace.pendingMetaHalf,
 };
 
 const todayPage = {
@@ -85,6 +89,7 @@ const todayPage = {
   view === 'active' && (
     <div
       class={todayPage.container}
+      data-daily-release={String(releasesDayByDay(devotionals.map((item) => item.publishAt)))}
       data-latest-day={days.latestAvailableDay}
       data-locale={locale}
       data-messages={JSON.stringify(scriptMessages)}
@@ -107,6 +112,7 @@ const todayPage = {
         {earlier.length > 0 && (
           <section aria-labelledby="today-pending" class={todayPage.section} data-pending-section hidden>
             <h2 class={todayPage.heading} id="today-pending">{messages.today.pending}</h2>
+            <GraceNotice kinds={['available']} locale={locale} />
             <ul class={todayPage.pendingList}>
               {earlier.map((devotional) => (
                 <PendingRow

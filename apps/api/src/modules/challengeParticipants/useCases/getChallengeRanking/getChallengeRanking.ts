@@ -2,7 +2,11 @@ import type { ChallengeDevotionalSnapshot } from "@ancla/contracts";
 import { listDevotionalRows } from "../../../challenges";
 import { listLiveSnapshots } from "../../../editorial";
 import { findOrganizationLocales } from "../../../public";
-import { listRankingParticipantRows, toScoredAttemptRow } from "../../data";
+import {
+  listRankingParticipantRows,
+  toRecoveryKind,
+  toScoredAttemptRow,
+} from "../../data";
 import {
   type RankedParticipant,
   rankChallengeParticipants,
@@ -56,10 +60,16 @@ export async function getChallengeRanking(input: {
   return {
     rows: rankChallengeParticipants({
       contents,
-      participants: participants.map(({ quizAttempts, ...participant }) => ({
-        ...participant,
-        attempts: quizAttempts.map(toScoredAttemptRow),
-      })),
+      participants: participants.map(
+        ({ quizAttempts, progress, ...participant }) => ({
+          ...participant,
+          progress: progress.map((row) => ({
+            ...row,
+            recovery: toRecoveryKind(row.recovery),
+          })),
+          attempts: quizAttempts.map(toScoredAttemptRow),
+        }),
+      ),
       defaultLocale,
       week: input.week,
     }),

@@ -70,6 +70,7 @@
     "achievementWeek": "Semana {week} completa",
     "achievementFirstQuiz": "Primer cuestionario",
     "achievementComplete": "Desafío completo",
+    "achievementConstancy": "Constancia: sin cortar la racha",
     "badgeTitle": "Tu insignia",
     "badgeLocked": "Completá todas las lecturas para ganarla.",
     "badgeEarned": "¡La ganaste!",
@@ -431,5 +432,17 @@
     "continueButton": "Continuar",
     "confirmLabel": "Para confirmar, escribí {word}",
     "confirmWord": "BORRAR"
+  },
+  "grace": {
+    "title": "Salvada de gracia",
+    "available": "No lo merecés, pero igual te lo damos, como la gracia que el Señor nos regaló a cada uno. Hoy no descontás puntos, pero la próxima vez que dejes la racha, tus puntos van a valer la mitad.",
+    "covered": "Este día lo cubre tu salvada de gracia: sigue valiendo todos sus puntos.",
+    "half": "Ya usaste tu salvada de gracia: este día vale la mitad de los puntos, tanto la lectura como el cuestionario.",
+    "pendingMetaHalf": "{date} · vale la mitad",
+    "progressAvailable": "Te queda 1. La primera vez que dejes pasar días, los recuperás sin perder puntos.",
+    "progressUsed": "Ya la usaste. Los días atrasados desde ahora valen la mitad.",
+    "halvedDays": "{count} días a mitad de puntos",
+    "halvedDaysOne": "{count} día a mitad de puntos",
+    "quizHalved": "Día a mitad (salvada de gracia usada)"
   }
 }

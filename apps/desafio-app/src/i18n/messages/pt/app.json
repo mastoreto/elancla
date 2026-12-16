@@ -70,6 +70,7 @@
     "achievementWeek": "Semana {week} completa",
     "achievementFirstQuiz": "Primeiro questionário",
     "achievementComplete": "Desafio completo",
+    "achievementConstancy": "Constância: sequência nunca quebrada",
     "badgeTitle": "Sua insígnia",
     "badgeLocked": "Complete todas as leituras para ganhá-la.",
     "badgeEarned": "Você ganhou!",
@@ -431,5 +432,17 @@
     "continueButton": "Continuar",
     "confirmLabel": "Para confirmar, digite {word}",
     "confirmWord": "APAGAR"
+  },
+  "grace": {
+    "title": "Salvação de graça",
+    "available": "Você não merece, mas a gente dá mesmo assim, como a graça que o Senhor nos deu a cada um. Hoje você não perde pontos, mas da próxima vez que quebrar a sequência, seus pontos valerão a metade.",
+    "covered": "Sua salvação de graça cobre este dia: ele continua valendo todos os pontos.",
+    "half": "Você já usou sua salvação de graça: este dia vale a metade dos pontos, tanto a leitura quanto o questionário.",
+    "pendingMetaHalf": "{date} · vale a metade",
+    "progressAvailable": "Resta 1. Na primeira vez que deixar dias passarem, você os recupera sem perder pontos.",
+    "progressUsed": "Você já a usou. Daqui em diante, os dias atrasados valem a metade.",
+    "halvedDays": "{count} dias com metade dos pontos",
+    "halvedDaysOne": "{count} dia com metade dos pontos",
+    "quizHalved": "Dia pela metade (salvação de graça usada)"
   }
 }

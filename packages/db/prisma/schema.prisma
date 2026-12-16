@@ -1448,6 +1448,7 @@ model ChallengeEdition {
   translations        ChallengeEditionTranslation[]
   devotionals         ChallengeDevotional[]
   questionBatches     ChallengeQuestionBatch[]
+  streakGraces        ChallengeStreakGrace[]
   createdAt           DateTime                      @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime                      @updatedAt @db.Timestamptz(3)
 
@@ -1635,6 +1636,7 @@ model ChallengeParticipant {
   progress          ChallengeProgress[]
   quizAttempts      ChallengeQuizAttempt[]
   pushSubscriptions ChallengePushSubscription[]
+  streakGraces      ChallengeStreakGrace[]
 
   @@index([organizationId, lastSeenAt])
   @@map("challenge_participants")
@@ -1661,10 +1663,40 @@ model ChallengeProgress {
   devotional    ChallengeDevotional  @relation(fields: [devotionalId], references: [id], onDelete: Cascade)
   readAt        DateTime             @db.Timestamptz(3)
   quizAnswers   Json?
+  /// How the day was completed: on time, with the grace save or late afterwards (half points).
+  /// Decided once, when the row is created.
+  recovery      ChallengeRecovery    @default(ON_TIME)
 
   @@unique([participantId, devotionalId])
   @@index([devotionalId])
   @@map("challenge_progress")
+}
+
+enum ChallengeRecovery {
+  /// Read the day it was released (or before the next one came out).
+  ON_TIME
+  /// A late day covered by the participant's one grace save: full points.
+  GRACE
+  /// A late day after the grace save was spent: reading and quiz count half.
+  HALVED
+}
+
+/// The "salvada de gracia": the first time a participant completes a late day in an edition, the
+/// first streak break is forgiven. Every day that was overdue then (`coveredThroughDay` and
+/// before) keeps its full points; later late days are halved. One per participant and edition.
+model ChallengeStreakGrace {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  participantId     String               @db.Uuid
+  participant       ChallengeParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  editionId         String               @db.Uuid
+  edition           ChallengeEdition     @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  usedAt            DateTime             @db.Timestamptz(3)
+  /// The last day that was overdue when the grace was used; days up to it are covered.
+  coveredThroughDay Int
+
+  @@unique([participantId, editionId])
+  @@index([editionId])
+  @@map("challenge_streak_graces")
 }
 
 /// One graded quiz of a participant on one day (plan 1.14). The server grades it: the questions are

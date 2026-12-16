@@ -1,0 +1,40 @@
+---
+import type { GraceNoticeKind } from '@ancla/contracts/challenges/streakGrace';
+import { cn } from '@ancla/utils';
+import Icon, { ICON_COLOR } from 'src/components/Icon';
+import { getMessages, type Locale } from 'src/i18n';
+
+interface Props {
+  locale: Locale;
+  /** The notices this spot can show; the page script picks one (`showGraceNotice`). */
+  kinds: readonly GraceNoticeKind[];
+  class?: string;
+}
+
+const { locale, kinds, class: className } = Astro.props;
+const text = getMessages(locale).grace;
+
+const graceNotice = {
+  container: cn(
+    'flex items-start gap-3 rounded-[20px] bg-challenge-sun-tint px-4 py-3.5',
+    'border-2 border-dashed border-challenge-sun',
+    className
+  ),
+  icon: cn(
+    'flex size-9 shrink-0 items-center justify-center rounded-xl bg-challenge-sun'
+  ),
+  body: cn('flex flex-1 flex-col gap-1'),
+  title: cn('text-[15px] font-extrabold'),
+  text: cn('text-sm leading-[1.5] font-semibold'),
+} satisfies Record<string, unknown>;
+---
+
+<aside class={graceNotice.container} data-grace-notice data-testid="grace-notice" hidden>
+  <span aria-hidden="true" class={graceNotice.icon}>
+    <Icon name="shield" size={20} stroke={ICON_COLOR.ink} strokeWidth={2.4} />
+  </span>
+  <div class={graceNotice.body}>
+    <h3 class={graceNotice.title}>{text.title}</h3>
+    {kinds.map((kind) => <p class={graceNotice.text} data-grace-kind={kind} hidden>{text[kind]}</p>)}
+  </div>
+</aside>

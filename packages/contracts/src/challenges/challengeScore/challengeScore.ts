@@ -22,6 +22,15 @@ export const toStoredPoints = (points: number): number =>
 export const fromStoredPoints = (stored: number): number =>
   stored / POINTS_STORAGE_FACTOR;
 
+/**
+ * How a day was completed (the "salvada de gracia"): on time, covered by the one grace save, or
+ * late after it was spent. A halved day counts half its reading and half its quiz.
+ */
+export type ChallengeRecoveryKind = "on_time" | "grace" | "halved";
+
+/** Half of `points`, rounded down to a multiple of 0.5 (7.5 gives 3.5). */
+export const halvePoints = (points: number): number => Math.floor(points) / 2;
+
 /** Points for one correct answer at `level`; levels outside 1..3 are clamped. */
 export function correctAnswerPoints(level: number): number {
   const index = Math.min(
@@ -61,6 +70,8 @@ export interface ScoreProgress {
   quizAnswers: readonly number[] | null | undefined;
   /** The server-graded attempt; when there is one, it alone decides the quiz points. */
   quizAttempt?: ScoredQuizAttempt | null;
+  /** How the day was completed; a `halved` day counts half. Absent: on time. */
+  recovery?: ChallengeRecoveryKind | null;
 }
 
 export interface ProgressScore {
@@ -71,6 +82,8 @@ export interface ProgressScore {
   correctAnswers: number;
   /** Multiples of 0.5: the penalty for leaving a quiz is 7.5. */
   points: number;
+  /** The day counted half (a late day after the grace save was spent). */
+  halved: boolean;
 }
 
 const NO_SCORE: ProgressScore = {
@@ -78,6 +91,7 @@ const NO_SCORE: ProgressScore = {
   quizzes: 0,
   correctAnswers: 0,
   points: 0,
+  halved: false,
 };
 
 /**
@@ -125,6 +139,22 @@ export function scoreProgress(
   progress: ScoreProgress,
 ): ProgressScore {
   if (!progress.readAt) return NO_SCORE;
+  const halved = progress.recovery === "halved";
+  const full = scoreFullDay(content, progress);
+  if (!halved) return full;
+  // Reading and quiz are halved apart, so the quiz of the result screen adds up with the reading.
+  const reading = full.readings * READING_POINTS;
+  return {
+    ...full,
+    points: halvePoints(reading) + halvePoints(full.points - reading),
+    halved: true,
+  };
+}
+
+function scoreFullDay(
+  content: ScoreContent,
+  progress: ScoreProgress,
+): ProgressScore {
   const readings = content.kind === "article" ? 1 : 0;
   const attempt = progress.quizAttempt;
   if (attempt) {
@@ -135,6 +165,7 @@ export function scoreProgress(
       quizzes: answered ? 1 : 0,
       correctAnswers: answered ? attempt.correctCount : 0,
       points: readings * READING_POINTS + quizPoints,
+      halved: false,
     };
   }
   const answers = progress.quizAnswers ?? [];
@@ -157,5 +188,6 @@ export function scoreProgress(
       readings * READING_POINTS +
       QUIZ_POINTS +
       correctAnswers * CORRECT_ANSWER_POINTS,
+    halved: false,
   };
 }

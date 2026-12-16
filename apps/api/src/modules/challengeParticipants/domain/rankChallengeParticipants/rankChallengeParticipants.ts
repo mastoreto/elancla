@@ -25,6 +25,8 @@ export interface RankedParticipant {
   /** Times they left a quiz, and what that took off (leaves x 7.5). */
   leaves: number;
   penaltyPoints: number;
+  /** Days that counted half: completed late after the grace save was spent. */
+  halvedDays: number;
   points: number;
 }
 
@@ -59,6 +61,7 @@ export function rankChallengeParticipants(input: {
       correctAnswers: 0,
       leaves: 0,
       penaltyPoints: 0,
+      halvedDays: 0,
       points: 0,
       lastActivityAt: Number.POSITIVE_INFINITY,
     };
@@ -70,6 +73,7 @@ export function rankChallengeParticipants(input: {
       tally.correctAnswers += score.correctAnswers;
       tally.leaves += score.leaves;
       tally.penaltyPoints += score.leaves * QUIZ_LEAVE_PENALTY;
+      tally.halvedDays += score.halvedDays;
       tally.points += score.points;
       if (score.lastActivityAt) {
         lastActivityAt = Math.max(

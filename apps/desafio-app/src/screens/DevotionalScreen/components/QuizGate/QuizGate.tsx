@@ -19,6 +19,8 @@ interface QuizGateProps {
     resume?: string;
     error?: string;
   };
+  /** What this late day is worth (the grace save), above the warning. */
+  notice?: React.ReactNode;
   starting: boolean;
   onStart: () => void;
   onClose: () => void;
@@ -91,6 +93,7 @@ export function QuizGate({
   context,
   facts,
   labels,
+  notice,
   starting,
   onStart,
   onClose,
@@ -113,6 +116,7 @@ export function QuizGate({
         <Text style={quizGateStyles.context}>{context}</Text>
       </View>
       <View style={quizGateStyles.main}>
+        {notice}
         <View style={quizGateStyles.card}>
           <Text
             // Titles wrap whole words: Android would otherwise hyphenate them.

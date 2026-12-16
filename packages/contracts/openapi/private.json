@@ -61612,6 +61612,10 @@
                             "type": "integer",
                             "minimum": 0
                           },
+                          "halvedDays": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
                           "leaves": {
                             "type": "integer",
                             "minimum": 0
@@ -61633,6 +61637,7 @@
                           "readings",
                           "quizzes",
                           "correctAnswers",
+                          "halvedDays",
                           "leaves",
                           "penaltyPoints",
                           "points"
@@ -67535,13 +67540,22 @@
                           },
                           "quizAnswered": {
                             "type": "boolean"
+                          },
+                          "recovery": {
+                            "type": "string",
+                            "enum": [
+                              "on_time",
+                              "grace",
+                              "halved"
+                            ]
                           }
                         },
                         "required": [
                           "day",
                           "readAt",
                           "quizAnswers",
-                          "quizAnswered"
+                          "quizAnswered",
+                          "recovery"
                         ],
                         "additionalProperties": false
                       }
@@ -67566,12 +67580,33 @@
                         "byWeek"
                       ],
                       "additionalProperties": false
+                    },
+                    "grace": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "boolean"
+                        },
+                        "coveredThroughDay": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "used",
+                        "coveredThroughDay"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "year",
                     "entries",
-                    "points"
+                    "points",
+                    "grace"
                   ],
                   "additionalProperties": false
                 }
@@ -67724,13 +67759,22 @@
                           },
                           "quizAnswered": {
                             "type": "boolean"
+                          },
+                          "recovery": {
+                            "type": "string",
+                            "enum": [
+                              "on_time",
+                              "grace",
+                              "halved"
+                            ]
                           }
                         },
                         "required": [
                           "day",
                           "readAt",
                           "quizAnswers",
-                          "quizAnswered"
+                          "quizAnswered",
+                          "recovery"
                         ],
                         "additionalProperties": false
                       }
@@ -67755,12 +67799,33 @@
                         "byWeek"
                       ],
                       "additionalProperties": false
+                    },
+                    "grace": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "boolean"
+                        },
+                        "coveredThroughDay": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "used",
+                        "coveredThroughDay"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "year",
                     "entries",
-                    "points"
+                    "points",
+                    "grace"
                   ],
                   "additionalProperties": false
                 }
@@ -68106,6 +68171,9 @@
                             "points": {
                               "type": "number",
                               "minimum": 0
+                            },
+                            "halved": {
+                              "type": "boolean"
                             },
                             "questions": {
                               "type": "array",
@@ -68475,6 +68543,9 @@
                             "points": {
                               "type": "number",
                               "minimum": 0
+                            },
+                            "halved": {
+                              "type": "boolean"
                             },
                             "questions": {
                               "type": "array",
@@ -69091,6 +69162,9 @@
                             "points": {
                               "type": "number",
                               "minimum": 0
+                            },
+                            "halved": {
+                              "type": "boolean"
                             },
                             "questions": {
                               "type": "array",

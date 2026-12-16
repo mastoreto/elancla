@@ -17,6 +17,10 @@ describe('achievementMedal', () => {
       icon: 'flame',
       tone: 'ember',
     });
+    expect(achievementMedal('constancy')).toEqual({
+      icon: 'shield',
+      tone: 'ember',
+    });
     expect(achievementMedal('week-2')).toEqual({
       icon: 'calendarCheck',
       tone: 'sky',
@@ -38,5 +42,6 @@ describe('achievementDay', () => {
   test('the last day of a week and of the challenge', () => {
     expect(achievementDay('week-1', input)).toBe(7);
     expect(achievementDay('challenge-complete', input)).toBe(40);
+    expect(achievementDay('constancy', input)).toBe(40);
   });
 });

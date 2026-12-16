@@ -57,6 +57,7 @@
     "achievementWeek": "Week {week} complete",
     "achievementFirstQuiz": "First quiz",
     "achievementComplete": "Challenge complete",
+    "achievementConstancy": "Constancy: streak never broken",
     "badgeTitle": "Your badge",
     "badgeLocked": "Finish every reading to earn it.",
     "badgeEarned": "You earned it!",
@@ -404,5 +405,17 @@
     "cancel": "Cancel",
     "confirmLabel": "To confirm, type {word}",
     "confirmWord": "DELETE"
+  },
+  "grace": {
+    "title": "Saving grace",
+    "available": "You don't deserve it, but here it is anyway, like the grace the Lord gave each one of us. Today you lose no points, but the next time you break your streak, your points will be worth half.",
+    "covered": "Your saving grace covers this day: it is still worth all its points.",
+    "half": "You already used your saving grace: this day is worth half the points, both the reading and the quiz.",
+    "pendingMetaHalf": "{date} · worth half",
+    "progressAvailable": "You have 1 left. The first time you let days slip by, you catch up without losing points.",
+    "progressUsed": "You already used it. From now on, late days are worth half.",
+    "halvedDays": "{count} days at half points",
+    "halvedDaysOne": "{count} day at half points",
+    "quizHalved": "Half day (saving grace used)"
   }
 }

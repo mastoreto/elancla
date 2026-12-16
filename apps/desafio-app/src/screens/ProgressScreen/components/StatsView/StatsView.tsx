@@ -14,6 +14,7 @@ import { challengeColors, font } from '../../../../theme';
 import type { EditionProgress } from '../../../../utils/editionProgress';
 import { formatDaysCount } from '../../../../utils/formatDaysCount';
 import { interpolate } from '../../../../utils/interpolate';
+import { pluralize } from '../../../../utils/pluralize';
 import { DayCalendar } from '../DayCalendar';
 
 interface StatsViewProps {
@@ -65,6 +66,20 @@ const statsViewStyles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 32,
   },
+  grace: {
+    gap: 6,
+    borderRadius: 24,
+    backgroundColor: challengeColors.sunTint,
+    padding: 16,
+  },
+  graceTitle: { ...font.extrabold, color: challengeColors.ink, fontSize: 16 },
+  graceText: {
+    ...font.semibold,
+    color: challengeColors.ink,
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  graceHalved: { ...font.extrabold, color: challengeColors.bark, fontSize: 13 },
   week: { gap: 6 },
   weekHead: { flexDirection: 'row', justifyContent: 'space-between' },
   weekLabel: { ...font.bold, color: challengeColors.ink, fontSize: 14 },
@@ -138,6 +153,29 @@ export function StatsView({
           </Text>
         </View>
       </View>
+      {standing.dailyRelease ? (
+        <View accessible style={statsViewStyles.grace}>
+          <Text accessibilityRole="header" style={statsViewStyles.graceTitle}>
+            {messages.grace.title}
+          </Text>
+          <Text style={statsViewStyles.graceText}>
+            {standing.grace.used
+              ? messages.grace.progressUsed
+              : messages.grace.progressAvailable}
+          </Text>
+          {standing.halvedDays > 0 ? (
+            <Text style={statsViewStyles.graceHalved}>
+              {interpolate(
+                pluralize(locale, standing.halvedDays, {
+                  one: messages.grace.halvedDaysOne,
+                  other: messages.grace.halvedDays,
+                }),
+                { count: standing.halvedDays }
+              )}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       <View style={statsViewStyles.section}>
         <View style={statsViewStyles.sectionHead}>
           <Text accessibilityRole="header" style={statsViewStyles.sectionTitle}>

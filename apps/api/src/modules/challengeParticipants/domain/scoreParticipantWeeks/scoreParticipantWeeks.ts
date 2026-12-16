@@ -1,6 +1,7 @@
 import {
   type ChallengeDevotionalKind,
   type ChallengeDevotionalTranslation,
+  type ChallengeRecoveryKind,
   challengeWeekOf,
   pickQuizForLocale,
   scoreProgress,
@@ -18,6 +19,8 @@ export interface ScoredProgressRow {
   devotionalId: string;
   readAt: Date;
   quizAnswers: unknown;
+  /** How the day was completed; absent counts as on time. */
+  recovery?: ChallengeRecoveryKind;
 }
 
 /** A server-graded quiz attempt as scoring reads it (one per participant and devotional). */
@@ -47,6 +50,8 @@ export interface WeekScore {
   correctAnswers: number;
   /** Times the participant left a graded quiz. */
   leaves: number;
+  /** Days that counted half (late after the grace save was spent). */
+  halvedDays: number;
   points: number;
   /** The latest `readAt` among the rows that counted; `null` when none did. */
   lastActivityAt: Date | null;
@@ -90,6 +95,7 @@ export function scoreParticipantWeeks(
         readAt: row.readAt,
         quizAnswers: isAnswerList(row.quizAnswers) ? row.quizAnswers : null,
         quizAttempt: attemptOf.get(row.devotionalId) ?? null,
+        recovery: row.recovery,
       },
     );
     // A quiz at the floor (its leaves took every point) still counts as answered.
@@ -100,6 +106,7 @@ export function scoreParticipantWeeks(
       quizzes: 0,
       correctAnswers: 0,
       leaves: 0,
+      halvedDays: 0,
       points: 0,
       lastActivityAt: null,
     };
@@ -109,6 +116,7 @@ export function scoreParticipantWeeks(
       quizzes: total.quizzes + score.quizzes,
       correctAnswers: total.correctAnswers + score.correctAnswers,
       leaves: total.leaves + (attempt?.submitted ? attempt.leaves : 0),
+      halvedDays: total.halvedDays + (score.halved ? 1 : 0),
       points: total.points + score.points,
       lastActivityAt:
         total.lastActivityAt && total.lastActivityAt > row.readAt
