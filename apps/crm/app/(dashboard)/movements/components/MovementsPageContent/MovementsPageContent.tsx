@@ -1,7 +1,7 @@
 "use client";
 
 import { PERMISSIONS } from "@ancla/contracts";
-import { FileWarning, Landmark, Plus, Printer } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardCard } from "@/components/dashboard/board/board-card";
@@ -19,6 +19,7 @@ import {
 } from "../../utils";
 import { MovementDetailSheet } from "../MovementDetailSheet";
 import { type MovementFormMode, MovementFormSheet } from "../MovementFormSheet";
+import { MovementsActionsMenu } from "../MovementsActionsMenu";
 import { MovementsTable } from "../MovementsTable";
 import { MovementsToolbar } from "../MovementsToolbar";
 import { MovementsTotals } from "../MovementsTotals";
@@ -70,6 +71,10 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
     : null;
   const mayCreate = can(access, PERMISSIONS.movements.create);
   const mayExport = can(access, PERMISSIONS.reports.export);
+  const openDeposit = (): void => {
+    if (deposit) setForm({ type: "create", initialValues: deposit, title: "Depositar efectivo" });
+  };
+  const depositAction = mayCreate ? (deposit === null ? "unavailable" : openDeposit) : null;
 
   return (
     <div className={movementsPageContentMovementsPage.page}>
@@ -79,59 +84,32 @@ export function MovementsPageContent({ data }: MovementsPageContentProps) {
           con su comprobante.
         </p>
         <div className={movementsPageContentMovementsPage.actions}>
-          {mayExport ? (
-            <>
-              <BoardButton
-                href={ledgerPrintHref({ ...view.filters })}
-                prefetch={false}
-                variant="outline"
-              >
-                <Printer
-                  aria-hidden="true"
-                  className={movementsPageContentMovementsPage.actionIcon}
-                />
-                Imprimir libro
-              </BoardButton>
-              <BoardButton href={pendingDocumentsPrintHref()} prefetch={false} variant="outline">
-                <FileWarning
-                  aria-hidden="true"
-                  className={movementsPageContentMovementsPage.actionIcon}
-                />
-                Respaldos pendientes
-              </BoardButton>
-            </>
-          ) : null}
+          <MovementsActionsMenu
+            onDeposit={depositAction}
+            printHrefs={
+              mayExport
+                ? {
+                    ledger: ledgerPrintHref({ ...view.filters }),
+                    pendingDocuments: pendingDocumentsPrintHref(),
+                  }
+                : null
+            }
+          />
           {mayCreate ? (
-            <>
-              <BoardButton
-                disabled={deposit === null}
-                onClick={() =>
-                  deposit &&
-                  setForm({ type: "create", initialValues: deposit, title: "Depositar efectivo" })
-                }
-                variant="outline"
-              >
-                <Landmark
-                  aria-hidden="true"
-                  className={movementsPageContentMovementsPage.actionIcon}
-                />
-                Depositar
-              </BoardButton>
-              <BoardButton
-                disabled={activeAccounts.length === 0}
-                onClick={() =>
-                  setForm({
-                    type: "create",
-                    initialValues: emptyCreateValues(formContext),
-                    title: "Nuevo movimiento",
-                  })
-                }
-                variant="primary"
-              >
-                <Plus aria-hidden="true" className={movementsPageContentMovementsPage.actionIcon} />
-                Nuevo movimiento
-              </BoardButton>
-            </>
+            <BoardButton
+              disabled={activeAccounts.length === 0}
+              onClick={() =>
+                setForm({
+                  type: "create",
+                  initialValues: emptyCreateValues(formContext),
+                  title: "Nuevo movimiento",
+                })
+              }
+              variant="primary"
+            >
+              <Plus aria-hidden="true" className={movementsPageContentMovementsPage.actionIcon} />
+              Nuevo movimiento
+            </BoardButton>
           ) : null}
         </div>
       </div>

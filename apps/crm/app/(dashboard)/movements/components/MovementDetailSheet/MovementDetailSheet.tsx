@@ -5,7 +5,6 @@ import { Lock, PencilLine, Printer } from "lucide-react";
 import Link from "next/link";
 import { BoardButton } from "@/components/dashboard/board/board-button";
 import { BoardFormSheet } from "@/components/dashboard/board/board-form-sheet";
-import { StatusPill } from "@/components/dashboard/board/status-pill";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { can } from "@/lib/authz/can";
 import { voucherPrintHref } from "@/lib/treasury/treasuryPrintHrefs";
@@ -16,7 +15,6 @@ import {
   buildMovementsHref,
   type ClosedPeriods,
   canVoteOnMovement,
-  describeMovementStatus,
   describeRevisions,
   hasCashVoucher,
   isInClosedPeriod,
@@ -26,13 +24,14 @@ import {
 import { MovementAttachments } from "./components/MovementAttachments";
 import { MovementFacts } from "./components/MovementFacts";
 import { MovementRevisions } from "./components/MovementRevisions";
+import { MovementSummary } from "./components/MovementSummary";
 import { MovementVoidDialog } from "./components/MovementVoidDialog";
 import { MovementVotes } from "./components/MovementVotes";
 
 const movementDetailSheetMovementsPage = {
   body: cn("flex flex-col gap-6"),
-  head: cn("flex flex-wrap items-center gap-2.5"),
-  section: cn("flex flex-col gap-3"),
+  // A hairline between the sections keeps the panel from reading as one flat list.
+  section: cn("flex flex-col gap-3 border-t border-border pt-5"),
   heading: cn("font-display text-[17px] font-medium tracking-tight"),
   linked: cn("flex flex-col gap-1.5 text-[13.5px]"),
   linkedItem: cn("font-bold text-primary underline-offset-4 hover:underline"),
@@ -81,7 +80,6 @@ export function MovementDetailSheet({
 }: MovementDetailSheetProps) {
   const access = useAccess();
   if (detail === null) return null;
-  const status = describeMovementStatus(detail);
   const showVotes = detail.status === "pending_approval" || detail.approvals.length > 0;
   const names = {
     category: (id: string) => lookups.categories.find((item) => item.id === id)?.name ?? "—",
@@ -89,6 +87,9 @@ export function MovementDetailSheet({
   };
   const locked = isInClosedPeriod(closedPeriods, detail.operationDate);
   const canEdit = can(access, PERMISSIONS.movements.edit) && !locked;
+  const showEdit = canEdit && isMovementEditable(detail);
+  const showPrint = can(access, PERMISSIONS.reports.export) && hasCashVoucher(detail);
+  const showVoid = !locked && can(access, PERMISSIONS.movements.void) && isMovementVoidable(detail);
 
   return (
     <BoardFormSheet
@@ -99,24 +100,31 @@ export function MovementDetailSheet({
       width="wide"
     >
       <div className={movementDetailSheetMovementsPage.body} data-testid="movement-detail">
-        <div className={movementDetailSheetMovementsPage.head}>
-          <StatusPill tone={status.tone}>{status.label}</StatusPill>
-          {canEdit && isMovementEditable(detail) ? (
-            <BoardButton onClick={() => onEdit(detail)} variant="soft">
-              <PencilLine aria-hidden="true" className={movementDetailSheetMovementsPage.icon} />
-              Editar
-            </BoardButton>
-          ) : null}
-          {can(access, PERMISSIONS.reports.export) && hasCashVoucher(detail) ? (
-            <BoardButton href={voucherPrintHref(detail.id)} prefetch={false} variant="soft">
-              <Printer aria-hidden="true" className={movementDetailSheetMovementsPage.icon} />
-              Imprimir comprobante
-            </BoardButton>
-          ) : null}
-          {!locked && can(access, PERMISSIONS.movements.void) && isMovementVoidable(detail) ? (
-            <MovementVoidDialog detail={detail} />
-          ) : null}
-        </div>
+        <MovementSummary
+          actions={
+            showEdit || showPrint || showVoid ? (
+              <>
+                {showEdit ? (
+                  <BoardButton onClick={() => onEdit(detail)} variant="soft">
+                    <PencilLine
+                      aria-hidden="true"
+                      className={movementDetailSheetMovementsPage.icon}
+                    />
+                    Editar
+                  </BoardButton>
+                ) : null}
+                {showPrint ? (
+                  <BoardButton href={voucherPrintHref(detail.id)} prefetch={false} variant="soft">
+                    <Printer aria-hidden="true" className={movementDetailSheetMovementsPage.icon} />
+                    Imprimir comprobante
+                  </BoardButton>
+                ) : null}
+                {showVoid ? <MovementVoidDialog detail={detail} /> : null}
+              </>
+            ) : null
+          }
+          detail={detail}
+        />
 
         {locked ? (
           <p

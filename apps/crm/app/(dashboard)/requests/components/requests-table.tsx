@@ -5,6 +5,10 @@ import { es } from "date-fns/locale";
 import { Check, Eye, X } from "lucide-react";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { BoardPagination } from "@/components/dashboard/board/board-pagination";
+import {
+  boardTableRowHoverClass,
+  boardTableRowLinkClass,
+} from "@/components/dashboard/board/board-table";
 import type { StatusPillTone } from "@/components/dashboard/board/status-pill";
 import { StatusPill } from "@/components/dashboard/board/status-pill";
 import type { MoneyRequest, RequestStatus } from "@/lib/types";
@@ -50,12 +54,11 @@ const requestsTableRequestsPage = {
   row: cn(
     GRID,
     "relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-b border-border/60 px-4 py-[13px] text-sm",
+    boardTableRowHoverClass,
   ),
   rowSelected: cn("border-b-0 bg-(--granada-50)"),
   date: cn("text-[var(--tinta-suave)]"),
-  concept: cn(
-    "min-w-0 text-left font-bold after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring",
-  ),
+  concept: cn("min-w-0 text-left font-bold", boardTableRowLinkClass),
   ministry: cn("text-[var(--tinta-suave)]"),
   leader: cn("flex min-w-0 items-center gap-2.5"),
   avatar: cn(
