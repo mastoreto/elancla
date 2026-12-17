@@ -100,7 +100,7 @@ function PaymentFacts({ detail }: Pick<MovementFactsProps, "detail">) {
 function DocumentFacts({ detail }: Pick<MovementFactsProps, "detail">) {
   return (
     <FactGroup title="Respaldo">
-      <FactRow label="Respaldo">{documentSummary(detail)}</FactRow>
+      <FactRow label="Documento">{documentSummary(detail)}</FactRow>
       {detail.documentType === "invoice" ? (
         <FactRow label="Factura">
           {detail.billedToOrganization ? "Con el RUT de la iglesia" : "Consumidor final"}
