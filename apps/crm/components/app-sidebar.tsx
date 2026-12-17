@@ -6,12 +6,10 @@ import {
   Bell,
   BookOpenText,
   Boxes,
-  CalendarCheck,
   CalendarDays,
   CalendarRange,
   ChevronRight,
   Church,
-  Coins,
   FileBarChart2,
   FileCheck,
   FileText,
@@ -39,11 +37,9 @@ import {
   Settings2,
   ShieldCheck,
   Sun,
-  Tags,
   UserRound,
   Users,
   Vote,
-  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -66,6 +62,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
+import { useCollapsedSections } from "@/hooks/useCollapsedSections";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { type AccessSnapshot, canAny } from "@/lib/authz/can";
 import {
@@ -74,6 +71,7 @@ import {
   PEOPLE_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
   SETTINGS_TAB_PERMISSIONS,
+  TREASURY_SETTINGS_TABS,
   VISIT_ROUTE_PERMISSIONS,
 } from "@/lib/authz/routePermissions";
 import { churchToDashboardRouteMap, getChurchRoutePath } from "@/lib/church";
@@ -111,6 +109,8 @@ type NavigationGroupItem = {
     soon?: boolean;
     /** Active only on its own page, not on the pages nested under it. */
     exact?: boolean;
+    /** Other addresses that light this item up (e.g. each tab of the Tesorería view). */
+    alsoActiveOn?: string[];
   }[];
 };
 
@@ -147,11 +147,8 @@ function filterNavigation(
 const SETTINGS_SECTIONS: { tab: SettingsTab; title: string; icon: NavigationIcon }[] = [
   { tab: "users", title: "Usuarios", icon: Users },
   { tab: "church", title: "Iglesia", icon: Church },
-  { tab: "accounts", title: "Cuentas", icon: Landmark },
-  { tab: "currencies", title: "Monedas", icon: Coins },
-  { tab: "categories", title: "Rubros", icon: Tags },
-  { tab: "funds", title: "Fondos", icon: Wallet },
-  { tab: "treasury", title: "Tesorería", icon: CalendarCheck },
+  // Opens on Cuentas; the page shows the other treasury sections as tabs.
+  { tab: "accounts", title: "Tesorería", icon: Landmark },
   { tab: "roles", title: "Roles y permisos", icon: ShieldCheck },
   { tab: "website", title: "Sitio web", icon: KeyRound },
   { tab: "editorial", title: "Revisión editorial", icon: FileCheck },
@@ -404,8 +401,20 @@ export const navigationSections: NavigationSection[] = [
               ? getChurchRoutePath("settings", "audit")
               : `${getChurchRoutePath("settings")}?tab=${tab}`,
           icon,
-          // "Mi cuenta" is open to everyone, but it alone should not show the whole group.
-          requires: tab === "account" ? ROUTE_PERMISSIONS.settings : SETTINGS_TAB_PERMISSIONS[tab],
+          ...(tab === "accounts"
+            ? {
+                alsoActiveOn: TREASURY_SETTINGS_TABS.map(
+                  (treasuryTab) => `${getChurchRoutePath("settings")}?tab=${treasuryTab}`,
+                ),
+                requires: TREASURY_SETTINGS_TABS.flatMap((treasuryTab) => [
+                  ...SETTINGS_TAB_PERMISSIONS[treasuryTab],
+                ]),
+              }
+            : {
+                // "Mi cuenta" is open to everyone, but it alone should not show the whole group.
+                requires:
+                  tab === "account" ? ROUTE_PERMISSIONS.settings : SETTINGS_TAB_PERMISSIONS[tab],
+              }),
         })),
       },
     ],
@@ -437,10 +446,14 @@ const appSidebarSharedPage = {
   ),
   group: cn("gap-0.5 p-0"),
   groupLabel: cn(
+    "w-full cursor-pointer gap-2 hover:text-white/70",
     "h-auto px-3 pt-4 pb-1.5 text-[11px] font-bold tracking-[0.14em] text-white/[0.42] uppercase",
   ),
   menu: cn("gap-0.5"),
   menuButton: cn(menuButtonShared),
+  sectionChevron: cn(
+    "ml-auto size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
+  ),
   chevron: cn(
     "ml-auto size-4 transition-transform duration-200 ease-out motion-reduce:transition-none",
   ),
@@ -522,8 +535,22 @@ function isNavigationItemActive(location: string, itemUrl: string | null, exact 
   );
 }
 
+function isSubItemActive(location: string, subItem: NavigationGroupItem["items"][number]): boolean {
+  return [subItem.url, ...(subItem.alsoActiveOn ?? [])].some((url) =>
+    isNavigationItemActive(location, url, subItem.exact),
+  );
+}
+
 function isNavigationGroupActive(pathname: string, item: NavigationGroupItem): boolean {
-  return item.items.some((subItem) => isNavigationItemActive(pathname, subItem.url, subItem.exact));
+  return item.items.some((subItem) => isSubItemActive(pathname, subItem));
+}
+
+function isSectionActive(location: string, section: NavigationSection): boolean {
+  return section.items.some((item) =>
+    item.type === "group"
+      ? isNavigationGroupActive(location, item)
+      : isNavigationItemActive(location, item.url, item.exact),
+  );
 }
 
 function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname: string }) {
@@ -570,7 +597,7 @@ function NavigationGroup({ item, pathname }: { item: NavigationGroupItem; pathna
                   <SidebarMenuSubButton
                     asChild={true}
                     className={appSidebarSharedPage.subButton}
-                    isActive={isNavigationItemActive(pathname, subItem.url, subItem.exact)}
+                    isActive={isSubItemActive(pathname, subItem)}
                   >
                     <Link href={subItem.url} prefetch={false}>
                       <subItem.icon className="size-4" />
@@ -603,6 +630,8 @@ export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = `${usePathname()}?${searchParams.toString()}`;
   const access = useAccess();
   const visibleSections = filterNavigation(navigationSections, access);
+  const activeSection = visibleSections.find((section) => isSectionActive(pathname, section));
+  const { isCollapsed, setCollapsed } = useCollapsedSections(activeSection?.label);
 
   return (
     <Sidebar className={appSidebarSharedPage.sidebar} collapsible="offcanvas" variant="inset">
@@ -618,24 +647,41 @@ export function AppSidebar({ user }: AppSidebarProps) {
       </SidebarHeader>
 
       <SidebarContent className={appSidebarSharedPage.content}>
-        {visibleSections.map((section) => (
-          <SidebarGroup className={appSidebarSharedPage.group} key={section.label}>
-            <SidebarGroupLabel className={appSidebarSharedPage.groupLabel}>
-              {section.label}
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className={appSidebarSharedPage.menu}>
-                {section.items.map((item) =>
-                  item.type === "group" ? (
-                    <NavigationGroup item={item} key={item.id} pathname={pathname} />
-                  ) : (
-                    <NavigationLink item={item} key={item.title} pathname={pathname} />
-                  ),
-                )}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+        {visibleSections.map((section) => {
+          const open = !isCollapsed(section.label);
+          return (
+            <Collapsible
+              key={section.label}
+              onOpenChange={(next) => setCollapsed(section.label, !next)}
+              open={open}
+            >
+              <SidebarGroup className={appSidebarSharedPage.group}>
+                <SidebarGroupLabel asChild={true} className={appSidebarSharedPage.groupLabel}>
+                  <CollapsibleTrigger>
+                    {section.label}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className={cn(appSidebarSharedPage.sectionChevron, open && "rotate-90")}
+                    />
+                  </CollapsibleTrigger>
+                </SidebarGroupLabel>
+                <CollapsibleContent className={appSidebarSharedPage.subMenuContent}>
+                  <SidebarGroupContent>
+                    <SidebarMenu className={appSidebarSharedPage.menu}>
+                      {section.items.map((item) =>
+                        item.type === "group" ? (
+                          <NavigationGroup item={item} key={item.id} pathname={pathname} />
+                        ) : (
+                          <NavigationLink item={item} key={item.title} pathname={pathname} />
+                        ),
+                      )}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          );
+        })}
       </SidebarContent>
 
       <SidebarFooter className={appSidebarSharedPage.footer}>

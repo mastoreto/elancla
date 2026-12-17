@@ -16,8 +16,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { BoardButton } from "@/components/dashboard/board/board-button";
+import { BoardTabs } from "@/components/dashboard/board/board-tabs";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { canAny } from "@/lib/authz/can";
+import { SETTINGS_TAB_PERMISSIONS, TREASURY_SETTINGS_TABS } from "@/lib/authz/routePermissions";
+import { getChurchRoutePath } from "@/lib/church";
 import { cn } from "@/lib/utils";
 import type { NotificationSettings, SettingsTabValue, TreasuryConfigData } from "../types";
 import { AccountPanel } from "./account-panel";
@@ -41,9 +44,10 @@ import { UsersPanel } from "./users-panel";
 
 const INTRO: Record<SettingsTabValue, string> = {
   users: "Usuarios, identidad, cuentas, monedas y reglas de la iglesia.",
-  church: "Identidad de la iglesia y los datos legales que se imprimen en tesorería.",
+  church: "Nombre e identidad de la iglesia.",
   accounts: "Dónde está el dinero: efectivo, caja fuerte y cuentas bancarias.",
   currencies: "Las monedas en las que se llevan las cuentas y los movimientos.",
+  legal: "RUT, personería y domicilio legal que se imprimen en tesorería y en los comprobantes.",
   categories: "Los rubros con los que se clasifican los ingresos y los egresos.",
   funds: "De quién es el dinero: el fondo general y uno por ministerio.",
   treasury:
@@ -55,6 +59,19 @@ const INTRO: Record<SettingsTabValue, string> = {
   audit: "Registro inalterable de lo que ocurre en el sistema.",
   account: "Tu perfil, tus métodos de acceso y la verificación en dos pasos.",
 };
+
+const TREASURY_TAB_LABELS: Record<(typeof TREASURY_SETTINGS_TABS)[number], string> = {
+  accounts: "Cuentas",
+  currencies: "Monedas",
+  legal: "RUT y datos fiscales",
+  categories: "Rubros",
+  funds: "Fondos",
+  treasury: "Reglas y cierres",
+};
+
+function isTreasuryTab(tab: SettingsTabValue): tab is (typeof TREASURY_SETTINGS_TABS)[number] {
+  return TREASURY_SETTINGS_TABS.some((treasuryTab) => treasuryTab === tab);
+}
 
 const settingsPageContentSettingsPage = {
   container: cn("flex flex-col gap-5"),
@@ -135,6 +152,18 @@ export function SettingsPageContent({
         ) : null}
       </div>
 
+      {isTreasuryTab(tab) ? (
+        <BoardTabs
+          items={TREASURY_SETTINGS_TABS.filter((value) =>
+            canAny(access, SETTINGS_TAB_PERMISSIONS[value]),
+          ).map((value) => ({ value, label: TREASURY_TAB_LABELS[value] }))}
+          label="Secciones de tesorería"
+          // Each tab keeps its own address (`?tab=`), so links and the sidebar stay in step.
+          onValueChange={(next) => router.push(`${getChurchRoutePath("settings")}?tab=${next}`)}
+          value={tab}
+        />
+      ) : null}
+
       {tab === "users" && users ? (
         <>
           <UsersPanel
@@ -150,11 +179,10 @@ export function SettingsPageContent({
       {tab === "account" ? <AccountPanel me={me} /> : null}
 
       {tab === "church" ? (
-        <div className={settingsPageContentSettingsPage.panel}>
-          <ChurchIdentityCard initialName={churchName} initialSubtitle={churchSubtitle} />
-          {treasury.legal ? <TreasuryLegalCard legal={treasury.legal} /> : null}
-        </div>
+        <ChurchIdentityCard initialName={churchName} initialSubtitle={churchSubtitle} />
       ) : null}
+
+      {tab === "legal" && treasury.legal ? <TreasuryLegalCard legal={treasury.legal} /> : null}
 
       {tab === "accounts" && treasury.accounts && treasury.banks ? (
         <TreasuryAccountsPanel

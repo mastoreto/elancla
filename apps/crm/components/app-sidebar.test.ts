@@ -51,5 +51,10 @@ describe("sidebar navigation", () => {
     expect(urls).toContain("/el-ancla/settings?tab=users");
     expect(urls).toContain("/el-ancla/settings?tab=account");
     expect(urls).toContain("/el-ancla/settings/audit");
+    // The treasury sections are one "Tesorería" item that opens on Cuentas and shows the rest as tabs.
+    const treasury = group.items.find((item) => item.title === "Tesorería");
+    expect(treasury?.url).toBe("/el-ancla/settings?tab=accounts");
+    expect(treasury?.alsoActiveOn).toContain("/el-ancla/settings?tab=legal");
+    expect(urls).not.toContain("/el-ancla/settings?tab=funds");
   });
 });
