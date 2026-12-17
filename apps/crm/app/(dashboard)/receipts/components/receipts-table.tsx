@@ -1,5 +1,9 @@
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { BoardPagination } from "@/components/dashboard/board/board-pagination";
+import {
+  boardTableRowHoverClass,
+  boardTableRowLinkClass,
+} from "@/components/dashboard/board/board-table";
 import { formatMoney } from "@/lib/format-money";
 import { cn } from "@/lib/utils";
 import type { Receipt } from "../types";
@@ -30,11 +34,10 @@ const receiptsTableReceiptsPage = {
   row: cn(
     GRID,
     "relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-b border-border/60 px-4 py-[13px] text-sm",
+    boardTableRowHoverClass,
   ),
   rowSelected: cn("border-b-0 bg-(--granada-50)"),
-  number: cn(
-    "text-left text-[13.5px] font-bold after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring",
-  ),
+  number: cn("text-left text-[13.5px] font-bold", boardTableRowLinkClass),
   provider: cn("min-w-0 font-bold"),
   amount: cn("font-bold whitespace-nowrap tabular-nums"),
   date: cn("text-[var(--tinta-suave)]"),

@@ -1,6 +1,10 @@
 import { Eye, PencilLine } from "lucide-react";
 import { BoardCard } from "@/components/dashboard/board/board-card";
 import { BoardPagination } from "@/components/dashboard/board/board-pagination";
+import {
+  boardTableRowHoverClass,
+  boardTableRowLinkClass,
+} from "@/components/dashboard/board/board-table";
 import { formatMoney } from "@/lib/format-money";
 import { cn } from "@/lib/utils";
 import type { Voucher } from "../types";
@@ -32,11 +36,10 @@ const vouchersTableVouchersPage = {
   row: cn(
     GRID,
     "relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-b border-border/60 px-4 py-[13px] text-sm",
+    boardTableRowHoverClass,
   ),
   rowSelected: cn("border-b-0 bg-(--granada-50)"),
-  description: cn(
-    "min-w-0 text-left font-bold after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring",
-  ),
+  description: cn("min-w-0 text-left font-bold", boardTableRowLinkClass),
   amount: cn("font-bold whitespace-nowrap tabular-nums"),
   date: cn("text-[var(--tinta-suave)]"),
   responsible: cn("flex min-w-0 items-center gap-2.5"),

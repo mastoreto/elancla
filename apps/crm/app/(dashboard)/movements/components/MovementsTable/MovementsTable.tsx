@@ -8,6 +8,7 @@ import { MovementRow } from "./components/MovementRow";
 const BASE_COLUMNS = "112px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 116px 116px 128px";
 const BALANCE_COLUMN = " 116px";
 const BASE_HEADERS = ["Fecha", "Concepto", "Rubro", "Cuenta", "Ingreso", "Egreso", "Estado"];
+const AMOUNT_HEADERS = ["Ingreso", "Egreso", "Saldo"];
 
 const movementsTableMovementsPage = {
   empty: cn("py-10 text-center text-sm text-[var(--tinta-apagada)]"),
@@ -47,7 +48,7 @@ export function MovementsTable({
   const headers = balances ? [...BASE_HEADERS, "Saldo"] : BASE_HEADERS;
   return (
     <>
-      <BoardTableHead columns={columns} labels={headers} />
+      <BoardTableHead alignEnd={AMOUNT_HEADERS} columns={columns} labels={headers} />
       <BoardTableList>
         {items.map((movement) => (
           <MovementRow

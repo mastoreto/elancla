@@ -15,10 +15,11 @@ interface AmountFilterFieldProps {
   /** The amount filtering now, as the API takes it ("1500.50"), or empty. */
   value: string;
   onCommit: (value: string | undefined) => void;
+  className?: string;
 }
 
 /** A minimum or maximum amount: applied on Enter or blur when it reads as an amount. */
-export function AmountFilterField({ label, value, onCommit }: AmountFilterFieldProps) {
+export function AmountFilterField({ label, value, onCommit, className }: AmountFilterFieldProps) {
   const [draft, setDraft] = useState(value.replace(".", ","));
   const parsed = draft.trim() === "" ? undefined : parseMoneyInput(draft);
   const invalid = draft.trim() !== "" && parsed === null;
@@ -36,6 +37,7 @@ export function AmountFilterField({ label, value, onCommit }: AmountFilterFieldP
       className={cn(
         amountFilterFieldMovementsPage.field,
         invalid && amountFilterFieldMovementsPage.invalid,
+        className,
       )}
       inputMode="decimal"
       onBlur={commit}
