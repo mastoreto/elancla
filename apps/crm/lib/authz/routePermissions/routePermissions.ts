@@ -17,6 +17,7 @@ export const SETTINGS_TAB_PERMISSIONS = {
   church: [PERMISSIONS.settings.view],
   accounts: [PERMISSIONS.accounts.view],
   currencies: [PERMISSIONS.settings.view, PERMISSIONS.accounts.view],
+  legal: [PERMISSIONS.settings.view],
   categories: [PERMISSIONS.categories.view],
   funds: [PERMISSIONS.funds.view],
   treasury: [PERMISSIONS.settings.view, PERMISSIONS.accounts.view],
@@ -27,6 +28,16 @@ export const SETTINGS_TAB_PERMISSIONS = {
   audit: [PERMISSIONS.audit.view],
   account: [],
 } as const satisfies Record<string, readonly Permission[]>;
+
+/** The Configuración sections gathered under one "Tesorería" view, as tabs in this order. */
+export const TREASURY_SETTINGS_TABS = [
+  "accounts",
+  "currencies",
+  "legal",
+  "categories",
+  "funds",
+  "treasury",
+] as const satisfies readonly (keyof typeof SETTINGS_TAB_PERMISSIONS)[];
 
 /** Team profiles live under /website but have their own permission resource. */
 export const PEOPLE_ROUTE_PERMISSIONS = [
