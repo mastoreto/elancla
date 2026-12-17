@@ -6,7 +6,7 @@ import { createServerTreasuryApiClient } from "@/lib/api/createServerTreasuryApi
 import { createServerTreasuryPeriodsApiClient } from "@/lib/api/createServerTreasuryPeriodsApiClient";
 import { type AccessSnapshot, can, canAny } from "@/lib/authz/can";
 import { getAccess } from "@/lib/authz/getAccess";
-import { SETTINGS_TAB_PERMISSIONS } from "@/lib/authz/routePermissions";
+import { SETTINGS_TAB_PERMISSIONS, TREASURY_SETTINGS_TABS } from "@/lib/authz/routePermissions";
 import { SettingsPageContent } from "./components/settings-page-content";
 import { settingsNotifications } from "./data/notifications";
 import type { SettingsTabValue, TreasuryConfigData } from "./types";
@@ -18,6 +18,7 @@ const SETTINGS_TABS: readonly SettingsTabValue[] = [
   "church",
   "accounts",
   "currencies",
+  "legal",
   "categories",
   "funds",
   "treasury",
@@ -113,10 +114,13 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   // A person without settings permissions still reaches "Mi cuenta" (their own profile).
   const { tab: requestedTab, year: requestedYear } = await searchParams;
   const requested = toSettingsTab(requestedTab);
-  const initialTab =
-    requested && canAny(access, SETTINGS_TAB_PERMISSIONS[requested]) ? requested : undefined;
-  const defaultTab =
-    SETTINGS_TABS.find((tab) => canAny(access, SETTINGS_TAB_PERMISSIONS[tab])) ?? FALLBACK_TAB;
+  const mayOpen = (tab: SettingsTabValue) => canAny(access, SETTINGS_TAB_PERMISSIONS[tab]);
+  const initialTab = requested && mayOpen(requested) ? requested : undefined;
+  // The sidebar's "Tesorería" opens on Cuentas; a role without it lands on its first treasury tab.
+  const treasuryTab = TREASURY_SETTINGS_TABS.some((tab) => tab === requested)
+    ? TREASURY_SETTINGS_TABS.find(mayOpen)
+    : undefined;
+  const defaultTab = treasuryTab ?? SETTINGS_TABS.find(mayOpen) ?? FALLBACK_TAB;
 
   const api = await createServerApiClient();
   const query = { query: { limit: LIST_LIMIT } };

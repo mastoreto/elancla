@@ -6,12 +6,10 @@ import {
   Bell,
   BookOpenText,
   Boxes,
-  CalendarCheck,
   CalendarDays,
   CalendarRange,
   ChevronRight,
   Church,
-  Coins,
   FileBarChart2,
   FileCheck,
   FileText,
@@ -39,11 +37,9 @@ import {
   Settings2,
   ShieldCheck,
   Sun,
-  Tags,
   UserRound,
   Users,
   Vote,
-  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -74,6 +70,7 @@ import {
   PEOPLE_ROUTE_PERMISSIONS,
   ROUTE_PERMISSIONS,
   SETTINGS_TAB_PERMISSIONS,
+  TREASURY_SETTINGS_TABS,
   VISIT_ROUTE_PERMISSIONS,
 } from "@/lib/authz/routePermissions";
 import { churchToDashboardRouteMap, getChurchRoutePath } from "@/lib/church";
@@ -111,6 +108,8 @@ type NavigationGroupItem = {
     soon?: boolean;
     /** Active only on its own page, not on the pages nested under it. */
     exact?: boolean;
+    /** Other addresses that light this item up (e.g. each tab of the Tesorería view). */
+    alsoActiveOn?: string[];
   }[];
 };
 
@@ -147,11 +146,8 @@ function filterNavigation(
 const SETTINGS_SECTIONS: { tab: SettingsTab; title: string; icon: NavigationIcon }[] = [
   { tab: "users", title: "Usuarios", icon: Users },
   { tab: "church", title: "Iglesia", icon: Church },
-  { tab: "accounts", title: "Cuentas", icon: Landmark },
-  { tab: "currencies", title: "Monedas", icon: Coins },
-  { tab: "categories", title: "Rubros", icon: Tags },
-  { tab: "funds", title: "Fondos", icon: Wallet },
-  { tab: "treasury", title: "Tesorería", icon: CalendarCheck },
+  // Opens on Cuentas; the page shows the other treasury sections as tabs.
+  { tab: "accounts", title: "Tesorería", icon: Landmark },
   { tab: "roles", title: "Roles y permisos", icon: ShieldCheck },
   { tab: "website", title: "Sitio web", icon: KeyRound },
   { tab: "editorial", title: "Revisión editorial", icon: FileCheck },
@@ -404,8 +400,20 @@ export const navigationSections: NavigationSection[] = [
               ? getChurchRoutePath("settings", "audit")
               : `${getChurchRoutePath("settings")}?tab=${tab}`,
           icon,
-          // "Mi cuenta" is open to everyone, but it alone should not show the whole group.
-          requires: tab === "account" ? ROUTE_PERMISSIONS.settings : SETTINGS_TAB_PERMISSIONS[tab],
+          ...(tab === "accounts"
+            ? {
+                alsoActiveOn: TREASURY_SETTINGS_TABS.map(
+                  (treasuryTab) => `${getChurchRoutePath("settings")}?tab=${treasuryTab}`,
+                ),
+                requires: TREASURY_SETTINGS_TABS.flatMap((treasuryTab) => [
+                  ...SETTINGS_TAB_PERMISSIONS[treasuryTab],
+                ]),
+              }
+            : {
+                // "Mi cuenta" is open to everyone, but it alone should not show the whole group.
+                requires:
+                  tab === "account" ? ROUTE_PERMISSIONS.settings : SETTINGS_TAB_PERMISSIONS[tab],
+              }),
         })),
       },
     ],
@@ -522,8 +530,14 @@ function isNavigationItemActive(location: string, itemUrl: string | null, exact 
   );
 }
 
+function isSubItemActive(location: string, subItem: NavigationGroupItem["items"][number]): boolean {
+  return [subItem.url, ...(subItem.alsoActiveOn ?? [])].some((url) =>
+    isNavigationItemActive(location, url, subItem.exact),
+  );
+}
+
 function isNavigationGroupActive(pathname: string, item: NavigationGroupItem): boolean {
-  return item.items.some((subItem) => isNavigationItemActive(pathname, subItem.url, subItem.exact));
+  return item.items.some((subItem) => isSubItemActive(pathname, subItem));
 }
 
 function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname: string }) {
@@ -570,7 +584,7 @@ function NavigationGroup({ item, pathname }: { item: NavigationGroupItem; pathna
                   <SidebarMenuSubButton
                     asChild={true}
                     className={appSidebarSharedPage.subButton}
-                    isActive={isNavigationItemActive(pathname, subItem.url, subItem.exact)}
+                    isActive={isSubItemActive(pathname, subItem)}
                   >
                     <Link href={subItem.url} prefetch={false}>
                       <subItem.icon className="size-4" />
