@@ -62,6 +62,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
+import { useCollapsedSections } from "@/hooks/useCollapsedSections";
 import { useAccess } from "@/lib/authz/AccessProvider";
 import { type AccessSnapshot, canAny } from "@/lib/authz/can";
 import {
@@ -445,10 +446,14 @@ const appSidebarSharedPage = {
   ),
   group: cn("gap-0.5 p-0"),
   groupLabel: cn(
+    "w-full cursor-pointer gap-2 hover:text-white/70",
     "h-auto px-3 pt-4 pb-1.5 text-[11px] font-bold tracking-[0.14em] text-white/[0.42] uppercase",
   ),
   menu: cn("gap-0.5"),
   menuButton: cn(menuButtonShared),
+  sectionChevron: cn(
+    "ml-auto size-3.5 transition-transform duration-200 ease-out motion-reduce:transition-none",
+  ),
   chevron: cn(
     "ml-auto size-4 transition-transform duration-200 ease-out motion-reduce:transition-none",
   ),
@@ -540,6 +545,14 @@ function isNavigationGroupActive(pathname: string, item: NavigationGroupItem): b
   return item.items.some((subItem) => isSubItemActive(pathname, subItem));
 }
 
+function isSectionActive(location: string, section: NavigationSection): boolean {
+  return section.items.some((item) =>
+    item.type === "group"
+      ? isNavigationGroupActive(location, item)
+      : isNavigationItemActive(location, item.url, item.exact),
+  );
+}
+
 function NavigationLink({ item, pathname }: { item: NavigationLinkItem; pathname: string }) {
   return (
     <SidebarMenuItem>
@@ -617,6 +630,8 @@ export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = `${usePathname()}?${searchParams.toString()}`;
   const access = useAccess();
   const visibleSections = filterNavigation(navigationSections, access);
+  const activeSection = visibleSections.find((section) => isSectionActive(pathname, section));
+  const { isCollapsed, setCollapsed } = useCollapsedSections(activeSection?.label);
 
   return (
     <Sidebar className={appSidebarSharedPage.sidebar} collapsible="offcanvas" variant="inset">
@@ -632,24 +647,41 @@ export function AppSidebar({ user }: AppSidebarProps) {
       </SidebarHeader>
 
       <SidebarContent className={appSidebarSharedPage.content}>
-        {visibleSections.map((section) => (
-          <SidebarGroup className={appSidebarSharedPage.group} key={section.label}>
-            <SidebarGroupLabel className={appSidebarSharedPage.groupLabel}>
-              {section.label}
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className={appSidebarSharedPage.menu}>
-                {section.items.map((item) =>
-                  item.type === "group" ? (
-                    <NavigationGroup item={item} key={item.id} pathname={pathname} />
-                  ) : (
-                    <NavigationLink item={item} key={item.title} pathname={pathname} />
-                  ),
-                )}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+        {visibleSections.map((section) => {
+          const open = !isCollapsed(section.label);
+          return (
+            <Collapsible
+              key={section.label}
+              onOpenChange={(next) => setCollapsed(section.label, !next)}
+              open={open}
+            >
+              <SidebarGroup className={appSidebarSharedPage.group}>
+                <SidebarGroupLabel asChild={true} className={appSidebarSharedPage.groupLabel}>
+                  <CollapsibleTrigger>
+                    {section.label}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className={cn(appSidebarSharedPage.sectionChevron, open && "rotate-90")}
+                    />
+                  </CollapsibleTrigger>
+                </SidebarGroupLabel>
+                <CollapsibleContent className={appSidebarSharedPage.subMenuContent}>
+                  <SidebarGroupContent>
+                    <SidebarMenu className={appSidebarSharedPage.menu}>
+                      {section.items.map((item) =>
+                        item.type === "group" ? (
+                          <NavigationGroup item={item} key={item.id} pathname={pathname} />
+                        ) : (
+                          <NavigationLink item={item} key={item.title} pathname={pathname} />
+                        ),
+                      )}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          );
+        })}
       </SidebarContent>
 
       <SidebarFooter className={appSidebarSharedPage.footer}>
